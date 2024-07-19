@@ -1,0 +1,205 @@
+'use client';
+import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
+import { useForm, SubmitHandler } from 'react-hook-form';
+import Image from 'next/image';
+import loginpic2 from '../assets/loginpic2.jpg';
+import Logo from '../assets/cowsyncLogo.png';
+import {FormInputs} from "../types/types.js";
+import Link from 'next/link';
+import Cookies from 'js-cookie';
+import { useRouter } from 'next/navigation';
+
+
+const Login: React.FC = () => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+  const [username, setUserName] = useState(""); 
+  const [password, setPassword] = useState("");
+  const { register, handleSubmit, formState: { errors } } = useForm<FormInputs>();
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+
+  useEffect(() => {
+    const token = Cookies.get('jwt');
+    if (token) {
+      setIsAuthenticated(true);
+      router.push('../dashboard'); // Redirect to dashboard if user is authenticated
+    }
+    setIsClient(true);
+  }, [router]);
+
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      const token = Cookies.get('jwt');
+      if (token) {
+        setErrorMessage("You can't go back to the login page until you log out.");
+        event.preventDefault();
+        router.push('../dashboard'); // Redirect to dashboard if user is authenticated
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [router]);
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
+  const handleUserName = (event:ChangeEvent<HTMLInputElement>) => {
+    setUserName(event.target.value);
+  };
+
+  const handlePasswordChange = (event:ChangeEvent<HTMLInputElement>) => {
+    setPassword(event.target.value);
+  };
+
+  const submitLogin: SubmitHandler<FormInputs> = async (data) => {
+    try {
+      const response = await fetch('http://127.0.0.1:8000/login/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          "username": data.username,
+          "password": data.password
+        }),
+      });
+  
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Login successful:', data);
+        const token = data.jwt;
+        Cookies.set('jwt', data.jwt, { expires: 7 });
+        localStorage.setItem('jwt', token);
+        localStorage.setItem('FarmerUsername', data.username);
+        localStorage.setItem('FarmerPassword', data.password); //set password for that username
+        setIsAuthenticated(true);
+        localStorage.setItem('isAuthenticated', 'true');
+        router.push('../dashboard');
+      } else {
+        setErrorMessage('Login error: Please check your username and password.');
+      }
+    } catch (error) {
+      setErrorMessage((error as Error).message);
+    }
+  
+  
+
+  if (localStorage.getItem("isAuthenticated") === 'true') {
+    return null; // Prevent rendering login form if user is authenticated
+  }
+
+  if (!isClient) {
+    return null; // Prevent rendering until the component is mounted on the client
+  }
+};
+
+  return (
+    <>
+      <div className="flex items-center justify-center h-screen relative">
+        {/* Background Image */}
+        <div className="absolute top-0 left-0 w-full h-full">
+          <Image
+            src={loginpic2}
+            alt="login banner"
+            layout="fill"
+            objectFit="cover"
+          />
+        </div>
+
+        {/* Form */}
+        <div className="z-10 bg-gray-200 bg-opacity-50 rounded-xl p-8 transition duration-500 ease-in-out hover:bg-gray-100">
+          <div className="text-center mb-8">
+            <Image
+              src={Logo}
+              alt="logo"
+              width={50}
+              height={50}
+              className="mx-auto"
+            />
+            <h2 className="font-bold text-2xl text-[#002D74] mt-4">Login</h2>
+            <p className="text-sm text-[#002D74]">
+              If you are already a member, easily log in
+            </p>
+          </div>
+          {errorMessage && <p className="text-red-500 text-center mb-4">{errorMessage}</p>}
+          <form onSubmit={handleSubmit(submitLogin)} className="flex flex-col gap-4" encType="multipart/form-data">
+            <div>
+              <input
+                {...register('username', { required: 'Username is required' })}
+                className="p-2 rounded-xl border text-gray-800 w-full"
+                type="text"
+                name='username'
+                value={username}
+                onChange={handleUserName}
+                placeholder="Username"
+              />
+              {errors.username && <p className="text-red-500 text-xs mt-1">{errors.username.message}</p>}
+            </div>
+
+            <div className="relative">
+              <input
+                {...register('password', { required: 'Password is required' })}
+                className="p-2 rounded-xl border w-full text-gray-800"
+                type={showPassword ? "text" : "password"}
+                name='password'
+                value={password}
+                onChange={handlePasswordChange}
+                placeholder="Password"
+              />
+              {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>}
+              {showPassword ? (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  className="bi bi-eye-slash absolute top-1 right-3 translate-y-1/2 cursor-pointer text-gray-800"
+                  viewBox="0 0 16 16"
+                  onClick={togglePasswordVisibility}
+                >
+                  {/* Eye Slash SVG Path */}
+                </svg>
+              ) : (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="gray"
+                  className="bi bi-eye absolute top-1 right-3 translate-y-1/2 cursor-pointer"
+                  viewBox="0 0 16 16"
+                  onClick={togglePasswordVisibility}
+                >
+                  {/* Eye SVG Path */}
+                </svg>
+              )}
+            </div>
+
+            <button className="bg-[#002D74] text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out text-center" type="submit">
+    Login
+  </button>
+          </form>
+
+          <div className="mt-5 text-xs flex justify-center items-center">
+            <Link href="../forgotPassword" className="text-gray-800 hover:bg-gray-200 hover:text-gray-900 transition duration-500 ease-in-out ml-2">
+              Forgot your password ?
+            </Link>
+          </div>
+
+          <div className="mt-3 text-xs flex justify-center items-center">
+            <p className="text-gray-800">Don't have an account ?</p>
+            <Link href="../Signup" className="text-gray-800 hover:bg-gray-200 hover:text-gray-900 transition duration-500 ease-in-out ml-2">
+              Register
+            </Link>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Login;
