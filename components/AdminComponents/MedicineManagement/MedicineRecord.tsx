@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AdminSidebar from '../../AdminSidebar';
 import AddMedicineModal from "../MedicineManagement/AddMedicineModal";
 import MedicineList from '../MedicineManagement/MedicineList';
@@ -22,19 +22,43 @@ const MedicineRecord: React.FC = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
 
+
+  useEffect(() => {
+    fetchMedicineRecords();
+  }, []);
+
+  
   const addMedicine = (newMedicine: Medicine) => {
+    
     setMedicines([...medicines, newMedicine]);
     setIsModalOpen(false);
   };
 
   const handleAddMedicine = () => {
     setEditingMedicine(null);
+    
     setIsModalOpen(true);
   };
 
+  // const fetchMedicinesRecordByMedicinesID = async (medicineID: number) => {
+  //   alert("Medicine ID: "+medicineID);
+    
+  //   try {
+  //     const response = await fetch(`http://127.0.0.1:8000/check-medicine-record/${medicineID}/`);
+  //     if (!response.ok) {
+  //       throw new Error(`HTTP error! status: ${response.status}`);
+  //     }
+  //     alert("Record is fetched");
+  //     const data = await response.json();
+  //     se(data);
+  //   } catch (e) {
+  //     console.error("Failed to fetch farm record:", e);
+  //   }
+  // };
+  
   const editMedicine = (updatedMedicine: Medicine) => {
     const updatedMedicineList = medicines.map((m) =>
-      m.id === updatedMedicine.id ? { ...m, ...updatedMedicine } : m
+      m.medicine_name === updatedMedicine.medicine_name ? { ...m, ...updatedMedicine } : m
     );
     setMedicines(updatedMedicineList);
     setEditingMedicine(null);
@@ -43,7 +67,7 @@ const MedicineRecord: React.FC = () => {
 
   const deleteMedicine = (id: string) => {
     if (window.confirm('Are you sure you want to delete this medicine?')) {
-      setMedicines(medicines.filter((m) => m.id !== id));
+      setMedicines(medicines.filter((m) => Number(id) !== Number(id)));
     }
   };
 
@@ -58,9 +82,8 @@ const MedicineRecord: React.FC = () => {
   };
 
   const filteredMedicines = medicines.filter((m) =>
-    m.id.includes(searchTerm) ||
-    (m.medicineName && m.medicineName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (m.id && m.id.includes(searchTerm))
+    m.medicine_name.toString().includes(searchTerm) ||    (m.medicine_name && m.medicine_name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    (m.medicine_name && m.medicine_name.toString().includes(searchTerm))
   );
 
   const handleImportCsv = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,6 +101,20 @@ const MedicineRecord: React.FC = () => {
       });
     }
   };
+
+  const fetchMedicineRecords = async() => {
+    try{
+      const response = await fetch('http://127.0.0.1:8000/check-medicines-record/');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setMedicines(data);
+    }catch(e){
+      console.error('Error fetching medicine records:', e);
+    }
+  }
+
 
   const handleExportCsv = () => {
     const csvData = Papa.unparse(medicines);

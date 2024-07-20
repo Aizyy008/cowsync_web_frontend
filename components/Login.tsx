@@ -8,6 +8,8 @@ import {FormInputs} from "../types/types.js";
 import Link from 'next/link';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
+import useCallback from 'react';
+
 
 
 const Login: React.FC = () => {
@@ -25,7 +27,12 @@ const Login: React.FC = () => {
     const token = Cookies.get('jwt');
     if (token) {
       setIsAuthenticated(true);
-      router.push('../dashboard'); // Redirect to dashboard if user is authenticated
+      if (localStorage.getItem("user_role") == "Farmer"){
+        router.push('../app/EditProfile');
+      }else if(localStorage.getItem("user_role") == "Admin"){
+        router.push("../app/AdminSetting"); // Redirect to dashboard if user is authenticated
+      }
+       
     }
     setIsClient(true);
   }, [router]);
@@ -36,7 +43,11 @@ const Login: React.FC = () => {
       if (token) {
         setErrorMessage("You can't go back to the login page until you log out.");
         event.preventDefault();
-        router.push('../dashboard'); // Redirect to dashboard if user is authenticated
+        if (localStorage.getItem("user_role") == "Farmer"){
+          router.push('../app/EditProfile');
+        }else if(localStorage.getItem("user_role") == "Admin"){
+          router.push("../app/AdminSetting"); // Redirect to dashboard if user is authenticated
+        }
       }
     };
 
@@ -72,14 +83,30 @@ const Login: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         console.log('Login successful:', data);
+
+        //JWT stored in cookies
         const token = data.jwt;
         Cookies.set('jwt', data.jwt, { expires: 7 });
         localStorage.setItem('jwt', token);
-        localStorage.setItem('FarmerUsername', data.username);
-        localStorage.setItem('FarmerPassword', data.password); //set password for that username
+
+    
+
+        if (data.user_role == "Farmer"){
+          checkFarmerID(data.username);
+          router.push('../EditProfile');
+
+
+        }else if(data.user_role == "Admin" ){
+            checkAdminID(data.username);
+            router.push("../AdminSetting");
+        }
+
+        localStorage.setItem("user_fullname", data.user_fullname);
+        localStorage.setItem("user_role",data.user_role);
+        
         setIsAuthenticated(true);
         localStorage.setItem('isAuthenticated', 'true');
-        router.push('../dashboard');
+        
       } else {
         setErrorMessage('Login error: Please check your username and password.');
       }
@@ -98,6 +125,57 @@ const Login: React.FC = () => {
   }
 };
 
+const checkFarmerID= async (username:string) => {
+  try {
+    const response = await fetch('http://127.0.0.1:8000/check-farmerID/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        "username": username,
+      }),
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      console.log('Farmer ID retreive successfully:', data.id);
+
+      localStorage.setItem("farmer_id", data.id);
+      
+      setIsAuthenticated(true);
+      
+    } else {
+      setErrorMessage("Error: Please check your internet connection.");
+    }
+  } catch (error) {
+    setErrorMessage((error as Error).message);
+  }
+};
+
+const checkAdminID= async (username:string) => {
+  try {
+    const response = await fetch('http://127.0.0.1:8000/check-farmerID/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        "username": username,
+      }),
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      console.log('Admin ID retreive successfully:', data.user);
+
+      localStorage.setItem("admin_id", data.user);
+      
+      setIsAuthenticated(true);
+      
+    } else {
+      setErrorMessage("Error: Please check your internet connection.");
+    }
+  } catch (error) {
+    setErrorMessage((error as Error).message);
+  }
+};
   return (
     <>
       <div className="flex items-center justify-center h-screen relative">

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import AdminSidebar from '../../AdminSidebar';
 import FarmList from '../FarmManagement/FarmList';
 import { Farm } from '../../../types/types';
@@ -8,7 +8,7 @@ import ImportCsvButton from '../../ImportCsvButton';
 import ExportCsvButton from '../../ExportCsvButton';
 import Papa from 'papaparse';
 import CustomButton from '../../CustomButtons';
-import ViewFarm from './ViewFarm'; 
+import ViewFarm from './ViewFarm';
 
 const FarmRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -17,23 +17,79 @@ const FarmRecord: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
+  const [selectedRows, setSelectedRows] = useState<number[]>([]);
 
-  const deleteFarm = (id: string) => {
-    if (window.confirm('Are you sure you want to delete this farm?')) {
-      setFarms(farms.filter((f) => f.id !== id));
+  useEffect(() => {
+    fetchFarmRecords();
+  }, []);
+
+  const fetchFarmRecords = async () => {
+    try {
+      const response = await fetch('http://127.0.0.1:8000/check-farm-records/');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setFarms(data);
+    } catch (error) {
+      console.error("Failed to fetch:", error);
     }
   };
 
-  const handleViewFarm = (f: Farm) => {
-    setViewingFarm(f);
-    setIsViewModalOpen(true);
+  const deleteFarm = (farmID: number) => {
+    if (window.confirm('Are you sure you want to delete this farm?')) {
+      deleteSpecificFarmRecord(farmID);  
+    }
   };
 
+  const handleViewFarm = (farmID: number) => {
+    fetchFarmRecordByFarmID(farmID);
+    setIsViewModalOpen(true);
+  };
+  
+  
+
+  const fetchFarmRecordByFarmID = async (farmID: number) => {
+    alert("Farm ID: "+farmID);
+    
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-farm-record/farm/${farmID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      alert("Record is fetched");
+      const data = await response.json();
+      setViewingFarm(data);
+    } catch (e) {
+      console.error("Failed to fetch farm record:", e);
+    }
+  };
+  
+  const deleteSpecificFarmRecord = async (farmID: number) =>{
+    alert("Farm ID: "+farmID);
+    
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/delete-farm/${farmID}/`,{
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      setFarms(farms.filter(f => f.farmID !== farmID));
+      alert("Record is deleted successfully");
+    
+    } catch (e) {
+      console.error("Failed to delete farm record:", e);
+    }
+  }; 
+  
   const filteredFarms = farms.filter((f) =>
-    f.id.includes(searchTerm) ||
-    (f.farmName && f.farmName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (f.id && f.id.toLowerCase().includes(searchTerm.toLowerCase()))
+    f.farmID.toString().includes(searchTerm) ||
+    (f.farm_name && f.farm_name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    (f.farmer_name && f.farmer_name.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   const handleImportCsv = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,7 +137,7 @@ const FarmRecord: React.FC = () => {
     setCurrentPage(1);
   };
 
-  const handleSelectRow = (id: string) => {
+  const handleSelectRow = (id: number) => {
     setSelectedRows((prevSelectedRows) =>
       prevSelectedRows.includes(id)
         ? prevSelectedRows.filter((rowId) => rowId !== id)
@@ -113,8 +169,6 @@ const FarmRecord: React.FC = () => {
             <ExportCsvButton handleExport={handleExportCsv} />
             <ImportCsvButton handleImport={handleImportCsv} />
           </div>
-          
-          
         </div>
 
         <div className="flex items-center justify-between p-4">
@@ -147,12 +201,12 @@ const FarmRecord: React.FC = () => {
         </div>
 
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
-          <FarmList 
-            Farm={currentItems} 
-            deleteFarm={deleteFarm}
+          <FarmList
+            Farm={currentItems}
+            deleteFarm={(farmID) => deleteFarm(farmID)}
             viewFarm={handleViewFarm}
-            selectedRows={selectedRows}
-            handleSelectRow={handleSelectRow}
+            selectedRows={selectedRows.map(String)}
+            handleSelectRow={(id) => handleSelectRow(Number(id))}
             rowsPerPage={rowsPerPage}
             handleChangeRowsPerPage={handleChangeRowsPerPage}
             totalItems={totalItems}
@@ -168,7 +222,7 @@ const FarmRecord: React.FC = () => {
 
         {isViewModalOpen && viewingFarm && (
           <ViewFarm
-            Farm={viewingFarm}
+          farm={viewingFarm}
             onClose={() => setIsViewModalOpen(false)}
           />
         )}

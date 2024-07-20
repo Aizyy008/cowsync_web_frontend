@@ -29,7 +29,8 @@ export type CowHealth = Cow & Milk & health
 
 export type User = {
   id: string;
-  fullName: string;
+  firstName: string;
+  lastName:string;
   role: string;
   email: string;
   phoneNo: Number|null;
@@ -38,6 +39,7 @@ export type User = {
   age: number | null;
   dateOfRegistration: string;
   gender:string;
+  username:string;
   status: boolean;
   image: string;
   location?: string;
@@ -74,13 +76,15 @@ export interface AdminInfo {
 }
 
 export interface FarmOwner {
+  farmerID?:number;
   fullName?: string;
   firstName?: string;
+  username?:string;
   lastName?: string;
   email: string;
-  phone: string;
+  phone: number;
   gender?:string;
-  address: string;
+  address?: string;
   currentPassword?:string;
   newPassword?: string;
   confirmPassword?: string;
@@ -88,18 +92,20 @@ export interface FarmOwner {
 }
 
 export type Medicine = {
-  id: string;
-  medicineName: string;
-  category: string;
-  dosage: Number | null;
-  image: string;
-  benefits?: string;
-  description?: string;
-  composition?: string;
-  packaging?: string;
-  indications?: string;
+  disease_medicine_for:string;
+  medicine_id:string;
+  medicine_name: string;
+  medicine_composition: string;
+  in_taking_instructions: string;
+  medicine_image: File | string | null;
+  medicine_benefits?: string;
+  medicine_description?: string;
+
 };
 
+export type MedicinePayload = Omit<Medicine,"medicine_image" > & {
+  medicine_image?: File | null;
+}
 export type SubscriptionPlan = {
   id: string;
   planName: string;
@@ -111,15 +117,14 @@ export type SubscriptionPlan = {
   dateOfCreation: string;
 };
 
-export type Farm = {
-  id: string;
-  farmName: string;
-  ownerName: string;
-  totalCows: Number | null;
-  image: string;
-  milkProduction: Number | null;
-  location?: string;
-};
+export interface Farm {
+  farmID: number;
+  farmer_name: string;
+  farm_name: string;
+  farm_location: string;
+  total_cows: number;
+  total_milk_production: number;
+}
 
 export type Shop = {
   id: string;
