@@ -17,13 +17,13 @@ const FarmItem: React.FC<FarmItemProps> = ({ Farm, onDelete, onView, isSelected,
         <input type="checkbox" checked={isSelected} onChange={onSelect} className="form-checkbox h-4 w-4" />
       </td>
       <td className="p-2 border border-gray-300 text-center">
-        <img src={Farm.image} alt={Farm.farmName} className="w-16 h-16 object-cover rounded-full mx-auto" />
+        <img src={""} alt={Farm.farm_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
       </td>
-      <td className=" border border-gray-300 text-center">{Farm.id}</td>
-      <td className="p-2 border border-gray-300 text-center">{Farm.farmName}</td>
-      <td className="p-2 border border-gray-300 text-center">{Farm.ownerName}</td>
-      <td className="p-2 border border-gray-300 text-center">{Farm.totalCows ? Farm.totalCows.toString() : ''}</td>
-      <td className="p-2 border border-gray-300 text-center">{Farm.milkProduction ? Farm.milkProduction.toString() : ''}</td>
+      <td className=" border border-gray-300 text-center">{Farm.farmID}</td>
+      <td className="p-2 border border-gray-300 text-center">{Farm.farm_name}</td>
+      <td className="p-2 border border-gray-300 text-center">{Farm.farmer_name}</td>
+      <td className="p-2 border border-gray-300 text-center">{Farm.total_cows ? Farm.total_cows.toString() : '0'}</td>
+      <td className="p-2 border border-gray-300 text-center">{Farm.total_milk_production ? Farm.total_milk_production.toString() : ''} </td>
       <td className="p-2 border border-gray-300 text-center">
         <button onClick={onView} className="text-blue-500 hover:text-blue-700 mr-2">
           <FaEye />

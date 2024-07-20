@@ -5,8 +5,8 @@ import CustomButton from '../../CustomButtons';
 
 interface FarmListProps {
   Farm: Farm[];
-  deleteFarm: (id: string) => void;
-  viewFarm: (Farm: Farm) => void;
+  deleteFarm: (farmID: number) => void;
+  viewFarm: (farmID: number) => void;
   selectedRows: string[];
   handleSelectRow: (id: string) => void;
   rowsPerPage: number;
@@ -47,21 +47,21 @@ const FarmList: React.FC<FarmListProps> = ({
             <th className="p-2 border border-gray-300">Image</th>
             <th className="p-2 border border-gray-300">ID</th>
             <th className="p-2 border border-gray-300">Farm Name</th>
-            <th className="p-2 border border-gray-300">Owner Name</th>
+            <th className="p-2 border border-gray-300">Farmer Name</th>
             <th className="p-2 border border-gray-300">Total Cows</th>
-            <th className="p-2 border border-gray-300">Milk Production</th>
+            <th className="p-2 border border-gray-300">Milk Production (Litres)</th>
             <th className="p-2 border border-gray-300">Actions</th>
           </tr>
         </thead>
         <tbody>
           {Farm.map((Farm) => (
             <FarmItem
-              key={Farm.id}
-              Farm={Farm}
-              onDelete={() => deleteFarm(Farm.id)}
-              onView={() => viewFarm(Farm)}
-              isSelected={selectedRows.includes(Farm.id)}
-              onSelect={() => handleSelectRow(Farm.id)}
+              key={Farm.farmID}
+              Farm={Farm}onDelete={() => deleteFarm(Farm.farmID)}
+
+              onView={() => viewFarm(Farm.farmID)}
+              isSelected={selectedRows.includes(Farm.farmID.toString())}
+              onSelect={() => handleSelectRow(Farm.farmID.toString())}
             />
           ))}
         </tbody>

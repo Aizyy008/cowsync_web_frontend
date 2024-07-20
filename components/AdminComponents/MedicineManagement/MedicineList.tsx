@@ -57,13 +57,13 @@ const MedicineList: React.FC<MedicineListProps> = ({
         <tbody>
           {Medicine.map((Medicine) => (
             <MedicineItem
-              key={Medicine.id}
+              key={Medicine.medicine_name}
               Medicine={Medicine}
               onEdit={() => editMedicine(Medicine)}
-              onDelete={() => deleteMedicine(Medicine.id)}
+              onDelete={() => deleteMedicine(Medicine.medicine_name)}
               onView={() => viewMedicine(Medicine)}
-              isSelected={selectedRows.includes(Medicine.id)}
-              onSelect={() => handleSelectRow(Medicine.id)}
+              isSelected={selectedRows.includes(Medicine.medicine_name)}
+              onSelect={() => handleSelectRow(Medicine.medicine_name)}
             />
           ))}
         </tbody>

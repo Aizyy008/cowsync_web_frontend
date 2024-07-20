@@ -2,32 +2,32 @@ import React from 'react';
 import { Farm } from '../../../types/types';
 
 interface ViewFarmProps {
-  Farm: Farm;
+  farm: Farm; // Changed from Farm to farm to match the prop name in FarmRecord
   onClose: () => void;
 }
 
-const ViewFarm: React.FC<ViewFarmProps> = ({ Farm, onClose }) => {
+const ViewFarm: React.FC<ViewFarmProps> = ({ farm, onClose }) => {
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
         <h2 className="text-2xl mb-4">Farm Details</h2>
         <div className="mb-4">
-          <img src={Farm.image} alt={Farm.farmName} className="w-16 h-16 object-cover rounded-full mx-auto" />
+          <img src={""} alt={farm.farm_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
         </div>
         <div className="mb-4">
-          <strong>ID:</strong> {Farm.id}
+          <strong>ID:</strong> {farm.farmID}
         </div>
         <div className="mb-4">
-          <strong>Farm Name:</strong> {Farm.farmName}
+          <strong>Farm Name:</strong> {farm.farm_name}
         </div>
         <div className="mb-4">
-          <strong>Owner Name:</strong> {Farm.ownerName}
+          <strong>Owner Name:</strong> {farm.farmer_name}
         </div>
         <div className="mb-4">
-          <strong>Total Cows:</strong> {Farm.totalCows ? Farm.totalCows.toString() : ''}
+          <strong>Total Cows:</strong> {farm.total_cows ? farm.total_cows.toString() : '0'}
         </div>
         <div className="mb-4">
-          <strong>Milk Production:</strong> {Farm.milkProduction ? Farm.milkProduction.toString() : ''}
+          <strong>Milk Production:</strong> {farm.total_milk_production ? farm.total_milk_production.toString() : ''}
         </div>
         <button
           onClick={onClose}
