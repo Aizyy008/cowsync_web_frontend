@@ -1,5 +1,7 @@
 import React from 'react';
 import { Medicine } from '../../../types/types';
+import noImage from "../../../assets/no-image.png";
+
 
 interface ViewMedicineProps {
   Medicine: Medicine;
@@ -12,25 +14,25 @@ const ViewMedicine: React.FC<ViewMedicineProps> = ({ Medicine, onClose }) => {
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
         <h2 className="text-2xl mb-4">Medicine Details</h2>
         <div className="mb-4">
-          <img src={Medicine.image} alt={Medicine.medicineName} className="w-16 h-16 object-cover rounded-full mx-auto" />
+          <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "")+Medicine.medicine_image as string || null || noImage.src} alt={Medicine.medicine_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
         </div>
         <div className="mb-4">
-          <strong>ID:</strong> {Medicine.id}
+          <strong>ID:</strong> {Medicine.medicine_id}
         </div>
         <div className="mb-4">
-          <strong>Medicine Name:</strong> {Medicine.medicineName}
+          <strong>Medicine Name:</strong> {Medicine.medicine_name}
         </div>
         <div className="mb-4">
-          <strong>Category:</strong> {Medicine.category}
+          <strong>Category:</strong> {Medicine.medicine_composition}
         </div>
         <div className="mb-4">
-          <strong>Dosage:</strong> {Medicine.dosage ? Medicine.dosage.toString() : ''}
+          <strong>Dosage:</strong> {Medicine.in_taking_instructions ? Medicine.in_taking_instructions.toString() : ''}
         </div>
         <div className="mb-4">
-          <strong>Benefits/Uses:</strong> {Medicine.benefits}
+          <strong>Benefits/Uses:</strong> {Medicine.medicine_benefits}
         </div>
         <div className="mb-4">
-          <strong>Description:</strong> {Medicine.description }
+          <strong>Description:</strong> {Medicine.medicine_description }
         </div>
         <button
           onClick={onClose}
