@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AdminSidebar from '../../AdminSidebar';
 import AddUserModal from "../UserManagement/AddUserModal";
 import UserList from '../UserManagement/UserList';
@@ -22,6 +22,11 @@ const UserRecord: React.FC = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
 
+  useEffect(() => {
+    fetchUserRecords();
+  }, []);
+
+
   const addUser = (newUser: User) => {
     setUsers([...users, newUser]);
     setIsModalOpen(false);
@@ -32,6 +37,39 @@ const UserRecord: React.FC = () => {
     setIsModalOpen(true);
   };
 
+  const fetchSpecificUserRecord = async (id:number)=>{
+
+    alert("User ID: "+id);
+    try{
+        const response = await fetch(`http://127.0.0.1:8000/check-user/${id}/`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+  
+        alert("Record is fetched");
+        const data = await response.json();
+        setViewingUser(data);
+        return data;
+    }catch(e){
+      console.log("Failed to fetch: ", e);
+    }
+  }
+
+
+  const fetchUserRecords = async () => {
+    try {
+      const response = await fetch('http://127.0.0.1:8000/check-all-users-records/');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setUsers(data);
+    } catch (error) {
+      console.error("Failed to fetch:", error);
+    }
+  };
+
+
   const editUser = (updatedUser: User) => {
     const updatedUserList = users.map((u) =>
       u.id === updatedUser.id ? { ...u, ...updatedUser } : u
@@ -41,27 +79,56 @@ const UserRecord: React.FC = () => {
     setIsModalOpen(false);
   };
 
-  const deleteUser = (id: string) => {
+  const deleteUser = (id: number) => {
     if (window.confirm('Are you sure you want to delete this user?')) {
-      setUsers(users.filter((u) => u.id !== id));
+      deleteSpecificUserRecord(id);
     }
   };
+
+
+  const deleteSpecificUserRecord = async (id: number) =>{
+    alert("User ID: "+id);
+    
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/delete-user/${id}/`,{
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      setUsers(users.filter(u => Number(u.id) !== id));
+      alert("Record is deleted successfully");
+    
+    } catch (e) {
+      console.error("Failed to delete user record:", e);
+    }
+  }; 
 
   const handleEditUser = (u: User) => {
     setEditingUser(u);
     setIsModalOpen(true);
   };
 
-  const handleViewUser = (u: User) => {
-    setViewingUser(u);
+  const handleViewUser = (id:number) => {
+    fetchSpecificUserRecord(id);
     setIsViewModalOpen(true);
   };
 
-  const filteredUsers = users.filter((u) =>
-    u.id.includes(searchTerm) ||
-    (u.fullName && u.fullName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (u.phoneNo?.toString() && u.phoneNo.toString().includes(searchTerm))
-  );
+  const searchTermString = searchTerm.toLowerCase();
+
+  const filteredUsers = users.filter((u) => {
+    const fullName = (u.first_name + " " + u.last_name).toLowerCase();
+    const username = u.username;
+    const phoneNoString = u.contact_no?.toString() || '';
+  
+    return fullName.includes(searchTermString) ||
+      username.includes(searchTermString) ||
+      phoneNoString.includes(searchTermString);
+  });
+  
 
   const handleImportCsv = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -118,7 +185,7 @@ const UserRecord: React.FC = () => {
 
   const handleBulkDelete = () => {
     if (window.confirm('Are you sure you want to delete selected users?')) {
-      selectedRows.forEach((id) => deleteUser(id));
+      selectedRows.forEach((id) => deleteUser(Number(id)));
       setSelectedRows([]);
     }
   };
@@ -181,7 +248,7 @@ const UserRecord: React.FC = () => {
           <UserList 
             user={currentItems} 
             editUser={handleEditUser} 
-            deleteUser={deleteUser}
+            deleteUser={(id:number) => deleteUser(id)}
             viewUser={handleViewUser}
             selectedRows={selectedRows}
             handleSelectRow={handleSelectRow}

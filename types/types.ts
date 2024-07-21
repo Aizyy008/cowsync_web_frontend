@@ -29,21 +29,28 @@ export type CowHealth = Cow & Milk & health
 
 export type User = {
   id: string;
-  firstName: string;
-  lastName:string;
+  first_name: string;
+  last_name: string;
   role: string;
   email: string;
-  phoneNo: Number|null;
-  password: string;
-  confirmPassword: string;
-  age: number | null;
-  dateOfRegistration: string;
-  gender:string;
-  username:string;
-  status: boolean;
-  image: string;
-  location?: string;
+  contact_no: number | null;
+  password?: string;
+  confirm_password?: string;
+  age?: number | null; // Optional as not in provided model
+  gender?: string; // Optional as not in provided model
+  date_of_registration: string;
+  username: string;
+  status?: boolean; // Maps to is_verified
+  user_image?: File | string | null; // Optional if not in the model
+  location?: string; // Maps to place_location
+  placeName?: string; // Maps to place_name
+  deliveryService?: boolean;
+  isStaff?: boolean;
+  isActive?: boolean;
+  is_superuser?: boolean;
+  lastLogin?: string;
 };
+
 
 export type VetDoctor = {
   id: string;
