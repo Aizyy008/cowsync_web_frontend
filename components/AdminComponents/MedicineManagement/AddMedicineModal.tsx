@@ -79,20 +79,18 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
 
     return isValid;
   };
-
-  const addMedicineRecordFromBackend = async (e: FormEvent<HTMLFormElement>) => {
+  const addOrUpdateMedicineRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (validateForm()) {
-      alert("Form submitted successfully!");
       const formData = new FormData();
       formData.append("disease", medicine.disease_medicine_for);
       formData.append("medicine_name", medicine.medicine_name);
       formData.append("medicine_composition", medicine.medicine_composition);
       formData.append("in_taking_instructions", medicine.in_taking_instructions);
-      if(medicine.medicine_benefits){
+      if (medicine.medicine_benefits) {
         formData.append("medicine_benefits", medicine.medicine_benefits);
       }
-      if(medicine.medicine_description){
+      if (medicine.medicine_description) {
         formData.append("medicine_description", medicine.medicine_description);
       }
       if (imageFile) {
@@ -100,14 +98,23 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
       }
 
       try {
-        const response = await fetch(editingMedicine ? 'http://127.0.0.1:8000/edit-medicine/' : 'http://127.0.0.1:8000/add-medicine-record/', {
-          method: editingMedicine ? 'PUT' : 'POST',
+        const url = editingMedicine ? `http://127.0.0.1:8000/update-medicine-record/${medicine.medicine_id}/` : 'http://127.0.0.1:8000/add-medicine-record/';
+        const method = editingMedicine ? 'PUT' : 'POST';
+
+        const response = await fetch(url, {
+          method: method,
           body: formData,
         });
 
         if (response.ok) {
           const data = await response.json();
-          editingMedicine ? editMedicine(data) : addMedicine(data);
+          if (editingMedicine) {
+            editMedicine(data);
+            alert("Medicine data is updated");
+          } else {
+            addMedicine(data);
+            alert("Medicine data is added");
+          }
           setIsModalOpen(false);
         } else {
           console.error('Submit error:', response.statusText);
@@ -117,7 +124,6 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
       }
     }
   };
-
 
 
   if (!isModalOpen) {
@@ -131,7 +137,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
           {editingMedicine ? "Edit Medicine" : "Add New Medicine"}
         </h2>
 
-        <form onSubmit={addMedicineRecordFromBackend} className="space-y-4" encType="multipart/form-data">
+        <form onSubmit={addOrUpdateMedicineRecord} className="space-y-4" encType="multipart/form-data">
           <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
             {/* Disease Name Select Field */}
             <div>
@@ -139,13 +145,13 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
                 Disease Name
               </label>
               <select
-                id="diseaseName"
-                name="disease_id"
+                id="disease"
+                name="disease"
                 value={medicine.disease_medicine_for}
                 onChange={(e) => setMedicine({ ...medicine, disease_medicine_for: e.target.value })}
                 className="w-full border border-gray-300 p-2 rounded"
               >
-                <option value="" disabled>Select Disease</option>
+                <option value="0" disabled selected>Select Disease</option>
                 <option value="1">Lumpy Skin Disease (Low Severity)</option>
                 <option value="2">Lumpy Skin Disease (Moderate Severity)</option>
                 <option value="3">Lumpy Skin Disease (High Severity)</option>

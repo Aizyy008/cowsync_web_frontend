@@ -40,44 +40,50 @@ const MedicineRecord: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  // const fetchMedicinesRecordByMedicinesID = async (medicineID: number) => {
-  //   alert("Medicine ID: "+medicineID);
+  const fetchMedicinesRecordByMedicinesID = async (medicineID: number) => {
+    alert("Medicine ID: "+medicineID);
     
-  //   try {
-  //     const response = await fetch(`http://127.0.0.1:8000/check-medicine-record/${medicineID}/`);
-  //     if (!response.ok) {
-  //       throw new Error(`HTTP error! status: ${response.status}`);
-  //     }
-  //     alert("Record is fetched");
-  //     const data = await response.json();
-  //     se(data);
-  //   } catch (e) {
-  //     console.error("Failed to fetch farm record:", e);
-  //   }
-  // };
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-medicine-record/${medicineID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      alert("Record is fetched");
+      const data = await response.json();
+      setViewingMedicine(data);
+      return data;
+    } catch (e) {
+      console.error("Failed to fetch medicine record:", e);
+    }
+  };
   
   const editMedicine = (updatedMedicine: Medicine) => {
     const updatedMedicineList = medicines.map((m) =>
-      m.medicine_name === updatedMedicine.medicine_name ? { ...m, ...updatedMedicine } : m
+      m.medicine_id === updatedMedicine.medicine_id ? { ...m, ...updatedMedicine } : m
     );
     setMedicines(updatedMedicineList);
     setEditingMedicine(null);
     setIsModalOpen(false);
   };
 
-  const deleteMedicine = (id: string) => {
+  const deleteMedicine = (medicineID: number) => {
     if (window.confirm('Are you sure you want to delete this medicine?')) {
-      setMedicines(medicines.filter((m) => Number(id) !== Number(id)));
+      deleteSpecificMedicineRecord(medicineID);
     }
   };
 
-  const handleEditMedicine = (m: Medicine) => {
-    setEditingMedicine(m);
-    setIsModalOpen(true);
+  const handleEditMedicine = async (medicineId: string) => {
+    const medicineData = await fetchMedicinesRecordByMedicinesID(Number(medicineId));
+    if (medicineData) {
+      setEditingMedicine(medicineData);
+      setIsModalOpen(true);
+    }
   };
 
-  const handleViewMedicine = (m: Medicine) => {
-    setViewingMedicine(m);
+  
+  const handleViewMedicine = (medicineID:number) => {
+    fetchMedicinesRecordByMedicinesID(medicineID);
     setIsViewModalOpen(true);
   };
 
@@ -115,6 +121,56 @@ const MedicineRecord: React.FC = () => {
     }
   }
 
+  const updateSpecificMedicineRecord = async (medicine: Medicine) => {
+    try {
+      const formData = new FormData();
+      formData.append("disease", medicine.disease_medicine_for);
+      formData.append("medicine_name", medicine.medicine_name);
+      formData.append("medicine_composition", medicine.medicine_composition);
+      formData.append("in_taking_instructions", medicine.in_taking_instructions);
+      if (medicine.medicine_benefits) {
+        formData.append("medicine_benefits", medicine.medicine_benefits);
+      }
+      if (medicine.medicine_description) {
+        formData.append("medicine_description", medicine.medicine_description);
+      }
+      if (medicine.medicine_image) {
+        formData.append("medicine_image", medicine.medicine_image);
+      }
+
+      const response = await fetch(`http://127.0.0.1:8000/update-medicine-record/${medicine.medicine_id}/`, {
+        method: 'PUT',
+        body: formData,
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      editMedicine(data);
+    } catch (e) {
+      console.error("Failed to update medicine record:", e);
+    }
+  };
+  const deleteSpecificMedicineRecord = async (medicineID: number) =>{
+    alert("Medicine ID: "+medicineID);
+    
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/delete-medicine-record/${medicineID}/`,{
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      setMedicines(medicines.filter(m => Number(m.medicine_id) !== medicineID));
+      alert("Record is deleted successfully");
+    
+    } catch (e) {
+      console.error("Failed to delete medicine record:", e);
+    }
+  }; 
 
   const handleExportCsv = () => {
     const csvData = Papa.unparse(medicines);
@@ -155,7 +211,7 @@ const MedicineRecord: React.FC = () => {
 
   const handleBulkDelete = () => {
     if (window.confirm('Are you sure you want to delete selected medicines?')) {
-      selectedRows.forEach((id) => deleteMedicine(id));
+      selectedRows.forEach((medicineID) => deleteMedicine(Number(medicineID)));
       setSelectedRows([]);
     }
   };
@@ -217,8 +273,8 @@ const MedicineRecord: React.FC = () => {
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <MedicineList 
             Medicine={currentItems} 
-            editMedicine={handleEditMedicine} 
-            deleteMedicine={deleteMedicine}
+            editMedicine={(medicineID:string) => handleEditMedicine(medicineID)} 
+            deleteMedicine={(medicineID) => deleteMedicine(Number(medicineID))}
             viewMedicine={handleViewMedicine}
             selectedRows={selectedRows}
             handleSelectRow={handleSelectRow}

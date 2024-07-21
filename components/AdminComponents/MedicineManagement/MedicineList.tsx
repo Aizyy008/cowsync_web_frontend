@@ -5,9 +5,9 @@ import CustomButton from '../../CustomButtons';
 
 interface MedicineListProps {
   Medicine: Medicine[];
-  editMedicine: (Medicine: Medicine) => void;
-  deleteMedicine: (id: string) => void;
-  viewMedicine: (Medicine: Medicine) => void;
+  editMedicine: (medicineID: string) => void;
+  deleteMedicine: (medicineID: number) => void;
+  viewMedicine: (medicine_id:number) => void;
   selectedRows: string[];
   handleSelectRow: (id: string) => void;
   rowsPerPage: number;
@@ -59,9 +59,9 @@ const MedicineList: React.FC<MedicineListProps> = ({
             <MedicineItem
               key={Medicine.medicine_name}
               Medicine={Medicine}
-              onEdit={() => editMedicine(Medicine)}
-              onDelete={() => deleteMedicine(Medicine.medicine_name)}
-              onView={() => viewMedicine(Medicine)}
+              onEdit={() => editMedicine(Medicine.medicine_id)}
+              onDelete={() => deleteMedicine(Number(Medicine.medicine_id))}
+              onView={() => viewMedicine(Number(Medicine.medicine_id))}
               isSelected={selectedRows.includes(Medicine.medicine_name)}
               onSelect={() => handleSelectRow(Medicine.medicine_name)}
             />
