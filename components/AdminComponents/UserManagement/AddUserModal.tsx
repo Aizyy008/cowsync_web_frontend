@@ -18,10 +18,10 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
 }) => {
   const initialUserState: User = {
     first_name: "",
-    last_name:"",
+    last_name: "",
     role: "",
     email: "",
-    username:"",
+    username: "",
     contact_no: null,
     age: null,
     gender: "",
@@ -36,6 +36,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   const [user, setUser] = useState<User>(initialUserState);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
   useEffect(() => {
     if (isModalOpen && !editingUser) {
       setUser(initialUserState);
@@ -50,7 +51,6 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   }, [isModalOpen, editingUser]);
 
   const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    
     const file = event.target.files?.[0] || null;
     setImageFile(file);
     setUser((prevUser) => ({ ...prevUser, user_image: file }));
@@ -72,11 +72,11 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       newErrors.email = "Email is required.";
       isValid = false;
     }
-    if (!user.password) {
+    if (!user.password && !editingUser) {
       newErrors.password = "Password is required.";
       isValid = false;
     }
-    if(!user.user_image){
+    if (!user.user_image && !editingUser) {
       newErrors.image = "User Image is required.";
       isValid = false;
     }
@@ -89,35 +89,47 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     return isValid;
   };
 
-
   const addOrUpdateUserRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     alert("Form data is submitted");
-
+  
     if (validateForm()) {
-      // Create a new FormData object to store form data and file
       const formData = new FormData();
-
-      formData.append("first_name", user.first_name.toString());
-      formData.append("last_name", user.last_name.toString());
-      formData.append("email", user.email.toString());
-      formData.append("username", user.username.toString());
+  
+      // Common fields
+      formData.append("first_name", user.first_name);
+      formData.append("last_name", user.last_name);
+      formData.append("email", user.email);
+      formData.append("username", user.username);
       formData.append("contact_no", user.contact_no ? user.contact_no.toString() : "");
-      formData.append("password", user.password!.toString());
-      formData.append("confirm_password", user.confirm_password!.toString());
-      formData.append("date_of_registration", user.date_of_registration.toString());
-
-      alert("form is valided before image");
-      
+      formData.append("password", user.password || "");
+      formData.append("confirm_password", user.confirm_password || "");
+      formData.append("is_superuser", user.is_superuser ? "true" : "false");
+      formData.append("date_joined", user.date_of_registration);
+  
+      // Append user image if present
       if (imageFile) {
         formData.append("user_image", imageFile);
       }
-      alert("form is valided after image");
-      try {
-        
-        const url =  `http://127.0.0.1:8000/make-user-as-superuser/`;
   
-        const method = 'POST';
+      // Append fields conditionally for editing user
+      if (editingUser) {
+        alert("User Role: "+user.role+" User Place Name: "+user.place_name+" User Place Location: "+user.place_location);
+        // Append additional fields based on role
+        if (user.role === "Farmer" || user.role === "Shop Owner") {
+          formData.append("place_name", user.place_name || "");
+          formData.append("place_location", user.place_location || "");
+        }
+        if (user.role === "Shop Owner") {
+          alert("Shop Delivery Service: "+user.deliveryService);
+          formData.append("deliveryService", user.deliveryService ? "true" : "false");
+        }
+      }
+  
+      try {
+        alert(editingUser ? "Editing User ID: "+user.id : "Adding User Id: "+user.id);
+        const url = editingUser ? `http://127.0.0.1:8000/edit-profile/user/${user.id}/`:`http://127.0.0.1:8000/make-user-as-superuser/`;
+        const method = editingUser ? "PUT" : "POST";
   
         const response = await fetch(url, {
           method: method,
@@ -132,18 +144,16 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           } else {
             alert("User data is added as admin");
             addUser(data);
-            
           }
           setIsModalOpen(false);
         } else {
-          console.error('Submit error:', response.statusText);
+          console.error("Submit error:", response.statusText);
         }
       } catch (error) {
-        console.error('Error submitting form:', error);
+        console.error("Error submitting form:", error);
       }
     }
   };
-  
   
 
   if (!isModalOpen) {
@@ -160,10 +170,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
         <form onSubmit={addOrUpdateUserRecord} className="space-y-4" encType="multipart/form-data">
           <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
             <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="first_name"
-              >
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="first_name">
                 First Name
               </label>
               <input
@@ -171,18 +178,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 id="first_name"
                 name="first_name"
                 value={user.first_name}
-                onChange={(event) =>
-                  setUser({ ...user, first_name: event.target.value })
-                }
+                onChange={(event) => setUser({ ...user, first_name: event.target.value })}
                 className="w-full p-2 border rounded"
                 required
               />
             </div>
             <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="last_name"
-              >
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="last_name">
                 Last Name
               </label>
               <input
@@ -190,18 +192,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 id="last_name"
                 name="last_name"
                 value={user.last_name}
-                onChange={(event) =>
-                  setUser({ ...user, last_name: event.target.value })
-                }
+                onChange={(event) => setUser({ ...user, last_name: event.target.value })}
                 className="w-full p-2 border rounded"
                 required
               />
             </div>
             <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="username"
-              >
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="username">
                 Username
               </label>
               <input
@@ -209,18 +206,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 id="username"
                 name="username"
                 value={user.username}
-                onChange={(event) =>
-                  setUser({ ...user, username: event.target.value })
-                }
+                onChange={(event) => setUser({ ...user, username: event.target.value })}
                 className="w-full p-2 border rounded"
                 required
               />
             </div>
             <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="email"
-              >
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="email">
                 Email
               </label>
               <input
@@ -230,19 +222,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
                 title="Please enter a valid email address"
                 value={user.email}
-                onChange={(event) =>
-                  setUser({ ...user, email: event.target.value })
-                }
+                onChange={(event) => setUser({ ...user, email: event.target.value })}
                 className="w-full p-2 border rounded"
                 required
               />
             </div>
             <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="contact_no"
-              >
-                
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="contact_no">
                 Contact No.
               </label>
               <input
@@ -252,19 +238,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 placeholder="Optional"
                 pattern="[0-9]{10}"
                 title="10 or 11 digit contact number"
-                max={10 || 11}
                 value={user.contact_no !== null ? user.contact_no.toString() : ""}
-                onChange={(event) =>
-                  setUser({ ...user, contact_no: Number(event.target.value) })
-                }
+                onChange={(event) => setUser({ ...user, contact_no: Number(event.target.value) })}
                 className="w-full p-2 border rounded"
               />
             </div>
             <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="password"
-              >
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="password">
                 Password
               </label>
               <input
@@ -273,21 +253,15 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 name="password"
                 minLength={8}
                 title="Password must contain at least 8 characters"
-
                 value={user.password}
-                onChange={(event) =>
-                  setUser({ ...user, password: event.target.value })
-                }
+                onChange={(event) => setUser({ ...user, password: event.target.value })}
                 className="w-full p-2 border rounded"
-                required
+                required={!editingUser}
               />
             </div>
             <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="confirm_password"
-              >
-                ConfirmPassword
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="confirm_password">
+                Confirm Password
               </label>
               <input
                 type="password"
@@ -295,39 +269,87 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 name="confirm_password"
                 minLength={8}
                 title="Password must same as confirm password"
-
                 value={user.confirm_password}
-                onChange={(event) =>
-                  setUser({ ...user, confirm_password: event.target.value })
-                }
+                onChange={(event) => setUser({ ...user, confirm_password: event.target.value })}
                 className="w-full p-2 border rounded"
-                required
+                required={!editingUser}
               />
             </div>
-            
+            {editingUser && (
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="status">
+                  Status
+                </label>
+                <input
+                  type="text"
+                  id="status"
+                  name="status"
+                  checked={user.status}
+                  onChange={(event) => setUser({ ...user, status: event.target.checked })}
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+            )}
+              {editingUser && (user.role === "Farmer" || user.role === "Shop Owner") && (
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="place name">
+                  Place (Farm/Shop) Name
+                </label>
+                <input
+                  type="text"
+                  id="place_name"
+                  name="place_name"
+                  value={user.place_name}
+                  onChange={(event) => setUser({ ...user, place_name: event.target.value })}
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+            )}
+              {editingUser && (user.role === "Farmer" || user.role === "Shop Owner") && (
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="place name">
+                  Place (Farm/Shop) Location
+                </label>
+                <input
+                  type="text"
+                  id="place_location"
+                  name="place_location"
+                  value={user.place_location}
+                  onChange={(event) => setUser({ ...user, place_location: event.target.value })}
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+            )}
+            {editingUser && (user.role === "Shop Owner") && (
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="deliveryService">
+                  Delivery Service
+                </label>
+                <input
+                  type="checkbox"
+                  id="deliveryService"
+                  name="deliveryService"
+                  checked={user.deliveryService}
+                  onChange={(event) => setUser({ ...user, deliveryService: event.target.checked })}
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+            )}
             <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="dateOfRegistration"
-              >
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="date_of_registration">
                 Date of Registration
               </label>
               <input
                 type="date"
-                id="dateOfRegistration"
+                id="date_of_registration"
                 value={user.date_of_registration}
-                onChange={(event) =>
-                  setUser({ ...user, date_of_registration: event.target.value })
-                }
+                onChange={(event) => setUser({ ...user, date_of_registration: event.target.value })}
                 className="w-full p-2 border rounded bg-gray-200 cursor-not-allowed"
                 readOnly
               />
             </div>
             <div className="sm:col-span-2">
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="imageFile"
-              >
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="imageFile">
                 Upload Image
               </label>
               <input
@@ -337,8 +359,10 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 accept="image/*"
                 onChange={handleImageUpload}
                 className="w-full p-2 border rounded"
+                required={!editingUser}
               />
             </div>
+
           </div>
           <div className="flex justify-end space-x-4">
             <button

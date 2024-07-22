@@ -42,13 +42,14 @@ export type User = {
   username: string;
   status?: boolean; // Maps to is_verified
   user_image?: File | string | null; // Optional if not in the model
-  location?: string; // Maps to place_location
-  placeName?: string; // Maps to place_name
+  place_location?: string; // Maps to place_location
+  place_name?: string; // Maps to place_name
   deliveryService?: boolean;
-  isStaff?: boolean;
-  isActive?: boolean;
+  is_staff?: boolean;
+  is_active?: boolean;
+  is_verified?:boolean;
   is_superuser?: boolean;
-  lastLogin?: string;
+  last_login?: string;
 };
 
 
