@@ -9,6 +9,8 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "ag-grid-community": "^32.0.2",
+    "ag-grid-react": "^32.0.2",
     "js-cookie": "^3.0.5",
     "next": "14.2.4",
     "papaparse": "^5.4.1",

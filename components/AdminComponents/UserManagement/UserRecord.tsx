@@ -79,6 +79,7 @@ const UserRecord: React.FC = () => {
     setIsModalOpen(false);
   };
 
+  
   const deleteUser = (id: number) => {
     if (window.confirm('Are you sure you want to delete this user?')) {
       deleteSpecificUserRecord(id);

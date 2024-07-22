@@ -2,11 +2,22 @@ import React from 'react';
 import { User } from '../../../types/types';
 import noImage from "../../../assets/no-image.png";
 
-
 interface ViewUserModalProps {
   user: User;
   onClose: () => void;
 }
+
+const formatDateTime = (dateString: string) => {
+  const options: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  };
+  return new Date(dateString).toLocaleDateString(undefined, options);
+};
 
 const ViewUser: React.FC<ViewUserModalProps> = ({ user, onClose }) => {
   return (
@@ -14,13 +25,18 @@ const ViewUser: React.FC<ViewUserModalProps> = ({ user, onClose }) => {
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
         <h2 className="text-2xl mb-4">User Details</h2>
         <div className="mb-4">
-          <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "")+user.user_image as string || null || noImage.src} alt={user.first_name + " " + user.last_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
+          <img 
+            src={user.user_image ? ((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + user.user_image ): noImage.src}
+
+            alt={user.first_name + " " + user.last_name} 
+            className="w-16 h-16 object-cover rounded-full mx-auto" 
+          />
         </div>
         <div className="mb-4">
           <strong>ID:</strong> {user.id}
         </div>
         <div className="mb-4">
-          <strong>Full Name:</strong> {user.first_name + " "+ user.last_name}
+          <strong>Full Name:</strong> {user.first_name + " " + user.last_name}
         </div>
         <div className="mb-4">
           <strong>Role:</strong> {user.role}
@@ -35,7 +51,16 @@ const ViewUser: React.FC<ViewUserModalProps> = ({ user, onClose }) => {
           <strong>Status:</strong> {user.is_superuser ? 'Active' : 'Blocked'}
         </div>
         <div className="mb-4">
-          <strong>Date Of Registration:</strong> {user.date_of_registration}
+          <strong>Date of registration:</strong> {formatDateTime(user.date_of_registration)}
+        </div>
+        <div className="mb-4">
+          <strong>Is Verified:</strong> {user.is_verified ? 'Yes' : 'No'}
+        </div>
+        <div className="mb-4">
+          <strong>Is Staff:</strong> {user.is_staff ? 'Yes' : 'No'}
+        </div>
+        <div className="mb-4">
+          <strong>Last Login:</strong> {formatDateTime(user.last_login!)}
         </div>
         <button
           onClick={onClose}

@@ -62,6 +62,7 @@ const MedicineRecord: React.FC = () => {
     const updatedMedicineList = medicines.map((m) =>
       m.medicine_id === updatedMedicine.medicine_id ? { ...m, ...updatedMedicine } : m
     );
+    updateSpecificMedicineRecord(updatedMedicine)
     setMedicines(updatedMedicineList);
     setEditingMedicine(null);
     setIsModalOpen(false);
@@ -77,6 +78,7 @@ const MedicineRecord: React.FC = () => {
     const medicineData = await fetchMedicinesRecordByMedicinesID(Number(medicineId));
     if (medicineData) {
       setEditingMedicine(medicineData);
+      editMedicine(medicineData);
       setIsModalOpen(true);
     }
   };
