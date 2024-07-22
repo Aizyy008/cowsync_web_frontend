@@ -1,4 +1,4 @@
-import MedicineRecord from '@/components/AdminComponents/MedicineManagement/MedicineRecord';
+import MedicineRecord from '../../components/AdminComponents/MedicineManagement/MedicineRecord';
 import React from 'react';
 
 const page = () => {

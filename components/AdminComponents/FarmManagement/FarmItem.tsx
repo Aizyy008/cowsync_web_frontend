@@ -1,6 +1,8 @@
 import React from 'react';
 import { Farm } from '../../../types/types';
 import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
+import noImage from "../../../assets/no-image.png";
+
 
 interface FarmItemProps {
   Farm: Farm;
@@ -17,7 +19,7 @@ const FarmItem: React.FC<FarmItemProps> = ({ Farm, onDelete, onView, isSelected,
         <input type="checkbox" checked={isSelected} onChange={onSelect} className="form-checkbox h-4 w-4" />
       </td>
       <td className="p-2 border border-gray-300 text-center">
-        <img src={""} alt={Farm.farm_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
+        <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + Farm.farm_image || noImage.src} alt={Farm.farm_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
       </td>
       <td className=" border border-gray-300 text-center">{Farm.farmID}</td>
       <td className="p-2 border border-gray-300 text-center">{Farm.farm_name}</td>

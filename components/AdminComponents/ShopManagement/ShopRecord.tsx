@@ -4,11 +4,9 @@ import AdminSidebar from '../../AdminSidebar';
 import ShopList from '../ShopManagement/ShopList';
 import { Shop } from '../../../types/types';
 import Header from '../../Header';
-import ImportCsvButton from '../../ImportCsvButton';
-import ExportCsvButton from '../../ExportCsvButton';
 import Papa from 'papaparse';
 import CustomButton from '../../CustomButtons';
-import ViewShop from './ViewShop'; 
+import ViewShop from './ViewShop';
 
 const ShopRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -18,7 +16,6 @@ const ShopRecord: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
-
 
   const deleteShop = (id: string) => {
     if (window.confirm('Are you sure you want to delete this Shop?')) {
@@ -109,47 +106,9 @@ const ShopRecord: React.FC = () => {
       <div className="flex flex-col w-full">
         <Header />
 
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
-          <div className="flex items-center space-x-4">
-            <ExportCsvButton handleExport={handleExportCsv} />
-            <ImportCsvButton handleImport={handleImportCsv} />
-          </div>
-          
-          
-        </div>
-
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center space-x-4 w-full">
-            <input
-              type="text"
-              className="p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 w-full"
-              placeholder="Search for anything..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <select
-              value={rowsPerPage}
-              onChange={handleChangeRowsPerPage}
-              className="bg-white border border-gray-300 p-2 rounded"
-            >
-              <option value={5}>5 rows per page</option>
-              <option value={10}>10 rows per page</option>
-              <option value={15}>15 rows per page</option>
-              <option value={20}>20 rows per page</option>
-            </select>
-            {selectedRows.length > 0 && (
-              <CustomButton
-                title="Delete Selected"
-                containerStyles="bg-red-500 text-white p-2 rounded"
-                handleClick={handleBulkDelete}
-              />
-            )}
-          </div>
-        </div>
-
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
-          <ShopList 
-            Shop={currentItems} 
+          <ShopList
+            Shop={currentItems}
             deleteShop={deleteShop}
             viewShop={handleViewShop}
             selectedRows={selectedRows}
@@ -164,6 +123,10 @@ const ShopRecord: React.FC = () => {
             nextPage={nextPage}
             prevPage={prevPage}
             handleBulkDelete={handleBulkDelete}
+            searchTerm={searchTerm}
+            handleSearch={(e) => setSearchTerm(e.target.value)}
+            handleImportCsv={handleImportCsv}
+            handleExportCsv={handleExportCsv}
           />
         </div>
 

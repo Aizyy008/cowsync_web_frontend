@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import { Medicine } from '../../../types/types';
 import noImage from "../../../assets/no-image.png";

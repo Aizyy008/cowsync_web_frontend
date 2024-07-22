@@ -1,7 +1,9 @@
 import React from 'react';
-import ShopItem from '../../AdminComponents/ShopManagement/ShopItem';
 import { Shop } from '../../../types/types';
+import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
 import CustomButton from '../../CustomButtons';
+import ImportCsvButton from '../../ImportCsvButton';
+import ExportCsvButton from '../../ExportCsvButton';
 
 interface ShopListProps {
   Shop: Shop[];
@@ -19,6 +21,10 @@ interface ShopListProps {
   nextPage: () => void;
   prevPage: () => void;
   handleBulkDelete: () => void;
+  searchTerm: string;
+  handleSearch: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleImportCsv: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  handleExportCsv: () => void;
 }
 
 const ShopList: React.FC<ShopListProps> = ({
@@ -36,10 +42,45 @@ const ShopList: React.FC<ShopListProps> = ({
   totalPages,
   nextPage,
   prevPage,
-  handleBulkDelete
+  handleBulkDelete,
+  searchTerm,
+  handleSearch,
+  handleImportCsv,
+  handleExportCsv
 }) => {
   return (
-    <div className="overflow-x-auto ">
+    <div className="overflow-x-auto">
+      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        <div className="flex items-center space-x-4 w-full">
+          <input
+            type="text"
+            className="p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 w-full"
+            placeholder="Search for anything..."
+            value={searchTerm}
+            onChange={handleSearch}
+          />
+          <select
+            value={rowsPerPage}
+            onChange={handleChangeRowsPerPage}
+            className="bg-white border border-gray-300 p-2 rounded"
+          >
+            <option value={5}>5 rows per page</option>
+            <option value={10}>10 rows per page</option>
+            <option value={15}>15 rows per page</option>
+            <option value={20}>20 rows per page</option>
+          </select>
+          {selectedRows.length > 0 && (
+            <CustomButton
+              title="Delete Selected"
+              containerStyles="bg-red-500 text-white p-2 rounded"
+              handleClick={handleBulkDelete}
+            />
+          )}
+          <ExportCsvButton handleExport={handleExportCsv} />
+          <ImportCsvButton handleImport={handleImportCsv} />
+        </div>
+      </div>
+
       <table className="min-w-full bg-white border-collapse">
         <thead>
           <tr className="bg-gray-100">
@@ -54,15 +95,33 @@ const ShopList: React.FC<ShopListProps> = ({
           </tr>
         </thead>
         <tbody>
-          {Shop.map((Shop) => (
-            <ShopItem
-              key={Shop.id}
-              Shop={Shop}
-              onDelete={() => deleteShop(Shop.id)}
-              onView={() => viewShop(Shop)}
-              isSelected={selectedRows.includes(Shop.id)}
-              onSelect={() => handleSelectRow(Shop.id)}
-            />
+          {Shop.map((shop) => (
+            <tr key={shop.id} className="bg-white">
+              <td className="p-2 border border-gray-300 text-center">
+                <input
+                  type="checkbox"
+                  checked={selectedRows.includes(shop.id)}
+                  onChange={() => handleSelectRow(shop.id)}
+                  className="form-checkbox h-4 w-4"
+                />
+              </td>
+              <td className="p-2 border border-gray-300 text-center">
+                <img src={shop.image} alt={shop.shopName} className="w-16 h-16 object-cover rounded-full mx-auto" />
+              </td>
+              <td className="border border-gray-300 text-center">{shop.id}</td>
+              <td className="p-2 border border-gray-300 text-center">{shop.shopName}</td>
+              <td className="p-2 border border-gray-300 text-center">{shop.ownerName}</td>
+              <td className="p-2 border border-gray-300 text-center">{shop.sales ? shop.sales.toString() : ''}</td>
+              <td className="p-2 border border-gray-300 text-center">{shop.products}</td>
+              <td className="p-2 border border-gray-300 text-center">
+                <button onClick={() => viewShop(shop)} className="text-blue-500 hover:text-blue-700 mr-2">
+                  <FaEye />
+                </button>
+                <button onClick={() => deleteShop(shop.id)} className="text-red-500 hover:text-red-700">
+                  <FaTrash />
+                </button>
+              </td>
+            </tr>
           ))}
         </tbody>
       </table>
@@ -77,13 +136,13 @@ const ShopList: React.FC<ShopListProps> = ({
             title="Prev"
             containerStyles="bg-gray-500 text-white p-2 rounded"
             handleClick={prevPage}
-            disabled={currentPage === 1} // Pass the disabled prop here
+            disabled={currentPage === 1}
           />
           <CustomButton
             title="Next"
             containerStyles="bg-gray-500 text-white p-2 rounded"
             handleClick={nextPage}
-            disabled={currentPage === totalPages} // Pass the disabled prop here
+            disabled={currentPage === totalPages}
           />
         </div>
       </div>

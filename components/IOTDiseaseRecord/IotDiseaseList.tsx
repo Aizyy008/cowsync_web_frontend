@@ -1,13 +1,15 @@
 import React from 'react';
-import DieaseItem from './IotDiseaseItem';
 import { CowHealth } from '../../types/types';
 import CustomButton from '../CustomButtons';
+import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
+import ExportCsvButton from '../ExportCsvButton';
+import ImportCsvButton from '../ImportCsvButton';
 
-interface DiseaseListProps {
-  CowHealth: CowHealth[];
-  editCowHealth: (CowHealth: CowHealth) => void;
+interface IoTDiseaseListProps {
+  cowHealth: CowHealth[];
+  editCowHealth: (cowHealth: CowHealth) => void;
   deleteCowHealth: (id: string) => void;
-  viewCowHealth: (CowHealth: CowHealth) => void;
+  viewCowHealth: (cowHealth: CowHealth) => void;
   selectedRows: string[];
   handleSelectRow: (id: string) => void;
   rowsPerPage: number;
@@ -20,10 +22,15 @@ interface DiseaseListProps {
   nextPage: () => void;
   prevPage: () => void;
   handleBulkDelete: () => void;
+  handleExportCsv: () => void;
+  handleImportCsv: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
+  handleAddCowHealth: () => void;
 }
 
-const DiseaseList: React.FC<DiseaseListProps> = ({
-  CowHealth,
+const IoTDiseaseList: React.FC<IoTDiseaseListProps> = ({
+  cowHealth,
   editCowHealth,
   deleteCowHealth,
   viewCowHealth,
@@ -38,10 +45,52 @@ const DiseaseList: React.FC<DiseaseListProps> = ({
   totalPages,
   nextPage,
   prevPage,
-  handleBulkDelete
+  handleBulkDelete,
+  handleExportCsv,
+  handleImportCsv,
+  searchTerm,
+  setSearchTerm,
+  handleAddCowHealth
 }) => {
   return (
-    <div className="overflow-x-auto ">
+    <div className="overflow-x-auto">
+      {/* Action Buttons */}
+      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        <div className="flex items-center space-x-4">
+          <ExportCsvButton handleExport={handleExportCsv} />
+          <ImportCsvButton handleImport={handleImportCsv} />
+          <CustomButton
+            title="Add Cow Milk Entry"
+            containerStyles="bg-blue-500 shadow-lg text-white hover:bg-blue-600 transition-colors duration-300 ease-in-out p-2 rounded"
+            handleClick={handleAddCowHealth}
+          />
+        </div>
+        <input
+          type="text"
+          className="p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 w-full"
+          placeholder="Search for anything..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <select
+          value={rowsPerPage}
+          onChange={handleChangeRowsPerPage}
+          className="bg-white border border-gray-300 p-2 rounded"
+        >
+          <option value={5}>5 rows per page</option>
+          <option value={10}>10 rows per page</option>
+          <option value={15}>15 rows per page</option>
+          <option value={20}>20 rows per page</option>
+        </select>
+        {selectedRows.length > 0 && (
+          <CustomButton
+            title="Delete Selected"
+            containerStyles="bg-red-500 text-white p-2 rounded"
+            handleClick={handleBulkDelete}
+          />
+        )}
+      </div>
+
       <table className="min-w-full bg-white border-collapse">
         <thead>
           <tr className="bg-gray-100">
@@ -56,16 +105,49 @@ const DiseaseList: React.FC<DiseaseListProps> = ({
           </tr>
         </thead>
         <tbody>
-          {CowHealth.map((cow) => (
-            <DieaseItem
-              key={cow.id}
-              CowHealth={cow}
-              onEdit={() => editCowHealth(cow)}
-              onDelete={() => deleteCowHealth(cow.id)}
-              onView={() => viewCowHealth(cow)}
-              isSelected={selectedRows.includes(cow.id)}
-              onSelect={() => handleSelectRow(cow.id)}
-            />
+          {cowHealth.map((cow) => (
+            <tr key={cow.id} className="bg-white">
+              <td className="p-4 border border-gray-300 text-center">
+                <input
+                  type="checkbox"
+                  checked={selectedRows.includes(cow.id)}
+                  onChange={() => handleSelectRow(cow.id)}
+                  className="form-checkbox h-4 w-4"
+                />
+              </td>
+              <td className="p-4 border border-gray-300 text-center">
+                <img
+                  src={cow.image}
+                  alt={cow.breed}
+                  className="w-16 h-16 object-cover rounded-full mx-auto"
+                />
+              </td>
+              <td className="border border-gray-300 text-center">{cow.id}</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.breed}</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.weight} kg</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.dateOfEntry}</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.healthstatus}</td>
+              <td className="p-4 border border-gray-300 text-center">
+                <button
+                  onClick={() => viewCowHealth(cow)}
+                  className="text-blue-500 hover:text-blue-700 mr-2"
+                >
+                  <FaEye />
+                </button>
+                <button
+                  onClick={() => editCowHealth(cow)}
+                  className="text-green-500 hover:text-green-700 mr-2"
+                >
+                  <FaEdit />
+                </button>
+                <button
+                  onClick={() => deleteCowHealth(cow.id)}
+                  className="text-red-500 hover:text-red-700"
+                >
+                  <FaTrash />
+                </button>
+              </td>
+            </tr>
           ))}
         </tbody>
       </table>
@@ -80,13 +162,13 @@ const DiseaseList: React.FC<DiseaseListProps> = ({
             title="Prev"
             containerStyles="bg-gray-500 text-white p-2 rounded"
             handleClick={prevPage}
-            disabled={currentPage === 1} // Pass the disabled prop here
+            disabled={currentPage === 1}
           />
           <CustomButton
             title="Next"
             containerStyles="bg-gray-500 text-white p-2 rounded"
             handleClick={nextPage}
-            disabled={currentPage === totalPages} // Pass the disabled prop here
+            disabled={currentPage === totalPages}
           />
         </div>
       </div>
@@ -94,4 +176,4 @@ const DiseaseList: React.FC<DiseaseListProps> = ({
   );
 };
 
-export default DiseaseList;
+export default IoTDiseaseList;

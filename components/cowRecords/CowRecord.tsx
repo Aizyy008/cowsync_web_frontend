@@ -1,13 +1,11 @@
 "use client";
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import Sidebar from '../Sidebar';
 import AddCowModal from '@/components/cowRecords/AddCowModal';
 import CowList from '@/components/cowRecords/CowList';
-import ViewCowDetails from "../cowRecords/ViewCowDetails"
+import ViewCowDetails from '@/components/cowRecords/ViewCowDetails'; // Correct the import path if needed
 import { Cow } from '../../types/types';
 import Header from '../Header';
-import ImportCsvButton from '../ImportCsvButton';
-import ExportCsvButton from '../ExportCsvButton';
 import Papa from 'papaparse';
 import CustomButton from '../CustomButtons';
 
@@ -22,22 +20,32 @@ const CowRecord: React.FC = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5); // Default rows per page
   const [selectedRows, setSelectedRows] = useState<string[]>([]); // Track selected rows
 
+  useEffect(() => {
+    fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")));
+    fetchFarmCowRecords(Number(localStorage.getItem('farm_id')));
+  }, []);
+
   const addCow = useCallback((newCow: Cow) => {
     setCows((prevCows) => [...prevCows, newCow]);
   }, []);
 
+  const handleAddCow = () => {
+    setEditingCow(null);
+    setIsModalOpen(true);
+  };
+
   const editCow = useCallback((updatedCow: Cow) => {
     setCows((prevCows) =>
       prevCows.map((cow) =>
-        cow.id === updatedCow.id ? { ...cow, ...updatedCow } : cow
+        cow.cowID === updatedCow.cowID ? { ...cow, ...updatedCow } : cow
       )
     );
     setEditingCow(null);
   }, []);
 
-  const deleteCow = useCallback((id: string) => {
+  const deleteCow = useCallback((cowID: number) => {
     if (confirm('Are you sure you want to delete this cow?')) {
-      setCows((prevCows) => prevCows.filter((cow) => cow.id !== id));
+      deleteCowRecord(Number(localStorage.getItem('farm_id')), cowID);
     }
   }, []);
 
@@ -46,9 +54,71 @@ const CowRecord: React.FC = () => {
     setIsModalOpen(true);
   }, []);
 
-  const handleViewCow = (u: Cow) => {
-    setViewingCow(u);
+  const handleViewCow = useCallback(async (cowID: number) => {
+    await fetchFarmSpeicifcCowRecord(Number(localStorage.getItem("farm_id")), cowID);
     setIsViewModalOpen(true);
+  }, []);
+
+  const fetchFarmIDThroughFarmerID = async (farmerID: number) =>{
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-farmID-by-farmerID/${farmerID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data: { farmID: number } = await response.json(); // Corrected type
+      alert("Fetched Farm ID: " + data.farmID);
+      localStorage.setItem('farm_id', data.farmID.toString()); 
+    } catch (error) {
+      console.error("Failed to fetch:", error);
+    }
+  }
+
+  const fetchFarmCowRecords = async (farm:number) => {
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-farm-cows-record/${farm}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data: Cow[] = await response.json(); // Ensure correct typing
+      setCows(data);
+    } catch (error) {
+      console.error("Failed to fetch:", error);
+    }
+  };
+
+  const deleteCowRecord = async (farm:number,cowID: number) => {
+    alert("Farm ID:"+farm+" Cow ID: "+cowID+" for cow record");
+    {
+      try {
+        const response = await fetch(`http://127.0.0.1:8000/delete-cow-record/${farm}/cow/${cowID}/`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        fetchFarmCowRecords(farm);
+        setCows((prevCows) => prevCows.filter((cow) => Number(cow.cowID) !== cowID));
+      } catch (e) {
+        console.error("Failed to delete medicine record:", e);
+      }
+    }
+  };
+  const fetchFarmSpeicifcCowRecord = async (farm:number, cowID:number) => {
+    alert("Farm ID:"+farm+" Cow ID: "+cowID);
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-farm-cow-record/${farm}/cow/${cowID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data:Cow = await response.json(); // Ensure correct typing
+      alert(data);
+      setViewingCow(data);
+    } catch (error) {
+      console.error("Failed to fetch:", error);
+    }
   };
 
   const handleImportCsv = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,9 +148,8 @@ const CowRecord: React.FC = () => {
 
   const filteredCows = useMemo(() => {
     return cows.filter((cow) =>
-      cow.id.includes(searchTerm) ||
       (cow.breed && cow.breed.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (cow.dateOfEntry && cow.dateOfEntry.includes(searchTerm))
+      (cow.date_of_entry && cow.date_of_entry.includes(searchTerm))
     );
   }, [cows, searchTerm]);
 
@@ -118,7 +187,7 @@ const CowRecord: React.FC = () => {
 
   const handleBulkDelete = useCallback(() => {
     if (window.confirm('Are you sure you want to delete selected cows with milk?')) {
-      selectedRows.forEach((id) => deleteCow(id));
+      selectedRows.forEach((cowID) => deleteCow(Number(cowID)));
       setSelectedRows([]); // Clear selection after deletion
     }
   }, [selectedRows, deleteCow]);
@@ -129,68 +198,30 @@ const CowRecord: React.FC = () => {
       <div className="flex flex-col w-full">
         <Header />
 
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
-          <div className="flex items-center space-x-4">
-            <ExportCsvButton handleExport={handleExportCsv} />
-            <ImportCsvButton handleImport={handleImportCsv} />
-          </div>
-          <CustomButton
-            title="Add New Cow Entry"
-            containerStyles="bg-blue-500 shadow-lg text-white hover:bg-blue-600 transition-colors duration-300 ease-in-out p-2 rounded"
-            handleClick={() => setIsModalOpen(true)}
-          />
-        </div>
-
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center space-x-4 w-full">
-            <input
-              type="text"
-              className="p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 w-full"
-              placeholder="Search for anything..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <select
-              value={rowsPerPage}
-              onChange={handleChangeRowsPerPage}
-              className="bg-white border border-gray-300 p-2 rounded"
-            >
-              <option value={5}>5 rows per page</option>
-              <option value={10}>10 rows per page</option>
-              <option value={15}>15 rows per page</option>
-              <option value={20}>20 rows per page</option>
-            </select>
-            {selectedRows.length > 0 && (
-              <CustomButton
-                title="Delete Selected"
-                containerStyles="bg-red-500 text-white p-2 rounded"
-                handleClick={handleBulkDelete}
-              />
-            )}
-          </div>
-        </div>
-
         <div className="bg-gray-100 p-6 flex-grow">
-          <div className="mt-6">
-            <CowList
-              cows={currentItems}
-              editCow={handleEditCow}
-              deleteCow={deleteCow}
-              viewCow={handleViewCow}
-              selectedRows={selectedRows}
-              handleSelectRow={handleSelectRow}
-              rowsPerPage={rowsPerPage}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              totalItems={totalItems}
-              indexOfFirstItem={indexOfFirstItem}
-              indexOfLastItem={indexOfLastItem}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              nextPage={nextPage}
-              prevPage={prevPage}
-              handleBulkDelete={handleBulkDelete}
-            />
-          </div>
+          <CowList
+            cows={currentItems}
+            editCow={handleEditCow}
+            handleAddCow ={handleAddCow}
+            deleteCow={(cowID:number) => deleteCow(cowID)}
+            viewCow={handleViewCow}
+            selectedRows={selectedRows}
+            handleSelectRow={handleSelectRow}
+            rowsPerPage={rowsPerPage}
+            handleChangeRowsPerPage={handleChangeRowsPerPage}
+            totalItems={totalItems}
+            indexOfFirstItem={indexOfFirstItem}
+            indexOfLastItem={indexOfLastItem}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            nextPage={nextPage}
+            prevPage={prevPage}
+            handleBulkDelete={handleBulkDelete}
+            handleExportCsv={handleExportCsv}
+            handleImportCsv={handleImportCsv}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+          />
         </div>
 
         <AddCowModal
@@ -201,7 +232,7 @@ const CowRecord: React.FC = () => {
           editingCow={editingCow}
         />
 
-{isViewModalOpen && viewingCow && (
+        {isViewModalOpen && viewingCow && (
           <ViewCowDetails
             Cow={viewingCow}
             onClose={() => setIsViewModalOpen(false)}

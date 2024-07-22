@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, FormEvent } from 'react';
 import { Cow } from '../../types/types';
+import { headers } from 'next/headers';
 
 interface AddCowModalProps {
   isModalOpen: boolean;
@@ -17,25 +18,27 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
   editingCow,
 }) => {
   const initialCowState: Cow = useMemo(() => ({
-    id: '',
+    cowID: 0,
     breed: '',
-    age: null,
-    weight: null,
-    dateOfEntry: new Date().toISOString().split('T')[0],
-    image: '',
+    age: 0,
+    weight: 0,
+    date_of_entry: new Date().toISOString().split('T')[0],
+    image: null,
+    health_status: "Healthy", // Default to Healthy
+    farm: 0
   }), []);
 
   const [cow, setCow] = useState<Cow>(initialCowState);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
     if (editingCow) {
-      const editedCow: Cow = {
+      setCow({
         ...editingCow,
-        age: editingCow.age === 0 ? null : editingCow.age,
-        weight: editingCow.weight === 0 ? null : editingCow.weight,
-      };
-      setCow(editedCow);
+        age: editingCow.age || 0,
+        weight: editingCow.weight || 0,
+      });
     } else {
       setCow(initialCowState);
     }
@@ -46,23 +49,93 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     setImageFile(file);
   }, []);
 
-  const handleSubmit = useCallback((event: React.FormEvent) => {
-    event.preventDefault();
+  const validateForm = () => {
+    const newErrors: { [key: string]: string } = {};
+    let isValid = true;
 
-    const newCow: Cow = {
-      ...cow,
-      weight: cow.weight !== null ? Number(cow.weight) : null,
-      image: imageFile ? URL.createObjectURL(imageFile) : '',
-    };
-
-    if (editingCow) {
-      editCow(newCow);
-    } else {
-      addCow(newCow);
+    if (!cow.breed) {
+      newErrors.breed = "Breed is required.";
+      isValid = false;
+    }
+    if (cow.age <= 0) {
+      newErrors.age = "Age must be greater than 0.";
+      isValid = false;
+    }
+    if (cow.weight <= 0) {
+      newErrors.weight = "Weight must be greater than 0.";
+      isValid = false;
+    }
+    if (!imageFile && !editingCow) {
+      newErrors.image = "Cow Image is required.";
+      isValid = false;
     }
 
-    setIsModalOpen(false);
-  }, [cow, imageFile, editingCow, editCow, addCow, setIsModalOpen]);
+    setErrors(newErrors);
+    return isValid;
+  };
+
+
+  const addOrUpdateCowRecord = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    console.log("Form submission initiated");
+
+    if (validateForm()) {
+      const formData = new FormData();
+
+      formData.append("breed", cow.breed);
+      const farmId = localStorage.getItem("farm_id");
+      
+      if (farmId) {
+        formData.append("farm", farmId);
+        cow.farm = Number(farmId)
+      } else {
+        console.error("Farmer ID not found in localStorage");
+      }
+      if (cow.age > 0) {
+        formData.append("age", cow.age.toString());
+      }
+      if (cow.weight > 0) {
+        formData.append("weight", cow.weight.toString());
+      }
+      formData.append("date_of_entry", cow.date_of_entry);
+      if (cow.health_status) {
+        formData.append("health_status", cow.health_status);
+      }
+
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+
+      try {
+        alert("Farm ID: "+farmId);
+        const url = editingCow ? `http://127.0.0.1:8000/update-cow-record/${Number(localStorage.getItem("farm_id"))}/cow/${cow.cowID}/` : `http://127.0.0.1:8000/add-cow-record/`;
+        const method = editingCow ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+          method: method,
+          body: formData,
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (editingCow) {
+            editCow(data);
+            alert("Cow data is updated");
+          } else {
+            addCow(data);
+            alert("Cow data is added");
+          }
+          setIsModalOpen(false);
+        } else {
+          console.error("Submit error:", response.statusText);
+        }
+      } catch (error) {
+        console.error("Error submitting form:", error);
+      }
+    } else {
+      console.log("Validation failed", errors);
+    }
+  };
 
   if (!isModalOpen) return null;
 
@@ -70,23 +143,14 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
       <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
         <h2 className="text-2xl font-bold mb-4">{editingCow ? 'Edit Cow Entry' : 'Add Cow Entry'}</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={addOrUpdateCowRecord} className="space-y-4" encType="multipart/form-data">
           <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
-            <div>
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="id">ID</label>
-              <input
-                type="text"
-                id="id"
-                value={cow.id}
-                readOnly
-                className="w-full p-2 border rounded bg-gray-200 cursor-not-allowed"
-              />
-            </div>
             <div>
               <label className="block text-gray-700 font-bold mb-2" htmlFor="breed">Breed</label>
               <input
                 type="text"
                 id="breed"
+                name="breed"
                 value={cow.breed}
                 onChange={(e) => setCow({ ...cow, breed: e.target.value })}
                 className="w-full p-2 border rounded"
@@ -98,8 +162,9 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
               <input
                 type="number"
                 id="age"
-                value={cow.age !== null ? cow.age.toString() : ''}
-                onChange={(e) => setCow({ ...cow, age: e.target.value !== '' ? Number(e.target.value) : null })}
+                name="age"
+                value={cow.age > 0 ? cow.age.toString() : ''}
+                onChange={(e) => setCow({ ...cow, age: e.target.value !== '' ? Number(e.target.value) : 0 })}
                 className="w-full p-2 border rounded"
               />
             </div>
@@ -108,17 +173,33 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
               <input
                 type="number"
                 id="weight"
-                value={cow.weight !== null ? cow.weight.toString() : ''}
-                onChange={(e) => setCow({ ...cow, weight: e.target.value !== '' ? Number(e.target.value) : null })}
+                name="weight"
+                value={cow.weight > 0 ? cow.weight.toString() : ''}
+                onChange={(e) => setCow({ ...cow, weight: e.target.value !== '' ? Number(e.target.value) : 0 })}
                 className="w-full p-2 border rounded"
               />
             </div>
+            <div>
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="health_status">Health Status</label>
+              <select
+                id="health_status"
+                name="health_status"
+                value={cow.health_status}
+                onChange={(e) => setCow({ ...cow, health_status: e.target.value })}
+                className="w-full p-2 border rounded"
+                required
+              >
+                <option value="Healthy">Healthy</option>
+                <option value="Unhealthy">Unhealthy</option>
+              </select>
+            </div>
             <div className="sm:col-span-2">
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="dateOfEntry">Date of Entry</label>
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="date_of_entry">Date of Entry</label>
               <input
                 type="text"
-                id="dateOfEntry"
-                value={cow.dateOfEntry}
+                id="date_of_entry"
+                name="date_of_entry"
+                value={cow.date_of_entry}
                 readOnly
                 className="w-full p-2 border rounded bg-gray-200 cursor-not-allowed"
               />
@@ -128,6 +209,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
               <input
                 type="file"
                 id="imageFile"
+                name="image"
                 onChange={handleImageUpload}
                 className="w-full p-2 border rounded"
                 accept="image/*"

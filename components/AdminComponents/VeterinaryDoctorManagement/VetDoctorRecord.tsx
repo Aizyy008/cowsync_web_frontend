@@ -1,12 +1,9 @@
-"use client";
 import React, { useState } from 'react';
 import AdminSidebar from '../../AdminSidebar';
 import AddVetDoctorModal from "../VeterinaryDoctorManagement/AddVetDoctor";
 import VetDoctorList from '../VeterinaryDoctorManagement/VetDoctorList';
 import { VetDoctor } from '../../../types/types';
 import Header from '../../Header';
-import ImportCsvButton from '../../ImportCsvButton';
-import ExportCsvButton from '../../ExportCsvButton';
 import Papa from 'papaparse';
 import CustomButton from '../../CustomButtons';
 import ViewVetDoctor from './ViewVetDoctor'; 
@@ -135,48 +132,6 @@ const VetDoctorRecord: React.FC = () => {
       <div className="flex flex-col w-full">
         <Header />
 
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
-          <div className="flex items-center space-x-4">
-            <ExportCsvButton handleExport={handleExportCsv} />
-            <ImportCsvButton handleImport={handleImportCsv} />
-          </div>
-          
-          <CustomButton
-            title="Add New VetDoctor"
-            containerStyles="bg-blue-500 shadow-lg text-white hover:bg-blue-600 transition-colors duration-300 ease-in-out p-2 rounded"
-            handleClick={handleAddVetDoctor}
-          />
-        </div>
-
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center space-x-4 w-full">
-            <input
-              type="text"
-              className="p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 w-full"
-              placeholder="Search for anything..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <select
-              value={rowsPerPage}
-              onChange={handleChangeRowsPerPage}
-              className="bg-white border border-gray-300 p-2 rounded"
-            >
-              <option value={5}>5 rows per page</option>
-              <option value={10}>10 rows per page</option>
-              <option value={15}>15 rows per page</option>
-              <option value={20}>20 rows per page</option>
-            </select>
-            {selectedRows.length > 0 && (
-              <CustomButton
-                title="Delete Selected"
-                containerStyles="bg-red-500 text-white p-2 rounded"
-                handleClick={handleBulkDelete}
-              />
-            )}
-          </div>
-        </div>
-
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <VetDoctorList 
             VetDoctor={currentItems} 
@@ -195,6 +150,11 @@ const VetDoctorRecord: React.FC = () => {
             nextPage={nextPage}
             prevPage={prevPage}
             handleBulkDelete={handleBulkDelete}
+            handleExportCsv={handleExportCsv}
+            handleImportCsv={handleImportCsv}
+            handleAddVetDoctor={handleAddVetDoctor}
+            searchTerm={searchTerm}
+            handleSearchChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
 
