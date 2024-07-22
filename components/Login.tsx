@@ -69,6 +69,15 @@ const Login: React.FC = () => {
     setPassword(event.target.value);
   };
 
+
+  const checkFarmerID= async (username:string) => {
+    
+  };
+  
+  const checkAdminID= async (username:string) => {
+    
+  };
+
   const submitLogin: SubmitHandler<FormInputs> = async (data) => {
     try {
       const response = await fetch('http://127.0.0.1:8000/login/', {
@@ -91,14 +100,59 @@ const Login: React.FC = () => {
 
     
 
-        if (data.user_role == "Farmer"){
-          checkFarmerID(data.username);
-          router.push('../EditProfile');
+        if (data.user_role == "Admin"){
+          try {
+            const response = await fetch('http://127.0.0.1:8000/check-farmerID/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                "username": username,
+              }),
+            });
+        
+            if (response.ok) {
+              const data = await response.json();
+              alert('Admin ID retreive successfully:'+data.user);
+        
+              localStorage.setItem("admin_id", data.user);
+              
+              setIsAuthenticated(true);
+              router.push("../AdminSetting");
+              
+            } else {
+              setErrorMessage("Error: Please check your internet connection.");
+            }
+          } catch (error) {
+            setErrorMessage((error as Error).message);
+          }
 
-
-        }else if(data.user_role == "Admin" ){
-            checkAdminID(data.username);
-            router.push("../AdminSetting");
+        }else if(data.user_role == "Farmer" ){
+          try {
+            const response = await fetch('http://127.0.0.1:8000/check-farmerID/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                "username": username,
+              }),
+            });
+        
+            if (response.ok) {
+              const data = await response.json();
+              alert('Farmer ID retreive successfully:'+data.id);
+        
+              localStorage.setItem("farmer_id", data.id);
+              
+              setIsAuthenticated(true);
+              router.push('../EditProfile');
+              
+            } else {
+              setErrorMessage("Error getting role");
+            }
+          } catch (error) {
+            setErrorMessage((error as Error).message);
+          }
+            
+            
         }
 
         localStorage.setItem("user_fullname", data.user_fullname);
@@ -125,57 +179,7 @@ const Login: React.FC = () => {
   }
 };
 
-const checkFarmerID= async (username:string) => {
-  try {
-    const response = await fetch('http://127.0.0.1:8000/check-farmerID/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        "username": username,
-      }),
-    });
 
-    if (response.ok) {
-      const data = await response.json();
-      console.log('Farmer ID retreive successfully:', data.id);
-
-      localStorage.setItem("farmer_id", data.id);
-      
-      setIsAuthenticated(true);
-      
-    } else {
-      setErrorMessage("Error: Please check your internet connection.");
-    }
-  } catch (error) {
-    setErrorMessage((error as Error).message);
-  }
-};
-
-const checkAdminID= async (username:string) => {
-  try {
-    const response = await fetch('http://127.0.0.1:8000/check-farmerID/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        "username": username,
-      }),
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      console.log('Admin ID retreive successfully:', data.user);
-
-      localStorage.setItem("admin_id", data.user);
-      
-      setIsAuthenticated(true);
-      
-    } else {
-      setErrorMessage("Error: Please check your internet connection.");
-    }
-  } catch (error) {
-    setErrorMessage((error as Error).message);
-  }
-};
   return (
     <>
       <div className="flex items-center justify-center h-screen relative">

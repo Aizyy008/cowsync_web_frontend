@@ -1,7 +1,9 @@
 import React from 'react';
-import CowMilkItem from '../cowMilkRecords/CowMilkItem';
 import { CowWithMilk } from '../../types/types';
+import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
 import CustomButton from '../CustomButtons';
+import ImportCsvButton from '../ImportCsvButton';
+import ExportCsvButton from '../ExportCsvButton';
 
 interface CowMilkListProps {
   cowWithMilk: CowWithMilk[];
@@ -20,6 +22,11 @@ interface CowMilkListProps {
   nextPage: () => void;
   prevPage: () => void;
   handleBulkDelete: () => void;
+  searchTerm: string;
+  handleSearchChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleImportCsv: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  handleExportCsv: () => void;
+  handleAddCowWithMilk: () => void;
 }
 
 const CowMilkList: React.FC<CowMilkListProps> = ({
@@ -38,10 +45,55 @@ const CowMilkList: React.FC<CowMilkListProps> = ({
   totalPages,
   nextPage,
   prevPage,
-  handleBulkDelete
+  handleBulkDelete,
+  searchTerm,
+  handleSearchChange,
+  handleImportCsv,
+  handleExportCsv,
+  handleAddCowWithMilk
 }) => {
   return (
-    <div className="overflow-x-auto ">
+    <div className="overflow-x-auto">
+      {/* Controls */}
+      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        <div className="flex items-center space-x-4">
+          <ExportCsvButton handleExport={handleExportCsv} />
+          <ImportCsvButton handleImport={handleImportCsv} />
+          <CustomButton
+            title="Add Cow Milk Entry"
+            containerStyles="bg-blue-500 shadow-lg text-white hover:bg-blue-600 transition-colors duration-300 ease-in-out p-2 rounded"
+            handleClick={handleAddCowWithMilk}
+          />
+        </div>
+        <div className="flex items-center space-x-4 w-full">
+          <input
+            type="text"
+            className="p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 w-full"
+            placeholder="Search for anything..."
+            value={searchTerm}
+            onChange={handleSearchChange}
+          />
+          <select
+            value={rowsPerPage}
+            onChange={handleChangeRowsPerPage}
+            className="bg-white border border-gray-300 p-2 rounded"
+          >
+            <option value={5}>5 rows per page</option>
+            <option value={10}>10 rows per page</option>
+            <option value={15}>15 rows per page</option>
+            <option value={20}>20 rows per page</option>
+          </select>
+          {selectedRows.length > 0 && (
+            <CustomButton
+              title="Delete Selected"
+              containerStyles="bg-red-500 text-white p-2 rounded"
+              handleClick={handleBulkDelete}
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Table */}
       <table className="min-w-full bg-white border-collapse">
         <thead>
           <tr className="bg-gray-100">
@@ -56,15 +108,34 @@ const CowMilkList: React.FC<CowMilkListProps> = ({
         </thead>
         <tbody>
           {cowWithMilk.map((cow) => (
-            <CowMilkItem
-              key={cow.id}
-              cowWithMilk={cow}
-              onEdit={() => editCowWithMilk(cow)}
-              onDelete={() => deleteCowWithMilk(cow.id)}
-              onView={() => viewCowWithMilk(cow)}
-              isSelected={selectedRows.includes(cow.id)}
-              onSelect={() => handleSelectRow(cow.id)}
-            />
+            <tr key={cow.id} className="bg-white">
+              <td className="p-4 border border-gray-300 text-center">
+                <input
+                  type="checkbox"
+                  checked={selectedRows.includes(cow.id)}
+                  onChange={() => handleSelectRow(cow.id)}
+                  className="form-checkbox h-4 w-4"
+                />
+              </td>
+              <td className="p-4 border border-gray-300 text-center">
+                <img src={cow.image} alt={cow.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
+              </td>
+              <td className="border border-gray-300 text-center">{cow.id}</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.breed}</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.milkProduction} Litre</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.dateOfCollection}</td>
+              <td className="p-4 border border-gray-300 text-center">
+                <button onClick={() => viewCowWithMilk(cow)} className="text-blue-500 hover:text-blue-700 mr-2">
+                  <FaEye />
+                </button>
+                <button onClick={() => editCowWithMilk(cow)} className="text-green-500 hover:text-green-700 mr-2">
+                  <FaEdit />
+                </button>
+                <button onClick={() => deleteCowWithMilk(cow.id)} className="text-red-500 hover:text-red-700">
+                  <FaTrash />
+                </button>
+              </td>
+            </tr>
           ))}
         </tbody>
       </table>
@@ -79,13 +150,13 @@ const CowMilkList: React.FC<CowMilkListProps> = ({
             title="Prev"
             containerStyles="bg-gray-500 text-white p-2 rounded"
             handleClick={prevPage}
-            disabled={currentPage === 1} // Pass the disabled prop here
+            disabled={currentPage === 1}
           />
           <CustomButton
             title="Next"
             containerStyles="bg-gray-500 text-white p-2 rounded"
             handleClick={nextPage}
-            disabled={currentPage === totalPages} // Pass the disabled prop here
+            disabled={currentPage === totalPages}
           />
         </div>
       </div>

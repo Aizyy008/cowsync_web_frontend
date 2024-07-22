@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect,ChangeEvent, FocusEvent, FormEvent } from "react";
 import { Medicine, MedicinePayload } from "../../../types/types";
 

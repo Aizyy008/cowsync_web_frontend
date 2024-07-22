@@ -1,4 +1,3 @@
-"use client";
 import React, { useState, useMemo, useCallback } from 'react';
 import Sidebar from '../Sidebar';
 import AddCowWithMilkModal from "../cowMilkRecords/AddCowWithMilkModal";
@@ -6,8 +5,6 @@ import CowMilkList from '../cowMilkRecords/CowMilkList';
 import ViewCowWithMilk from "../cowMilkRecords/ViewCowWithMilk";
 import { CowWithMilk } from '../../types/types';
 import Header from '../Header';
-import ImportCsvButton from '../ImportCsvButton';
-import ExportCsvButton from '../ExportCsvButton';
 import Papa from 'papaparse';
 import CustomButton from '../CustomButtons';
 
@@ -94,19 +91,15 @@ const CowMilkRecord: React.FC = () => {
     document.body.removeChild(link);
   }, [cowsWithMilk]);
 
- 
-
   const prevPage = useCallback(() => {
     setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
   }, []);
 
-  // Function to handle rows per page change
   const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
     setRowsPerPage(Number(event.target.value));
     setCurrentPage(1); // Reset to first page when changing rows per page
   }, []);
 
-  // Handle row selection
   const handleSelectRow = useCallback((id: string) => {
     setSelectedRows((prevSelectedRows) =>
       prevSelectedRows.includes(id)
@@ -115,7 +108,6 @@ const CowMilkRecord: React.FC = () => {
     );
   }, []);
 
-  // Handle bulk deletion
   const handleBulkDelete = useCallback(() => {
     if (window.confirm('Are you sure you want to delete selected cows with milk?')) {
       selectedRows.forEach((id) => deleteCowWithMilk(id));
@@ -129,61 +121,17 @@ const CowMilkRecord: React.FC = () => {
   const currentItems = useMemo(() => filteredCowsWithMilk.slice(indexOfFirstItem, indexOfLastItem), [filteredCowsWithMilk, indexOfFirstItem, indexOfLastItem]);
   const totalPages = Math.ceil(totalItems / rowsPerPage);
 
-   // Function to handle page navigation
-   const nextPage = useCallback(() => {
+  const nextPage = useCallback(() => {
     if (currentPage < totalPages) {
       setCurrentPage(currentPage + 1);
     }
   }, [currentPage, totalPages]);
-
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
       <Sidebar />
       <div className="flex flex-col w-full">
         <Header />
-
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
-          <div className="flex items-center space-x-4">
-            <ExportCsvButton handleExport={handleExportCsv} />
-            <ImportCsvButton handleImport={handleImportCsv} />
-          </div>
-          
-          <CustomButton
-            title="Add Cow Milk Entry"
-            containerStyles="bg-blue-500 shadow-lg text-white hover:bg-blue-600 transition-colors duration-300 ease-in-out p-2 rounded"
-            handleClick={handleAddCowWithMilk}
-          />
-        </div>
-
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center space-x-4 w-full">
-            <input
-              type="text"
-              className="p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 w-full"
-              placeholder="Search for anything..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <select
-              value={rowsPerPage}
-              onChange={handleChangeRowsPerPage}
-              className="bg-white border border-gray-300 p-2 rounded"
-            >
-              <option value={5}>5 rows per page</option>
-              <option value={10}>10 rows per page</option>
-              <option value={15}>15 rows per page</option>
-              <option value={20}>20 rows per page</option>
-            </select>
-            {selectedRows.length > 0 && (
-              <CustomButton
-                title="Delete Selected"
-                containerStyles="bg-red-500 text-white p-2 rounded"
-                handleClick={handleBulkDelete}
-              />
-            )}
-          </div>
-        </div>
 
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <div className="">
@@ -204,6 +152,11 @@ const CowMilkRecord: React.FC = () => {
               nextPage={nextPage}
               prevPage={prevPage}
               handleBulkDelete={handleBulkDelete}
+              searchTerm={searchTerm}
+              handleSearchChange={(e) => setSearchTerm(e.target.value)}
+              handleImportCsv={handleImportCsv}
+              handleExportCsv={handleExportCsv}
+              handleAddCowWithMilk={handleAddCowWithMilk}
             />
           </div>
         </div>
@@ -215,7 +168,7 @@ const CowMilkRecord: React.FC = () => {
           editCowWithMilk={editCowWithMilk}
           editingCowWithMilk={editingCowWithMilk}
         />
-         {isViewModalOpen && viewingCowWithMilk && (
+        {isViewModalOpen && viewingCowWithMilk && (
           <ViewCowWithMilk
             CowWithMilk={viewingCowWithMilk}
             onClose={() => setIsViewModalOpen(false)}

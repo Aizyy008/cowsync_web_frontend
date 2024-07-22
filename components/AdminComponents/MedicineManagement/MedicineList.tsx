@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
-import MedicineItem from '../../AdminComponents/MedicineManagement/MedicineItem';
+import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
+import noImage from "../../../assets/no-image.png";
 import { Medicine } from '../../../types/types';
 import CustomButton from '../../CustomButtons';
 
@@ -38,10 +41,10 @@ const MedicineList: React.FC<MedicineListProps> = ({
   totalPages,
   nextPage,
   prevPage,
-  handleBulkDelete
+  handleBulkDelete,
 }) => {
   return (
-    <div className="overflow-x-auto ">
+    <div className="overflow-x-auto">
       <table className="min-w-full bg-white border-collapse">
         <thead>
           <tr className="bg-gray-100">
@@ -55,16 +58,39 @@ const MedicineList: React.FC<MedicineListProps> = ({
           </tr>
         </thead>
         <tbody>
-          {Medicine.map((Medicine) => (
-            <MedicineItem
-              key={Medicine.medicine_name}
-              Medicine={Medicine}
-              onEdit={() => editMedicine(Medicine.medicine_id)}
-              onDelete={() => deleteMedicine(Number(Medicine.medicine_id))}
-              onView={() => viewMedicine(Number(Medicine.medicine_id))}
-              isSelected={selectedRows.includes(Medicine.medicine_name)}
-              onSelect={() => handleSelectRow(Medicine.medicine_name)}
-            />
+          {Medicine.map((medicine) => (
+            <tr key={medicine.medicine_id} className="bg-white">
+              <td className="p-2 border border-gray-300 text-center">
+                <input
+                  type="checkbox"
+                  checked={selectedRows.includes(medicine.medicine_name)}
+                  onChange={() => handleSelectRow(medicine.medicine_name)}
+                  className="form-checkbox h-4 w-4"
+                />
+              </td>
+              <td className="p-2 border border-gray-300 text-center">
+                <img
+                  src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + medicine.medicine_image || noImage.src}
+                  alt={medicine.medicine_name}
+                  className="w-16 h-16 object-cover rounded-full mx-auto"
+                />
+              </td>
+              <td className=" border border-gray-300 text-center">{medicine.medicine_id}</td>
+              <td className="p-2 border border-gray-300 text-center">{medicine.medicine_name}</td>
+              <td className="p-2 border border-gray-300 text-center">{medicine.medicine_composition}</td>
+              <td className="p-2 border border-gray-300 text-center">{medicine.in_taking_instructions || ''}</td>
+              <td className="p-2 border border-gray-300 text-center">
+                <button onClick={() => viewMedicine(Number(medicine.medicine_id))} className="text-blue-500 hover:text-blue-700 mr-2">
+                  <FaEye />
+                </button>
+                <button onClick={() => editMedicine(medicine.medicine_id)} className="text-green-500 hover:text-green-700 mr-2">
+                  <FaEdit />
+                </button>
+                <button onClick={() => deleteMedicine(Number(medicine.medicine_id))} className="text-red-500 hover:text-red-700">
+                  <FaTrash />
+                </button>
+              </td>
+            </tr>
           ))}
         </tbody>
       </table>
@@ -79,13 +105,13 @@ const MedicineList: React.FC<MedicineListProps> = ({
             title="Prev"
             containerStyles="bg-gray-500 text-white p-2 rounded"
             handleClick={prevPage}
-            disabled={currentPage === 1} // Pass the disabled prop here
+            disabled={currentPage === 1}
           />
           <CustomButton
             title="Next"
             containerStyles="bg-gray-500 text-white p-2 rounded"
             handleClick={nextPage}
-            disabled={currentPage === totalPages} // Pass the disabled prop here
+            disabled={currentPage === totalPages}
           />
         </div>
       </div>

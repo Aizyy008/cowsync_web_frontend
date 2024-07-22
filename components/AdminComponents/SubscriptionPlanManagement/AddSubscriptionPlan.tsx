@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { SubscriptionPlan } from '../../../types/types';
+import { SubscriptionPlan } from "../../../types/types";
 
 interface AddSubscriptionPlanModalProps {
   isModalOpen: boolean;
@@ -23,12 +23,13 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
     planPrice: null,
     noOfFeatures: null,
     status: false,
-    image: "",
     description: "",
     dateOfCreation: new Date().toISOString().split("T")[0],
   };
 
-  const [SubscriptionPlan, setSubscriptionPlan] = useState<SubscriptionPlan>(initialSubscriptionPlanState);
+  const [SubscriptionPlan, setSubscriptionPlan] = useState<SubscriptionPlan>(
+    initialSubscriptionPlanState
+  );
   const [imageFile, setImageFile] = useState<File | null>(null);
 
   useEffect(() => {
@@ -37,7 +38,10 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
     } else if (editingSubscriptionPlan) {
       const editedSubscriptionPlan: SubscriptionPlan = {
         ...editingSubscriptionPlan,
-        planPrice: editingSubscriptionPlan.planPrice === 0 ? null : editingSubscriptionPlan.planPrice,
+        planPrice:
+          editingSubscriptionPlan.planPrice === 0
+            ? null
+            : editingSubscriptionPlan.planPrice,
       };
       setSubscriptionPlan(editedSubscriptionPlan);
     }
@@ -53,8 +57,10 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
 
     const newSubscriptionPlan: SubscriptionPlan = {
       ...SubscriptionPlan,
-      planPrice: SubscriptionPlan.planPrice !== null ? Number(SubscriptionPlan.planPrice) : null, // Ensure planPrice is a number or null
-      image: imageFile ? URL.createObjectURL(imageFile) : "",
+      planPrice:
+        SubscriptionPlan.planPrice !== null
+          ? Number(SubscriptionPlan.planPrice)
+          : null, // Ensure planPrice is a number or null
     };
 
     if (editingSubscriptionPlan) {
@@ -74,7 +80,9 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
       <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
         <h2 className="text-2xl font-bold mb-4">
-          {editingSubscriptionPlan ? "Edit SubscriptionPlan" : "Add New SubscriptionPlan"}
+          {editingSubscriptionPlan
+            ? "Edit SubscriptionPlan"
+            : "Add New SubscriptionPlan"}
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -106,7 +114,10 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                 id="SubscriptionPlanName"
                 value={SubscriptionPlan.planName}
                 onChange={(event) =>
-                  setSubscriptionPlan({ ...SubscriptionPlan, planName: event.target.value })
+                  setSubscriptionPlan({
+                    ...SubscriptionPlan,
+                    planName: event.target.value,
+                  })
                 }
                 className="w-full p-2 border rounded"
                 required
@@ -122,16 +133,22 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
               <input
                 type="text"
                 id="planPrice"
-                value={SubscriptionPlan.planPrice !== null ? SubscriptionPlan.planPrice.toString() : ""}
+                value={
+                  SubscriptionPlan.planPrice !== null
+                    ? SubscriptionPlan.planPrice.toString()
+                    : ""
+                }
                 onChange={(event) =>
-                  setSubscriptionPlan({ ...SubscriptionPlan,
-                    planPrice: Number(event.target.value), })
+                  setSubscriptionPlan({
+                    ...SubscriptionPlan,
+                    planPrice: Number(event.target.value),
+                  })
                 }
                 className="w-full p-2 border rounded"
                 required
               />
             </div>
-            
+
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
@@ -143,7 +160,9 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                 type="number"
                 id="duration"
                 value={
-                  SubscriptionPlan.duration !== null ? SubscriptionPlan.duration.toString() : ""
+                  SubscriptionPlan.duration !== null
+                    ? SubscriptionPlan.duration.toString()
+                    : ""
                 }
                 onChange={(event) =>
                   setSubscriptionPlan({
@@ -165,7 +184,9 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                 type="number"
                 id="noOfFeatures"
                 value={
-                  SubscriptionPlan.noOfFeatures !== null ? SubscriptionPlan.noOfFeatures.toString() : ""
+                  SubscriptionPlan.noOfFeatures !== null
+                    ? SubscriptionPlan.noOfFeatures.toString()
+                    : ""
                 }
                 onChange={(event) =>
                   setSubscriptionPlan({
@@ -174,25 +195,6 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                   })
                 }
                 className="w-full p-2 border rounded"
-              />
-            </div>
-            <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="description"
-              >
-                Features/Description
-              </label>
-              <textarea
-              rows={5}
-              cols={8}
-                id="description"
-                value={SubscriptionPlan.description}
-                onChange={(event) =>
-                  setSubscriptionPlan({ ...SubscriptionPlan, description: event.target.value })
-                }
-                className="w-full p-2 border rounded"
-                
               />
             </div>
             <div>
@@ -216,7 +218,27 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                 readOnly
               />
             </div>
-           
+            <div>
+              <label
+                className="block text-gray-700 font-bold mb-2"
+                htmlFor="description"
+              >
+                Features/Description
+              </label>
+              <textarea
+                rows={5}
+                cols={8}
+                id="description"
+                value={SubscriptionPlan.description}
+                onChange={(event) =>
+                  setSubscriptionPlan({
+                    ...SubscriptionPlan,
+                    description: event.target.value,
+                  })
+                }
+                className="w-full p-2 border rounded"
+              />
+            </div>
           </div>
           <div className="flex justify-end space-x-4">
             <button

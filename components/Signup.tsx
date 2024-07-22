@@ -135,7 +135,7 @@ const Signup: React.FC = () => {
 
     if (validateForm()) {
       alert("Form submitted successfully!");
-      submitFarmer(e);
+      
       try {
 
         const response = await fetch('http://127.0.0.1:8000/signup/', {
@@ -158,7 +158,7 @@ const Signup: React.FC = () => {
           localStorage.setItem('registered_user_contactNo',data.contact_no);
           localStorage.setItem('registered_user_password',data.password);
           localStorage.setItem('registered_user_confirm_password',data.confirm_password);
-          
+          submitFarmer(e);
         } else {
           // Handle signup error
           console.error('Signup error:', response.statusText);

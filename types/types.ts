@@ -1,12 +1,15 @@
 // Type definitions
 export type Cow = {
-  id: string;
+  cowID: number; // Change from string to number
   breed: string;
-  age?: number | null;
-  weight?: number | null;
-  dateOfEntry: string;
-  image: string;
+  age: number;
+  weight: number;
+  date_of_entry: string;
+  image: File | string | null;
+  health_status?: string; // Optional fields
+  farm?: number; // Optional fields
 };
+
 
 export type Milk = {
   milkProduction?: number | null;
@@ -132,6 +135,7 @@ export interface Farm {
   farm_location: string;
   total_cows: number;
   total_milk_production: number;
+  farm_image:string | File | null
 }
 
 export type Shop = {
