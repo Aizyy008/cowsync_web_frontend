@@ -83,6 +83,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
   };
   const addOrUpdateMedicineRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    alert("Updating medicine");
     if (validateForm()) {
       const formData = new FormData();
       formData.append("disease", medicine.disease_medicine_for);
@@ -100,6 +101,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
       }
 
       try {
+        
         const url = editingMedicine ? `http://127.0.0.1:8000/update-medicine-record/${medicine.medicine_id}/` : 'http://127.0.0.1:8000/add-medicine-record/';
         const method = editingMedicine ? 'PUT' : 'POST';
 

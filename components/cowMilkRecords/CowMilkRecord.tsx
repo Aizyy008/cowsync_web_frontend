@@ -1,182 +1,243 @@
-import React, { useState, useMemo, useCallback } from 'react';
-import Sidebar from '../Sidebar';
-import AddCowWithMilkModal from "../cowMilkRecords/AddCowWithMilkModal";
-import CowMilkList from '../cowMilkRecords/CowMilkList';
-import ViewCowWithMilk from "../cowMilkRecords/ViewCowWithMilk";
-import { CowWithMilk } from '../../types/types';
+"use client";
+import React, { useState, useEffect } from 'react';
+import Sidebar from '../Sidebar'; // Update the sidebar import if necessary
 import Header from '../Header';
-import Papa from 'papaparse';
-import CustomButton from '../CustomButtons';
+import DynamicGrid from '../DynamicTable';
+import { CowWithMilk } from '../../types/types';
+import ViewCowWithMilk from './ViewCowWithMilk';
+import AddCowWithMilkModal from './AddCowWithMilkModal';
+import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
+import { TbWashDryP } from 'react-icons/tb';
 
 const CowMilkRecord: React.FC = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [cowsWithMilk, setCowsWithMilk] = useState<CowWithMilk[]>([]);
-  const [editingCowWithMilk, setEditingCowWithMilk] = useState<CowWithMilk | null>(null);
   const [viewingCowWithMilk, setViewingCowWithMilk] = useState<CowWithMilk | null>(null);
+  const [editingCowWithMilk, setEditingCowWithMilk] = useState<CowWithMilk | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10); // Default rows per page
-  const [selectedRows, setSelectedRows] = useState<string[]>([]); // Track selected rows
 
-  const addCowWithMilk = useCallback((newCowWithMilk: CowWithMilk) => {
-    setCowsWithMilk((prevCowsWithMilk) => [...prevCowsWithMilk, newCowWithMilk]);
-    setIsModalOpen(false); // Close modal after adding
+  // Fetch cow milk records when component mounts
+  useEffect(() => {
+    fetchFarmMilkRecords();
   }, []);
 
-  const handleAddCowWithMilk = useCallback(() => {
-    setEditingCowWithMilk(null);
-    setIsModalOpen(true);
-  }, []);
+  // Function to fetch cow milk records
+  const fetchFarmMilkRecords = async () => {
+    alert("FarmID for fetching cow milk record is:" +localStorage.getItem('farm_id'));
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-farm-milk-records/${localStorage.getItem('farm_id')}/`);
+      if (!response.ok) {
+        alert("response is not ok: "+response.status);
 
-  const editCowWithMilk = useCallback((updatedCowWithMilk: CowWithMilk) => {
-    setCowsWithMilk((prevCowsWithMilk) => 
-      prevCowsWithMilk.map((cowWithMilk) =>
-        cowWithMilk.id === updatedCowWithMilk.id ? { ...cowWithMilk, ...updatedCowWithMilk } : cowWithMilk
-      )
-    );
-    setEditingCowWithMilk(null);
-    setIsModalOpen(false); // Close modal after editing
-  }, []);
-
-  const deleteCowWithMilk = useCallback((id: string) => {
-    if (window.confirm('Are you sure you want to delete this cow with milk?')) {
-      setCowsWithMilk((prevCowsWithMilk) => prevCowsWithMilk.filter((cowWithMilk) => cowWithMilk.id !== id));
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      alert("response is received");
+      setCowsWithMilk(data);
+    } catch (error) {
+      console.error("Failed to fetch:", error);
     }
-  }, []);
-
-  const handleEditCowWithMilk = useCallback((cowWithMilk: CowWithMilk) => {
-    setEditingCowWithMilk(cowWithMilk);
-    setIsModalOpen(true);
-  }, []);
-
-  const handleViewCowWithMilk = (u: CowWithMilk) => {
-    setViewingCowWithMilk(u);
-    setIsViewModalOpen(true);
   };
 
-  const filteredCowsWithMilk = useMemo(() => 
-    cowsWithMilk.filter((cowWithMilk) =>
-      cowWithMilk.id.includes(searchTerm) ||
-      (cowWithMilk.breed && cowWithMilk.breed.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (cowWithMilk.dateOfCollection && cowWithMilk.dateOfCollection.includes(searchTerm))
-    ),
-  [cowsWithMilk, searchTerm]);
-
-  const handleImportCsv = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      Papa.parse(file, {
-        header: true,
-        complete: (results) => {
-          const importedCowsWithMilk = results.data as CowWithMilk[];
-          setCowsWithMilk(importedCowsWithMilk);
-        },
-        error: (error) => {
-          console.error("Error importing CSV:", error);
-        },
-      });
+  // Function to delete a cow milk record
+  const deleteCowWithMilk = async (milkID: number) => {
+    if (window.confirm('Are you sure you want to delete this cow milk record?')) {
+      try{
+        const response = await fetch(`http://127.0.0.1:8000/check-cowID-from-milkID/${id}/`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        localStorage.setItem("Checked-cowID", data.cowID);
+      }catch(e){
+        console.error("Failed to fetch cow ID from milk ID:", e);
+  
     }
-  }, []);
-
-  const handleExportCsv = useCallback(() => {
-    const csvData = Papa.unparse(cowsWithMilk);
-    const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'cows_with_milk.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }, [cowsWithMilk]);
-
-  const prevPage = useCallback(() => {
-    setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
-  }, []);
-
-  const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
-    setRowsPerPage(Number(event.target.value));
-    setCurrentPage(1); // Reset to first page when changing rows per page
-  }, []);
-
-  const handleSelectRow = useCallback((id: string) => {
-    setSelectedRows((prevSelectedRows) =>
-      prevSelectedRows.includes(id)
-        ? prevSelectedRows.filter((rowId) => rowId !== id)
-        : [...prevSelectedRows, id]
-    );
-  }, []);
-
-  const handleBulkDelete = useCallback(() => {
-    if (window.confirm('Are you sure you want to delete selected cows with milk?')) {
-      selectedRows.forEach((id) => deleteCowWithMilk(id));
-      setSelectedRows([]); // Clear selection after deletion
+      
+      try {
+        const cowID = localStorage.getItem("Checked-cowID");
+        const response = await fetch(`http://127.0.0.1:8000/delete-cow-milk/${localStorage.getItem("farm_id")}/cow/${cowID}/milk/${milkID}/`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        alert("record deleted successfully");
+        fetchFarmMilkRecords(); // Refresh records after deletion
+      } catch (e) {
+        console.error("Failed to delete cow milk record:", e);
+      }
     }
-  }, [selectedRows, deleteCowWithMilk]);
+  };
 
-  const totalItems = filteredCowsWithMilk.length;
-  const indexOfLastItem = currentPage * rowsPerPage;
-  const indexOfFirstItem = indexOfLastItem - rowsPerPage;
-  const currentItems = useMemo(() => filteredCowsWithMilk.slice(indexOfFirstItem, indexOfLastItem), [filteredCowsWithMilk, indexOfFirstItem, indexOfLastItem]);
-  const totalPages = Math.ceil(totalItems / rowsPerPage);
-
-  const nextPage = useCallback(() => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
+  // Function to handle viewing a cow milk record
+  const handleViewCowWithMilk = async (id: number) => {
+    const milkID = id; // Assuming milkID is the same as id
+    try{
+        const response = await fetch(`http://127.0.0.1:8000/check-cowID-from-milkID/${id}/`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        localStorage.setItem("Checked-cowID", data.cowID);
+      }catch(e){
+        console.error("Failed to fetch cow ID from milk ID:", e);
+  
     }
-  }, [currentPage, totalPages]);
+    const cowID = localStorage.getItem("Checked-cowID");
+    alert("Farm ID for checking cow milk record: "+localStorage.getItem("farm_id")+"\nCow ID:"+cowID+"\nMilkID: "+id);
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-cow-milk-record/${localStorage.getItem("farm_id")}/cow/${cowID}/milk/${milkID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setViewingCowWithMilk(data);
+      setIsViewModalOpen(true);
+    } catch (e) {
+      console.error("Failed to fetch cow milk record:", e);
+    }
+  };
+
+  // Function to handle editing a cow milk record
+  const handleEditCowWithMilk = async (milkID: number) => {
+    alert("Editing method is called in cowmilkrecord file");
+    try{
+      const response = await fetch(`http://127.0.0.1:8000/check-cowID-from-milkID/${id}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      localStorage.setItem("Checked-cowID", data.cowID);
+    }catch(e){
+      console.error("Failed to fetch cow ID from milk ID:", e);
+
+  }
+    const cowID = localStorage.getItem("Checked-cowID");
+    try {
+      
+      const response = await fetch(`http://127.0.0.1:8000/check-cow-milk-record/${localStorage.getItem("farm_id")}/cow/${cowID}/milk/${milkID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setEditingCowWithMilk(data);
+      setIsAddModalOpen(true);
+    } catch (e) {
+      console.error("Failed to fetch cow milk record:", e);
+    }
+  };
+
+  // Function to open the add cow milk modal
+  const handleAddCowWithMilk = () => {
+    setEditingCowWithMilk(null);
+    setIsAddModalOpen(true);
+  };
+
+  // Function to save cow milk record and refresh records
+  const handleSaveCowWithMilk = () => {
+    fetchFarmMilkRecords(); // Refresh the cow milk records after saving
+  };
+
+  // Function to handle CSV import
+  const handleImportCsv = (data: CowWithMilk[]) => {
+    setCowsWithMilk(data);
+  };
+
+  // Filter cows with milk based on search term
+  const filteredCowsWithMilk = cowsWithMilk.filter((cowWithMilk) => {
+    const breed = cowWithMilk.breed?.toLowerCase() ?? '';
+    const dateOfCollection = cowWithMilk.date_of_collection?.toLowerCase() ?? '';
+    
+    return breed.includes(searchTerm.toLowerCase()) ||
+      dateOfCollection.includes(searchTerm.toLowerCase());
+  });
+
+  // Column definitions for DynamicGrid
+  const columnDefs = [
+    { headerName: 'Select', checkboxSelection: true, headerCheckboxSelection: true },
+    {
+      headerName: 'Image',
+      field: 'image',
+      cellRenderer: (params: any) => {
+        const imageUrl = typeof params.data.image === 'string'
+          ? params.data.image
+          : params.data.image
+          ? params.data.image
+          : '/path/to/default-image.png';
+
+        return (
+          <img src={imageUrl} alt="cowID" style={{ width: '100px', height: 'auto' }} />
+        );
+      },
+    },
+    { headerName: 'ID', field: 'milkID' },
+    { headerName: 'Breed', field: 'breed' },
+    { headerName: 'Milk Produced', field: 'milk_amount' },
+    { headerName: 'Date Of Collection', field: 'date_of_collection' },
+    {
+      headerName: 'Actions',
+      field: 'actions',
+      cellRenderer: (params: any) => (
+        <>
+          <button onClick={() => handleViewCowWithMilk(params.data.milkID)} className="text-blue-500 hover:text-blue-700 mr-2">
+            <FaEye />
+          </button>
+          <button onClick={() => handleEditCowWithMilk(params.data.milkID)} className="text-yellow-500 hover:text-yellow-700 mr-2">
+            <FaEdit />
+          </button>
+          <button onClick={() => deleteCowWithMilk(params.data.milkID)} className="text-red-500 hover:text-red-700">
+            <FaTrash />
+          </button>
+        </>
+      ),
+    },
+  ];
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
       <Sidebar />
       <div className="flex flex-col w-full">
         <Header />
-
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
-          <div className="">
-            <CowMilkList 
-              cowWithMilk={currentItems} 
-              editCowWithMilk={handleEditCowWithMilk} 
-              deleteCowWithMilk={deleteCowWithMilk}
-              viewCowWithMilk={handleViewCowWithMilk} 
-              selectedRows={selectedRows}
-              handleSelectRow={handleSelectRow}
-              rowsPerPage={rowsPerPage}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              totalItems={totalItems}
-              indexOfFirstItem={indexOfFirstItem}
-              indexOfLastItem={indexOfLastItem}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              nextPage={nextPage}
-              prevPage={prevPage}
-              handleBulkDelete={handleBulkDelete}
-              searchTerm={searchTerm}
-              handleSearchChange={(e) => setSearchTerm(e.target.value)}
-              handleImportCsv={handleImportCsv}
-              handleExportCsv={handleExportCsv}
-              handleAddCowWithMilk={handleAddCowWithMilk}
-            />
+          <div className="mb-4">
+            <button onClick={handleAddCowWithMilk} className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700">
+              <FaPlus /> Add New Cow With Milk
+            </button>
           </div>
+          <DynamicGrid
+            columnDefs={columnDefs}
+            rowData={filteredCowsWithMilk}
+            fetchRows={fetchFarmMilkRecords}
+            deleteRow={deleteCowWithMilk}
+            viewRow={handleViewCowWithMilk}
+            onImportCsv={handleImportCsv}
+          />
         </div>
 
-        <AddCowWithMilkModal
-          isModalOpen={isModalOpen}
-          setIsModalOpen={setIsModalOpen}
-          addCowWithMilk={addCowWithMilk}
-          editCowWithMilk={editCowWithMilk}
-          editingCowWithMilk={editingCowWithMilk}
-        />
         {isViewModalOpen && viewingCowWithMilk && (
           <ViewCowWithMilk
             CowWithMilk={viewingCowWithMilk}
             onClose={() => setIsViewModalOpen(false)}
           />
         )}
+
+        {isAddModalOpen && (
+          <AddCowWithMilkModal
+            isModalOpen={isAddModalOpen}
+            setIsModalOpen={setIsAddModalOpen}
+            addCowWithMilk={handleSaveCowWithMilk}
+            editCowWithMilk={handleSaveCowWithMilk}
+            editingCowWithMilk={editingCowWithMilk}
+          />
+        )}
       </div>
     </div>
   );
-}
+};
 
 export default CowMilkRecord;

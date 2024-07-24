@@ -1,14 +1,18 @@
+'use client';
+
 import React from 'react';
 import { Shop } from '../../../types/types';
 import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
 import CustomButton from '../../CustomButtons';
 import ImportCsvButton from '../../ImportCsvButton';
 import ExportCsvButton from '../../ExportCsvButton';
+import noImage from "../../../assets/no-image.png";
+import { NumberFilterParams } from 'ag-grid-community';
 
 interface ShopListProps {
   Shop: Shop[];
-  deleteShop: (id: string) => void;
-  viewShop: (Shop: Shop) => void;
+  deleteShop: (shopID: number) => void;
+  viewShop: (shopID: number) => void;
   selectedRows: string[];
   handleSelectRow: (id: string) => void;
   rowsPerPage: number;
@@ -88,36 +92,36 @@ const ShopList: React.FC<ShopListProps> = ({
             <th className="p-2 border border-gray-300">Image</th>
             <th className="p-2 border border-gray-300">ID</th>
             <th className="p-2 border border-gray-300">Shop Name</th>
+            <th className="p-2 border border-gray-300">Shop Location</th>
             <th className="p-2 border border-gray-300">Owner Name</th>
-            <th className="p-2 border border-gray-300">Sales (Rs)</th>
             <th className="p-2 border border-gray-300">Shop Products</th>
             <th className="p-2 border border-gray-300">Actions</th>
           </tr>
         </thead>
         <tbody>
           {Shop.map((shop) => (
-            <tr key={shop.id} className="bg-white">
+            <tr key={shop.shopID} className="bg-white">
               <td className="p-2 border border-gray-300 text-center">
                 <input
                   type="checkbox"
-                  checked={selectedRows.includes(shop.id)}
-                  onChange={() => handleSelectRow(shop.id)}
+                  checked={selectedRows.includes(shop.shopID.toString())}
+                  onChange={() => handleSelectRow(shop.shopID.toString())}
                   className="form-checkbox h-4 w-4"
                 />
               </td>
               <td className="p-2 border border-gray-300 text-center">
-                <img src={shop.image} alt={shop.shopName} className="w-16 h-16 object-cover rounded-full mx-auto" />
+                <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + shop.shop_image || noImage.src} alt={shop.shop_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
               </td>
-              <td className="border border-gray-300 text-center">{shop.id}</td>
-              <td className="p-2 border border-gray-300 text-center">{shop.shopName}</td>
-              <td className="p-2 border border-gray-300 text-center">{shop.ownerName}</td>
-              <td className="p-2 border border-gray-300 text-center">{shop.sales ? shop.sales.toString() : ''}</td>
-              <td className="p-2 border border-gray-300 text-center">{shop.products}</td>
+              <td className="border border-gray-300 text-center">{shop.shopID}</td>
+              <td className="p-2 border border-gray-300 text-center">{shop.shop_name}</td>
+              <td className="p-2 border border-gray-300 text-center">{shop.shop_location}</td>
+              <td className="p-2 border border-gray-300 text-center">{shop.shop_owner_name }</td>
+              <td className="p-2 border border-gray-300 text-center">{shop.product_names}</td>
               <td className="p-2 border border-gray-300 text-center">
-                <button onClick={() => viewShop(shop)} className="text-blue-500 hover:text-blue-700 mr-2">
+                <button onClick={() => viewShop(shop.shopID)} className="text-blue-500 hover:text-blue-700 mr-2">
                   <FaEye />
                 </button>
-                <button onClick={() => deleteShop(shop.id)} className="text-red-500 hover:text-red-700">
+                <button onClick={() => deleteShop(shop.shopID)} className="text-red-500 hover:text-red-700">
                   <FaTrash />
                 </button>
               </td>

@@ -1,5 +1,9 @@
+'use client';
+
 import React from 'react';
 import { VetDoctor } from '../../../types/types';
+import noImage from '../../../assets/no-image.png';
+
 
 interface ViewVetDoctorModalProps {
   VetDoctor: VetDoctor;
@@ -12,34 +16,31 @@ const ViewVetDoctor: React.FC<ViewVetDoctorModalProps> = ({ VetDoctor, onClose }
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
         <h2 className="text-2xl mb-4">VetDoctor Details</h2>
         <div className="mb-4">
-          <img src={VetDoctor.image} alt={VetDoctor.gender} className="w-16 h-16 object-cover rounded-full mx-auto" />
+          <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "")+ VetDoctor.veterinarian_image as string || null || noImage.src} alt={VetDoctor.first_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
         </div>
         <div className="mb-4">
-          <strong>ID:</strong> {VetDoctor.id}
+          <strong>ID:</strong> {VetDoctor.veterinarianID}
         </div>
         <div className="mb-4">
-          <strong>Full Name:</strong> {VetDoctor.fullName}
+          <strong>Clinic Name:</strong> {VetDoctor.first_name+" "+VetDoctor.last_name}
         </div>
         <div className="mb-4">
-          <strong>Specialty:</strong> {VetDoctor.specialty}
+          <strong>Clinic Location:</strong> {VetDoctor.veterinarian_address}
+        </div>
+        <div className="mb-4">
+          <strong>Specialty:</strong> {VetDoctor.speciality}
         </div>
         <div className="mb-4">
           <strong>Email:</strong> {VetDoctor.email}
         </div>
         <div className="mb-4">
-          <strong>Phone No:</strong> {VetDoctor.phoneNo ? VetDoctor.phoneNo.toString() : ''}
+          <strong>Contact No:</strong> {VetDoctor.contact_number ? VetDoctor.contact_number : 'N/A'}
         </div>
         <div className="mb-4">
-          <strong>Experience:</strong> {VetDoctor.experience}
+          <strong>Appointment Fees:</strong> {VetDoctor.appointment_fees ? 'Rs. '+ VetDoctor.appointment_fees : 'N/A'}
         </div>
         <div className="mb-4">
-          <strong>Gender:</strong> {VetDoctor.gender}
-        </div>
-        <div className="mb-4">
-          <strong>Status:</strong> {VetDoctor.status ? 'Active' : 'Inactive'}
-        </div>
-        <div className="mb-4">
-          <strong>Date Of Registration:</strong> {VetDoctor.dateOfRegistration}
+          <strong>Availability Timings:</strong> {VetDoctor.availability_timing ? VetDoctor.availability_timing : 'N/A'}
         </div>
         <button
           onClick={onClose}

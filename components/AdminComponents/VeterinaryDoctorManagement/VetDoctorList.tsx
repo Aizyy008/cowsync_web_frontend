@@ -1,15 +1,19 @@
+'use client';
+
 import React from 'react';
 import { VetDoctor } from '../../../types/types';
 import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
 import CustomButton from '../../CustomButtons';
 import ExportCsvButton from '../../ExportCsvButton';
 import ImportCsvButton from '../../ImportCsvButton';
+import noImage from '../../../assets/no-image.png';
+
 
 interface VetDoctorListProps {
   VetDoctor: VetDoctor[];
   editVetDoctor: (VetDoctor: VetDoctor) => void;
-  deleteVetDoctor: (id: string) => void;
-  viewVetDoctor: (VetDoctor: VetDoctor) => void;
+  deleteVetDoctor: (veterinarianID: number) => void;
+  viewVetDoctor: (veterinarianID: number) => void;
   selectedRows: string[];
   handleSelectRow: (id: string) => void;
   rowsPerPage: number;
@@ -99,43 +103,42 @@ const VetDoctorList: React.FC<VetDoctorListProps> = ({
             <th className="p-4 border border-gray-300">Image</th>
             <th className="p-4 border border-gray-300">ID</th>
             <th className="p-4 border border-gray-300">Doctor Name</th>
-            <th className="p-4 border border-gray-300">Specialty</th>
-            <th className="p-4 border border-gray-300">Email</th>
-            <th className="p-4 border border-gray-300">Phone No</th>
-            <th className="p-4 border border-gray-300">Status</th>
-            <th className="p-4 border border-gray-300">Date Of Registration</th>
+            <th className="p-4 border border-gray-300">Clinic Name</th>
+            <th className="p-4 border border-gray-300">Clinic Location</th>
+            <th className="p-4 border border-gray-300">Speciality</th>
+            <th className="p-4 border border-gray-300">Contact No.</th>
             <th className="p-4 border border-gray-300">Actions</th>
           </tr>
         </thead>
         <tbody>
           {VetDoctor.map((vetDoctor) => (
-            <tr key={vetDoctor.id} className="bg-white">
+            <tr key={vetDoctor.veterinarianID} className="bg-white">
               <td className="p-4 border border-gray-300 text-center">
                 <input
                   type="checkbox"
-                  checked={selectedRows.includes(vetDoctor.id)}
-                  onChange={() => handleSelectRow(vetDoctor.id)}
+                  checked={selectedRows.includes(vetDoctor.veterinarianID.toString())}
+                  onChange={() => handleSelectRow(vetDoctor.veterinarianID.toString())}
                   className="form-checkbox h-4 w-4"
                 />
               </td>
               <td className="p-4 border border-gray-300 text-center">
-                <img src={vetDoctor.image} alt={vetDoctor.gender} className="w-16 h-16 object-cover rounded-full mx-auto" />
+                <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "")+ vetDoctor.veterinarian_image as string || null || noImage.src} alt={vetDoctor.first_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
               </td>
-              <td className="border border-gray-300 text-center">{vetDoctor.id}</td>
-              <td className="p-4 border border-gray-300 text-center">{vetDoctor.fullName}</td>
-              <td className="p-4 border border-gray-300 text-center">{vetDoctor.specialty}</td>
-              <td className="p-4 border border-gray-300 text-center">{vetDoctor.email}</td>
-              <td className="p-4 border border-gray-300 text-center">{vetDoctor.phoneNo ? vetDoctor.phoneNo.toString() : ''}</td>
-              <td className="p-4 border border-gray-300 text-center">{vetDoctor.status ? 'Active' : 'Inactive'}</td>
-              <td className="p-4 border border-gray-300 text-center">{vetDoctor.dateOfRegistration}</td>
+              <td className="border border-gray-300 text-center">{vetDoctor.veterinarianID}</td>
+              <td className="p-4 border border-gray-300 text-center">{vetDoctor.first_name + " "+ vetDoctor.last_name}</td>
+              <td className="p-4 border border-gray-300 text-center">{vetDoctor.clinic_name}</td>
+              <td className="p-4 border border-gray-300 text-center">{vetDoctor.veterinarian_address}</td>
+              <td className="p-4 border border-gray-300 text-center">{vetDoctor.speciality}</td>
+              <td className="p-4 border border-gray-300 text-center">{vetDoctor.contact_number ? vetDoctor.contact_number : 'N/A'}</td>
+              
               <td className="p-4 border border-gray-300 text-center">
-                <button onClick={() => viewVetDoctor(vetDoctor)} className="text-blue-500 hover:text-blue-700 mr-2">
+                <button onClick={() => viewVetDoctor(vetDoctor.veterinarianID)} className="text-blue-500 hover:text-blue-700 mr-2">
                   <FaEye />
                 </button>
                 <button onClick={() => editVetDoctor(vetDoctor)} className="text-green-500 hover:text-green-700 mr-2">
                   <FaEdit />
                 </button>
-                <button onClick={() => deleteVetDoctor(vetDoctor.id)} className="text-red-500 hover:text-red-700">
+                <button onClick={() => deleteVetDoctor(vetDoctor.veterinarianID)} className="text-red-500 hover:text-red-700">
                   <FaTrash />
                 </button>
               </td>

@@ -1,15 +1,17 @@
+'use client';
+
 import React from 'react';
 import { CowWithMilk } from '../../types/types';
 import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
 import CustomButton from '../CustomButtons';
 import ImportCsvButton from '../ImportCsvButton';
 import ExportCsvButton from '../ExportCsvButton';
-
+import noImage from '../../assets/no-image.png';
 interface CowMilkListProps {
   cowWithMilk: CowWithMilk[];
   editCowWithMilk: (cowWithMilk: CowWithMilk) => void;
-  deleteCowWithMilk: (id: string) => void;
-  viewCowWithMilk: (cowWithMilk: CowWithMilk) => void;
+  deleteCowWithMilk: (cowID:number, milkID: number) => void;
+  viewCowWithMilk: (cowID: number, milkID:number) => void;
   selectedRows: string[];
   handleSelectRow: (id: string) => void;
   rowsPerPage: number;
@@ -108,30 +110,30 @@ const CowMilkList: React.FC<CowMilkListProps> = ({
         </thead>
         <tbody>
           {cowWithMilk.map((cow) => (
-            <tr key={cow.id} className="bg-white">
+            <tr key={cow.milkID} className="bg-white">
               <td className="p-4 border border-gray-300 text-center">
                 <input
                   type="checkbox"
-                  checked={selectedRows.includes(cow.id)}
-                  onChange={() => handleSelectRow(cow.id)}
+                  checked={selectedRows.includes(cow.breed.toString())}
+                  onChange={() => handleSelectRow(cow.breed.toString())}
                   className="form-checkbox h-4 w-4"
                 />
               </td>
               <td className="p-4 border border-gray-300 text-center">
-                <img src={cow.image} alt={cow.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
+                <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") +cow.image as string || noImage.src} alt={cow.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
               </td>
-              <td className="border border-gray-300 text-center">{cow.id}</td>
+              <td className="border border-gray-300 text-center">{cow.milkID}</td>
               <td className="p-4 border border-gray-300 text-center">{cow.breed}</td>
-              <td className="p-4 border border-gray-300 text-center">{cow.milkProduction} Litre</td>
-              <td className="p-4 border border-gray-300 text-center">{cow.dateOfCollection}</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.milk_amount} {cow.milk_amount_unit}</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.date_of_collection}</td>
               <td className="p-4 border border-gray-300 text-center">
-                <button onClick={() => viewCowWithMilk(cow)} className="text-blue-500 hover:text-blue-700 mr-2">
+                <button onClick={() => viewCowWithMilk(cow.cowID, cow.milkID)} className="text-blue-500 hover:text-blue-700 mr-2">
                   <FaEye />
                 </button>
                 <button onClick={() => editCowWithMilk(cow)} className="text-green-500 hover:text-green-700 mr-2">
                   <FaEdit />
                 </button>
-                <button onClick={() => deleteCowWithMilk(cow.id)} className="text-red-500 hover:text-red-700">
+                <button onClick={() => deleteCowWithMilk(cow.cowID, cow.milkID)} className="text-red-500 hover:text-red-700">
                   <FaTrash />
                 </button>
               </td>
