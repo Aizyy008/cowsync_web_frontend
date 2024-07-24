@@ -12,9 +12,18 @@ export type Cow = {
 
 
 export type Milk = {
-  milkProduction?: number | null;
-  dateOfCollection?: string;
+  milkID:number; // Change from string to number
+  milk_amount:number; // Change from string to number
+  milk_amount_unit:string; 
+  date_of_collection:string;
 };
+
+
+// Union Type: Either Cow or Milk
+export type CowOrMilk = Cow | Milk;
+
+// Intersection Type: Combination of Cow and Milk properties
+export type CowWithMilk = Cow & Milk;
 
 export type health ={
   healthRate:string | null;
@@ -57,19 +66,17 @@ export type User = {
 
 
 export type VetDoctor = {
-  id: string;
-  fullName: string;
-  specialty: string;
-  email: string;
-  phoneNo: Number|null;
-  experience: string;
-  gender:string;
-  status: boolean;
-  image: string;
-  city?: string;
-  cnic: Number | null;
-  location?: string;
-  dateOfRegistration: string;
+  veterinarianID: number; // AutoField matches number type
+  first_name: string; // CharField with max_length=100
+  last_name: string; // CharField with max_length=100
+  email: string; // EmailField with max_length=100
+  contact_number: number; // IntegerField
+  speciality: string; // CharField with max_length=1000
+  veterinarian_address: string; // CharField with max_length=1000
+  appointment_fees: number; // IntegerField
+  availability_timing?: string | null; // TextField (nullable)
+  veterinarian_image: string; // FileField with max_length=500
+  clinic_name: string; // CharField with max_length=255
 };
 
 export interface AdminInfo {
@@ -139,13 +146,17 @@ export interface Farm {
 }
 
 export type Shop = {
-  id: string;
-  shopName: string;
-  ownerName: string;
-  sales: Number | null;
-  image: string;
-  products:string;
-  location?: string;
+  shopID: number;
+  average_ratings: number;
+  total_sales: number;
+  total_purchases: number;
+  shop_owner_name: string;
+  product_names: string;
+  shop_name: string;
+  shop_location: string;
+  shop_status: string;
+  shopOwner: number; // Assuming this is the ID of the shop owner
+  shop_image: string | File | null;
 };
 
 export type CustomButtonProps = {
@@ -165,13 +176,9 @@ export type ExportCsvButtonProps = {
 };
 
 
-// Union Type: Either Cow or Milk
-export type CowOrMilk = Cow | Milk;
 
-// Intersection Type: Combination of Cow and Milk properties
-export type CowWithMilk = Cow & Milk;
 
 export interface FormInputs {
   username: string;
   password: string;
-}
+};

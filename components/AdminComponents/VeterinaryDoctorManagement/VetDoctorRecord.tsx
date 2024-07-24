@@ -1,179 +1,169 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import AdminSidebar from '../../AdminSidebar';
-import AddVetDoctorModal from "../VeterinaryDoctorManagement/AddVetDoctor";
-import VetDoctorList from '../VeterinaryDoctorManagement/VetDoctorList';
-import { VetDoctor } from '../../../types/types';
 import Header from '../../Header';
-import Papa from 'papaparse';
-import CustomButton from '../../CustomButtons';
-import ViewVetDoctor from './ViewVetDoctor'; 
+import DynamicGrid from '../../DynamicTable';
+import { VetDoctor } from '../../../types/types';
+import ViewVetDoctor from './ViewVetDoctor';
+import AddVetDoctorModal from '../VeterinaryDoctorManagement/AddVetDoctor';
+import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 
 const VetDoctorRecord: React.FC = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-  const [VetDoctors, setVetDoctors] = useState<VetDoctor[]>([]);
-  const [editingVetDoctor, setEditingVetDoctor] = useState<VetDoctor | null>(null);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [vetDoctors, setVetDoctors] = useState<VetDoctor[]>([]);
   const [viewingVetDoctor, setViewingVetDoctor] = useState<VetDoctor | null>(null);
+  const [editingVetDoctor, setEditingVetDoctor] = useState<VetDoctor | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
 
-  const addVetDoctor = (newVetDoctor: VetDoctor) => {
-    setVetDoctors([...VetDoctors, newVetDoctor]);
-    setIsModalOpen(false);
+  useEffect(() => {
+    fetchVetDoctorRecords();
+  }, []);
+
+  const fetchVetDoctorRecords = async () => {
+    try {
+      const response = await fetch('http://127.0.0.1:8000/check-doctors-records/');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setVetDoctors(data);
+    } catch (error) {
+      console.error("Failed to fetch:", error);
+    }
+  };
+
+  const deleteVetDoctor = async (veterinarianID: number) => {
+    if (window.confirm('Are you sure you want to delete this VetDoctor?')) {
+      try {
+        const response = await fetch(`http://127.0.0.1:8000/delete-doctor/doctor/${veterinarianID}/`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        fetchVetDoctorRecords();
+      } catch (e) {
+        console.error("Failed to delete VetDoctor record:", e);
+      }
+    }
+  };
+
+  const handleViewVetDoctor = async (veterinarianID: number) => {
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-doctor-record/${veterinarianID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setViewingVetDoctor(data);
+      setIsViewModalOpen(true);
+    } catch (e) {
+      console.error("Failed to fetch VetDoctor record:", e);
+    }
+  };
+
+  const handleEditVetDoctor = async (veterinarianID: number) => {
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-doctor-record/${veterinarianID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setEditingVetDoctor(data);
+      setIsAddModalOpen(true);
+    } catch (e) {
+      console.error("Failed to fetch VetDoctor record:", e);
+    }
   };
 
   const handleAddVetDoctor = () => {
     setEditingVetDoctor(null);
-    setIsModalOpen(true);
+    setIsAddModalOpen(true);
   };
 
-  const editVetDoctor = (updatedVetDoctor: VetDoctor) => {
-    const updatedVetDoctorList = VetDoctors.map((u) =>
-      u.id === updatedVetDoctor.id ? { ...u, ...updatedVetDoctor } : u
-    );
-    setVetDoctors(updatedVetDoctorList);
-    setEditingVetDoctor(null);
-    setIsModalOpen(false);
+  const handleSaveVetDoctor = (vetDoctor: VetDoctor) => {
+    fetchVetDoctorRecords();
   };
 
-  const deleteVetDoctor = (id: string) => {
-    if (window.confirm('Are you sure you want to delete this VetDoctor?')) {
-      setVetDoctors(VetDoctors.filter((u) => u.id !== id));
-    }
+  const handleImportCsv = (data: any[]) => {
+    setVetDoctors(data);
   };
 
-  const handleEditVetDoctor = (u: VetDoctor) => {
-    setEditingVetDoctor(u);
-    setIsModalOpen(true);
-  };
-
-  const handleViewVetDoctor = (u: VetDoctor) => {
-    setViewingVetDoctor(u);
-    setIsViewModalOpen(true);
-  };
-
-  const filteredVetDoctors = VetDoctors.filter((u) =>
-    u.id.includes(searchTerm) ||
-    (u.fullName && u.fullName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (u.phoneNo?.toString() && u.phoneNo.toString().includes(searchTerm))
+  const filteredVetDoctors = vetDoctors.filter((vetDoctor) =>
+    (`${vetDoctor.first_name} ${vetDoctor.last_name}`.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  const handleImportCsv = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      Papa.parse(file, {
-        header: true,
-        complete: (results) => {
-          const importedVetDoctors = results.data as VetDoctor[];
-          setVetDoctors(importedVetDoctors);
-        },
-        error: (error) => {
-          console.error("Error importing CSV:", error);
-        },
-      });
-    }
-  };
-
-  const handleExportCsv = () => {
-    const csvData = Papa.unparse(VetDoctors);
-    const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'VetDoctors.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const nextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
-
-  const prevPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
-
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setRowsPerPage(Number(event.target.value));
-    setCurrentPage(1);
-  };
-
-  const handleSelectRow = (id: string) => {
-    setSelectedRows((prevSelectedRows) =>
-      prevSelectedRows.includes(id)
-        ? prevSelectedRows.filter((rowId) => rowId !== id)
-        : [...prevSelectedRows, id]
-    );
-  };
-
-  const handleBulkDelete = () => {
-    if (window.confirm('Are you sure you want to delete selected VetDoctors?')) {
-      selectedRows.forEach((id) => deleteVetDoctor(id));
-      setSelectedRows([]);
-    }
-  };
-
-  const totalItems = filteredVetDoctors.length;
-  const indexOfLastItem = currentPage * rowsPerPage;
-  const indexOfFirstItem = indexOfLastItem - rowsPerPage;
-  const currentItems = filteredVetDoctors.slice(indexOfFirstItem, indexOfLastItem);
-  const totalPages = Math.ceil(totalItems / rowsPerPage);
+  const columnDefs = [
+    { headerName: 'Select', checkboxSelection: true, headerCheckboxSelection: true },
+    { headerName: 'ID', field: 'veterinarianID' },
+    { headerName: 'First Name', field: 'first_name' },
+    { headerName: 'Last Name', field: 'last_name' },
+    { headerName: 'Contact Number', field: 'contact_number' },
+    { headerName: 'Address', field: 'veterinarian_address' },
+    {
+      headerName: 'Actions',
+      field: 'actions',
+      cellRenderer: (params: any) => (
+        <>
+          <button onClick={() => handleViewVetDoctor(params.data.veterinarianID)} className="text-blue-500 hover:text-blue-700 mr-2">
+            <FaEye />
+          </button>
+          <button onClick={() => handleEditVetDoctor(params.data.veterinarianID)} className="text-yellow-500 hover:text-yellow-700 mr-2">
+            <FaEdit />
+          </button>
+          <button onClick={() => deleteVetDoctor(params.data.veterinarianID)} className="text-red-500 hover:text-red-700">
+            <FaTrash />
+          </button>
+        </>
+      ),
+    },
+  ];
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
       <AdminSidebar />
       <div className="flex flex-col w-full">
         <Header />
-
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
-          <VetDoctorList 
-            VetDoctor={currentItems} 
-            editVetDoctor={handleEditVetDoctor} 
-            deleteVetDoctor={deleteVetDoctor}
-            viewVetDoctor={handleViewVetDoctor}
-            selectedRows={selectedRows}
-            handleSelectRow={handleSelectRow}
-            rowsPerPage={rowsPerPage}
-            handleChangeRowsPerPage={handleChangeRowsPerPage}
-            totalItems={totalItems}
-            indexOfFirstItem={indexOfFirstItem}
-            indexOfLastItem={indexOfLastItem}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            nextPage={nextPage}
-            prevPage={prevPage}
-            handleBulkDelete={handleBulkDelete}
-            handleExportCsv={handleExportCsv}
-            handleImportCsv={handleImportCsv}
-            handleAddVetDoctor={handleAddVetDoctor}
-            searchTerm={searchTerm}
-            handleSearchChange={(e) => setSearchTerm(e.target.value)}
+          <div className="mb-4">
+            <button onClick={handleAddVetDoctor} className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700">
+              <FaPlus /> Add New VetDoctor
+            </button>
+          </div>
+          <DynamicGrid
+            columnDefs={columnDefs}
+            rowData={filteredVetDoctors}
+            fetchRows={fetchVetDoctorRecords}
+            deleteRow={deleteVetDoctor}
+            viewRow={handleViewVetDoctor}
+            onImportCsv={handleImportCsv}
           />
         </div>
 
-        <AddVetDoctorModal
-          isModalOpen={isModalOpen}
-          setIsModalOpen={setIsModalOpen}
-          addVetDoctor={addVetDoctor}
-          editVetDoctor={editVetDoctor}
-          editingVetDoctor={editingVetDoctor}
-        />
         {isViewModalOpen && viewingVetDoctor && (
           <ViewVetDoctor
             VetDoctor={viewingVetDoctor}
             onClose={() => setIsViewModalOpen(false)}
           />
         )}
+
+        {isAddModalOpen && (
+          <AddVetDoctorModal
+            isModalOpen={isAddModalOpen}
+            setIsModalOpen={setIsAddModalOpen}
+            addVetDoctor={handleSaveVetDoctor}
+            editVetDoctor={handleSaveVetDoctor}
+            editingVetDoctor={editingVetDoctor}
+          />
+        )}
       </div>
     </div>
   );
-}
+};
 
 export default VetDoctorRecord;

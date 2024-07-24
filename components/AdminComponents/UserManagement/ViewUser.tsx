@@ -39,6 +39,9 @@ const ViewUser: React.FC<ViewUserModalProps> = ({ user, onClose }) => {
           <strong>Full Name:</strong> {user.first_name + " " + user.last_name}
         </div>
         <div className="mb-4">
+          <strong>Username:</strong> {user.username}
+        </div>
+        <div className="mb-4">
           <strong>Role:</strong> {user.role}
         </div>
         <div className="mb-4">
@@ -48,7 +51,7 @@ const ViewUser: React.FC<ViewUserModalProps> = ({ user, onClose }) => {
           <strong>Phone No:</strong> {user.contact_no ? user.contact_no.toString() : ''}
         </div>
         <div className="mb-4">
-          <strong>Status:</strong> {user.is_superuser ? 'Active' : 'Blocked'}
+          <strong>Status:</strong> {user.is_superuser ? 'Yes' : 'No'}
         </div>
         <div className="mb-4">
           <strong>Date of registration:</strong> {formatDateTime(user.date_of_registration)}

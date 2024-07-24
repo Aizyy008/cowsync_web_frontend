@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+'use client';
+
+import React, { useState, useEffect, FormEvent } from "react";
 import { VetDoctor } from "../../../types/types";
 
 interface AddVetDoctorProps {
@@ -17,57 +19,164 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
   editingVetDoctor,
 }) => {
   const initialVetDoctorState: VetDoctor = {
-    id: "",
-    fullName: "",
-    specialty: "",
+    veterinarianID: 0,
+    first_name: "",
+    last_name: "",
     email: "",
-    phoneNo: null,
-    experience: "",
-    gender: "",
-    status: false,
-    image: "",
-    city: "",
-    cnic: null,
-    dateOfRegistration: new Date().toISOString().split("T")[0],
+    contact_number: 0,
+    speciality: "",
+    veterinarian_address: "",
+    appointment_fees: 0,
+    veterinarian_image: "",
+    clinic_name: "",
+    availability_timing: "",
   };
 
   const [VetDoctor, setVetDoctor] = useState<VetDoctor>(initialVetDoctorState);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  
+  // State for availability days and times
+  const [selectedDays, setSelectedDays] = useState<string[]>([]);
+  const [startTime, setStartTime] = useState<string>("");
+  const [endTime, setEndTime] = useState<string>("");
 
   useEffect(() => {
     if (isModalOpen && !editingVetDoctor) {
       setVetDoctor(initialVetDoctorState);
+      setSelectedDays([]);
+      setStartTime("");
+      setEndTime("");
     } else if (editingVetDoctor) {
-      const editedVetDoctor: VetDoctor = {
-        ...editingVetDoctor,
-        phoneNo:
-          editingVetDoctor.phoneNo === 0 ? null : editingVetDoctor.phoneNo,
-      };
-      setVetDoctor(editedVetDoctor);
+      setVetDoctor(editingVetDoctor);
+      // Set availability days and times based on the existing data
+      const [days, timeRange] = editingVetDoctor.availability_timing!.split(" to ");
+      if (days) {
+        setSelectedDays(days.split(", "));
+      }
+      if (timeRange) {
+        const [start, end] = timeRange.split(" to ");
+        setStartTime(start);
+        setEndTime(end);
+      }
     }
   }, [isModalOpen, editingVetDoctor]);
+  
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
     setImageFile(file);
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
+  const handleDayChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const day = event.target.value;
+    setSelectedDays(prevDays =>
+      prevDays.includes(day)
+        ? prevDays.filter(d => d !== day)
+        : [...prevDays, day]
+    );
+  };
 
-    const newVetDoctor: VetDoctor = {
-      ...VetDoctor,
-      phoneNo: VetDoctor.phoneNo !== null ? Number(VetDoctor.phoneNo) : null, // Ensure phoneNo is a number or null
-      image: imageFile ? URL.createObjectURL(imageFile) : "",
-    };
+  const validateForm = () => {
+    const newErrors: { [key: string]: string } = {};
+    let isValid = true;
 
-    if (editingVetDoctor) {
-      editVetDoctor(newVetDoctor);
-    } else {
-      addVetDoctor(newVetDoctor);
+    if (!/^(.+@.+\..+)$/.test(VetDoctor.email)) {
+      newErrors.email = "Please enter a valid email address.";
+      isValid = false;
+    }
+    if (!/^\d{10,11}$/.test(VetDoctor.contact_number.toString())) {
+      newErrors.contact_number = "Contact number must be 10 or 11 digits.";
+      isValid = false;
+    }
+    if (VetDoctor.appointment_fees <= 0) {
+      newErrors.appointment_fees = "Appointment Fees must be a positive number.";
+      isValid = false;
+    }
+    if (!VetDoctor.first_name) {
+      newErrors.first_name = "First Name is required.";
+      isValid = false;
+    }
+    if (!VetDoctor.last_name) {
+      newErrors.last_name = "Last Name is required.";
+      isValid = false;
+    }
+    if (!VetDoctor.speciality) {
+      newErrors.speciality = "Speciality is required.";
+      isValid = false;
+    }
+    if (selectedDays.length === 0) {
+      newErrors.availability_timing = "At least one day must be selected.";
+      isValid = false;
+    }
+    if (!startTime || !endTime) {
+      newErrors.availability_timing = "Both start and end times must be provided.";
+      isValid = false;
     }
 
-    setIsModalOpen(false);
+    setErrors(newErrors);
+    return isValid;
+  };
+
+  const addOrUpdateVetDoctorRecord = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (validateForm()) {
+      const formData = new FormData();
+
+      // Common fields
+      formData.append("first_name", VetDoctor.first_name);
+      formData.append("last_name", VetDoctor.last_name);
+      formData.append("email", VetDoctor.email);
+      formData.append("contact_number", VetDoctor.contact_number.toString());
+      formData.append("speciality", VetDoctor.speciality);
+      formData.append("veterinarian_address", VetDoctor.veterinarian_address);
+      formData.append("appointment_fees", VetDoctor.appointment_fees.toString());
+      formData.append("clinic_name", VetDoctor.clinic_name);
+
+      // Availability timing
+      const days = selectedDays.join(", ");
+      const timing = `${days} ${startTime} to ${endTime}`;
+      if(!editingVetDoctor){
+        formData.append("availability_timing", timing)
+      }
+      
+
+      // Append veterinarian image if present
+      if (imageFile) {
+        formData.append("veterinarian_image", imageFile);
+      }
+      alert("First Name: "+VetDoctor.first_name+" \nLast Name: "+VetDoctor.last_name+" \nEmail: "+VetDoctor.email+" \nContact No: "+VetDoctor.contact_number.toString()
+      +" \nSpeciality: "+VetDoctor.speciality+" \nClinic Location: "+ VetDoctor.veterinarian_address+" \nAppointment Fees: "+VetDoctor.appointment_fees.toString()+" \nClinic Name:"+VetDoctor.clinic_name
+    +" \nAvailability: "+timing+" \nImage: "+imageFile);
+      try {
+        const url = editingVetDoctor
+          ? `http://127.0.0.1:8000/update-doctor/doctor/${VetDoctor.veterinarianID}/`
+          : `http://127.0.0.1:8000/add-doctor/`;
+        const method = editingVetDoctor ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+          method: method,
+          body: formData,
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (editingVetDoctor) {
+            editVetDoctor(data);
+            alert("VetDoctor data is updated");
+          } else {
+            addVetDoctor(data);
+            alert("VetDoctor data is added");
+          }
+          setIsModalOpen(false);
+        } else {
+          console.error("Submit error:", response.statusText);
+        }
+      } catch (error) {
+        console.error("Error submitting form:", error);
+      }
+    }
   };
 
   if (!isModalOpen) {
@@ -81,79 +190,60 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
           {editingVetDoctor ? "Edit VetDoctor" : "Add New VetDoctor"}
         </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={addOrUpdateVetDoctorRecord} className="space-y-4" encType="multipart/form-data">
           <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
+            {/* Existing Fields */}
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="id"
+                htmlFor="first_name"
               >
-                ID
+                First Name
               </label>
               <input
                 type="text"
-                id="id"
-                value={VetDoctor.id}
-                readOnly
-                className="w-full p-2 border rounded bg-gray-200 cursor-not-allowed"
-              />
-            </div>
-            <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="FullName"
-              >
-                FullName
-              </label>
-              <input
-                type="text"
-                id="FullName"
-                value={VetDoctor.fullName}
+                id="first_name"
+                name="first_name"
+                value={VetDoctor.first_name}
                 onChange={(event) =>
-                  setVetDoctor({ ...VetDoctor, fullName: event.target.value })
+                  setVetDoctor({ ...VetDoctor, first_name: event.target.value })
                 }
                 className="w-full p-2 border rounded"
                 required
               />
+              {errors.first_name && <p className="text-red-500 text-xs mt-1">{errors.first_name}</p>}
             </div>
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="specialty"
+                htmlFor="last_name"
               >
-                Specialty
+                Last Name
               </label>
-              <select
-                id="vetSpecialty"
-                value={VetDoctor.specialty}
+              <input
+                type="text"
+                id="last_name"
+                name="last_name"
+                value={VetDoctor.last_name}
                 onChange={(event) =>
-                  setVetDoctor({ ...VetDoctor, specialty: event.target.value })
+                  setVetDoctor({ ...VetDoctor, last_name: event.target.value })
                 }
                 className="w-full p-2 border rounded"
                 required
-              >
-                <option value="">Select Specialty</option>
-                <option value="Bovine Medicine">Bovine Medicine</option>
-                <option value="Reproductive Health">Reproductive Health</option>
-                <option value="Nutrition and Feeding">
-                  Nutrition and Feeding
-                </option>
-                <option value="Herd Health Management">
-                  Herd Health Management
-                </option>
-                <option value="Veterinary Surgery">Veterinary Surgery</option>
-              </select>
+              />
+              {errors.last_name && <p className="text-red-500 text-xs mt-1">{errors.last_name}</p>}
             </div>
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="Email"
+                htmlFor="email"
               >
                 Email
               </label>
               <input
-                type="text"
-                id="Email"
+                type="email"
+                id="email"
+                name="email"
                 value={VetDoctor.email}
                 onChange={(event) =>
                   setVetDoctor({ ...VetDoctor, email: event.target.value })
@@ -161,119 +251,191 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                 className="w-full p-2 border rounded"
                 required
               />
+              {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
             </div>
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="PhoneNo"
+                htmlFor="contact_number"
               >
-                {" "}
-                PhoneNo{" "}
-              </label>
-              <input
-                type="number"
-                id="PhoneNo"
-                value={
-                  VetDoctor.phoneNo !== null ? VetDoctor.phoneNo.toString() : ""
-                }
-                onChange={(event) =>
-                  setVetDoctor({
-                    ...VetDoctor,
-                    phoneNo: Number(event.target.value),
-                  })
-                }
-                className="w-full p-2 border rounded"
-              />
-            </div>
-            <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="gender"
-              >
-                Gender
-              </label>
-              <select
-                id="Gender"
-                value={VetDoctor.gender}
-                onChange={(event) =>
-                  setVetDoctor({ ...VetDoctor, gender: event.target.value })
-                }
-                className="w-full p-2 border rounded"
-                required
-              >
-                <option value="">Select your gender</option>
-                <option value="Farm Owner">Male</option>
-                <option value="Shop Owner">Female</option>
-              </select>
-            </div>
-            <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="experience"
-              >
-                Experience
+                Contact Number
               </label>
               <input
                 type="text"
-                id="experience"
-                value={VetDoctor.experience}
+                id="contact_number"
+                name="contact_number"
+                value={VetDoctor.contact_number}
                 onChange={(event) =>
-                  setVetDoctor({ ...VetDoctor, experience: event.target.value })
+                  setVetDoctor({
+                    ...VetDoctor,
+                    contact_number: Number(event.target.value),
+                  })
                 }
                 className="w-full p-2 border rounded"
                 required
               />
+              {errors.contact_number && <p className="text-red-500 text-xs mt-1">{errors.contact_number}</p>}
             </div>
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="dateOfRegistration"
+                htmlFor="speciality"
               >
-                Date of Registration
+                Speciality
               </label>
               <input
-                type="date"
-                id="dateOfRegistration"
-                value={VetDoctor.dateOfRegistration}
+                type="text"
+                id="speciality"
+                name="speciality"
+                value={VetDoctor.speciality}
                 onChange={(event) =>
-                  setVetDoctor({
-                    ...VetDoctor,
-                    dateOfRegistration: event.target.value,
-                  })
+                  setVetDoctor({ ...VetDoctor, speciality: event.target.value })
                 }
-                className="w-full p-2 border rounded bg-gray-200 cursor-not-allowed"
-                readOnly
+                className="w-full p-2 border rounded"
+                required
               />
+              {errors.speciality && <p className="text-red-500 text-xs mt-1">{errors.speciality}</p>}
             </div>
-            <div className="sm:col-span-2">
+            <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="imageFile"
+                htmlFor="clinic_name"
               >
-                Upload Image
+                Clinic Name
               </label>
               <input
-                type="file"
-                id="imageFile"
-                accept="image/*"
-                onChange={handleImageUpload}
+                type="text"
+                id="clinic_name"
+                name="clinic_name"
+                value={VetDoctor.clinic_name}
+                onChange={(event) =>
+                  setVetDoctor({ ...VetDoctor, clinic_name: event.target.value })
+                }
                 className="w-full p-2 border rounded"
+                required
               />
+              {errors.clinic_name && <p className="text-red-500 text-xs mt-1">{errors.clinic_name}</p>}
+            </div>
+            <div>
+              <label
+                className="block text-gray-700 font-bold mb-2"
+                htmlFor="veterinarian_address"
+              >
+                Clinic Location
+              </label>
+              <input
+                type="text"
+                id="veterinarian_address"
+                name="veterinarian_address"
+                value={VetDoctor.veterinarian_address}
+                onChange={(event) =>
+                  setVetDoctor({ ...VetDoctor, veterinarian_address: event.target.value })
+                }
+                className="w-full p-2 border rounded"
+                required
+              />
+              {errors.veterinarian_address && <p className="text-red-500 text-xs mt-1">{errors.veterinarian_address}</p>}
+            </div>
+            <div>
+              <label
+                className="block text-gray-700 font-bold mb-2"
+                htmlFor="appointment_fees"
+              >
+                Appointment Fees
+              </label>
+              <input
+                type="number"
+                id="appointment_fees"
+                name="appointment_fees"
+                value={VetDoctor.appointment_fees}
+                onChange={(event) =>
+                  setVetDoctor({ ...VetDoctor, appointment_fees: Number(event.target.value) })
+                }
+                className="w-full p-2 border rounded"
+                required
+              />
+              {errors.appointment_fees && <p className="text-red-500 text-xs mt-1">{errors.appointment_fees}</p>}
+            </div>
+            
+          </div>
+
+          {/* Availability Timing */}
+          <div className="mt-4">
+            <label className="block text-gray-700 font-bold mb-2">Availability Timing</label>
+            <div className="flex flex-col space-y-2">
+              <div>
+                <label className="block text-gray-600">Days</label>
+                <div className="flex flex-wrap">
+                  {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(day => (
+                    <label key={day} className="mr-4">
+                      <input
+                        type="checkbox"
+                        value={day}
+                        checked={selectedDays.includes(day)}
+                        onChange={handleDayChange}
+                        className="mr-2"
+                      />
+                      {day}
+                    </label>
+                  ))}
+                </div>
+                {errors.availability_timing && <p className="text-red-500 text-xs mt-1">{errors.availability_timing}</p>}
+              </div>
+              <div>
+                <label className="block text-gray-600">Time Range</label>
+                <div className="flex space-x-2">
+                  <input
+                    type="time"
+                    value={startTime}
+                    onChange={(event) => setStartTime(event.target.value)}
+                    className="w-full p-2 border rounded"
+                    required
+                  />
+                  <span className="text-gray-600">to</span>
+                  <input
+                    type="time"
+                    value={endTime}
+                    onChange={(event) => setEndTime(event.target.value)}
+                    className="w-full p-2 border rounded"
+                    required
+                  />
+                </div>
+              </div>
             </div>
           </div>
-          <div className="flex justify-end space-x-4">
+
+          {/* Image Upload */}
+          <div className="mt-4">
+            <label
+              className="block text-gray-700 font-bold mb-2"
+              htmlFor="veterinarian_image"
+            >
+              Upload Image
+            </label>
+            <input
+              type="file"
+              id="veterinarian_image"
+              name="veterinarian_image"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="w-full border rounded p-2"
+            />
+          </div>
+
+          {/* Buttons */}
+          <div className="mt-6 flex justify-end space-x-4">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded"
+              className="bg-gray-500 text-white py-2 px-4 rounded"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+              className="bg-blue-500 text-white py-2 px-4 rounded"
             >
-              {editingVetDoctor ? "Update" : "Add"}
+              {editingVetDoctor ? "Update" : "Add"} VetDoctor
             </button>
           </div>
         </form>

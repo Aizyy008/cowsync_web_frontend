@@ -108,7 +108,8 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
 
       try {
         alert("Farm ID: "+farmId);
-        const url = editingCow ? `http://127.0.0.1:8000/update-cow-record/${Number(localStorage.getItem("farm_id"))}/cow/${cow.cowID}/` : `http://127.0.0.1:8000/add-cow-record/`;
+        editingCow ? alert("cow ID for editing cow record is:" +cow.cowID+ " farm ID is: "+ localStorage.getItem("farm_id") +" other is: "+farmId) : alert("not for editing");
+        const url = editingCow ? `http://127.0.0.1:8000/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/` : `http://127.0.0.1:8000/add-cow-record/`;
         const method = editingCow ? "PUT" : "POST";
 
         const response = await fetch(url, {

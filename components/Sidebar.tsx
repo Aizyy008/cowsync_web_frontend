@@ -47,14 +47,14 @@ const Sidebar = () => {
 
   const Menus = [
     { title: "Dashboard", path: "/dashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
-    { title: "Cow Management", path: "../cowentry", icon: <MdAddHomeWork className="text-white" /> },
+    { title: "Cow Management", path: "../CowRecords", icon: <MdAddHomeWork className="text-white" /> },
     { title: "Geofencing", path: "../geofencing", icon: <RiGpsFill className="text-white" /> },
     {
       title: "Milk Production",
       icon: <GiMilkCarton className="text-white" />,
       submenu: true,
       submenuItems: [
-        { title: "Manage Milk Record", path: "/manage-milk-record" },
+        { title: "Manage Milk Record", path: "../CowMilkRecords" },
       ],
     },
     { title: "Health Monitoring", path: "/dashboard", icon: <RiHealthBookFill className="text-white" /> },

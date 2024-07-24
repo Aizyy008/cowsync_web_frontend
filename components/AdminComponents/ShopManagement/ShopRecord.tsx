@@ -1,144 +1,171 @@
-"use client";
-import React, { useState } from 'react';
-import AdminSidebar from '../../AdminSidebar';
-import ShopList from '../ShopManagement/ShopList';
-import { Shop } from '../../../types/types';
+'use client';
+import React, { useState, useEffect } from 'react';
+import Sidebar from '../../Sidebar';
 import Header from '../../Header';
-import Papa from 'papaparse';
+import DynamicGrid from '../../../components/DynamicTable';
+import ViewShop from './../ShopManagement/ViewShop';
+import { Shop } from '../../../types/types';
 import CustomButton from '../../CustomButtons';
-import ViewShop from './ViewShop';
+import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
+import noImage from "../../../assets/no-image.png";
 
 const ShopRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-  const [Shops, setShops] = useState<Shop[]>([]);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [shops, setShops] = useState<Shop[]>([]);
   const [viewingShop, setViewingShop] = useState<Shop | null>(null);
+  const [editingShop, setEditingShop] = useState<Shop | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
 
-  const deleteShop = (id: string) => {
-    if (window.confirm('Are you sure you want to delete this Shop?')) {
-      setShops(Shops.filter((f) => f.id !== id));
+  useEffect(() => {
+    fetchAllShops();
+  }, []);
+
+  const fetchAllShops = async () => {
+    try {
+      const response = await fetch('http://127.0.0.1:8000/check-shop-records/');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setShops(data);
+    } catch (error) {
+      console.error("Failed to fetch:", error);
     }
   };
 
-  const handleViewShop = (f: Shop) => {
-    setViewingShop(f);
-    setIsViewModalOpen(true);
-  };
-
-  const filteredShops = Shops.filter((f) =>
-    f.id.includes(searchTerm) ||
-    (f.shopName && f.shopName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (f.id && f.id.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
-
-  const handleImportCsv = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      Papa.parse(file, {
-        header: true,
-        complete: (results) => {
-          const importedShops = results.data as Shop[];
-          setShops(importedShops);
-        },
-        error: (error) => {
-          console.error("Error importing CSV:", error);
-        },
-      });
+  const deleteShop = async (shopID: number) => {
+    if (window.confirm('Are you sure you want to delete this shop record?')) {
+      try {
+        const response = await fetch(`http://127.0.0.1:8000/delete-shop-record/${shopID}/`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        fetchAllShops(); // Refresh records after deletion
+      } catch (e) {
+        console.error("Failed to delete shop record:", e);
+      }
     }
   };
 
-  const handleExportCsv = () => {
-    const csvData = Papa.unparse(Shops);
-    const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'Shops.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const nextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
+  const handleViewShop = async (shopID: number) => {
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-shop-record/${shopID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setViewingShop(data);
+      setIsViewModalOpen(true);
+    } catch (e) {
+      console.error("Failed to fetch shop record:", e);
     }
   };
 
-  const prevPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
+  const handleEditShop = async (shopID: number) => {
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/check-shop-record/${shopID}/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setEditingShop(data);
+      setIsAddModalOpen(true);
+    } catch (e) {
+      console.error("Failed to fetch shop record:", e);
     }
   };
 
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setRowsPerPage(Number(event.target.value));
-    setCurrentPage(1);
+  const handleAddShop = () => {
+    setEditingShop(null);
+    setIsAddModalOpen(true);
   };
 
-  const handleSelectRow = (id: string) => {
-    setSelectedRows((prevSelectedRows) =>
-      prevSelectedRows.includes(id)
-        ? prevSelectedRows.filter((rowId) => rowId !== id)
-        : [...prevSelectedRows, id]
-    );
+  const handleSaveShop = () => {
+    fetchAllShops(); // Refresh the shop records after saving
   };
 
-  const handleBulkDelete = () => {
-    if (window.confirm('Are you sure you want to delete selected Shops?')) {
-      selectedRows.forEach((id) => deleteShop(id));
-      setSelectedRows([]);
-    }
+  const handleImportCsv = (data: Shop[]) => {
+    setShops(data);
   };
 
-  const totalItems = filteredShops.length;
-  const indexOfLastItem = currentPage * rowsPerPage;
-  const indexOfFirstItem = indexOfLastItem - rowsPerPage;
-  const currentItems = filteredShops.slice(indexOfFirstItem, indexOfLastItem);
-  const totalPages = Math.ceil(totalItems / rowsPerPage);
+  
+
+  const filteredShops = shops.filter((shop) => {
+    const shopName = shop.shop_name?.toLowerCase() ?? '';
+    return shopName.includes(searchTerm.toLowerCase())
+  });
+
+  const columnDefs = [
+    { headerName: 'Select', checkboxSelection: true, headerCheckboxSelection: true },
+    {
+      headerName: 'Image',
+      field: 'image',
+      cellRenderer: (params: any) => {
+        const imageUrl = typeof params.data.image === 'string'
+          ? params.data.image
+          : params.data.image
+          ? params.data.image
+          : '/path/to/default-image.png';
+
+        return (
+          <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL ||"")+params.data.image as string || null || noImage.src} alt="shop" style={{ width: '100px', height: 'auto' }} />
+        );
+      },
+    },
+    { headerName: 'ID', field: 'shopID' },
+    { headerName: 'Shop Name', field: 'shop_name' },
+    { headerName: 'Shop Address', field: 'shop_location' },
+    { headerName: 'Owner Name', field: 'shop_owner_name' },
+    { headerName: 'Shop Products', field: 'product_names' },
+    {
+      headerName: 'Actions',
+      field: 'actions',
+      cellRenderer: (params: any) => (
+        <>
+          <button onClick={() => handleViewShop(params.data.shopID)} className="text-blue-500 hover:text-blue-700 mr-2">
+            <FaEye />
+          </button>
+          <button onClick={() => deleteShop(params.data.shopID)} className="text-red-500 hover:text-red-700">
+            <FaTrash />
+          </button>
+        </>
+      ),
+    },
+  ];
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
-      <AdminSidebar />
+      <Sidebar />
       <div className="flex flex-col w-full">
         <Header />
-
+        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        </div>
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
-          <ShopList
-            Shop={currentItems}
-            deleteShop={deleteShop}
-            viewShop={handleViewShop}
-            selectedRows={selectedRows}
-            handleSelectRow={handleSelectRow}
-            rowsPerPage={rowsPerPage}
-            handleChangeRowsPerPage={handleChangeRowsPerPage}
-            totalItems={totalItems}
-            indexOfFirstItem={indexOfFirstItem}
-            indexOfLastItem={indexOfLastItem}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            nextPage={nextPage}
-            prevPage={prevPage}
-            handleBulkDelete={handleBulkDelete}
-            searchTerm={searchTerm}
-            handleSearch={(e) => setSearchTerm(e.target.value)}
-            handleImportCsv={handleImportCsv}
-            handleExportCsv={handleExportCsv}
+          <DynamicGrid
+              columnDefs={columnDefs}
+              rowData={filteredShops}
+              fetchRows={fetchAllShops}
+              deleteRow={deleteShop}
+              viewRow={handleViewShop}
+              onImportCsv={handleImportCsv}
           />
         </div>
-
         {isViewModalOpen && viewingShop && (
           <ViewShop
             Shop={viewingShop}
             onClose={() => setIsViewModalOpen(false)}
           />
         )}
+       
       </div>
     </div>
   );
-}
+};
 
 export default ShopRecord;
