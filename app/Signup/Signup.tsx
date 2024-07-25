@@ -3,24 +3,11 @@
 import React, { useState, useEffect, ChangeEvent, FocusEvent, FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import signUpPic from "../assets/signuppic2.jpg";
-import Logo from "../assets/cowsyncLogo.png";
+import signUpPic from "../../assets/signuppic2.jpg";
+import Logo from "../../assets/cowsyncLogo.png";
 import { useRouter } from 'next/navigation';
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
-
-const Eye = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-eye" viewBox="0 0 16 16">
-    <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z" />
-    <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0" />
-  </svg>
-);
-
-const EyeSlash = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-eye-slash" viewBox="0 0 16 16">
-    <path d="M1.646 1.646a.5.5 0 0 1 .708 0l12 12a.5.5 0 0 1-.708.708l-12-12a.5.5 0 0 1 0-.708zM8 5.5a3.5 3.5 0 0 0-2.493 6.002l1.746-1.746A1.5 1.5 0 0 1 8 8.5a1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1-2.603.974l1.744-1.744A3.482 3.482 0 0 0 8 5.5zM2.343 3.757L3.757 2.343a.5.5 0 0 1 .665-.048l10.582 10.582a.5.5 0 0 1-.713.7l-1.503-1.503a4.482 4.482 0 0 1-.646.708l1.5 1.5a5.482 5.482 0 0 0 .773-.924l1.007 1.007a8.013 8.013 0 0 1-1.96 1.173l1.05 1.05a7.013 7.013 0 0 0 2.267-2.312l1.46 1.46a8.013 8.013 0 0 1-2.253 2.197l1.05 1.05a7.013 7.013 0 0 0 2.151-2.243l1.5 1.5a8.013 8.013 0 0 1-2.144 2.133l1.047 1.047a7.013 7.013 0 0 0 2.08-2.183l1.52 1.52a.5.5 0 0 1-.07.757l-12-12a.5.5 0 0 1-.048-.665z" />
-    <path fillRule="evenodd" d="M13.646 13.646a.5.5 0 0 1-.708 0l-12-12a.5.5 0 1 1 .708-.708l12 12a.5.5 0 0 1 0 .708z" />
-  </svg>
-);
 
 const Signup: React.FC = () => {
 
@@ -323,11 +310,7 @@ const Signup: React.FC = () => {
               className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
               onClick={togglePasswordVisibility}
             >
-              {showPassword ? (
-                <EyeSlash className="h-6 w-6 text-gray-700" />
-              ) : (
-                <Eye className="h-6 w-6 text-gray-700" />
-              )}
+               {showPassword ? <FaEyeSlash size={16} className="mt-1" /> : <FaEye size={16}  className="mt-1" />}
             </span>
           </div>
           <div className="relative w-full">
@@ -346,11 +329,7 @@ const Signup: React.FC = () => {
               className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
               onClick={toggleConfirmPasswordVisibility}
             >
-              {showConfirmPassword ? (
-                <EyeSlash className="h-6 w-6 text-gray-700" />
-              ) : (
-                <Eye className="h-6 w-6 text-gray-700" />
-              )}
+               {showConfirmPassword ? <FaEyeSlash size={16} className="mt-1" /> : <FaEye size={16}  className="mt-1" />}
             </span>
           </div>
           <div className="grid place-items-center">
