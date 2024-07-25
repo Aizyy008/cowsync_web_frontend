@@ -125,15 +125,15 @@ export type MedicinePayload = Omit<Medicine,"medicine_image" > & {
   medicine_image?: File | null;
 }
 export type SubscriptionPlan = {
-  id: string;
-  planName: string;
-  planPrice: Number | null;
-  duration: Number | null;
-  noOfFeatures: Number | null;
-  status : boolean;
-  description?: string;
-  dateOfCreation: string;
+  subscriptionID: string; // Assuming the subscriptionID will be used as the id
+  subscription_plan_name: string;
+  subscription_plan_price: number | null;
+  subscription_plan_duration: 'M' | 'Y' | string; // Monthly or Yearly
+  subscription_plan_status: 'A' | 'I' | 'R'  | string; // Active, Inactive, Expired
+  iot_device: number; // Array of IoT device IDs
+  sensor_working:string;
 };
+
 
 export interface Farm {
   farmID: number;

@@ -9,7 +9,7 @@ interface SubscriptionPlanListProps {
   SubscriptionPlan: SubscriptionPlan[];
   editSubscriptionPlan: (SubscriptionPlan: SubscriptionPlan) => void;
   deleteSubscriptionPlan: (id: string) => void;
-  viewSubscriptionPlan: (SubscriptionPlan: SubscriptionPlan) => void;
+  viewSubscriptionPlan: (subscriptionID: number) => void;
   selectedRows: string[];
   handleSelectRow: (id: string) => void;
   searchTerm: string;
@@ -100,40 +100,36 @@ const SubscriptionPlanList: React.FC<SubscriptionPlanListProps> = ({
             <th className="p-2 border border-gray-300">Plan Name</th>
             <th className="p-2 border border-gray-300">Price</th>
             <th className="p-2 border border-gray-300">Duration</th>
-            <th className="p-2 border border-gray-300">Total Features</th>
-            <th className="p-2 border border-gray-300">Description</th>
+            <th className="p-2 border border-gray-300">Features</th>
             <th className="p-2 border border-gray-300">Status</th>
-            <th className="p-2 border border-gray-300">Date of Creation</th>
             <th className="p-2 border border-gray-300">Actions</th>
           </tr>
         </thead>
         <tbody>
           {SubscriptionPlan.map((plan) => (
-            <tr key={plan.id} className="bg-white">
+            <tr key={plan.subscriptionID} className="bg-white">
               <td className="p-2 border border-gray-300 text-center">
                 <input
                   type="checkbox"
-                  checked={selectedRows.includes(plan.id)}
-                  onChange={() => handleSelectRow(plan.id)}
+                  checked={selectedRows.includes(plan.subscriptionID)}
+                  onChange={() => handleSelectRow(plan.subscriptionID)}
                   className="form-checkbox h-4 w-4"
                 />
               </td>
-              <td className="border border-gray-300 text-center">{plan.id}</td>
-              <td className="p-2 border border-gray-300 text-center">{plan.planName}</td>
-              <td className="p-2 border border-gray-300 text-center">{plan.planPrice ? plan.planPrice.toString() : ''}</td>
-              <td className="p-2 border border-gray-300 text-center">{plan.duration ? plan.duration.toString() : ''}</td>
-              <td className="p-2 border border-gray-300 text-center">{plan.noOfFeatures ? plan.noOfFeatures.toString() : ''}</td>
-              <td className="p-2 border border-gray-300 text-center">{plan.description}</td>
-              <td className="p-2 border border-gray-300 text-center">{plan.status ? 'Active' : 'Inactive'}</td>
-              <td className="p-2 border border-gray-300 text-center">{plan.dateOfCreation}</td>
+              <td className="border border-gray-300 text-center">{plan.subscriptionID}</td>
+              <td className="p-2 border border-gray-300 text-center">{plan.subscription_plan_name == "BP" ? "Basic Plan" : plan.subscription_plan_name == "SP" ? "Standard Plan" :  plan.subscription_plan_name == "GP" ? "Gold Plan" : plan.subscription_plan_name == "PP" ? "Plantinum Plan" : "N/A"}</td>
+              <td className="p-2 border border-gray-300 text-center">{plan.subscription_plan_price ? plan.subscription_plan_price : 0}</td>
+              <td className="p-2 border border-gray-300 text-center">{plan.subscription_plan_duration == "M" ? 'Monthly' : plan.subscription_plan_duration == "Y" ? 'Yearly' : 'N/A'}</td>
+              <td className="p-2 border border-gray-300 text-center">{plan.sensor_working ? plan.sensor_working : "N/A"}</td>
+              <td className="p-2 border border-gray-300 text-center">{plan.subscription_plan_status == 'A' ? 'Active' : plan.subscription_plan_status == 'I' ? 'Inactive' : 'Expired'}</td>
               <td className="p-2 border border-gray-300 text-center">
-                <button onClick={() => viewSubscriptionPlan(plan)} className="text-blue-500 hover:text-blue-700 mr-2">
+                <button onClick={() => viewSubscriptionPlan(Number(plan.subscriptionID))} className="text-blue-500 hover:text-blue-700 mr-2">
                   <FaEye />
                 </button>
                 <button onClick={() => editSubscriptionPlan(plan)} className="text-green-500 hover:text-green-700 mr-2">
                   <FaEdit />
                 </button>
-                <button onClick={() => deleteSubscriptionPlan(plan.id)} className="text-red-500 hover:text-red-700">
+                <button onClick={() => deleteSubscriptionPlan(plan.subscriptionID)} className="text-red-500 hover:text-red-700">
                   <FaTrash />
                 </button>
               </td>
