@@ -151,7 +151,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
               throw new Error(`HTTP error! status: ${response.status}`);
             }
             const data = await response.json();
-            setUsers(data);
+            setUser(data);
             setIsModalOpen(false);
           } catch (error) {
             console.error("Failed to fetch:", error);
@@ -287,21 +287,21 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
               />
             </div>
             {editingUser && (
-  <div>
-    <label className="block text-gray-700 font-bold mb-2" htmlFor="status">
-      Status (Is Admin)
-    </label>
-    <select
-      id="status"
-      name="status"
-      value={user.status}
-      onChange={(event) => setUser({ ...user, status: event.target.value === 'true' })}
-      className="w-full p-2 border rounded"
-    >
-      <option value={true}>Yes</option>
-      <option value={false}>No</option>
-    </select>
-  </div>
+ <div>
+ <label className="block text-gray-700 font-bold mb-2" htmlFor="status">
+   Status (Is Admin)
+ </label>
+ <select
+   id="status"
+   name="status"
+   value={user.status ? "true" : "false"}
+   onChange={(event) => setUser({ ...user, status: event.target.value === 'true' })}
+   className="w-full p-2 border rounded"
+ >
+   <option value="true">Yes</option>
+   <option value="false">No</option>
+ </select>
+</div>
 )}
               {editingUser && (user.role === "Farmer" || user.role === "Shop Owner") && (
               <div>

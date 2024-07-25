@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { SubscriptionPlan } from "../../../types/types";
+import React, { useState, useEffect, FormEvent } from "react";
+import { SubscriptionPlan } from "../../../types/types"; // Ensure your types are updated accordingly
+
 
 interface AddSubscriptionPlanModalProps {
   isModalOpen: boolean;
@@ -9,6 +10,7 @@ interface AddSubscriptionPlanModalProps {
   editingSubscriptionPlan: SubscriptionPlan | null;
 }
 
+
 const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
   isModalOpen,
   setIsModalOpen,
@@ -17,60 +19,127 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
   editingSubscriptionPlan,
 }) => {
   const initialSubscriptionPlanState: SubscriptionPlan = {
-    id: "",
-    planName: "",
-    duration: null,
-    planPrice: null,
-    noOfFeatures: null,
-    status: false,
-    description: "",
-    dateOfCreation: new Date().toISOString().split("T")[0],
+    subscriptionID: "",
+    subscription_plan_name: "",
+    subscription_plan_duration: "M",
+    subscription_plan_price: 0,
+    subscription_plan_status: "A",
+    sensor_working: "",
+    iot_device: 0,
   };
 
   const [SubscriptionPlan, setSubscriptionPlan] = useState<SubscriptionPlan>(
     initialSubscriptionPlanState
   );
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
     if (isModalOpen && !editingSubscriptionPlan) {
       setSubscriptionPlan(initialSubscriptionPlanState);
     } else if (editingSubscriptionPlan) {
-      const editedSubscriptionPlan: SubscriptionPlan = {
-        ...editingSubscriptionPlan,
-        planPrice:
-          editingSubscriptionPlan.planPrice === 0
-            ? null
-            : editingSubscriptionPlan.planPrice,
-      };
-      setSubscriptionPlan(editedSubscriptionPlan);
+      setSubscriptionPlan(editingSubscriptionPlan);
     }
   }, [isModalOpen, editingSubscriptionPlan]);
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] || null;
-    setImageFile(file);
-  };
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
 
-    const newSubscriptionPlan: SubscriptionPlan = {
-      ...SubscriptionPlan,
-      planPrice:
-        SubscriptionPlan.planPrice !== null
-          ? Number(SubscriptionPlan.planPrice)
-          : null, // Ensure planPrice is a number or null
-    };
+  const validateForm = (): boolean => {
+    const newErrors: { [key: string]: string } = {};
+    let isValid = true;
 
-    if (editingSubscriptionPlan) {
-      editSubscriptionPlan(newSubscriptionPlan);
-    } else {
-      addSubscriptionPlan(newSubscriptionPlan);
+    if (!SubscriptionPlan.subscription_plan_name) {
+      newErrors.subscription_plan_name = "Plan Name is required.";
+      isValid = false;
+    }
+    if (SubscriptionPlan.subscription_plan_price! <= 0) {
+      newErrors.subscription_plan_price = "Plan Price must be greater than zero.";
+      isValid = false;
+    }
+    if (!SubscriptionPlan.subscription_plan_duration) {
+      newErrors.subscription_plan_duration = "Duration is required.";
+      isValid = false;
+    }
+    if (!SubscriptionPlan.subscription_plan_status) {
+      newErrors.subscription_plan_status = "Status is required.";
+      isValid = false;
+    }
+    if (!SubscriptionPlan.iot_device) {
+      newErrors.iot_device = "IoT Device must be selected.";
+      isValid = false;
     }
 
-    setIsModalOpen(false);
+    setErrors(newErrors);
+    return isValid;
   };
+
+  const fetchAllSubscriptionPlans = async ()=>{
+    try{
+      const response = await fetch(`http://127.0.0.1:8000/getAllSubscriptionPlans/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      alert("Subscription plans fetched successfully");
+      setSubscriptionPlan(data);
+    }catch(e){
+      console.error("Error fetching subscription plans:", e);
+    }
+  };
+
+  const addOrUpdateSubscriptionPlan = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    alert("Form submission initiated");
+  
+    if (validateForm()) {
+      const formData = new FormData();
+  
+      formData.append("iot_device", SubscriptionPlan.iot_device.toString()); // Ensure this is the expected type
+      formData.append("subscription_plan_name", SubscriptionPlan.subscription_plan_name.toString());
+      formData.append("subscription_plan_duration", SubscriptionPlan.subscription_plan_duration);
+      formData.append("subscription_plan_price", SubscriptionPlan.subscription_plan_price!.toString());
+      formData.append("subscription_plan_status", SubscriptionPlan.subscription_plan_status);
+  
+      alert("Form validated");
+      alert("Iot Device: "+SubscriptionPlan.iot_device.toString());
+      try {
+        const url = editingSubscriptionPlan
+          ? `http://127.0.0.1:8000/updateSubscriptionPlan/${SubscriptionPlan.subscriptionID}/`
+          : `http://127.0.0.1:8000/addSubscriptionPlan/`;
+  
+        const method = editingSubscriptionPlan ? "PUT" : "POST";
+        const response = await fetch(url, {
+          method: method,
+          body: formData,
+        });
+  
+        const responseText = await response.text(); // Get response text for debugging
+        alert("Response is received: " + responseText);
+  
+        if (response.ok) {
+          const data = JSON.parse(responseText);
+  
+          if (editingSubscriptionPlan) {
+            editSubscriptionPlan(data);
+            alert("Subscription data is updated");
+            fetchAllSubscriptionPlans();
+          } else {
+            addSubscriptionPlan(data);
+            alert("Subscription data is added");
+            fetchAllSubscriptionPlans();
+          }
+          setIsModalOpen(false);
+        } else {
+          const errorMessage = await response.text();
+          console.error("Submit error:", response.statusText, errorMessage);
+        }
+      } catch (error) {
+        console.error("Error submitting form:", error);
+      }
+    } else {
+      console.log("Validation failed", errors);
+    }
+  };
+  
 
   if (!isModalOpen) {
     return null;
@@ -81,47 +150,39 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
       <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
         <h2 className="text-2xl font-bold mb-4">
           {editingSubscriptionPlan
-            ? "Edit SubscriptionPlan"
-            : "Add New SubscriptionPlan"}
+            ? "Edit Subscription Plan"
+            : "Add New Subscription Plan"}
         </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={addOrUpdateSubscriptionPlan} className="space-y-4" encType="multipart/form-data">
           <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="id"
+                htmlFor="subscriptionPlanName"
               >
-                ID
+                Plan Name
               </label>
-              <input
-                type="text"
-                id="id"
-                value={SubscriptionPlan.id}
-                readOnly
-                className="w-full p-2 border rounded bg-gray-200 cursor-not-allowed"
-              />
-            </div>
-            <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="SubscriptionPlanName"
-              >
-                SubscriptionPlan Name
-              </label>
-              <input
-                type="text"
-                id="SubscriptionPlanName"
-                value={SubscriptionPlan.planName}
+              <select
+                id="subscriptionPlanName"
+                value={SubscriptionPlan.subscription_plan_name}
                 onChange={(event) =>
                   setSubscriptionPlan({
                     ...SubscriptionPlan,
-                    planName: event.target.value,
+                    subscription_plan_name: event.target.value,
                   })
                 }
-                className="w-full p-2 border rounded"
+                className={`w-full p-2 border rounded ${errors.subscription_plan_name ? "border-red-500" : ""}`}
                 required
-              />
+
+              >
+                <option value="" disabled>Select Plan</option>
+                <option value="BP">Basic Plan</option>
+                <option value="SP">Standard Plan</option>
+                <option value="GP">Gold Plan</option>
+                <option value="PP">Platinum Plan</option>
+              </select>
+              {errors.subscription_plan_name && <p className="text-red-500 text-sm">{errors.subscription_plan_name}</p>}
             </div>
             <div>
               <label
@@ -131,128 +192,114 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                 Plan Price
               </label>
               <input
-                type="text"
+                type="number"
                 id="planPrice"
-                value={
-                  SubscriptionPlan.planPrice !== null
-                    ? SubscriptionPlan.planPrice.toString()
-                    : ""
-                }
+                value={SubscriptionPlan.subscription_plan_price!.toString()}
                 onChange={(event) =>
                   setSubscriptionPlan({
                     ...SubscriptionPlan,
-                    planPrice: Number(event.target.value),
+                    subscription_plan_price: Number(event.target.value),
                   })
                 }
-                className="w-full p-2 border rounded"
+                className={`w-full p-2 border rounded ${errors.subscription_plan_price ? "border-red-500" : ""}`}
                 required
               />
+              {errors.subscription_plan_price && <p className="text-red-500 text-sm">{errors.subscription_plan_price}</p>}
             </div>
 
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="duration"
+                htmlFor="planDuration"
               >
                 Duration
               </label>
-              <input
-                type="number"
-                id="duration"
-                value={
-                  SubscriptionPlan.duration !== null
-                    ? SubscriptionPlan.duration.toString()
-                    : ""
-                }
+              <select
+                id="planDuration"
+                value={SubscriptionPlan.subscription_plan_duration}
                 onChange={(event) =>
                   setSubscriptionPlan({
                     ...SubscriptionPlan,
-                    duration: Number(event.target.value),
+                    subscription_plan_duration: event.target.value,
                   })
                 }
-                className="w-full p-2 border rounded"
-              />
+                className={`w-full p-2 border rounded ${errors.subscription_plan_duration ? "border-red-500" : ""}`}
+                required
+              >
+                <option value="">Select duration</option>
+                <option value="M">Monthly</option>
+                <option value="Y">Yearly</option>
+              </select>
+              {errors.subscription_plan_duration && <p className="text-red-500 text-sm">{errors.subscription_plan_duration}</p>}
             </div>
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="noOfFeatures"
+                htmlFor="planStatus"
               >
-                No of Features
+                Status
               </label>
-              <input
-                type="number"
-                id="noOfFeatures"
-                value={
-                  SubscriptionPlan.noOfFeatures !== null
-                    ? SubscriptionPlan.noOfFeatures.toString()
-                    : ""
-                }
+              <select
+                id="planStatus"
+                value={SubscriptionPlan.subscription_plan_status}
                 onChange={(event) =>
                   setSubscriptionPlan({
                     ...SubscriptionPlan,
-                    noOfFeatures: Number(event.target.value),
+                    subscription_plan_status: event.target.value,
                   })
                 }
-                className="w-full p-2 border rounded"
-              />
+                className={`w-full p-2 border rounded ${errors.subscription_plan_status ? "border-red-500" : ""}`}
+                required
+              >
+                <option value="">Select Status</option>
+                <option value="A">Active</option>
+                <option value="I">Inactive</option>
+              </select>
+              {errors.subscription_plan_status && <p className="text-red-500 text-sm">{errors.subscription_plan_status}</p>}
             </div>
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
-                htmlFor="dateOfCreation"
+                htmlFor="iotDevice"
               >
-                Date of Creation
+                IoT Device
               </label>
-              <input
-                type="date"
-                id="dateOfCreation"
-                value={SubscriptionPlan.dateOfCreation}
-                onChange={(event) =>
+              <select
+                id="iotDevice"
+                value={SubscriptionPlan.iot_device || ""}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  alert('Selected IoT Device Value:'+value); // Debug line
                   setSubscriptionPlan({
                     ...SubscriptionPlan,
-                    dateOfCreation: event.target.value,
-                  })
-                }
-                className="w-full p-2 border rounded bg-gray-200 cursor-not-allowed"
-                readOnly
-              />
-            </div>
-            <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="description"
+                    iot_device: value,
+                  });
+                }}
+                className={`w-full p-2 border rounded ${errors.iot_device ? "border-red-500" : ""}`}
+                required
               >
-                Features/Description
-              </label>
-              <textarea
-                rows={5}
-                cols={8}
-                id="description"
-                value={SubscriptionPlan.description}
-                onChange={(event) =>
-                  setSubscriptionPlan({
-                    ...SubscriptionPlan,
-                    description: event.target.value,
-                  })
-                }
-                className="w-full p-2 border rounded"
-              />
+                <option value="" disabled>Select Sensor Working</option>
+                <option value="1">Temperature & Humidity, Gyroscope</option>
+                <option value="2">Temperature & Humidity, Gyroscope, GPS</option>
+                <option value="3">Temperature & Humidity, Gyroscope, Blood Oxygen, GPS</option>
+              </select>
+              {errors.iot_device && <p className="text-red-500 text-sm">{errors.iot_device}</p>}
             </div>
           </div>
-          <div className="flex justify-end space-x-4">
+
+          <div className="flex justify-end gap-4 mt-4">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded"
+              className="px-4 py-2 bg-gray-500 text-white rounded"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+              className="px-4 py-2 bg-blue-500 text-white rounded"
             >
-              {editingSubscriptionPlan ? "Update" : "Add"}
+              {editingSubscriptionPlan ? "Update" : "Add"} Plan
             </button>
           </div>
         </form>

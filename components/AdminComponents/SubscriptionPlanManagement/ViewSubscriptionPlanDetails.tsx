@@ -12,25 +12,22 @@ const ViewSubscriptionPlan: React.FC<ViewSubscriptionPlanProps> = ({ Subscriptio
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
         <h2 className="text-2xl mb-4">SubscriptionPlan Details</h2>
         <div className="mb-4">
-          <strong>ID:</strong> {SubscriptionPlan.id}
+          <strong>ID:</strong> {SubscriptionPlan.subscriptionID}
         </div>
         <div className="mb-4">
-          <strong>SubscriptionPlan Name:</strong> {SubscriptionPlan.planName}
+          <strong>SubscriptionPlan Name:</strong> {SubscriptionPlan.subscription_plan_name == "BP" ? "Basic Plan" : SubscriptionPlan.subscription_plan_name == "SP" ? "Standard Plan" :  SubscriptionPlan.subscription_plan_name == "GP" ? "Gold Plan" : SubscriptionPlan.subscription_plan_name == "PP" ? "Plantinum Plan" : "N/A"}
         </div>
         <div className="mb-4">
-          <strong>Price:</strong> {SubscriptionPlan.planPrice ? SubscriptionPlan.planPrice.toString() : ''}
+          <strong>Price:</strong> {SubscriptionPlan.subscription_plan_price ? SubscriptionPlan.subscription_plan_price : 0}
         </div>
         <div className="mb-4">
-          <strong>Duration:</strong> {SubscriptionPlan.duration ? SubscriptionPlan.duration.toString() : ''}
+          <strong>Duration:</strong> {SubscriptionPlan.subscription_plan_duration == "M" ? 'Monthly' : SubscriptionPlan.subscription_plan_duration == "Y" ? 'Yearly' : 'N/A'}
         </div>
         <div className="mb-4">
-          <strong>No of Features:</strong> {SubscriptionPlan.noOfFeatures ? SubscriptionPlan.noOfFeatures.toString() : ''}
+          <strong>Features</strong> {SubscriptionPlan.sensor_working }
         </div>
         <div className="mb-4">
-          <strong>Features/Description:</strong> {SubscriptionPlan.description }
-        </div>
-        <div className="mb-4">
-          <strong>Status:</strong> {SubscriptionPlan.status }
+          <strong>Status:</strong> {SubscriptionPlan.subscription_plan_status == 'A' ? 'Active' : SubscriptionPlan.subscription_plan_status == 'I' ? 'Inactive' : SubscriptionPlan.subscription_plan_status == "R" ? 'Expired' : 'N/A'}
         </div>
         <button
           onClick={onClose}
