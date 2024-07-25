@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, ChangeEvent, FormEvent } from "react";
-import forgotPassword from "../../assets/forgotPassword.svg";
+import contactUs from "../../assets/contactuss.jpg";
 import Image from "next/image";
 import Logo from "../../assets/cowsyncLogo.png";
 
@@ -18,24 +18,23 @@ const ContactUs: React.FC = () => {
 
   return (
     <>
-      <div className="flex items-center justify-center relative">
-        {/* Image */}
-        <div className="w-8/12 relative">
+     <div className="flex items-center justify-center h-screen relative">
+    {/* Background Image */}
+    
+    <div className="absolute top-0 left-0 w-full h-full">
           <Image
-            src={forgotPassword}
-            alt="forgot Password banner"
-            width={570}
-            height={900}
+            src={contactUs}
+            alt="login banner"
+            layout="fill"
+            objectFit="cover"
           />
         </div>
 
-        {/* Form */}
-        <div className="px-5 w-6/12 flex items-center justify-between mr-12">
-          <div
-            className="bg-gray-200 bg-opacity-50 rounded-xl p-8 transition duration-500 ease-in-out hover:bg-gray-100 pt-10 pb-10"
-          >
+      {/* Form */}
+      <div className="z-10 bg-gray-200 bg-opacity-50 rounded-xl p-8 transition duration-500 ease-in-out hover:bg-gray-100">
+      <div className="text-center mb-8">
             <h2 className="font-bold text-2xl text-[#002D74] mb-4">Contact Us</h2>
-            <p className="text-sm text-gray-800 mb-4">
+            <p className="text-sm font-bold text-[#002D74] mb-4">
               Fill out the form and we will offer the best solution for you.
             </p>
 
