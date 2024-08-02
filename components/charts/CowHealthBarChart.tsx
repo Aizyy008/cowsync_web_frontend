@@ -28,11 +28,11 @@ const chartData = [
 
 const chartConfig = {
   desktop: {
-    label: "Desktop",
+    label: "Unhealthy",
     color: "hsl(var(--chart-1))",
   },
   mobile: {
-    label: "Mobile",
+    label: "Healthy",
     color: "hsl(var(--chart-2))",
   },
 } satisfies ChartConfig
@@ -41,7 +41,7 @@ export function CowHealthBarChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Bar Chart - Multiple</CardTitle>
+        <CardTitle>Cows Health Statistics</CardTitle>
         <CardDescription>January - June 2024</CardDescription>
       </CardHeader>
       <CardContent>
@@ -59,7 +59,9 @@ export function CowHealthBarChart() {
               cursor={false}
               content={<ChartTooltipContent indicator="dashed" />}
             />
+            {/* Unhealthy */}
             <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
+            {/* Healthy */}
             <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
           </BarChart>
         </ChartContainer>
