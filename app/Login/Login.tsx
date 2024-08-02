@@ -97,26 +97,30 @@ const Login: React.FC = () => {
         localStorage.setItem("jwt", token);
 
         if (data.user_role == "Admin") {
+          alert('Role is: '+data.user_role); 
           try {
+            alert('sending response');
             const response = await fetch(
-              "http://127.0.0.1:8000/check-farmerID/",
+              `http://127.0.0.1:8000/get-user-id/${username}/`,
               {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  username: username,
-                }),
+                method: "GET",
+                headers: { "Content-Type": "application/json" }
               }
             );
-
+            alert("response is received");
             if (response.ok) {
+              alert("Admin ID is retrieved");
               const data = await response.json();
-              alert("Admin ID retreive successfully:" + data.user);
+              alert("Admin ID retreive successfully:" + data.user_id);
 
-              localStorage.setItem("admin_id", data.user);
+              localStorage.setItem("admin_id", data.user_id);
 
               setIsAuthenticated(true);
-              router.push("../AdminSetting");
+              router.push("../../FarmOwnerDashboard");
+        //       window.history.pushState(null, '', '../AdminSetting');
+        // window.addEventListener('popstate', () => {
+        //   router.replace('../AdminSetting');
+        // });
             } else {
               setErrorMessage("Error: Please check your internet connection.");
             }
@@ -144,7 +148,13 @@ const Login: React.FC = () => {
 
               setIsAuthenticated(true);
               router.push("../EditProfile");
+              // window.history.pushState(null, '', '../EditProfile');
+              // window.addEventListener('popstate', () => {
+              //   router.replace('../EditProfile');
+              // });
+              
             } else {
+              alert("error getting role");
               setErrorMessage("Error getting role");
             }
           } catch (error) {
@@ -154,7 +164,13 @@ const Login: React.FC = () => {
 
         localStorage.setItem("user_fullname", data.user_fullname);
         localStorage.setItem("user_role", data.user_role);
-
+        localStorage.setItem("user_username", data.user_username);
+        localStorage.setItem("user_email", data.user_email);
+        localStorage.setItem("user_contactNo", data.user_contact_no);
+        localStorage.setItem("user_firstName", data.user_first_name);
+        localStorage.setItem("user_lastName", data.user_last_name);
+        localStorage.setItem("user_image", data.user_image);
+        localStorage.setItem("login_user_id", data.user_id);
         setIsAuthenticated(true);
         localStorage.setItem("isAuthenticated", "true");
       } else {

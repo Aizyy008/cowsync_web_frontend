@@ -6,12 +6,14 @@ import { RiDashboardFill, RiGpsFill, RiHealthBookFill } from "react-icons/ri";
 import { GiMilkCarton, GiCow } from "react-icons/gi";
 import { TbReportAnalytics } from "react-icons/tb";
 import { CgProfile } from "react-icons/cg";
+import path from "path";
 
 const Sidebar = () => {
   const [open, setOpen] = useState(true);
   const [submenuOpen, setSubmenuOpen] = useState(true);
+
   const Menus = [
-    { title: "Dashboard", path: "", icon: <RiDashboardFill className="text-indigo-400" />,spacing: true },
+    { title: "Dashboard", path: "../AdminDashboard", icon: <RiDashboardFill className="text-indigo-400" />,spacing: true },
     { title: "User Oversight", path: "/UserRecords", icon: <MdAddHomeWork className="text-purple-400" /> ,spacing: true},
     { title: "Report & Analysis", path: "", icon: <RiGpsFill className="text-pink-400" /> ,spacing: true},
     {
@@ -20,16 +22,17 @@ const Sidebar = () => {
        submenu: true,
       submenuItems: [
         { title: "Farm Management", path: "/FarmRecords" },
-        { title: "Shop Management", path: "/ShopRecords" },
+        { title: "Shop Management", path: "../ShopRecords" },
         { title: "Medicine Management", path: "/MedicineRecords" },
       ],
     },
     { title: "Subscription Plan Management", path: "/SubscriptionPlanRecords", icon: <RiHealthBookFill className="text-green-400" /> },
     { title: "Alert Generation ", path: "", icon: <TbReportAnalytics className="text-red-400" /> },
     { title: "Veterniary Integration", path: "/VetDoctorRecords",  icon: <CgProfile className="text-yellow-400" /> },
-    { title: "Setting", path: "/AdminSetting", icon: <MdOutlineSettings className="text-cyan-400" /> },
+    { title: "Setting",path:"../AdminSetting", icon: <MdOutlineSettings className="text-cyan-400" /> },
     { title: "Logout", path: "/Login", icon: <MdLogout className="text-gray-400" /> },
   ];
+  
 
   return (
     <div className="flex min-h-screen bg-gray-800">

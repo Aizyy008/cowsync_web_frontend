@@ -9,6 +9,8 @@ import { RiDashboardFill, RiGpsFill, RiHealthBookFill } from "react-icons/ri";
 import { GiMilkCarton, GiCow } from "react-icons/gi";
 import { TbReportAnalytics } from "react-icons/tb";
 import { CgProfile } from "react-icons/cg";
+import Image from "next/image";
+import bgPic from "../assets/bgPic.jpg";
 
 const Sidebar = () => {
   const [open, setOpen] = useState(true);
@@ -46,7 +48,7 @@ const Sidebar = () => {
   };
 
   const Menus = [
-    { title: "Dashboard", path: "/dashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
+    { title: "Dashboard", path: "../FarmOwnerDashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
     { title: "Cow Management", path: "../CowRecords", icon: <MdAddHomeWork className="text-white" /> },
     { title: "Geofencing", path: "../geofencing", icon: <RiGpsFill className="text-white" /> },
     {
@@ -60,89 +62,95 @@ const Sidebar = () => {
     { title: "Health Monitoring", path: "/dashboard", icon: <RiHealthBookFill className="text-white" /> },
     { title: "Report Analysis", icon: <TbReportAnalytics className="text-white" /> },
     { title: "Profile", path: "/dashboard", icon: <CgProfile className="text-white" /> },
-    { title: "Setting", path: "/dashboard", icon: <MdOutlineSettings className="text-white" />,
+    { title: "Setting", icon: <MdOutlineSettings className="text-white" />,
       submenu: true,
       submenuItems: [
-        { title: "Edit Profile", path: "/EditProfile" },
+        { title: "Edit Profile", path: "../EditProfile" },
       ], },
     { title: "Logout", onClick: handleLogout, icon: <MdLogout className="text-white" /> },
   ];
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-b from-blue-400 to-purple-600">
-      <div
-        className={`bg-gradient-to-b from-blue-400 to-purple-600 min-h-screen p-5 pt-8 ${
-          open ? "w-72" : "w-20"
-        } relative duration-300`}
-      >
-        <BsArrowLeftShort
-          className={`bg-white text-gray-800 text-3xl rounded-full absolute -right-3 top-9 border-2 border-gray-800 cursor-pointer ${
-            !open && "rotate-180"
+    <div className="flex min-h-screen relative ">
+    <Image
+      src={bgPic}
+      alt="login banner"
+      layout="fill"
+      objectFit="cover"
+    />
+    <div
+      className={`min-h-screen p-5 pt-8 ${
+        open ? "w-72" : "w-20"
+      } relative duration-300 bg-transparent`}
+    >
+      <BsArrowLeftShort
+        className={`bg-white text-gray-800 text-3xl rounded-full absolute -right-3 top-9 border-2 border-gray-800 cursor-pointer ${
+          !open && "rotate-180"
+        }`}
+        onClick={() => setOpen(!open)}
+      />
+      <div className="inline-flex items-center">
+        <GiCow
+          className={`bg-white text-4xl rounded cursor-pointer block float-left mr-2 transition-transform duration-500 ${
+            open && "rotate-[360deg]"
           }`}
-          onClick={() => setOpen(!open)}
         />
-        <div className="inline-flex items-center">
-          <GiCow
-            className={`bg-white text-4xl rounded cursor-pointer block float-left mr-2 transition-transform duration-500 ${
-              open && "rotate-[360deg]"
-            }`}
-          />
-          <h1
-            className={`text-white origin-left font-medium text-2xl transition-opacity duration-300 ${
-              open ? "" : "scale-0"
-            }`}
-          >
-            COWSYNC
-          </h1>
-        </div>
-
-        <ul className="pt-2">
-          {Menus.map((menu, index) => (
-            <React.Fragment key={index}>
-              <Link href={menu.path ? menu.path : "#"} passHref>
-                <li
-                  className={`text-white text-sm flex items-center gap-x-4 cursor-pointer p-2 hover:bg-blue-500 rounded-md mt-2 ${
-                    menu.spacing ? "mt-8" : "mt-2"
-                  }`}
-                  onClick={menu.onClick}
-                >
-                  <span className="text-2xl block float-left">
-                    {menu.icon ? menu.icon : <RiDashboardFill className="text-white" />}
-                  </span>
-                  <span
-                    className={`text-base font-medium flex-1 duration-200 ${
-                      !open && "hidden"
-                    }`}
-                  >
-                    {menu.title}
-                  </span>
-                  {menu.submenu && open && (
-                    <BsChevronDown
-                      className={`${submenuOpen && "rotate-180"}`}
-                      onClick={() => setSubmenuOpen(!submenuOpen)}
-                    />
-                  )}
-                </li>
-              </Link>
-              {menu.submenu && submenuOpen && open && (
-                <ul>
-                  {menu.submenuItems.map((submenuItem, subIndex) => (
-                    <Link href={submenuItem.path} key={subIndex} passHref>
-                      <li
-                        className={`text-white text-sm flex items-center gap-x-4 cursor-pointer p-2 hover:bg-blue-500 rounded-md`}
-                      >
-                        {submenuItem.title}
-                      </li>
-                    </Link>
-                  ))}
-                </ul>
-              )}
-            </React.Fragment>
-          ))}
-        </ul>
+        <h1
+          className={`text-white origin-left font-medium text-2xl transition-opacity duration-300 ${
+            open ? "" : "scale-0"
+          }`}
+        >
+          COWSYNC
+        </h1>
       </div>
+
+      <ul className="pt-2">
+        {Menus.map((menu, index) => (
+          <React.Fragment key={index}>
+            <Link href={menu.path ? menu.path : "#"} passHref>
+              <li
+                className={`text-white text-sm flex items-center gap-x-4 cursor-pointer p-2 hover:bg-blue-500 rounded-md mt-2 ${
+                  menu.spacing ? "mt-8" : "mt-2"
+                }`}
+                onClick={menu.onClick}
+              >
+                <span className="text-2xl block float-left">
+                  {menu.icon ? menu.icon : <RiDashboardFill className="text-white" />}
+                </span>
+                <span
+                  className={`text-base font-medium flex-1 duration-200 ${
+                    !open && "hidden"
+                  }`}
+                >
+                  {menu.title}
+                </span>
+                {menu.submenu && open && (
+                  <BsChevronDown
+                    className={`${submenuOpen && "rotate-180"}`}
+                    onClick={() => setSubmenuOpen(!submenuOpen)}
+                  />
+                )}
+              </li>
+            </Link>
+            {menu.submenu && submenuOpen && open && (
+              <ul>
+                {menu.submenuItems.map((submenuItem, subIndex) => (
+                  <Link href={submenuItem.path} key={subIndex} passHref>
+                    <li
+                      className={`text-white text-sm flex items-center gap-x-4 cursor-pointer p-2 hover:bg-blue-500 rounded-md`}
+                    >
+                      {submenuItem.title}
+                    </li>
+                  </Link>
+                ))}
+              </ul>
+            )}
+          </React.Fragment>
+        ))}
+      </ul>
     </div>
-  );
+  </div>
+);
 };
 
 export default Sidebar;

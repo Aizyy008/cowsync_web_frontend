@@ -176,11 +176,7 @@ const SubscriptionPlanRecord: React.FC = () => {
       <div className="flex flex-col w-full">
         <Header />
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
-          <div className="mb-4">
-            <button onClick={handleAddSubscriptionPlan} className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700">
-              <FaPlus /> Add New Subscription Plan
-            </button>
-          </div>
+         
           <DynamicGrid
             columnDefs={columnDefs}
             rowData={filteredSubscriptionPlans}
@@ -188,6 +184,15 @@ const SubscriptionPlanRecord: React.FC = () => {
             deleteRow={deleteSubscriptionPlan}
             viewRow={handleViewSubscriptionPlan}
             onImportCsv={handleImportCsv}
+            addButton={
+              <button
+                onClick={() => setIsAddModalOpen(true)}
+                className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer"
+              >
+                <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Subscription Plan
+              </button>
+            }
+      
           />
         </div>
 
@@ -205,6 +210,7 @@ const SubscriptionPlanRecord: React.FC = () => {
             addSubscriptionPlan={handleSaveSubscriptionPlan}
             editSubscriptionPlan={handleSaveSubscriptionPlan}
             editingSubscriptionPlan={editingSubscriptionPlan}
+            
           />
         )}
       </div>

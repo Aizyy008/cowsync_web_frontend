@@ -7,6 +7,7 @@ import { CowWithMilk } from '../../types/types';
 import ViewCowWithMilk from './ViewCowWithMilk';
 import AddCowWithMilkModal from './AddCowWithMilkModal';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
+import noImage from '../../assets/no-image.png';
 import { TbWashDryP } from 'react-icons/tb';
 
 const CowMilkRecord: React.FC = () => {
@@ -44,7 +45,7 @@ const CowMilkRecord: React.FC = () => {
   const deleteCowWithMilk = async (milkID: number) => {
     if (window.confirm('Are you sure you want to delete this cow milk record?')) {
       try{
-        const response = await fetch(`http://127.0.0.1:8000/check-cowID-from-milkID/${id}/`);
+        const response = await fetch(`http://127.0.0.1:8000/check-cowID-from-milkID/${milkID}/`);
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
@@ -107,7 +108,7 @@ const CowMilkRecord: React.FC = () => {
   const handleEditCowWithMilk = async (milkID: number) => {
     alert("Editing method is called in cowmilkrecord file");
     try{
-      const response = await fetch(`http://127.0.0.1:8000/check-cowID-from-milkID/${id}/`);
+      const response = await fetch(`http://127.0.0.1:8000/check-cowID-from-milkID/${milkID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -171,7 +172,7 @@ const CowMilkRecord: React.FC = () => {
           : '/path/to/default-image.png';
 
         return (
-          <img src={imageUrl} alt="cowID" style={{ width: '100px', height: 'auto' }} />
+          <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") +imageUrl as string || noImage.src} alt="cowID" style={{ width: '100px', height: 'auto' }} />
         );
       },
     },
@@ -204,11 +205,7 @@ const CowMilkRecord: React.FC = () => {
       <div className="flex flex-col w-full">
         <Header />
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
-          <div className="mb-4">
-            <button onClick={handleAddCowWithMilk} className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700">
-              <FaPlus /> Add New Cow With Milk
-            </button>
-          </div>
+          
           <DynamicGrid
             columnDefs={columnDefs}
             rowData={filteredCowsWithMilk}
@@ -216,7 +213,16 @@ const CowMilkRecord: React.FC = () => {
             deleteRow={deleteCowWithMilk}
             viewRow={handleViewCowWithMilk}
             onImportCsv={handleImportCsv}
+             addButton={
+                <button
+                  onClick={() => setIsAddModalOpen(true)}
+                  className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer"
+                >
+                  <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Cow
+                </button>
+              }
           />
+          
         </div>
 
         {isViewModalOpen && viewingCowWithMilk && (

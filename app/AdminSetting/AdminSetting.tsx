@@ -20,7 +20,7 @@ const AdminSetting: React.FC = () => {
             <h2 className="text-lg mb-8">Hello, {localStorage.getItem("user_fullname")}</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8 p-4">
-            <Link href="/PersonalInfo"
+            <Link href="../AdminEditInfo"
               className="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 block">
                 <h3 className="font-semibold mb-2">Edit info</h3>
                 <p>Provided personal details and Update your password and secure your account</p>

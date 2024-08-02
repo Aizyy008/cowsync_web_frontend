@@ -1,8 +1,10 @@
 "use client";
+import React, { useState, useEffect, useCallback, FormEvent, ChangeEvent } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Header from '../../components/Header';
-import React, { useState, useEffect, useCallback, FormEvent, ChangeEvent } from 'react';
 import { FarmOwner } from '../../types/types';
+import noImage from '../../assets/no-image.png';
+import { toast } from 'react-toastify';
 
 const EditProfile: React.FC = () => {
   const [userInfo, setUserInfo] = useState<FarmOwner>({
@@ -11,18 +13,18 @@ const EditProfile: React.FC = () => {
     firstName: '',
     lastName: '',
     phone: 0,
-    image: 'null',
+    image: '',
   });
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       setUserInfo({
-        email: localStorage.getItem('registered_user_email') || '',
-        username: localStorage.getItem('registered_user_username') || '',
-        firstName: localStorage.getItem('registered_user_first_name') || '',
-        lastName: localStorage.getItem('registered_user_last_name') || '',
-        phone: localStorage.getItem('registered_user_contactNo') ? Number(localStorage.getItem('registered_user_contactNo')) : 0,
-        image: 'null',
+        email: localStorage.getItem('user_email') || '',
+        username: localStorage.getItem('user_username') || '',
+        firstName: localStorage.getItem('user_firstName') || '',
+        lastName: localStorage.getItem('user_lastName') || '',
+        phone: localStorage.getItem('user_contactNo') ? Number(localStorage.getItem('user_contactNo')) : 0,
+        image: ((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + localStorage.getItem('user_image')) as string || " " || noImage.src
       });
     }
   }, []);
@@ -36,25 +38,83 @@ const EditProfile: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [image, setImage] = useState<File | null>(null);
 
-  const handleSave = useCallback(async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSave = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+  alert("save method is called");
+  alert("User first name: "+userInfo.firstName+"\nUser Last name:" + userInfo.lastName+"\nUser username: "+userInfo.username+"\nUser contact No: "+userInfo.phone+
+    "\nUser email: "+userInfo.email+"\nUser image:"+userInfo.image!
+  );
+    // Create a new FormData object
+    const formData = new FormData();
+  
+    // Append fields to the FormData object
+    formData.append('first_name', userInfo.firstName || "");
+    formData.append('last_name', userInfo.lastName || "");
+    formData.append('username', userInfo.username || "");
+    formData.append('contact_no', userInfo.phone.toString());
+    formData.append('email', userInfo.email);
+    
+    // Handle image file if it exists
     if (image) {
-      // Handle image upload here if necessary
+      formData.append('user_image', image);
     }
-    await EditProfile(userInfo);
-  }, [userInfo, image]);
+  alert("form data is appededed");
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
+        method: 'PUT',
+        body: formData,
+      });
+      alert("response is sent");
+      if (response.ok) {
+        const result = await response.json();
+        alert("response is ok");
+        alert('Profile updated successfully:'+ result.image_url);
+        toast.success("Profile updated successfully",
+          {
+            position: "top-center",
+            autoClose: 5000,
+          }
+        );
+        localStorage.setItem("user_fullname", userInfo.firstName + " "+ userInfo.lastName);
+        localStorage.setItem("user_username", userInfo.username || "");
+        localStorage.setItem("user_email", userInfo.email);
+        localStorage.setItem("user_contactNo", userInfo.phone.toString());
+        localStorage.setItem("user_firstName", userInfo.firstName || "");
+        localStorage.setItem("user_lastName", userInfo.lastName || "");
+        localStorage.setItem("user_image", userInfo.image || "");
+      } else {
+        const errorText = await response.text();
+        // console.error('Error updating profile:', errorText);
+        alert("response is not ok:"+response.status);
+        toast.error("Error updating profile",
+          {
+            position: "top-center",
+            autoClose: 5000,
+          }
+        );
+      }
+    } catch (error) {
+      console.error('Fetch error:', error);
+      toast.error("Error updating profile",
+        {
+          position: "top-center",
+          autoClose: 5000,
+        }
+      );
+    }
+  };
 
   const closeModal = useCallback(() => {
     setShowPasswordModal(false);
   }, []);
 
-  const handlePasswordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePasswordChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setPasswords((prev) => ({ ...prev, [name]: value }));
   }, []);
 
-  const changePassword = async () => {
-    const farmerID = Number(localStorage.getItem("registered_user_id"));
+  const changePassword = useCallback(async () => {
+    const farmerID = Number(localStorage.getItem("farmer_id"));
     try {
       const requestBody = {
         current_password: passwords.currentPassword,
@@ -89,17 +149,21 @@ const EditProfile: React.FC = () => {
     } catch (error) {
       setErrorMessage('Fetch error: ' + (error as Error).message);
     }
-  };
+  }, [passwords, closeModal]);
 
   const handlePasswordSave = useCallback(() => {
     // Call changePassword when Save button is clicked
     changePassword();
-  }, [passwords]);
+  }, [changePassword]);
 
-  const handleImageChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setImage(e.target.files[0]);
-      setUserInfo((prev) => ({ ...prev, image: URL.createObjectURL(e.target.files![0]) }));
+      const file = e.target.files[0];
+      setImage(file);
+      setUserInfo((prev) => ({
+        ...prev,
+        image: file.name, // Store only the file name
+      }));
     }
   }, []);
 
@@ -110,15 +174,15 @@ const EditProfile: React.FC = () => {
         <Header />
         <div className="min-h-screen bg-gray-100 p-4">
           <div className="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-md">
-            <h1 className="text-2xl font-bold mb-4">Personal Info</h1>
+            <h1 className="text-2xl font-bold mb-4">Personal Information</h1>
             <form onSubmit={handleSave} encType="multipart/form-data">
               <div className="flex flex-col items-center">
                 <div className="relative">
                   {userInfo.image ? (
-                    <img src={userInfo.image} alt="Profile" className="w-32 h-32 rounded-full object-cover" />
+                    <img src={userInfo.image as string} alt="Profile" className="w-32 h-32 rounded-full object-cover" />
                   ) : (
                     <div className="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center text-4xl text-gray-700">
-                      {localStorage.getItem("registered_user_first_name")!.charAt(0)}{localStorage.getItem("registered_user_last_name")!.charAt(0)}
+                      {localStorage.getItem("user_firstName")!}{localStorage.getItem("user_lastName")!}
                     </div>
                   )}
                   <input
@@ -215,45 +279,65 @@ const EditProfile: React.FC = () => {
               </div>
             </div>
           </div>
-          {showPasswordModal && (
-            <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-              <div className="bg-white p-6 rounded-lg shadow-lg">
-                <h2 className="text-xl font-semibold mb-4">Change Password</h2>
-                <input
-                  type="password"
-                  name="currentPassword"
-                  placeholder="Current Password"
-                  value={passwords.currentPassword}
-                  onChange={handlePasswordChange}
-                  className="w-full border border-gray-300 p-2 rounded mb-4"
-                />
-                <input
-                  type="password"
-                  name="newPassword"
-                  placeholder="New Password"
-                  value={passwords.newPassword}
-                  onChange={handlePasswordChange}
-                  className="w-full border border-gray-300 p-2 rounded mb-4"
-                />
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  placeholder="Confirm New Password"
-                  value={passwords.confirmPassword}
-                  onChange={handlePasswordChange}
-                  className="w-full border border-gray-300 p-2 rounded mb-4"
-                />
-                <button onClick={handlePasswordSave} className="bg-blue-500 text-white px-4 py-2 rounded mr-2">
-                  Save
-                </button>
-                <button onClick={closeModal} className="bg-gray-300 text-black px-4 py-2 rounded">
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
+
+      {showPasswordModal && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center">
+          <div className="bg-white p-6 rounded shadow-lg w-1/3">
+            <h2 className="text-xl font-semibold mb-4">Change Password</h2>
+            <div>
+              <label className="block text-gray-700 mb-2">Current Password</label>
+              <input
+                type="password"
+                name="currentPassword"
+                value={passwords.currentPassword}
+                onChange={handlePasswordChange}
+                className="w-full border border-gray-300 p-2 rounded mb-4"
+              />
+            </div>
+            <div>
+              <label className="block text-gray-700 mb-2">New Password</label>
+              <input
+                type="password"
+                name="newPassword"
+                value={passwords.newPassword}
+                onChange={handlePasswordChange}
+                className="w-full border border-gray-300 p-2 rounded mb-4"
+              />
+            </div>
+            <div>
+              <label className="block text-gray-700 mb-2">Confirm New Password</label>
+              <input
+                type="password"
+                name="confirmPassword"
+                value={passwords.confirmPassword}
+                onChange={handlePasswordChange}
+                className="w-full border border-gray-300 p-2 rounded mb-4"
+              />
+            </div>
+            <div className="flex justify-end space-x-4">
+              <button
+                onClick={closeModal}
+                className="bg-gray-500 text-white px-4 py-2 rounded"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handlePasswordSave}
+                className="bg-blue-500 text-white px-4 py-2 rounded"
+              >
+                Save
+              </button>
+            </div>
+            {errorMessage && (
+              <div className="mt-4 text-red-500">
+                {errorMessage}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
