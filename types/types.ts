@@ -83,10 +83,11 @@ export interface AdminInfo {
   fullName?: string;
   firstName?: string;
   lastName?: string;
-  gender:string;
+  gender?:string;
+  username?:string;
   email: string;
   phone: string;
-  address: string;
+  address?: string;
   currentPassword?:string;
   newPassword?: string;
   confirmPassword?: string;
