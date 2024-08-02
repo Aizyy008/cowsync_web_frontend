@@ -1,7 +1,8 @@
 "use client"
 
-import { TrendingUp } from "lucide-react"
-import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts"
+import React, { useEffect, useState } from "react"
+import { TrendingUp, TrendingDown } from "lucide-react"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
 import {
   Card,
@@ -17,40 +18,97 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-const chartData = [
-  { month: "January", desktop: 186, mobile: 80 },
-  { month: "February", desktop: 305, mobile: 200 },
-  { month: "March", desktop: 237, mobile: 120 },
-  { month: "April", desktop: 73, mobile: 190 },
-  { month: "May", desktop: 209, mobile: 130 },
-  { month: "June", desktop: 214, mobile: 140 },
-]
 
+// Define the chart configuration
 const chartConfig = {
   desktop: {
-    label: "Desktop",
+    label: "Entries",
     color: "hsl(var(--chart-1))",
-  },
-  mobile: {
-    label: "Mobile",
-    color: "hsl(var(--chart-2))",
   },
   label: {
     color: "hsl(var(--background))",
   },
 } satisfies ChartConfig
 
+// Define the function to fetch data from the API
+const getFarmCowEntries = async () => {
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-cow-entries-of-farm/farm/${localStorage.getItem("farm_id")}/`)
+    if (response.ok) {
+      const data = await response.json()
+      return data
+    } else {
+      console.error("Error fetching data:", response.statusText)
+    }
+  } catch (e) {
+    console.error(e)
+  }
+  return []
+}
+
+// Helper function to generate month names for the current and previous 6 months
+const getMonths = () => {
+  const months = []
+  const current = new Date()
+  for (let i = 0; i < 7; i++) {
+    const month = new Date(current.getFullYear(), current.getMonth() - i, 1)
+    const monthName = month.toLocaleString('default', { month: 'long', year: 'numeric' })
+    months.push(monthName)
+  }
+  return months.reverse()
+}
+
 export function CowEntryBarChart() {
+  const [chartData, setChartData] = useState<{ month: string; entries: number }[]>([])
+  const [changeDescription, setChangeDescription] = useState<string>('')
+  const [percentageChange, setPercentageChange] = useState<number>(0)
+
+  // Fetch data when the component mounts
+  useEffect(() => {
+    const fetchData = async () => {
+      const data = await getFarmCowEntries()
+      if (data) {
+        // Process and format the data
+        const months = getMonths()
+        const formattedData = months.map(month => {
+          const entry = data.find((item: { month: string }) => item.month === month) || { month, entries: 0 }
+          return entry
+        })
+        setChartData(formattedData)
+
+        // Calculate change and percentage change for the current month
+        const currentMonth = months[months.length - 1]
+        const prevMonth = months[months.length - 2]
+
+        const currentMonthData = data.find((item: { month: string }) => item.month === currentMonth) || { entries: 0 }
+        const prevMonthData = data.find((item: { month: string }) => item.month === prevMonth) || { entries: 0 }
+
+        const currentEntries = currentMonthData.entries
+        const prevEntries = prevMonthData.entries
+
+        const change = currentEntries - prevEntries
+        let changeDescription = 'no change'
+        if (change > 0) changeDescription = 'increase'
+        else if (change < 0) changeDescription = 'decrease'
+
+        const percentageChange = prevEntries !== 0 ? ((change / prevEntries) * 100) : 0
+
+        setChangeDescription(changeDescription)
+        setPercentageChange(Number(percentageChange.toFixed(2)))
+      }
+    }
+    fetchData()
+  }, [])
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Bar Chart - Custom Label</CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardTitle>Cow Entries Statistics</CardTitle>
+        <CardDescription>Last six months including current month</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>
           <BarChart
-            accessibilityLayer
             data={chartData}
             layout="vertical"
             margin={{
@@ -64,44 +122,41 @@ export function CowEntryBarChart() {
               tickLine={false}
               tickMargin={10}
               axisLine={false}
-              tickFormatter={(value) => value.slice(0, 3)}
-              hide
+              tickFormatter={(value) => value}
             />
-            <XAxis dataKey="desktop" type="number" hide />
+            <XAxis dataKey="entries" type="number" hide />
             <ChartTooltip
               cursor={false}
               content={<ChartTooltipContent indicator="line" />}
             />
             <Bar
-              dataKey="desktop"
+              dataKey="entries"
               layout="vertical"
               fill="var(--color-desktop)"
               radius={4}
             >
-              <LabelList
-                dataKey="month"
-                position="insideLeft"
-                offset={8}
-                className="fill-[--color-label]"
-                fontSize={12}
-              />
-              <LabelList
-                dataKey="desktop"
-                position="right"
-                offset={8}
-                className="fill-foreground"
-                fontSize={12}
-              />
             </Bar>
           </BarChart>
         </ChartContainer>
       </CardContent>
       <CardFooter className="flex-col items-start gap-2 text-sm">
         <div className="flex gap-2 font-medium leading-none">
-          Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
+          {changeDescription === 'increase' ? (
+            <>
+              Trending up by {percentageChange}% this month <TrendingUp className="h-4 w-4" />
+            </>
+          ) : changeDescription === 'decrease' ? (
+            <>
+              Trending down by {percentageChange}% this month <TrendingDown className="h-4 w-4" />
+            </>
+          ) : (
+            <>
+              No change this month
+            </>
+          )}
         </div>
         <div className="leading-none text-muted-foreground">
-          Showing total visitors for the last 6 months
+          Showing total cow entries for the last 6 months including the current month
         </div>
       </CardFooter>
     </Card>
