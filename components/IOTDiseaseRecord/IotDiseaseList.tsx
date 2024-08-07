@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import { CowHealth } from '../../types/types';
 import CustomButton from '../CustomButtons';
@@ -106,26 +108,26 @@ const IoTDiseaseList: React.FC<IoTDiseaseListProps> = ({
         </thead>
         <tbody>
           {cowHealth.map((cow) => (
-            <tr key={cow.id} className="bg-white">
+            <tr key={cow.cowID} className="bg-white">
               <td className="p-4 border border-gray-300 text-center">
                 <input
                   type="checkbox"
-                  checked={selectedRows.includes(cow.id)}
-                  onChange={() => handleSelectRow(cow.id)}
+                  checked={selectedRows.includes(cow.cowID.toString())}
+                  onChange={() => handleSelectRow(cow.cowID.toString())}
                   className="form-checkbox h-4 w-4"
                 />
               </td>
               <td className="p-4 border border-gray-300 text-center">
-                <img
+                {/* <img
                   src={cow.image}
                   alt={cow.breed}
                   className="w-16 h-16 object-cover rounded-full mx-auto"
-                />
+                /> */}
               </td>
-              <td className="border border-gray-300 text-center">{cow.id}</td>
+              <td className="border border-gray-300 text-center">{cow.cowID}</td>
               <td className="p-4 border border-gray-300 text-center">{cow.breed}</td>
               <td className="p-4 border border-gray-300 text-center">{cow.weight} kg</td>
-              <td className="p-4 border border-gray-300 text-center">{cow.dateOfEntry}</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.date_of_entry}</td>
               <td className="p-4 border border-gray-300 text-center">{cow.healthstatus}</td>
               <td className="p-4 border border-gray-300 text-center">
                 <button
@@ -141,7 +143,7 @@ const IoTDiseaseList: React.FC<IoTDiseaseListProps> = ({
                   <FaEdit />
                 </button>
                 <button
-                  onClick={() => deleteCowHealth(cow.id)}
+                  onClick={() => deleteCowHealth(cow.cowID.toString())}
                   className="text-red-500 hover:text-red-700"
                 >
                   <FaTrash />
