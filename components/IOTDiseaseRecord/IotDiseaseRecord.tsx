@@ -32,7 +32,7 @@ const IotDiseaseRecord: React.FC = () => {
   const editCowHealth = useCallback((updatedCowHealth: CowHealth) => {
     setCowsWithMilk((prevCowsWithMilk) =>
       prevCowsWithMilk.map((cow) =>
-        cow.id === updatedCowHealth.id ? { ...cow, ...updatedCowHealth } : cow
+        cow.cowID === updatedCowHealth.cowID ? { ...cow, ...updatedCowHealth } : cow
       )
     );
     setEditingCowHealth(null);
@@ -41,7 +41,7 @@ const IotDiseaseRecord: React.FC = () => {
 
   const deleteCowHealth = useCallback((id: string) => {
     if (window.confirm('Are you sure you want to delete this cow with milk?')) {
-      setCowsWithMilk((prevCowsWithMilk) => prevCowsWithMilk.filter((cow) => cow.id !== id));
+      setCowsWithMilk((prevCowsWithMilk) => prevCowsWithMilk.filter((cow) => cow.cowID.toString() !== id));
     }
   }, []);
 
@@ -57,9 +57,8 @@ const IotDiseaseRecord: React.FC = () => {
 
   const filteredCowsWithMilk = useMemo(() =>
     cowsWithMilk.filter((cow) =>
-      cow.id.includes(searchTerm) ||
       (cow.breed && cow.breed.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (cow.dateOfEntry && cow.dateOfEntry.includes(searchTerm))
+      (cow.date_of_entry && cow.date_of_entry.includes(searchTerm))
     ),
     [cowsWithMilk, searchTerm]
   );
