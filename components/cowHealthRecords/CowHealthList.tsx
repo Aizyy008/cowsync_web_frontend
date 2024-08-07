@@ -1,3 +1,5 @@
+"use client"
+
 import React from 'react';
 import { CowHealth } from '../../types/types';
 import { FaEye } from 'react-icons/fa';
@@ -87,22 +89,22 @@ const CowHealthList: React.FC<CowHealthListProps> = ({
         </thead>
         <tbody>
           {CowHealth.map((cow) => (
-            <tr key={cow.id} className="bg-white">
+            <tr key={cow.cowID} className="bg-white">
               <td className="p-4 border border-gray-300 text-center">
                 <input
                   type="checkbox"
-                  checked={selectedRows.includes(cow.id)}
-                  onChange={() => handleSelectRow(cow.id)}
+                  checked={selectedRows.includes(cow.cowID.toString())}
+                  onChange={() => handleSelectRow(cow.cowID.toString())}
                   className="form-checkbox h-4 w-4"
                 />
               </td>
               <td className="p-4 border border-gray-300 text-center">
-                <img src={cow.image} alt={cow.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
+                {/* <img src={cow.image} alt={cow.breed} className="w-16 h-16 object-cover rounded-full mx-auto" /> */}
               </td>
-              <td className="border border-gray-300 text-center">{cow.id}</td>
+              <td className="border border-gray-300 text-center">{cow.cowID}</td>
               <td className="p-4 border border-gray-300 text-center">{cow.breed}</td>
               <td className="p-4 border border-gray-300 text-center">{cow.milkProductionStatus}</td>
-              <td className="p-4 border border-gray-300 text-center">{cow.dateOfEntry}</td>
+              <td className="p-4 border border-gray-300 text-center">{cow.date_of_entry}</td>
               <td className="p-4 border border-gray-300 text-center">{cow.healthRate}</td>
               <td className="p-4 border border-gray-300 text-center">{cow.healthstatus}</td>
               <td className="p-4 border border-gray-300 text-center">
