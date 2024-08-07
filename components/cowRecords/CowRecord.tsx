@@ -209,7 +209,7 @@ const CowRecord: React.FC = () => {
       <div className="flex flex-col w-full">
         <Header />
         
-        <div className="bg-gray-100 p-6  flex-grow">
+        <div className="bg-gray-100 p-6 pt-0  flex-grow">
           <DynamicGrid
               columnDefs={columnDefs}
               rowData={filteredCows}
@@ -217,10 +217,11 @@ const CowRecord: React.FC = () => {
               deleteRow={deleteCow}
               viewRow={handleViewCow}
               onImportCsv={handleImportCsv}
+              heading="Cow Records"
               addButton={
                 <button
                   onClick={() => setIsModalOpen(true)}
-                  className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer"
+                  className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
                 >
                   <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Cow
                 </button>

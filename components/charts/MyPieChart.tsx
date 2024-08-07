@@ -108,7 +108,9 @@ export function MyPieChart() {
           const data = await response.json();
           setPreviousMonthUserCount(data.previous_month_users);
           setCurrentMonthUserCount(data.current_month_users);
-          setUsersPercentage(data.percentage_change);
+          const percentageChange = data.percentage_change;
+          const formattedPercentage = percentageChange.toFixed(2);
+          setUsersPercentage(parseFloat(formattedPercentage)); // if you need a number
           setUsersStatus(data.change_status);
         }
       } catch (e) {

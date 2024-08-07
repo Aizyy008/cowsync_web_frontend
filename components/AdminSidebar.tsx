@@ -35,11 +35,12 @@ const Sidebar = () => {
   
 
   return (
-    <div className="flex min-h-screen bg-gray-800">
+    <div className="flex min-h-screen " style={{ background: 'linear-gradient(to bottom, #0165b8, #0165b8)' }}>
       <div
-        className={`bg-gray-800 min-h-screen p-5  ${
+        className={` min-h-screen p-5  ${
           open ? "w-72" : "w-20"
         } relative duration-300`}
+        style={{ background: 'linear-gradient(to bottom, #0165b8, #0165b8)' }}
       >
         <BsArrowLeftShort
           className={`bg-white text-gray-800 text-3xl rounded-full absolute -right-3 top-9 border-2 border-gray-800 cursor-pointer ${
@@ -67,9 +68,9 @@ const Sidebar = () => {
             <React.Fragment key={index}>
               <Link href={menu.path ? menu.path : "#"} passHref>
                 <li
-                  className={`text-gray-300 text-sm flex items-center gap-x-4 cursor-pointer p-2 hover:bg-gray-700 rounded-md mt-2 ${
+                  className={` liquid-button text-white text-sm flex items-center gap-x-4 cursor-pointer p-2  rounded-md mt-2 ${
                     menu.spacing ? "mt-14" : "mt-3"
-                  }`}
+                  } `}
                 >
                   <span className="text-2xl block float-left">
                     {menu.icon ? menu.icon : <RiDashboardFill className="text-yellow-400" />}
@@ -95,7 +96,7 @@ const Sidebar = () => {
                   {menu.submenuItems.map((submenuItem, subIndex) => (
                     <Link href={submenuItem.path} key={subIndex} passHref>
                       <li
-                        className={`text-gray-300 text-sm flex items-center gap-x-4 cursor-pointer p-2 hover:bg-gray-700 rounded-md`}
+                        className={`text-white text-sm flex items-center gap-x-4 cursor-pointer p-2  rounded-md liquid-button`}
                       >
                         {submenuItem.title}
                       </li>

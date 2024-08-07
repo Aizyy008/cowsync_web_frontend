@@ -184,10 +184,11 @@ const SubscriptionPlanRecord: React.FC = () => {
             deleteRow={deleteSubscriptionPlan}
             viewRow={handleViewSubscriptionPlan}
             onImportCsv={handleImportCsv}
+            heading="Subscription Records"
             addButton={
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer"
+                className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
               >
                 <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Subscription Plan
               </button>

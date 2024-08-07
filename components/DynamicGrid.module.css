@@ -1,0 +1,10 @@
+.ag-theme-alpine {
+        --ag-foreground-color: blue;
+        --ag-background-color:rgba(255, 255, 255, 0.479);
+       --ag-header-foreground-color: white;
+       --ag-header-background-color: rgba(192, 212, 222, 0.484);
+       --ag-odd-row-background-color: rgb(0, 0, 0, 0.03);
+
+    --ag-font-size: 17px;
+    --ag-font-family: monospace;
+}

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import Sidebar from '../../Sidebar';
+import Sidebar from '../../AdminSidebar';
 import Header from '../../Header';
 import DynamicGrid from '../../../components/DynamicTable';
 import ViewShop from './../ShopManagement/ViewShop';
@@ -144,8 +144,7 @@ const ShopRecord: React.FC = () => {
       <Sidebar />
       <div className="flex flex-col w-full">
         <Header />
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
-        </div>
+      
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <DynamicGrid
               columnDefs={columnDefs}
@@ -154,6 +153,7 @@ const ShopRecord: React.FC = () => {
               deleteRow={deleteShop}
               viewRow={handleViewShop}
               onImportCsv={handleImportCsv}
+              heading="Shop Records"
           />
         </div>
         {isViewModalOpen && viewingShop && (

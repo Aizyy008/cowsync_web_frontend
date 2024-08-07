@@ -6,7 +6,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({ title, containerStyles, han
   return (
     <button 
       type={btnType}
-      className={`p-2 rounded shadow ${containerStyles}`}
+      className={`p-2 rounded shadow liquid-button ${containerStyles}`}
       onClick={handleClick}
     >
       <span>{title}</span>

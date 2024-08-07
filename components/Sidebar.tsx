@@ -60,7 +60,7 @@ const Sidebar = () => {
       ],
     },
     { title: "Health Monitoring", path: "/dashboard", icon: <RiHealthBookFill className="text-white" /> },
-    { title: "Report Analysis", icon: <TbReportAnalytics className="text-white" /> },
+    { title: "Report Analysis",path:"../FarmerReports", icon: <TbReportAnalytics className="text-white" /> },
     { title: "Profile", path: "/dashboard", icon: <CgProfile className="text-white" /> },
     { title: "Setting", icon: <MdOutlineSettings className="text-white" />,
       submenu: true,
