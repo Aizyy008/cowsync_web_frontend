@@ -130,6 +130,7 @@ const FarmRecord: React.FC = () => {
             deleteRow={deleteFarm}
             viewRow={handleViewFarm}
             onImportCsv={handleImportCsv}
+            heading="Farm Records"
           />
         </div>
 

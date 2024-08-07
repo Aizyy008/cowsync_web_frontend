@@ -16,6 +16,7 @@ interface DynamicGridProps {
   viewRow: (id: number) => void;
   onImportCsv: (data: any[]) => void;
   addButton?: React.ReactNode; // Add this line
+  heading: string;
 }
 
 const DynamicGrid: React.FC<DynamicGridProps> = ({
@@ -25,7 +26,8 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   deleteRow,
   viewRow,
   onImportCsv,
-  addButton // Add this line
+  addButton,
+  heading 
 }) => {
   const gridApiRef = useRef<GridApi | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -160,9 +162,9 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
         className="flex items-center justify-between p-4 relative"
         style={{ background: 'linear-gradient(to bottom, #0165b8, #0165b8)' }}
       >
-        <div className="flex items-center space-x-2">
-          <h2 className="bg-transparent text-white p-1 rounded text-md flex items-center">
-            <FaUserFriends className="mr-1" />  Record Management
+        <div className="flex items-center space-x-2 liquid-button">
+          <h2 className="bg-transparent text-white p-1 rounded text-md flex items-center liquid-button">
+            <FaUserFriends className="mr-1 " /> {heading}
           </h2>
         </div>
         <div className="flex items-center space-x-2">
@@ -170,13 +172,13 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={onExportClick}
-              className="bg-sky-800 hover:bg-sky-600 text-white p-1 rounded text-sm flex items-center"
+              className="bg-sky-800 hover:bg-sky-600 text-white p-1 rounded text-sm flex items-center liquid-button"
             >
               <FiDownload className="mr-1" />
               Download
             </button>
             {dropdownOpen && (
-              <div className="absolute left-1 mt-2 w-48 bg-white border border-gray-300 rounded shadow-lg z-10">
+              <div className="absolute left-1 mt-2 w-48 bg-white border border-gray-300 rounded shadow-lg z-10 ">
                 {dropdownOptions.map(option => (
                   <button
                     key={option.value}
@@ -197,7 +199,7 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
           />
           <label
             htmlFor="import-csv"
-            className="bg-sky-800 hover:bg-sky-600 text-white p-1 rounded text-sm cursor-pointer flex items-center"
+            className="bg-sky-800 hover:bg-sky-600 text-white p-1 rounded text-sm cursor-pointer flex items-center liquid-button"
           >
             <FaUserPlus className="mr-1 " />
             Import from CSV
@@ -205,7 +207,7 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
         </div>
       </div>
 
-      <div className="ag-theme-alpine" style={{ height: "550px", width: "100%" }}>
+      <div className="ag-theme-alpine " style={{ height: "550px", width: "100%" }}>
         <AgGridReact
           rowData={rowData}
           columnDefs={customizedColumnDefs}

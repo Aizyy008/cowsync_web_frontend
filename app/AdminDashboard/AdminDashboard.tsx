@@ -318,7 +318,7 @@ const AdminDashboard: React.FC = () => {
           <div className="mt-8 bg-gray-50 p-6 rounded-lg shadow">
             <MyBarChart />
           </div>
-          <div className="mt-8 bg-gray-50 p-6 rounded-lg shadow">
+          <div className=" w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow">
             <MyRadarChart />
           </div>
         </div>

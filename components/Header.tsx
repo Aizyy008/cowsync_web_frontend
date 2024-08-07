@@ -10,7 +10,7 @@ const Header = () => {
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   return (
-    <div className="flex justify-between items-center p-4 border-b mr-5 ml-5 rounded-lg mt-2" style={{background:'rgba(0, 0, 0, 0.03)'}}>
+    <div className="flex justify-between items-center p-4 border-b mr-5 ml-5 rounded-lg mt-2 mb-5 bg-white " >
       <h2 className="font-bold text-lg"> Dashboard</h2>
      
       <div className="flex items-center space-x-4">

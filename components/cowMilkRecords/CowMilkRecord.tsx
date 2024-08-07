@@ -178,7 +178,7 @@ const CowMilkRecord: React.FC = () => {
     },
     { headerName: 'ID', field: 'milkID' },
     { headerName: 'Breed', field: 'breed' },
-    { headerName: 'Milk Produced', field: 'milk_amount' },
+    { headerName: 'Milk Produced (Liters)', field: 'milk_amount' },
     { headerName: 'Date Of Collection', field: 'date_of_collection' },
     {
       headerName: 'Actions',
@@ -213,10 +213,11 @@ const CowMilkRecord: React.FC = () => {
             deleteRow={deleteCowWithMilk}
             viewRow={handleViewCowWithMilk}
             onImportCsv={handleImportCsv}
+            heading="Cow's Milk Records"
              addButton={
                 <button
                   onClick={() => setIsAddModalOpen(true)}
-                  className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer"
+                  className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
                 >
                   <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Cow
                 </button>
