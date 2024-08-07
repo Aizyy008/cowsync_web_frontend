@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useMemo, useCallback } from 'react';
 import Sidebar from '../Sidebar';
 import CowHealthList from '../cowHealthRecords/CowHealthList';
@@ -22,9 +24,8 @@ const CowHealthRecord: React.FC = () => {
 
   const filteredCowsWithMilk = useMemo(() => 
     cowsWithMilk.filter((CowHealth) =>
-      CowHealth.id.includes(searchTerm) ||
       (CowHealth.breed && CowHealth.breed.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (CowHealth.dateOfCollection && CowHealth.dateOfCollection.includes(searchTerm))
+      (CowHealth.date_of_collection && CowHealth.date_of_collection.includes(searchTerm))
     ),
   [cowsWithMilk, searchTerm]);
 
