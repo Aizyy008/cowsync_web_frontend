@@ -21,7 +21,7 @@ const FarmRecord: React.FC = () => {
 
   const fetchFarmRecords = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/check-farm-records/');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-records/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -45,7 +45,7 @@ const FarmRecord: React.FC = () => {
   
   const fetchFarmRecordByFarmID = async (farmID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-farm-record/farm/${farmID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-record/farm/${farmID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -58,7 +58,7 @@ const FarmRecord: React.FC = () => {
   
   const deleteSpecificFarmRecord = async (farmID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/delete-farm/${farmID}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-farm/${farmID}/`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',

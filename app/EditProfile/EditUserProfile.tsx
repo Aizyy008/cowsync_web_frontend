@@ -16,7 +16,9 @@ const EditProfile: React.FC = () => {
     image: '',
   });
 
+  const [isMounted, setIsMounted] = useState(false); // Added state to track mounting
   useEffect(() => {
+    setIsMounted(true); // Set the mounted state to true once the component mounts
     if (typeof window !== 'undefined') {
       setUserInfo({
         email: localStorage.getItem('user_email') || '',
@@ -59,8 +61,9 @@ const EditProfile: React.FC = () => {
       formData.append('user_image', image);
     }
   alert("form data is appededed");
+  if(typeof window !== "undefined"){
     try {
-      const response = await fetch(`http://127.0.0.1:8000/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
         method: 'PUT',
         body: formData,
       });
@@ -102,6 +105,7 @@ const EditProfile: React.FC = () => {
         }
       );
     }
+  }
   };
 
   const closeModal = useCallback(() => {
@@ -114,6 +118,7 @@ const EditProfile: React.FC = () => {
   }, []);
 
   const changePassword = useCallback(async () => {
+   if(typeof window !== 'undefined'){
     const farmerID = Number(localStorage.getItem("farmer_id"));
     try {
       const requestBody = {
@@ -121,10 +126,10 @@ const EditProfile: React.FC = () => {
         new_password: passwords.newPassword,
         confirm_password: passwords.confirmPassword,
       };
-      console.log('Request URL:', `http://127.0.0.1:8000/change-password/${farmerID}/`);
+      console.log('Request URL:', `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/change-password/${farmerID}/`);
       console.log('Request Body:', JSON.stringify(requestBody));
 
-      const response = await fetch(`http://127.0.0.1:8000/change-password/${farmerID}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/change-password/${farmerID}/`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
@@ -149,6 +154,7 @@ const EditProfile: React.FC = () => {
     } catch (error) {
       setErrorMessage('Fetch error: ' + (error as Error).message);
     }
+   }
   }, [passwords, closeModal]);
 
   const handlePasswordSave = useCallback(() => {
@@ -177,12 +183,12 @@ const EditProfile: React.FC = () => {
             <h1 className="text-2xl font-bold mb-4">Personal Information</h1>
             <form onSubmit={handleSave} encType="multipart/form-data">
               <div className="flex flex-col items-center">
-                <div className="relative">
-                  {userInfo.image ? (
+              <div className="relative">
+                  {isMounted && userInfo.image ? (
                     <img src={userInfo.image as string} alt="Profile" className="w-32 h-32 rounded-full object-cover" />
                   ) : (
                     <div className="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center text-4xl text-gray-700">
-                      {localStorage.getItem("user_firstName")!}{localStorage.getItem("user_lastName")!}
+                      {isMounted ? `${userInfo.firstName![0] || ''}${userInfo.lastName![0] || ''}` : ''}
                     </div>
                   )}
                   <input

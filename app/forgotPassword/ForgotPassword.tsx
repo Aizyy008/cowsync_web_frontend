@@ -75,7 +75,7 @@ const ForgotPassword: React.FC = () => {
 
   const getUserMailByUsername = async (username: string) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/get-user-email-by-username/${username}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-user-email-by-username/${username}/`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -106,9 +106,10 @@ const ForgotPassword: React.FC = () => {
   };
 
   const sendOTP = async (email: string) => {
+   if(typeof window !== "undefined"){
     alert("email to whom otp is sent: "+email);
     try {
-      const response = await fetch(`http://127.0.0.1:8000/send_otp/${email}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/send_otp/${email}/`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -134,11 +135,12 @@ const ForgotPassword: React.FC = () => {
         autoClose: 3000,
       });
     }
+   }
   };
 
   const verifyOTP = async (email: string, otp: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/verify_otp/email/${email}/otp/${otp}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/verify_otp/email/${email}/otp/${otp}/`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -166,7 +168,7 @@ const ForgotPassword: React.FC = () => {
   const resetPassword = async (username: string, newPassword: string) => {
     alert("Username of whom password is updated is: "+username+" and new password is: "+newPassword);
     try {
-      const response = await fetch(`http://127.0.0.1:8000/update-user-password/${username}/password/${newPassword}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-user-password/${username}/password/${newPassword}/`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

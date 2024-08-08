@@ -59,8 +59,9 @@ const AdminInfoSetting: React.FC = () => {
       formData.append('user_image', image);
     }
     alert("Sending response");
+   if(typeof window !== "undefined"){
     try {
-      const response = await fetch(`http://127.0.0.1:8000/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
         method: 'PUT',
         body: formData,
       });
@@ -96,6 +97,7 @@ const AdminInfoSetting: React.FC = () => {
         autoClose: 5000,
       });
     }
+   }
   };
 
   const closeModal = useCallback(() => {
@@ -108,14 +110,15 @@ const AdminInfoSetting: React.FC = () => {
   }, []);
 
   const changePassword = useCallback(async () => {
-    const adminID = Number(localStorage.getItem("login_user_id"));
+    const adminID = Number(typeof window !== "undefined" && localStorage.getItem("login_user_id"));
+   if(typeof window !== "undefined"){
     try {
       const requestBody = {
         current_password: passwords.currentPassword,
         new_password: passwords.newPassword,
         confirm_password: passwords.confirmPassword,
       };
-      const response = await fetch(`http://127.0.0.1:8000/change-password/${adminID}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/change-password/${adminID}/`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
@@ -132,6 +135,7 @@ const AdminInfoSetting: React.FC = () => {
     } catch (error) {
       setErrorMessage('Fetch error: ' + (error as Error).message);
     }
+   }
   }, [passwords, closeModal]);
 
   const handlePasswordSave = useCallback(() => {

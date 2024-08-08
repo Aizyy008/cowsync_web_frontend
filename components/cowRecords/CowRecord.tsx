@@ -20,15 +20,18 @@ const CowRecord: React.FC = () => {
 
   // Fetch cow records when component mounts
   useEffect(() => {
-    fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")))
+    if(typeof window !== 'undefined'){
+      fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")))
     fetchCowRecords();
+    }
   }, []);
 
 
   const fetchFarmIDThroughFarmerID = async (farmerID: number) => {
     alert("Farmer ID: "+farmerID);
+   if(typeof window !== "undefined"){
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-farmID-by-farmerID/${farmerID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmID-by-farmerID/${farmerID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -38,39 +41,44 @@ const CowRecord: React.FC = () => {
     } catch (error) {
       console.error("Failed to fetch:", error);
     }
+   }
   };
 
   // Function to fetch cow records
   const fetchCowRecords = async () => {
-    try {
-      const response = await fetch(`http://127.0.0.1:8000/check-farm-cows-record/${Number(localStorage.getItem("farm_id"))}/`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+    if(typeof window !== 'undefined') {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${Number(localStorage.getItem("farm_id"))}/`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        setCows(data);
+      } catch (error) {
+        console.error("Failed to fetch:", error);
       }
-      const data = await response.json();
-      setCows(data);
-    } catch (error) {
-      console.error("Failed to fetch:", error);
     }
   };
 
   // Function to delete a cow record
   const deleteCow = async (cowID: number) => {
-    if (window.confirm('Are you sure you want to delete this cow?')) {
-      try {
-        const response = await fetch(`http://127.0.0.1:8000/delete-cow-record/${Number(localStorage.getItem("farm_id"))}/cow/${cowID}/`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
+    if (typeof window !== "undefined"){
+      if (window.confirm('Are you sure you want to delete this cow?')) {
+        try {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/${Number(localStorage.getItem("farm_id"))}/cow/${cowID}/`, {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+            }
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
           }
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          alert("cow record deleted successfully"); 
+          setCows(cows.filter(u => u.cowID !== cowID));
+        } catch (e) {
+          console.error("Failed to delete cow record:", e);
         }
-        alert("cow record deleted successfully"); 
-        setCows(cows.filter(u => u.cowID !== cowID));
-      } catch (e) {
-        console.error("Failed to delete cow record:", e);
       }
     }
   };
@@ -78,10 +86,11 @@ const CowRecord: React.FC = () => {
   // Function to handle viewing a cow record
   const handleViewCow = async (cowID: number) => {
     
+  if(typeof window !== 'undefined'){
     try {
       alert("Checking cow record with cow ID: " + cowID+ " and farmID: "+(localStorage.getItem("farm_id")));
       alert("response is sending to api");
-      const response = await fetch(`http://127.0.0.1:8000/check-farm-cow-record/${localStorage.getItem("farm_id")}/cow/${cowID}/`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cow-record/${localStorage.getItem("farm_id")}/cow/${cowID}/`, {
         method: 'GET', // Ensure the method is GET
         headers: {
             'Content-Type': 'application/json' // Ensure the Content-Type is set correctly
@@ -99,14 +108,16 @@ const CowRecord: React.FC = () => {
     } catch (e) {
       console.error("Failed to fetch cow record:", e);
     }
+  }
   };
 
   // Function to handle editing a cow record
   const handleEditCow = async (cowID: number) => {
     alert("Editing methd is called");
+   if(typeof window !== "undefined"){
     try {
       alert("sending response");
-      const response = await fetch(`http://127.0.0.1:8000/check-farm-cow-record/${localStorage.getItem("farm_id")}/cow/${cowID}/`);     
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cow-record/${localStorage.getItem("farm_id")}/cow/${cowID}/`);     
       if (!response.ok) {
         alert("response is not ok: "+response.status);
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -119,6 +130,7 @@ const CowRecord: React.FC = () => {
     } catch (e) {
       console.error("Failed to fetch cow record:", e);
     }
+   }
   };
 
   // Function to open the add cow modal

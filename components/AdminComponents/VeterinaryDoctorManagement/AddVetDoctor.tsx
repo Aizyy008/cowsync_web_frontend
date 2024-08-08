@@ -151,8 +151,8 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
     +" \nAvailability: "+timing+" \nImage: "+imageFile);
       try {
         const url = editingVetDoctor
-          ? `http://127.0.0.1:8000/update-doctor/doctor/${VetDoctor.veterinarianID}/`
-          : `http://127.0.0.1:8000/add-doctor/`;
+          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-doctor/doctor/${VetDoctor.veterinarianID}/`
+          : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-doctor/`;
         const method = editingVetDoctor ? "PUT" : "POST";
 
         const response = await fetch(url, {

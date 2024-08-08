@@ -21,30 +21,33 @@ const Sidebar = () => {
   const handleLogout = async (e : FormEvent) => {
     e.preventDefault();
 
+   if(typeof window !== "undefined"){
     try {
-      const response = await fetch('http://127.0.0.1:8000/logout/', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/logout/`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          "username": localStorage.getItem('FarmerUsername'),
-          "password": localStorage.getItem('FarmerPassword'),
-        }),
-        credentials: 'include' // Ensure cookies are sent with the request
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include', // Ensure cookies (e.g., jwt) are sent with the request
       });
-
+  
       if (response.status === 200) {
+        // Remove JWT and other user-related data from cookies/localStorage
         Cookies.remove('jwt');
         localStorage.removeItem('jwt');
         localStorage.removeItem('FarmerUsername');
         localStorage.removeItem('FarmerPassword');
         localStorage.setItem('isAuthenticated', 'false');
-        router.push('../thelogin');
+  
+        // Redirect to the login page after logout
+        router.push('../Login');
       } else {
-        setErrorMessage('Logout error: Please check your internet connection.');
+        console.error('Logout error:', response.statusText);
       }
     } catch (error) {
-      setErrorMessage('Logout error: Please check your internet connection.');
+      console.error('Logout error: Please check your internet connection.', error);
     }
+   }
   };
 
   const Menus = [

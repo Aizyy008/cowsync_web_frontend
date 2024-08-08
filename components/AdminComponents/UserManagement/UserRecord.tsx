@@ -28,7 +28,7 @@ const UserRecord: React.FC = () => {
   // Function to fetch user records
   const fetchUserRecords = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/check-all-users-records/');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-all-users-records/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -43,7 +43,7 @@ const UserRecord: React.FC = () => {
   const deleteUser = async (id: number) => {
     if (window.confirm('Are you sure you want to delete this user?')) {
       try {
-        const response = await fetch(`http://127.0.0.1:8000/delete-user/${id}/`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-user/${id}/`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -63,7 +63,7 @@ const UserRecord: React.FC = () => {
   // Function to handle viewing a user record
   const handleViewUser = async (id: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-user/${id}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-user/${id}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -78,7 +78,7 @@ const UserRecord: React.FC = () => {
   // Function to handle editing a user record
   const handleEditUser = async (id: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-user/${id}/`);
+      const response = await fetch(`h${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-user/${id}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }

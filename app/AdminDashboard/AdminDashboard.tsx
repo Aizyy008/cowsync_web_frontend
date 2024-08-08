@@ -38,6 +38,17 @@ const AdminDashboard: React.FC = () => {
   const [totalDevicesSoldChange, setTotalDevicesSoldChange] = useState("");
   const [totalDevicesSoldPercentageChange, setTotalDevicesSoldPercentageChange] = useState(0);
 
+
+  const [userImage, setUserImage] = useState<string>(noImage.src);
+  const [userFullName, setUserFullName] = useState<string>("");
+
+
+  // // Only render content after data is loaded
+  // if (totalUsers === null || totalFarms === null || totalShops === null) {
+  //   return <div>Loading...</div>;
+  // }
+
+
   useEffect(() => {
     getTotalUsers();
     getOverallRevenue();
@@ -49,6 +60,10 @@ const AdminDashboard: React.FC = () => {
     checkShopStats();
     checkOverallRevenueStats();
     checkTotalDevicesSoldStatistics();
+    if (typeof window !== "undefined") {
+      setUserImage((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (localStorage.getItem("user_image") || noImage.src));
+      setUserFullName(localStorage.getItem("user_fullname") || "");
+    }
   }, []);
 
   const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -235,16 +250,17 @@ const AdminDashboard: React.FC = () => {
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
                   <img
-                    src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (localStorage.getItem("user_image") || noImage.src)}
+                    src={userImage}
                     width={32}
                     height={32}
                     className="rounded-full"
                     alt="User"
                   />
                   <span className="font-medium text-gray-900">
-                    {localStorage.getItem("user_fullname")}
+                    {userFullName}
                   </span>
                 </div>
+
               </div>
             </div>
           </div>

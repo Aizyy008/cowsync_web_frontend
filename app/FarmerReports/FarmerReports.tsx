@@ -19,28 +19,36 @@ const FarmerReports = () => {
 
   const [totalCows, setTotalCows] = useState<number | null>(null);
   const [totalMilk, setTotalMilk] = useState<number | null>(null);
-
+  const [userImage, setUserImage] = useState<string>(noImage.src);
+  const [userName, setUserName] = useState<string>("");
 
   useEffect(() => {
+    if(typeof window !== "undefined"){
+      fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")));
+      fetchFarmTotalMilk();
+      fetchFarmTotalCows();
+      setUserImage((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (localStorage.getItem("user_image") || noImage.src));
+      setUserName(localStorage.getItem("user_fullname") || "");
+    }
     
-    fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")));
-    fetchFarmTotalMilk();
-    fetchFarmTotalCows();
   }, []);
 
   const fetchFarmIDThroughFarmerID = async (farmerID: number) => {
-    try {
-      const response = await fetch(`http://127.0.0.1:8000/check-farmID-by-farmerID/${farmerID}/`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+    if(typeof window !== "undefined"){
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmID-by-farmerID/${farmerID}/`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data: { farmID: number } = await response.json(); // Corrected type
+        localStorage.setItem('farm_id', data.farmID.toString());
+      } catch (error) {
+        console.error("Failed to fetch:", error);
       }
-      const data: { farmID: number } = await response.json(); // Corrected type
-      localStorage.setItem('farm_id', data.farmID.toString());
-    } catch (error) {
-      console.error("Failed to fetch:", error);
     }
   };
   const fetchFarmTotalCows = async ()=>{
+  if(typeof window !== 'undefined'){
     try{
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-farm-total-cows/farm/${localStorage.getItem("farm_id")}/`);
       if (!response.ok) {
@@ -51,9 +59,11 @@ const FarmerReports = () => {
     }catch(e){
       console.error("Error fetching farm total cows", e);
     }
+  }
   };
 
   const fetchFarmTotalMilk = async ()=>{
+   if(typeof window !== "undefined"){
     try{
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-farm-total-milk/farm/${localStorage.getItem("farm_id")}/`);
       if (!response.ok) {
@@ -64,6 +74,7 @@ const FarmerReports = () => {
     }catch(e){
       console.error("Error fetching farm total cows", e);
     }
+   }
   };
 
 
@@ -90,14 +101,14 @@ const FarmerReports = () => {
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
                 <img
-                    src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (localStorage.getItem("user_image") || noImage.src)}
+                    src={userImage}
                     width={32}
                     height={32}
                     className="rounded-full"
                     alt="User"
                   />
                   <span className="font-medium text-gray-900">
-                      {localStorage.getItem("user_fullname")}
+                      {userName}
                   </span>
                 </div>
               </div>

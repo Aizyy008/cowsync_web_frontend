@@ -23,7 +23,7 @@ const VetDoctorRecord: React.FC = () => {
 
   const fetchVetDoctorRecords = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/check-doctors-records/');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-doctors-records/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -37,7 +37,7 @@ const VetDoctorRecord: React.FC = () => {
   const deleteVetDoctor = async (veterinarianID: number) => {
     if (window.confirm('Are you sure you want to delete this VetDoctor?')) {
       try {
-        const response = await fetch(`http://127.0.0.1:8000/delete-doctor/doctor/${veterinarianID}/`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-doctor/doctor/${veterinarianID}/`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -55,7 +55,7 @@ const VetDoctorRecord: React.FC = () => {
 
   const handleViewVetDoctor = async (veterinarianID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-doctor-record/${veterinarianID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-doctor-record/${veterinarianID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -69,7 +69,7 @@ const VetDoctorRecord: React.FC = () => {
 
   const handleEditVetDoctor = async (veterinarianID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-doctor-record/${veterinarianID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-doctor-record/${veterinarianID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }

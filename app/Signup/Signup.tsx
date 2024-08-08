@@ -79,7 +79,7 @@ const Signup: React.FC = () => {
     if (validateForm()) {
       alert("Form submitted successfully!");
       try {
-        const response = await fetch('http://127.0.0.1:8000/add-farmer/', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-farmer/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(formData),
@@ -123,9 +123,10 @@ const Signup: React.FC = () => {
     if (validateForm()) {
       alert("Form submitted successfully!");
       
+     if(typeof window !== "undefined"){
       try {
 
-        const response = await fetch('http://127.0.0.1:8000/signup/', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/signup/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(formData),
@@ -154,6 +155,7 @@ const Signup: React.FC = () => {
         // Handle fetch error
         console.error('Error submitting signup form:', error);
       }
+     }
       
       setSubmitted(true); // Update submitted state
     } else {
