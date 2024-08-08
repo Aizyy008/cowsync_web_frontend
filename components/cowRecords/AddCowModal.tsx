@@ -79,6 +79,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     e.preventDefault();
     console.log("Form submission initiated");
 
+   if(typeof window !== "undefined"){
     if (validateForm()) {
       const formData = new FormData();
 
@@ -109,7 +110,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
       try {
         alert("Farm ID: "+farmId);
         editingCow ? alert("cow ID for editing cow record is:" +cow.cowID+ " farm ID is: "+ localStorage.getItem("farm_id") +" other is: "+farmId) : alert("not for editing");
-        const url = editingCow ? `http://127.0.0.1:8000/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/` : `http://127.0.0.1:8000/add-cow-record/`;
+        const url = editingCow ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/` : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
         const method = editingCow ? "PUT" : "POST";
 
         const response = await fetch(url, {
@@ -136,6 +137,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     } else {
       console.log("Validation failed", errors);
     }
+   }
   };
 
   if (!isModalOpen) return null;

@@ -23,7 +23,7 @@ const ShopRecord: React.FC = () => {
 
   const fetchAllShops = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/check-shop-records/');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-shop-records/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -37,7 +37,7 @@ const ShopRecord: React.FC = () => {
   const deleteShop = async (shopID: number) => {
     if (window.confirm('Are you sure you want to delete this shop record?')) {
       try {
-        const response = await fetch(`http://127.0.0.1:8000/delete-shop-record/${shopID}/`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-shop-record/${shopID}/`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -55,7 +55,7 @@ const ShopRecord: React.FC = () => {
 
   const handleViewShop = async (shopID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-shop-record/${shopID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-shop-record/${shopID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -69,7 +69,7 @@ const ShopRecord: React.FC = () => {
 
   const handleEditShop = async (shopID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-shop-record/${shopID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-shop-record/${shopID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }

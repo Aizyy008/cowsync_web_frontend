@@ -24,7 +24,7 @@ const SubscriptionPlanRecord: React.FC = () => {
   // Function to fetch subscription plan records
   const fetchSubscriptionPlanRecords = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/getAllSubscriptionPlans/');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/getAllSubscriptionPlans/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -39,7 +39,7 @@ const SubscriptionPlanRecord: React.FC = () => {
   const deleteSubscriptionPlan = async (subscriptionID: number) => {
     if (window.confirm('Are you sure you want to delete this subscription plan?')) {
       try {
-        const response = await fetch(`http://127.0.0.1:8000/deleteSubscriptionPlan/${subscriptionID}/`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/deleteSubscriptionPlan/${subscriptionID}/`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -58,7 +58,7 @@ const SubscriptionPlanRecord: React.FC = () => {
   // Function to handle viewing a subscription plan record
   const handleViewSubscriptionPlan = async (subscriptionID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/getSubscriptionPlanRecord/${subscriptionID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/getSubscriptionPlanRecord/${subscriptionID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -73,7 +73,7 @@ const SubscriptionPlanRecord: React.FC = () => {
   // Function to handle editing a subscription plan record
   const handleEditSubscriptionPlan = async (subscriptionID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/getSubscriptionPlanRecord/${subscriptionID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/getSubscriptionPlanRecord/${subscriptionID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }

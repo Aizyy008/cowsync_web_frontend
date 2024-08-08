@@ -26,7 +26,7 @@ const MedicineRecord: React.FC = () => {
   // Function to fetch medicine records
   const fetchMedicineRecords = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/check-medicines-record/');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-medicines-record/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -41,7 +41,7 @@ const MedicineRecord: React.FC = () => {
   const deleteMedicine = async (medicineID: number) => {
     if (window.confirm('Are you sure you want to delete this medicine?')) {
       try {
-        const response = await fetch(`http://127.0.0.1:8000/delete-medicine-record/${medicineID}/`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-medicine-record/${medicineID}/`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -60,7 +60,7 @@ const MedicineRecord: React.FC = () => {
   // Function to handle viewing a medicine record
   const handleViewMedicine = async (medicineID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-medicine-record/${medicineID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-medicine-record/${medicineID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -75,7 +75,7 @@ const MedicineRecord: React.FC = () => {
   // Function to handle editing a medicine record
   const handleEditMedicine = async (medicineID: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-medicine-record/${medicineID}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-medicine-record/${medicineID}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }

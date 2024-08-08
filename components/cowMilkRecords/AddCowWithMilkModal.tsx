@@ -44,14 +44,16 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
   }, [isModalOpen, editingCowWithMilk]);
 
   useEffect(() => {
-    if (isModalOpen) {
-      fetchFarmCowRecords(Number(localStorage.getItem("farm_id"))); // Replace with the actual farm ID
+    if(typeof window !== "undefined"){
+      if (isModalOpen) {
+        fetchFarmCowRecords(Number(localStorage.getItem("farm_id"))); // Replace with the actual farm ID
+      }
     }
   }, [isModalOpen]);
 
   const fetchFarmCowRecords = async (farmId: number) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/check-farm-cows-record/${farmId}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${farmId}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -105,50 +107,52 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
       formData.append("date_of_collection", formattedDate);
   
       alert("Form validated");
-      try {
-        const farmId = localStorage.getItem("farm_id");
-  
-        if (farmId) {
-          if (editingCowWithMilk) {
-            alert(`Farm ID for editing cow milk record: ${farmId}, CowID for editing milk record: ${cowWithMilk.cowID}, MilkID for editing milk record: ${cowWithMilk.milkID}`);
+      if(typeof window !== "undefined"){
+        try {
+          const farmId = localStorage.getItem("farm_id");
+    
+          if (farmId) {
+            if (editingCowWithMilk) {
+              alert(`Farm ID for editing cow milk record: ${farmId}, CowID for editing milk record: ${cowWithMilk.cowID}, MilkID for editing milk record: ${cowWithMilk.milkID}`);
+            } else {
+              alert(`Farm ID for adding cow milk record: ${farmId}, CowID for adding milk record: ${cowWithMilk.cowID}`);
+            }
           } else {
-            alert(`Farm ID for adding cow milk record: ${farmId}, CowID for adding milk record: ${cowWithMilk.cowID}`);
+            console.error("Farm ID not found in localStorage");
+            return;
           }
-        } else {
-          console.error("Farm ID not found in localStorage");
-          return;
-        }
+    
+          const url = editingCowWithMilk
+            ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-milk/${farmId}/cow/${cowWithMilk.cowID}/milk/${cowWithMilk.milkID}/`
+            : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-milk/${farmId}/`;
+    
+          const method = editingCowWithMilk ? "PUT" : "POST";
+          const response = await fetch(url, {
+            method: method,
+            body: formData,
+          });
+          const responseText = await response.text(); // Get response text for debugging
   
-        const url = editingCowWithMilk
-          ? `http://127.0.0.1:8000/update-cow-milk/${farmId}/cow/${cowWithMilk.cowID}/milk/${cowWithMilk.milkID}/`
-          : `http://127.0.0.1:8000/add-cow-milk/${farmId}/`;
   
-        const method = editingCowWithMilk ? "PUT" : "POST";
-        const response = await fetch(url, {
-          method: method,
-          body: formData,
-        });
-        const responseText = await response.text(); // Get response text for debugging
-
-
-        if (response.ok) {
-          const data = JSON.parse(responseText);
-         
-          
-          if (editingCowWithMilk) {
-            editCowWithMilk(data);
-            alert("Cow with milk data is updated");
+          if (response.ok) {
+            const data = JSON.parse(responseText);
+           
+            
+            if (editingCowWithMilk) {
+              editCowWithMilk(data);
+              alert("Cow with milk data is updated");
+            } else {
+              addCowWithMilk(data);
+              alert("Cow with milk data is added");
+            }
+            setIsModalOpen(false);
           } else {
-            addCowWithMilk(data);
-            alert("Cow with milk data is added");
+            const errorMessage = await response.text();
+            console.error("Submit error:", response.statusText, errorMessage);
           }
-          setIsModalOpen(false);
-        } else {
-          const errorMessage = await response.text();
-          console.error("Submit error:", response.statusText, errorMessage);
+        } catch (error) {
+          console.error("Error submitting form:", error);
         }
-      } catch (error) {
-        console.error("Error submitting form:", error);
       }
     } else {
       console.log("Validation failed", errors);

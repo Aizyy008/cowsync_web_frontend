@@ -29,9 +29,9 @@ const Login: React.FC = () => {
     const token = Cookies.get("jwt");
     if (token) {
       setIsAuthenticated(true);
-      if (localStorage.getItem("user_role") == "Farmer") {
+      if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Farmer") {
         router.push("../app/EditProfile");
-      } else if (localStorage.getItem("user_role") == "Admin") {
+      } else if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Admin") {
         router.push("../app/AdminSetting"); // Redirect to dashboard if user is authenticated
       }
     }
@@ -46,9 +46,9 @@ const Login: React.FC = () => {
           "You can't go back to the login page until you log out."
         );
         event.preventDefault();
-        if (localStorage.getItem("user_role") == "Farmer") {
+        if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Farmer") {
           router.push("../app/EditProfile");
-        } else if (localStorage.getItem("user_role") == "Admin") {
+        } else if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Admin") {
           router.push("../app/AdminSetting"); // Redirect to dashboard if user is authenticated
         }
       }
@@ -78,7 +78,7 @@ const Login: React.FC = () => {
 
   const submitLogin: SubmitHandler<FormInputs> = async (data) => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/login/", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/login/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -86,103 +86,90 @@ const Login: React.FC = () => {
           password: data.password,
         }),
       });
-
+  
       if (response.ok) {
         const data = await response.json();
         console.log("Login successful:", data);
-
-        //JWT stored in cookies
+  
+        // JWT stored in cookies
         const token = data.jwt;
-        Cookies.set("jwt", data.jwt, { expires: 7 });
-        localStorage.setItem("jwt", token);
-
-        if (data.user_role == "Admin") {
-          alert('Role is: '+data.user_role); 
-          try {
-            alert('sending response');
-            const response = await fetch(
-              `http://127.0.0.1:8000/get-user-id/${username}/`,
-              {
-                method: "GET",
-                headers: { "Content-Type": "application/json" }
+        Cookies.set("jwt", token, { expires: 7 });
+  
+        if (typeof window !== 'undefined') {
+          localStorage.setItem("jwt", token);
+  
+          // If the role is Admin
+          if (data.user_role == "Admin") {
+            alert('Role is: ' + data.user_role);
+            try {
+              const adminResponse = await fetch(
+                `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-user-id/${username}/`,
+                {
+                  method: "GET",
+                  headers: { "Content-Type": "application/json" }
+                }
+              );
+  
+              if (adminResponse.ok) {
+                const adminData = await adminResponse.json();
+                localStorage.setItem("admin_id", adminData.user_id);
+                setIsAuthenticated(true);
+                router.push("../../FarmOwnerDashboard");
+              } else {
+                setErrorMessage("Error: Please check your internet connection.");
               }
-            );
-            alert("response is received");
-            if (response.ok) {
-              alert("Admin ID is retrieved");
-              const data = await response.json();
-              alert("Admin ID retreive successfully:" + data.user_id);
-
-              localStorage.setItem("admin_id", data.user_id);
-
-              setIsAuthenticated(true);
-              router.push("../../FarmOwnerDashboard");
-        //       window.history.pushState(null, '', '../AdminSetting');
-        // window.addEventListener('popstate', () => {
-        //   router.replace('../AdminSetting');
-        // });
-            } else {
-              setErrorMessage("Error: Please check your internet connection.");
+            } catch (error) {
+              setErrorMessage((error as Error).message);
             }
-          } catch (error) {
-            setErrorMessage((error as Error).message);
-          }
-        } else if (data.user_role == "Farmer") {
-          try {
-            const response = await fetch(
-              "http://127.0.0.1:8000/check-farmerID/",
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  username: username,
-                }),
+          } else if (data.user_role == "Farmer") {
+            try {
+              const farmerResponse = await fetch(
+                `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmerID/`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    username: username,
+                  }),
+                }
+              );
+  
+              if (farmerResponse.ok) {
+                const farmerData = await farmerResponse.json();
+                localStorage.setItem("farmer_id", farmerData.id);
+                setIsAuthenticated(true);
+                router.push("../EditProfile");
+              } else {
+                setErrorMessage("Error getting role");
               }
-            );
-
-            if (response.ok) {
-              const data = await response.json();
-              alert("Farmer ID retreive successfully:" + data.id);
-
-              localStorage.setItem("farmer_id", data.id);
-
-              setIsAuthenticated(true);
-              router.push("../EditProfile");
-              // window.history.pushState(null, '', '../EditProfile');
-              // window.addEventListener('popstate', () => {
-              //   router.replace('../EditProfile');
-              // });
-              
-            } else {
-              alert("error getting role");
-              setErrorMessage("Error getting role");
+            } catch (error) {
+              setErrorMessage((error as Error).message);
             }
-          } catch (error) {
-            setErrorMessage((error as Error).message);
           }
+  
+          // Storing user information in localStorage
+          localStorage.setItem("user_fullname", data.user_fullname);
+          localStorage.setItem("user_role", data.user_role);
+          localStorage.setItem("user_username", data.user_username);
+          localStorage.setItem("user_email", data.user_email);
+          localStorage.setItem("user_contactNo", data.user_contact_no);
+          localStorage.setItem("user_firstName", data.user_first_name);
+          localStorage.setItem("user_lastName", data.user_last_name);
+          localStorage.setItem("user_image", data.user_image);
+          localStorage.setItem("login_user_id", data.user_id);
+          localStorage.setItem("isAuthenticated", "true");
+  
+          setIsAuthenticated(true);
         }
-
-        localStorage.setItem("user_fullname", data.user_fullname);
-        localStorage.setItem("user_role", data.user_role);
-        localStorage.setItem("user_username", data.user_username);
-        localStorage.setItem("user_email", data.user_email);
-        localStorage.setItem("user_contactNo", data.user_contact_no);
-        localStorage.setItem("user_firstName", data.user_first_name);
-        localStorage.setItem("user_lastName", data.user_last_name);
-        localStorage.setItem("user_image", data.user_image);
-        localStorage.setItem("login_user_id", data.user_id);
-        setIsAuthenticated(true);
-        localStorage.setItem("isAuthenticated", "true");
       } else {
-        setErrorMessage(
-          "Login error: Please check your username and password."
-        );
+        setErrorMessage("Login error: Please check your username and password.");
       }
     } catch (error) {
       setErrorMessage((error as Error).message);
     }
 
-    if (localStorage.getItem("isAuthenticated") === "true") {
+
+    if (typeof window != undefined && localStorage.getItem("isAuthenticated") === "true") {
       return null; // Prevent rendering login form if user is authenticated
     }
 

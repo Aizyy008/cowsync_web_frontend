@@ -128,7 +128,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   
       try {
         alert(editingUser ? "Editing User ID: "+user.id : "Adding User Id: "+user.id);
-        const url = editingUser ? `http://127.0.0.1:8000/edit-profile/user/${user.id}/`:`http://127.0.0.1:8000/make-user-as-superuser/`;
+        const url = editingUser ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${user.id}/`:`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/make-user-as-superuser/`;
         const method = editingUser ? "PUT" : "POST";
   
         const response = await fetch(url, {
@@ -146,7 +146,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
             addUser(data);
           }
           try {
-            const response = await fetch('http://127.0.0.1:8000/check-all-users-records/');
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-all-users-records/`);
             if (!response.ok) {
               throw new Error(`HTTP error! status: ${response.status}`);
             }

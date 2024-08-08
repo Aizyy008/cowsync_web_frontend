@@ -74,7 +74,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
 
   const fetchAllSubscriptionPlans = async ()=>{
     try{
-      const response = await fetch(`http://127.0.0.1:8000/getAllSubscriptionPlans/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/getAllSubscriptionPlans/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -103,8 +103,8 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
       alert("Iot Device: "+SubscriptionPlan.iot_device.toString());
       try {
         const url = editingSubscriptionPlan
-          ? `http://127.0.0.1:8000/updateSubscriptionPlan/${SubscriptionPlan.subscriptionID}/`
-          : `http://127.0.0.1:8000/addSubscriptionPlan/`;
+          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/updateSubscriptionPlan/${SubscriptionPlan.subscriptionID}/`
+          : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/addSubscriptionPlan/`;
   
         const method = editingSubscriptionPlan ? "PUT" : "POST";
         const response = await fetch(url, {

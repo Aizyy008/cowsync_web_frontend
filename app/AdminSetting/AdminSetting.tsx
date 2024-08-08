@@ -17,7 +17,7 @@ const AdminSetting: React.FC = () => {
         <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 ">
           <div className="text-center">
             <h1 className="text-2xl font-bold mb-4">Account Settings</h1>
-            <h2 className="text-lg mb-8">Hello, {localStorage.getItem("user_fullname")}</h2>
+            <h2 className="text-lg mb-8">Hello, {typeof window !== "undefined" && localStorage.getItem("user_fullname")}</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8 p-4">
             <Link href="../AdminEditInfo"
