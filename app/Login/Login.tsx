@@ -114,7 +114,7 @@ const Login: React.FC = () => {
                 const adminData = await adminResponse.json();
                 localStorage.setItem("admin_id", adminData.user_id);
                 setIsAuthenticated(true);
-                router.push("../../FarmOwnerDashboard");
+                router.push("../AdminDashboard");
               } else {
                 setErrorMessage("Error: Please check your internet connection.");
               }
@@ -138,7 +138,7 @@ const Login: React.FC = () => {
                 const farmerData = await farmerResponse.json();
                 localStorage.setItem("farmer_id", farmerData.id);
                 setIsAuthenticated(true);
-                router.push("../EditProfile");
+                router.push("../FarmOwnerDashboard");
               } else {
                 setErrorMessage("Error getting role");
               }
