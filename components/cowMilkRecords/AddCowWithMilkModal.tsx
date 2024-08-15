@@ -28,6 +28,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
     milk_amount: 0,
     milk_amount_unit: '',
     image: '',
+    cow_image_url:"",
     date_of_collection: new Date().toISOString().split('T')[0],
   };
 
