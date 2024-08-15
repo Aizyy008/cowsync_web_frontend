@@ -14,6 +14,7 @@ import { MilkLineChart } from "@/components/charts/MilkLineChart";
 import { CowHealthBarChart } from "@/components/charts/CowHealthBarChart";
 import { CowEntryBarChart } from "@/components/charts/CowEntryBarChart";
 import noImage from "../../assets/no-image.png";
+import Header from './../../components/Header';
 
 const FarmOwnerDashboard = () => {
 
@@ -79,41 +80,14 @@ const FarmOwnerDashboard = () => {
 
 
   return (
-    <div className="bg-white font-sans leading-normal tracking-normal">
-      <div className="flex flex-no-wrap">
-        {/* Sidebar */}
-        <div className="sticky top-0 h-screen">
-          <Sidebar />
-        </div>
+      <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
+      <Sidebar />
+      <div className="flex flex-col w-full">
+        <Header />
+        <div className="bg-gray-100 p-6 pt-0 flex-grow">
 
         {/* Main content */}
         <div className="flex-grow bg-white p-6">
-          <div className="flex justify-between items-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">
-              Farmer Dashboard
-            </h1>
-            <div className="flex items-center">
-              <input
-                type="text"
-                className="p-2 border rounded mr-4 text-gray-900"
-                placeholder="Search for anything..."
-              />
-              <div className="flex items-center space-x-4">
-                <div className="flex items-center space-x-2">
-                <img
-                    src={userImage}
-                    width={32}
-                    height={32}
-                    className="rounded-full"
-                    alt="User"
-                  />
-                  <span className="font-medium text-gray-900">
-                      {userName}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
 
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Card items */}
@@ -203,6 +177,7 @@ const FarmOwnerDashboard = () => {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }
