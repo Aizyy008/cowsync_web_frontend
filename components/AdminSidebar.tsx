@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, FormEvent } from "react";
 import Link from "next/link";
 import { MdAddHomeWork, MdOutlineSettings, MdLogout } from "react-icons/md";
 import { BsArrowLeftShort, BsSearch, BsChevronDown } from "react-icons/bs";
@@ -7,10 +7,45 @@ import { GiMilkCarton, GiCow } from "react-icons/gi";
 import { TbReportAnalytics } from "react-icons/tb";
 import { CgProfile } from "react-icons/cg";
 import path from "path";
-
+import Cookies from 'js-cookie';
+import { useRouter } from 'next/navigation';
 const Sidebar = () => {
   const [open, setOpen] = useState(true);
   const [submenuOpen, setSubmenuOpen] = useState(true);
+  const router = useRouter();
+  const [errorMessage, setErrorMessage] = useState('');
+  
+  const handleLogout = async (e : FormEvent) => {
+    e.preventDefault();
+
+   if(typeof window !== "undefined"){
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/logout/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include', // Ensure cookies (e.g., jwt) are sent with the request
+      });
+  
+      if (response.status === 200) {
+        // Remove JWT and other user-related data from cookies/localStorage
+        Cookies.remove('jwt');
+        localStorage.removeItem('jwt');
+        localStorage.removeItem('FarmerUsername');
+        localStorage.removeItem('FarmerPassword');
+        localStorage.setItem('isAuthenticated', 'false');
+  
+        // Redirect to the login page after logout
+        router.push('../Login');
+      } else {
+        console.error('Logout error:', response.statusText);
+      }
+    } catch (error) {
+      console.error('Logout error: Please check your internet connection.', error);
+    }
+   }
+  };
 
   const Menus = [
     { title: "Dashboard", path: "../AdminDashboard", icon: <RiDashboardFill className="text-indigo-400" />,spacing: true },
@@ -30,7 +65,7 @@ const Sidebar = () => {
     { title: "Alert Generation ", path: "", icon: <TbReportAnalytics className="text-red-400" /> },
     { title: "Veterniary Integration", path: "/VetDoctorRecords",  icon: <CgProfile className="text-yellow-400" /> },
     { title: "Setting",path:"../AdminSetting", icon: <MdOutlineSettings className="text-cyan-400" /> },
-    { title: "Logout", path: "/Login", icon: <MdLogout className="text-gray-400" /> },
+    { title: "Logout", onClick: handleLogout, icon: <MdLogout className="text-gray-400" /> },
   ];
   
 
