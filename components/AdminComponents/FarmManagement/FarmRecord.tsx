@@ -89,7 +89,7 @@ const FarmRecord: React.FC = () => {
       field: 'farm_image',
       cellRenderer: (params: any) => (
         <img
-          src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + params.data.farm_image || noImage.src}
+          src={params.data.farm_image_url != "" ?  params.data.farm_image_url : noImage.src}
           alt="Farm Image"
           style={{ width: '50px', height: '50px', objectFit: 'cover' }}
         />

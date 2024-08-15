@@ -42,10 +42,12 @@ const EditProfile: React.FC = () => {
 
   const handleSave = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-  alert("save method is called");
-  alert("User first name: "+userInfo.firstName+"\nUser Last name:" + userInfo.lastName+"\nUser username: "+userInfo.username+"\nUser contact No: "+userInfo.phone+
-    "\nUser email: "+userInfo.email+"\nUser image:"+userInfo.image!
-  );
+    alert("save method is called");
+  
+    alert("User first name: " + userInfo.firstName + "\nUser Last name: " + userInfo.lastName + "\nUser username: " + userInfo.username + "\nUser contact No: " + userInfo.phone +
+      "\nUser email: " + userInfo.email + "\nUser image: " + userInfo.image!
+    );
+  
     // Create a new FormData object
     const formData = new FormData();
   
@@ -55,62 +57,69 @@ const EditProfile: React.FC = () => {
     formData.append('username', userInfo.username || "");
     formData.append('contact_no', userInfo.phone.toString());
     formData.append('email', userInfo.email);
-    
+  
     // Handle image file if it exists
     if (image) {
       formData.append('user_image', image);
     }
-  alert("form data is appededed");
-  if(typeof window !== "undefined"){
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
-        method: 'PUT',
-        body: formData,
-      });
-      alert("response is sent");
-      if (response.ok) {
-        const result = await response.json();
-        alert("response is ok");
-        alert('Profile updated successfully:'+ result.image_url);
-        toast.success("Profile updated successfully",
-          {
+    
+    alert("form data is appended");
+  
+    if (typeof window !== "undefined") {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
+          method: 'PUT',
+          body: formData,
+        });
+  
+        alert("response is sent");
+  
+        if (response.ok) {
+          const result = await response.json();
+          alert("response is ok");
+          alert('Profile updated successfully: ' + result.image_url);
+  
+          // Update localStorage and local state with the new image URL
+          setUserInfo(prevState => ({
+            ...prevState,
+            image: result.image_url
+          }));
+  
+          toast.success("Profile updated successfully", {
             position: "top-center",
             autoClose: 5000,
-          }
-        );
-        localStorage.setItem("user_fullname", userInfo.firstName + " "+ userInfo.lastName);
-        localStorage.setItem("user_username", userInfo.username || "");
-        localStorage.setItem("user_email", userInfo.email);
-        localStorage.setItem("user_contactNo", userInfo.phone.toString());
-        localStorage.setItem("user_firstName", userInfo.firstName || "");
-        localStorage.setItem("user_lastName", userInfo.lastName || "");
-        localStorage.setItem("user_image", userInfo.image || "");
-      } else {
-        const errorText = await response.text();
-        // console.error('Error updating profile:', errorText);
-        alert("response is not ok:"+response.status);
-        toast.error("Error updating profile",
-          {
+          });
+  
+          localStorage.setItem("user_fullname", userInfo.firstName + " " + userInfo.lastName);
+          localStorage.setItem("user_username", userInfo.username || "");
+          localStorage.setItem("user_email", userInfo.email);
+          localStorage.setItem("user_contactNo", userInfo.phone.toString());
+          localStorage.setItem("user_firstName", userInfo.firstName || "");
+          localStorage.setItem("user_lastName", userInfo.lastName || "");
+          localStorage.setItem("user_image", result.image_url || ""); // Store the new image URL in localStorage
+  
+        } else {
+          const errorText = await response.text();
+          alert("response is not ok: " + response.status);
+          toast.error("Error updating profile", {
             position: "top-center",
             autoClose: 5000,
-          }
-        );
-      }
-    } catch (error) {
-      console.error('Fetch error:', error);
-      toast.error("Error updating profile",
-        {
+          });
+        }
+      } catch (error) {
+        console.error('Fetch error:', error);
+        toast.error("Error updating profile", {
           position: "top-center",
           autoClose: 5000,
-        }
-      );
+        });
+      }
     }
-  }
   };
-
+  
   const closeModal = useCallback(() => {
     setShowPasswordModal(false);
   }, []);
+  
 
   const handlePasswordChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

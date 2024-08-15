@@ -26,7 +26,7 @@ const ViewUser: React.FC<ViewUserModalProps> = ({ user, onClose }) => {
         <h2 className="text-2xl mb-4">User Details</h2>
         <div className="mb-4">
           <img 
-            src={user.user_image ? ((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + user.user_image ): noImage.src}
+            src={user.user_image_url != "" ?  user.user_image_url : noImage.src}
 
             alt={user.first_name + " " + user.last_name} 
             className="w-16 h-16 object-cover rounded-full mx-auto" 

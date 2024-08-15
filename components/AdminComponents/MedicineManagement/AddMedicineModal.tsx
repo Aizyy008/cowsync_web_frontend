@@ -83,7 +83,8 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
   };
   const addOrUpdateMedicineRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    alert("Updating medicine");
+    alert("Adding or Updating medicine");
+
     if (validateForm()) {
       const formData = new FormData();
       formData.append("disease", medicine.disease_medicine_for);
@@ -102,9 +103,9 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
 
       try {
         
-        const url = editingMedicine ? `http://127.0.0.1:8000/update-medicine-record/${medicine.medicine_id}/` : 'http://127.0.0.1:8000/add-medicine-record/';
+        const url = editingMedicine ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-medicine-record/${medicine.medicine_id}/` : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-medicine-record/`;
         const method = editingMedicine ? 'PUT' : 'POST';
-
+        alert("URL is: "+url);
         const response = await fetch(url, {
           method: method,
           body: formData,

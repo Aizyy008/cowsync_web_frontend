@@ -46,19 +46,28 @@ const CowRecord: React.FC = () => {
 
   // Function to fetch cow records
   const fetchCowRecords = async () => {
-    if(typeof window !== 'undefined') {
+    if (typeof window !== 'undefined') {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${Number(localStorage.getItem("farm_id"))}/`);
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
+  
+        // Update cow data to include full URLs if necessary
+        // const updatedData = data.map(cow => ({
+        //   ...cow,
+        //   // Prepend your Django base URL if needed
+        //   cow_image_url: cow.cow_image_url || (cow.image ? cow.cow_image_url : null)
+        // }));
+        
         setCows(data);
       } catch (error) {
         console.error("Failed to fetch:", error);
       }
     }
   };
+  
 
   // Function to delete a cow record
   const deleteCow = async (cowID: number) => {
@@ -103,6 +112,7 @@ const CowRecord: React.FC = () => {
       }
       alert("Response is received");
       const data = await response.json();
+      alert("cow image url is "+data["cow_image_url"]);
       setViewingCow(data);
       setIsViewModalOpen(true);
     } catch (e) {
@@ -178,16 +188,11 @@ const CowRecord: React.FC = () => {
     { headerName: 'Select', checkboxSelection: true, headerCheckboxSelection: true },
     {
       headerName: 'Image',
-      field: 'image',
+      field: 'cow_image_url', // Use the correct field for the image URL
       cellRenderer: (params: any) => {
-        const imageUrl = typeof params.data.image === 'string'
-          ? params.data.image
-          : params.data.image
-          ? params.data.image
-          : '/path/to/default-image.png';
-
+        const imageUrl = params.data.cow_image_url || noImage.src; // Fallback to noImage if the URL is not available
         return (
-          <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL ||"")+params.data.image as string || null || noImage.src} alt="cowID" style={{ width: '100px', height: 'auto' }} />
+          <img src={imageUrl} alt={params.data.breed} style={{ width: '100px', height: 'auto' }} />
         );
       },
     },
@@ -214,6 +219,7 @@ const CowRecord: React.FC = () => {
       ),
     },
   ];
+  
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
