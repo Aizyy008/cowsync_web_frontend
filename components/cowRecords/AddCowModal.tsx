@@ -25,6 +25,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     date_of_entry: new Date().toISOString().split('T')[0],
     image: null,
     health_status: "Healthy", // Default to Healthy
+    cow_image_url:"",
     farm: 0
   }), []);
 
