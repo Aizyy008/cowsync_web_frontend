@@ -30,9 +30,9 @@ const Login: React.FC = () => {
     if (token) {
       setIsAuthenticated(true);
       if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Farmer") {
-        router.push("../app/EditProfile");
+        router.push("../FarmOwnerDashboard");
       } else if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Admin") {
-        router.push("../app/AdminSetting"); // Redirect to dashboard if user is authenticated
+        router.push("../AdminDashboard"); // Redirect to dashboard if user is authenticated
       }
     }
     setIsClient(true);
