@@ -156,6 +156,7 @@ const Login: React.FC = () => {
           localStorage.setItem("user_firstName", data.user_first_name);
           localStorage.setItem("user_lastName", data.user_last_name);
           localStorage.setItem("user_image", data.user_image);
+          localStorage.setItem("user_image_url", data.user_image_url);
           localStorage.setItem("login_user_id", data.user_id);
           localStorage.setItem("isAuthenticated", "true");
   

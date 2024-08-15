@@ -114,7 +114,7 @@ const ShopRecord: React.FC = () => {
           : '/path/to/default-image.png';
 
         return (
-          <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL ||"")+params.data.image as string || null || noImage.src} alt="shop" style={{ width: '100px', height: 'auto' }} />
+          <img src={params.data.shop_image_url != "" ?  params.data.shop_image_url : noImage.src} alt="shop" style={{ width: '100px', height: 'auto' }} />
         );
       },
     },

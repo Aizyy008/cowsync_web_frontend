@@ -150,6 +150,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
       +" \nSpeciality: "+VetDoctor.speciality+" \nClinic Location: "+ VetDoctor.veterinarian_address+" \nAppointment Fees: "+VetDoctor.appointment_fees.toString()+" \nClinic Name:"+VetDoctor.clinic_name
     +" \nAvailability: "+timing+" \nImage: "+imageFile);
       try {
+      alert("vet doctor id is: "+VetDoctor.veterinarianID);
         const url = editingVetDoctor
           ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-doctor/doctor/${VetDoctor.veterinarianID}/`
           : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-doctor/`;

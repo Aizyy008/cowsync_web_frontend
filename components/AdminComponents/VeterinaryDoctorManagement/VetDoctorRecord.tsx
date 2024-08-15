@@ -8,6 +8,7 @@ import { VetDoctor } from '../../../types/types';
 import ViewVetDoctor from './ViewVetDoctor';
 import AddVetDoctorModal from '../VeterinaryDoctorManagement/AddVetDoctor';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
+import noImage from '../../../assets/no-image.png';
 
 const VetDoctorRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -100,6 +101,16 @@ const VetDoctorRecord: React.FC = () => {
 
   const columnDefs = [
     { headerName: 'Select', checkboxSelection: true, headerCheckboxSelection: true },
+    {
+      headerName: 'Image',
+      field: 'User_image',
+      cellRenderer: (params: any) => {
+
+        return (
+          <img src={params.data.veterinary_image_url != "" ?  params.data.veterinary_image_url : noImage.src} alt={params.data.first_name} style={{ width: '100px', height: 'auto' }} />
+        );
+      },
+    },
     { headerName: 'ID', field: 'veterinarianID' },
     { headerName: 'First Name', field: 'first_name' },
     { headerName: 'Last Name', field: 'last_name' },

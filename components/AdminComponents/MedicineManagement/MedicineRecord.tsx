@@ -115,14 +115,9 @@ const MedicineRecord: React.FC = () => {
       headerName: 'Image',
       field: 'medicine_image',
       cellRenderer: (params: any) => {
-        const imageUrl = typeof params.data.medicine_image === 'string'
-          ? params.data.medicine_image
-          : params.data.medicine_image
-          ? params.data.medicine_image
-          : '/path/to/default-image.png';
-
+    
         return (
-          <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + params.data.medicine_image || noImage.src} style={{ width: '50px', height: '50px', objectFit: 'cover' }} />
+          <img  src={params.data.medicine_image_url != "" ?  params.data.medicine_image_url : noImage.src} style={{ width: '50px', height: '50px', objectFit: 'cover' }} />
         );
       },
     },

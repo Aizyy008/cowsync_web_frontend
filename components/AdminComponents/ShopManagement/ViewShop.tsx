@@ -16,7 +16,7 @@ const ViewShop: React.FC<ViewShopProps> = ({ Shop, onClose }) => {
         <h2 className="text-2xl mb-4">Shop Details</h2>
         <div className="flex flex-col items-center mb-4">
           <img 
-            src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + Shop.shop_image || noImage.src} 
+            src={Shop.shop_image_url != "" ?  Shop.shop_image_url : noImage.src}
             alt={Shop.shop_name} 
             className="w-16 h-16 object-cover rounded-full"
           />

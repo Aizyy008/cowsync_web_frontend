@@ -34,14 +34,14 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
-    if (isModalOpen && !editingSubscriptionPlan) {
-      setSubscriptionPlan(initialSubscriptionPlanState);
-    } else if (editingSubscriptionPlan) {
-      setSubscriptionPlan(editingSubscriptionPlan);
+    if (isModalOpen) {
+      if (editingSubscriptionPlan) {
+        setSubscriptionPlan(editingSubscriptionPlan);
+      } else {
+        setSubscriptionPlan(initialSubscriptionPlanState);
+      }
     }
   }, [isModalOpen, editingSubscriptionPlan]);
-
-
 
   const validateForm = (): boolean => {
     const newErrors: { [key: string]: string } = {};
@@ -101,11 +101,12 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
   
       alert("Form validated");
       alert("Iot Device: "+SubscriptionPlan.iot_device.toString());
+     alert("sending response");
       try {
         const url = editingSubscriptionPlan
           ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/updateSubscriptionPlan/${SubscriptionPlan.subscriptionID}/`
           : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/addSubscriptionPlan/`;
-  
+        alert("url is: "+url);
         const method = editingSubscriptionPlan ? "PUT" : "POST";
         const response = await fetch(url, {
           method: method,
@@ -122,6 +123,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
             editSubscriptionPlan(data);
             alert("Subscription data is updated");
             fetchAllSubscriptionPlans();
+            editingSubscriptionPlan = null;
           } else {
             addSubscriptionPlan(data);
             alert("Subscription data is added");

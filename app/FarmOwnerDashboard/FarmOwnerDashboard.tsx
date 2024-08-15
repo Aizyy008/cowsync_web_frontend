@@ -81,13 +81,16 @@ const FarmOwnerDashboard = () => {
 
   return (
       <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
-      <Sidebar />
+      <div className="flex flex-no-wrap  ">
+        <div className="sticky top-0 h-screen">
+        <Sidebar />
+        </div>
+      
       <div className="flex flex-col w-full">
         <Header />
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
 
-        {/* Main content */}
-        <div className="flex-grow bg-white p-6">
+        
 
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Card items */}
@@ -178,6 +181,7 @@ const FarmOwnerDashboard = () => {
         </div>
       </div>
     </div>
+
     </div>
   );
 }

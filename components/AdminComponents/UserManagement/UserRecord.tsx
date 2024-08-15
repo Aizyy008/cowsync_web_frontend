@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useEffect, useState } from 'react';
 import AdminSidebar from '../../AdminSidebar';
 import AddUserModal from "../UserManagement/AddUserModal";
@@ -12,6 +13,7 @@ import CustomButton from '../../CustomButtons';
 import ViewUser from './ViewUser'; 
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../../assets/no-image.png';
+
 const UserRecord: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -76,9 +78,10 @@ const UserRecord: React.FC = () => {
   };
 
   // Function to handle editing a user record
-  const handleEditUser = async (id: number) => {
+  const handleEditUser = async (id: string) => {
+    alert("editing user method called")
     try {
-      const response = await fetch(`h${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-user/${id}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-user/${id}/`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -137,14 +140,15 @@ const UserRecord: React.FC = () => {
       headerName: 'Image',
       field: 'User_image',
       cellRenderer: (params: any) => {
-        const imageUrl = typeof params.data.User_image === 'string'
-          ? params.data.User_image
-          : params.data.User_image
-          ? params.data.User_image
-          : '/path/to/default-image.png';
-
+        const imageUrl = params.data.user_image_url;
+        const imageUrlWithTimestamp = `${imageUrl}?t=${new Date().getTime()}`;
+        
         return (
-          <img src={params.data.user_image != "" ?  params.data.user_image : noImage.src} alt={params.data.first_name} style={{ width: '100px', height: 'auto' }} />
+          <img
+            src={imageUrlWithTimestamp || noImage.src}
+            alt={params.data.first_name}
+            style={{ width: '100px', height: 'auto' }}
+          />
         );
       },
     },
@@ -201,8 +205,6 @@ const UserRecord: React.FC = () => {
                 </button>
               }
           />
-              
-          
         </div>
 
         <AddUserModal

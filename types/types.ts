@@ -8,6 +8,7 @@ export type Cow = {
   image: File | string | null;
   health_status?: string; // Optional fields
   farm?: number; // Optional fields
+  cow_image_url: string; // Optional fields
 };
 
 
@@ -62,6 +63,7 @@ export type User = {
   is_verified?:boolean;
   is_superuser?: boolean;
   last_login?: string;
+  user_image_url?:string;
 };
 
 
@@ -77,6 +79,7 @@ export type VetDoctor = {
   availability_timing?: string | null; // TextField (nullable)
   veterinarian_image: string; // FileField with max_length=500
   clinic_name: string; // CharField with max_length=255
+  veterinary_image_url?:string;
 };
 
 export interface AdminInfo {
@@ -119,7 +122,7 @@ export type Medicine = {
   medicine_image: File | string | null;
   medicine_benefits?: string;
   medicine_description?: string;
-
+  medicine_image_url?:string;
 };
 
 export type MedicinePayload = Omit<Medicine,"medicine_image" > & {
@@ -143,7 +146,8 @@ export interface Farm {
   farm_location: string;
   total_cows: number;
   total_milk_production: number;
-  farm_image:string | File | null
+  farm_image:string | File | null;
+  farm_image_url?:string;
 }
 
 export type Shop = {
@@ -158,6 +162,7 @@ export type Shop = {
   shop_status: string;
   shopOwner: number; // Assuming this is the ID of the shop owner
   shop_image: string | File | null;
+  shop_image_url?:string;
 };
 
 export type CustomButtonProps = {
