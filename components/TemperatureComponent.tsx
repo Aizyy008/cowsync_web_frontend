@@ -1,29 +1,64 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Slider from "@mui/material/Slider";
 import Chip from "@mui/material/Chip";
 import Fade from "@mui/material/Fade";
+import { Cow } from "@/types/types";
 
-const StaticTemperatureComponent = () => {
-  const temperature = 34.9;
-  const [fadeIn, setFadeIn] = React.useState(true); // State to control fade effect
+const StaticTemperatureComponent = ({ selectedCow }: { selectedCow: Cow }) => {
+  const [fadeIn, setFadeIn] = useState(true);
+  const [cowTemp, setCowTemp] = useState(0);
+  const [healthStatus, setHealthStatus] = useState("Healthy");
 
-  React.useEffect(() => {
-    // Trigger fade-in effect
+  useEffect(() => {
     setFadeIn(true);
-  }, []);
+
+    const fetchCowTemperature = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-health/cow/${selectedCow.cowID}/`
+        );
+        if (response.ok) {
+          const data = await response.json();
+          setCowTemp(data.temperature);
+          updateHealthStatus(data.temperature);
+        } else {
+          console.error("Error fetching cow temperature");
+        }
+      } catch (e) {
+        console.error("Error fetching cow temperature", e);
+      }
+    };
+
+    if (selectedCow) {
+      fetchCowTemperature();
+      // Fetch temperature every 5 seconds
+      const interval = setInterval(() => {
+        fetchCowTemperature();
+      }, 5000);
+
+      // Clean up interval on component unmount
+      return () => clearInterval(interval);
+    } else {
+      setCowTemp(0);
+      setHealthStatus("Healthy");
+    }
+  }, [selectedCow]);
 
   const getTemperatureColor = () => {
-    if (temperature < 18.5) return "#007AFF"; // Blue for cold
-    if (temperature >= 18.5 && temperature <= 25) return "#34C759"; // Green for normal
-    if (temperature > 25 && temperature <= 30) return "#FF9500"; // Orange for warm
+    if (cowTemp < 18.5) return "#007AFF"; // Blue for cold
+    if (cowTemp >= 18.5 && cowTemp <= 25) return "#34C759"; // Green for normal
+    if (cowTemp > 25 && cowTemp <= 30) return "#FF9500"; // Orange for warm
     return "#FF3B30"; // Red for hot
   };
 
-  const getHealthStatus = () => {
-    if (temperature < 18.5 || temperature > 30) return "Unhealthy";
-    return "Healthy";
+  const updateHealthStatus = (temp: number) => {
+    if (temp < 38.6 || temp > 39.4) {
+      setHealthStatus("Unhealthy");
+    } else {
+      setHealthStatus("Healthy");
+    }
   };
 
   const temperatureColor = getTemperatureColor();
@@ -31,14 +66,14 @@ const StaticTemperatureComponent = () => {
   return (
     <Box
       sx={{
-        backgroundColor: "#eef2f3", // Background color
+        backgroundColor: "#eef2f3",
         padding: "38px",
-        borderRadius: "20px", // Changed to match the shadow effect
+        borderRadius: "20px",
         color: "black",
         marginLeft: "20px",
         width: "600px",
         textAlign: "center",
-        boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.4)", // Same shadow as HumidityComponent
+        boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.4)",
         transition: "transform 0.3s ease-in-out",
         "&:hover": {
           transform: "scale(1.05)",
@@ -62,17 +97,17 @@ const StaticTemperatureComponent = () => {
               fontWeight: "bold",
               color: temperatureColor,
               display: "inline",
-              fontSize: "3rem", // Adjust as needed
+              fontSize: "3rem",
             }}
           >
-            {temperature}
+            {cowTemp}
           </Typography>
           <Typography
             variant="h6"
             sx={{
               display: "inline",
               color: temperatureColor,
-              fontSize: "1.5rem", // Smaller font size for °C
+              fontSize: "1.5rem",
             }}
           >
             °C
@@ -81,10 +116,10 @@ const StaticTemperatureComponent = () => {
       </Fade>
 
       <Slider
-        value={temperature}
+        value={cowTemp}
         min={0}
         max={100}
-        disabled={false} // Ensure the slider is enabled
+        disabled={true}
         marks={[
           { value: 0, label: "0" },
           { value: 20, label: "20" },
@@ -95,7 +130,7 @@ const StaticTemperatureComponent = () => {
         ]}
         sx={{
           color: temperatureColor,
-          mb: 3, // Add margin below the slider
+          mb: 3,
           "& .MuiSlider-track": {
             background:
               "linear-gradient(90deg, #007AFF 10%, #34C759 25%, #FF9500 30%, #FF3B30 40%)",
@@ -111,7 +146,7 @@ const StaticTemperatureComponent = () => {
             opacity: 0.8,
           },
           "& .MuiSlider-markLabel": {
-            color: "black", // Set the label color 
+            color: "black",
             fontSize: "1rem",
             fontWeight: "bold",
           },
@@ -120,9 +155,9 @@ const StaticTemperatureComponent = () => {
 
       <Box mt={3}>
         <Chip
-          label={getHealthStatus()}
+          label={healthStatus}
           sx={{
-            backgroundColor: temperature < 18.5 || temperature > 30 ? "red" : "#34C759",
+            backgroundColor: healthStatus === "Unhealthy" ? "red" : "#34C759",
             color: "white",
             fontSize: "1rem",
             fontWeight: "bold",

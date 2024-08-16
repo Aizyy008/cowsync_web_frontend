@@ -1,32 +1,69 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import CircularProgress from "@mui/material/CircularProgress";
 import Chip from "@mui/material/Chip";
 import { styled } from "@mui/system";
+import { Cow } from "@/types/types";
 
 const HumidityProgress = styled(CircularProgress)(({ theme }) => ({
-  color: "#007AFF", // Default color for the progress
+  color: "#007AFF",
   '&.MuiCircularProgress-root': {
     strokeLinecap: 'round',
   },
 }));
 
-const HumidityComponent = () => {
-  const humidity = 58;
+const HumidityComponent = ({ selectedCow }: { selectedCow: Cow | null }) => {
+  const [humidity, setHumidity] = useState(0);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout | undefined;
+
+    const fetchHumidity = async () => {
+      if (selectedCow) {
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-health/cow/${selectedCow.cowID}/`
+          );
+          if (response.ok) {
+            const data = await response.json();
+            setHumidity(data.humidity); // Assuming 'humidity' is the field name
+          } else {
+            console.error("Error fetching humidity");
+          }
+        } catch (e) {
+          console.error("Error fetching humidity", e);
+        }
+      } else {
+        // Reset humidity if no cow is selected
+        setHumidity(0);
+      }
+    };
+
+    if (selectedCow) {
+      fetchHumidity(); // Fetch initially when cow is selected
+      interval = setInterval(fetchHumidity, 5000); // Fetch every 5 seconds
+    } else {
+      // Reset values if no cow is selected
+      setHumidity(0);
+    }
+
+    return () => clearInterval(interval); // Cleanup interval on component unmount or cow change
+
+  }, [selectedCow]); // Fetch data when selectedCow changes
 
   const getHumidityColor = () => {
-    if (humidity < 30) return "#007AFF"; // Blue for dry
-    if (humidity >= 30 && humidity <= 60) return "#34C759"; // Green for optimal
-    if (humidity > 60 && humidity <= 80) return "#FF9500"; // Orange for high
+    if (humidity < 40) return "#007AFF"; // Blue for low
+    if (humidity >= 40 && humidity <= 70) return "#34C759"; // Green for optimal
+    if (humidity > 70 && humidity <= 75) return "#FF9500"; // Orange for high
     return "#FF3B30"; // Red for very high
   };
 
   const getHumidityStatus = () => {
-    if (humidity < 30) return "Dry";
-    if (humidity >= 30 && humidity <= 60) return "Optimal";
-    if (humidity > 60 && humidity <= 80) return "High";
-    return "Very High";
+    if (humidity < 40) return "Low"; // Low humidity
+    if (humidity >= 40 && humidity <= 70) return "Optimal"; // Optimal range
+    if (humidity > 70 && humidity <= 75) return "High"; // High humidity
+    return "Very High"; // Very high humidity
   };
 
   return (
@@ -62,13 +99,12 @@ const HumidityComponent = () => {
           justifyContent: "center",
           marginBottom: "20px",
         }}
-        className=""
       >
         <HumidityProgress
           variant="determinate"
           value={humidity}
-          size={200} // Larger size for better visibility
-          thickness={6} // Slightly thicker for better impact
+          size={200}
+          thickness={6}
           sx={{
             color: getHumidityColor(),
             "& .MuiCircularProgress-circle": {
@@ -86,10 +122,9 @@ const HumidityComponent = () => {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "2.5rem", // Larger font size for percentage
+            fontSize: "2.5rem",
             fontWeight: "bold",
             color: getHumidityColor(),
-            // textShadow: "0px 0px 10px rgba(0, 0, 0, 0.5)", // Add text shadow for depth
           }}
         >
           {humidity}%
