@@ -105,7 +105,7 @@ const Sidebar = () => {
         { title: "Manage Milk Record", path: "../CowMilkRecords",icon: <LuMilk className="text-white"/> },
       ],
     },
-    { title: "Health Monitoring", path: "../IOTDiseaseRecord", icon: <RiHealthBookFill className="text-white" /> },
+    { title: "Health Monitoring", path: "../IoTSensorDetails", icon: <RiHealthBookFill className="text-white" /> },
     { title: "Report Analysis",path:"../FarmerReports", icon: <TbReportAnalytics className="text-white" /> },
     { title: "Profile", path: "/dashboard", icon: <CgProfile className="text-white" /> },
     { title: "Setting", icon: <MdOutlineSettings className="text-white" />,
