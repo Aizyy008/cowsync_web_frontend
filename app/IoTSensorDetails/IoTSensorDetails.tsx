@@ -1,0 +1,193 @@
+"use client";
+import React, { useState, useEffect, useRef } from "react";
+import Sidebar from "@/components/Sidebar";
+import TemperatureComponent from "../../components/TemperatureComponent";
+import HumidityComponent from "../../components/HumidityComponent";
+import CowOrientation from "../../components/CowOrientation";
+import { HeartRateChart } from '../../components/charts/IotCharts/HeartRateChart';
+import { OxygenChart } from "@/components/charts/IotCharts/OxygenChart";
+import Header from "@/components/Header";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import noImage from "../../assets/no-image.png";
+
+const IOtDiseaseDetails: React.FC = () => {
+  const [cows, setCows] = useState<any[]>([]); // Replace `any` with your Cow type if available
+  const [selectedCow, setSelectedCow] = useState<any | null>(null); // Replace `any` with your Cow type if available
+  const detailBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (detailBoxRef.current && !detailBoxRef.current.contains(event.target as Node)) {
+        setSelectedCow(null);
+      }
+    };
+  
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+  
+  useEffect(() => {
+    // Fetch cow data when the component mounts
+    const fetchCows = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${localStorage.getItem("farm_id")}/`);
+        if (!response.ok) throw new Error('Failed to fetch cows');
+        const data = await response.json();
+        setCows(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchCows();
+  }, []);
+
+  return (
+    <div className="bg-white font-sans leading-normal tracking-normal">
+      <div className="flex flex-no-wrap">
+        {/* Sidebar */}
+        <div className="sticky top-0 h-screen">
+          <Sidebar />
+        </div>
+
+        {/* Main content */}
+        <div className="flex flex-col w-full">
+          <Header />
+
+          {/* Cow selection and details */}
+          <Typography className="grid-cols-1 ml-10" variant="h5" gutterBottom sx={{ mb: 2 }}>
+            Select a Cow
+          </Typography>
+
+          <div className="grid grid-cols-1 ml-7 mr-7">
+            <div className="flex justify-center">
+              <Box
+                sx={{
+                  display: 'flex',
+                  overflowX: 'auto',
+                  whiteSpace: 'nowrap',
+                  width: '100%',
+                  padding: '10px',
+                  borderBottom: '2px solid #ddd', // Border below scrollable area
+                  boxShadow: '0px 2px 6px rgba(0, 0, 0, 0.1)', // Shadow below scrollable area
+                  '&::-webkit-scrollbar': {
+                    display: 'none', // Hide scrollbar in Webkit-based browsers
+                  },
+                  msOverflowStyle: 'none', // Hide scrollbar in IE and Edge
+                  scrollbarWidth: 'none', // Hide scrollbar in Firefox
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'inline-flex',
+                    gap: '10px',
+                  }}
+                >
+                  {cows.map(cow => (
+                    <Box
+                    key={cow.cowID}
+                    sx={{
+                      cursor: 'pointer',
+                      border: selectedCow?.cowID === cow.cowID ? '2px solid #007AFF' : '2px solid transparent',
+                      borderRadius: '12px', // This rounds the border of each card
+                      boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+                      overflow: 'hidden',
+                      width: '120px', // Fixed width for each box
+                      height: '120px', // Fixed height for each box
+                      backgroundColor: '#fff',
+                      transition: 'border 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease',
+                      '&:hover': {
+                        borderColor: '#007AFF',
+                        transform: 'scale(1.05)',
+                        boxShadow: '0px 6px 12px rgba(0, 0, 0, 0.3)',
+                      },
+                      '& img': {
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        borderRadius: 'inherit', // This makes the image follow the same border radius
+                      },
+                    }}
+                    onClick={() => setSelectedCow(cow)}
+                  >
+                    <img
+                      src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (cow.image || noImage.src)}
+                      alt={`Cow ${cow.cowID}`}
+                    />
+                  </Box>
+                  
+                  ))}
+                </Box>
+              </Box>
+            </div>
+          </div>
+
+          <div>
+            {selectedCow && (
+              <Box
+                ref={detailBoxRef}
+                sx={{
+                  backgroundColor: '#fff',
+                  padding: '16px',
+                  borderRadius: '12px',
+                  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+                  marginTop: '16px',
+                  marginLeft: "40px",
+                  display: 'inline-block',
+                  overflow: 'hidden',
+                }}
+              >
+                <Typography variant="h6">Selected Cow Details</Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                  <img
+                    src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (selectedCow.image || noImage.src)}
+                    alt={`Cow ${selectedCow.cowID}`}
+                    style={{
+                      width: '150px',
+                      height: '150px',
+                      borderRadius: '12px',
+                      objectFit: 'cover',
+                      marginRight: '16px',
+                      boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+                    }}
+                  />
+                  <Box>
+                    <Typography variant="body1"><strong>ID:</strong> {selectedCow.cowID}</Typography>
+                    <Typography variant="body1"><strong>Breed:</strong> {selectedCow.breed}</Typography>
+                    <Typography variant="body1"><strong>Age:</strong> {selectedCow.age}</Typography>
+                    <Typography variant="body1"><strong>Weight:</strong> {selectedCow.weight}</Typography>
+                    <Typography variant="body1"><strong>Date Of Entry:</strong> {selectedCow.date_of_entry}</Typography>
+                  </Box>
+                </Box>
+              </Box>
+            )}
+          </div>
+
+          {/* Other Components */}
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="flex justify-center">
+              <TemperatureComponent />
+            </div>
+            <div className="mr-10">
+              <HumidityComponent />
+            </div>
+          </div>
+          <div className="mt-8 p-6">
+            <CowOrientation />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow">
+              <HeartRateChart />
+            </div>
+            <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow">
+              <OxygenChart />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default IOtDiseaseDetails;
