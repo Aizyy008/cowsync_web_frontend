@@ -103,7 +103,7 @@ const Sidebar = () => {
             <React.Fragment key={index}>
               <Link href={menu.path ? menu.path : "#"} passHref>
                 <li
-                  className={` liquid-button text-white text-sm flex items-center gap-x-4 cursor-pointer p-2  rounded-md mt-2 ${
+                  className={`liquid-button text-white text-sm flex items-center gap-x-4 cursor-pointer p-2  rounded-md mt-2 ${
                     menu.spacing ? "mt-14" : "mt-3"
                   } `}
                 >
