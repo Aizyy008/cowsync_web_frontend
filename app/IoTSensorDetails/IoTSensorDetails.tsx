@@ -9,7 +9,7 @@ import { OxygenChart } from "@/components/charts/IotCharts/OxygenChart";
 import Header from "@/components/Header";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import noImage from "../../assets/no-image.png";
+import noImage from "../../assets/no-cow-image.png";
 
 const IOtDiseaseDetails: React.FC = () => {
   const [cows, setCows] = useState<any[]>([]); // Replace `any` with your Cow type if available
@@ -112,7 +112,7 @@ const IOtDiseaseDetails: React.FC = () => {
                     onClick={() => setSelectedCow(cow)}
                   >
                     <img
-                      src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (cow.image || noImage.src)}
+                      src={cow.cow_image_url || noImage.src} // Fallback to noImage if the URL is not available}
                       alt={`Cow ${cow.cowID}`}
                     />
                   </Box>
@@ -141,7 +141,7 @@ const IOtDiseaseDetails: React.FC = () => {
                 <Typography variant="h6">Selected Cow Details</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                   <img
-                    src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (selectedCow.image || noImage.src)}
+                    src={selectedCow.cow_image_url || noImage.src}
                     alt={`Cow ${selectedCow.cowID}`}
                     style={{
                       width: '150px',
@@ -167,21 +167,21 @@ const IOtDiseaseDetails: React.FC = () => {
           {/* Other Components */}
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex justify-center">
-              <TemperatureComponent />
+              <TemperatureComponent selectedCow={selectedCow}/>
             </div>
             <div className="mr-10">
-              <HumidityComponent />
+              <HumidityComponent selectedCow={selectedCow}/>
             </div>
           </div>
           <div className="mt-8 p-6">
-            <CowOrientation />
+            <CowOrientation  selectedCow={selectedCow}/>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow">
-              <HeartRateChart />
+              <HeartRateChart selectedCow={selectedCow}/>
             </div>
             <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow">
-              <OxygenChart />
+              <OxygenChart selectedCow={selectedCow}/>
             </div>
           </div>
         </div>
