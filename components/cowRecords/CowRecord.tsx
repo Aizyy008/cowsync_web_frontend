@@ -21,28 +21,28 @@ const CowRecord: React.FC = () => {
   // Fetch cow records when component mounts
   useEffect(() => {
     if(typeof window !== 'undefined'){
-      fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")))
+      // fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")))
     fetchCowRecords();
     }
   }, []);
 
 
-  const fetchFarmIDThroughFarmerID = async (farmerID: number) => {
-    alert("Farmer ID: "+farmerID);
-   if(typeof window !== "undefined"){
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmID-by-farmerID/${farmerID}/`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const data: { farmID: number } = await response.json(); // Corrected type
-      alert("Fetched Farm ID for record: " + data.farmID);
-      localStorage.setItem('farm_id', data.farmID.toString());
-    } catch (error) {
-      console.error("Failed to fetch:", error);
-    }
-   }
-  };
+  // const fetchFarmIDThroughFarmerID = async (farmerID: number) => {
+  //   alert("Farmer ID: "+farmerID);
+  //  if(typeof window !== "undefined"){
+  //   try {
+  //     const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmID-by-farmerID/${farmerID}/`);
+  //     if (!response.ok) {
+  //       throw new Error(`HTTP error! status: ${response.status}`);
+  //     }
+  //     const data: { farmID: number } = await response.json(); // Corrected type
+  //     alert("Fetched Farm ID for record: " + data.farmID);
+  //     localStorage.setItem('farm_id', data.farmID.toString());
+  //   } catch (error) {
+  //     console.error("Failed to fetch:", error);
+  //   }
+  //  }
+  // };
 
   // Function to fetch cow records
   const fetchCowRecords = async () => {

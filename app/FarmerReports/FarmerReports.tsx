@@ -14,6 +14,7 @@ import { MilkLineChart } from "@/components/charts/MilkLineChart";
 import { CowHealthBarChart } from "@/components/charts/CowHealthBarChart";
 import { CowEntryBarChart } from "@/components/charts/CowEntryBarChart";
 import noImage from "../../assets/no-image.png";
+import Header from "@/components/Header";
 
 const FarmerReports = () => {
 
@@ -21,7 +22,7 @@ const FarmerReports = () => {
   const [totalMilk, setTotalMilk] = useState<number | null>(null);
   const [userImage, setUserImage] = useState<string>(noImage.src);
   const [userName, setUserName] = useState<string>("");
-
+  const [totalFarms, setTotalFarms] = useState<number | null>(null);
   useEffect(() => {
     if(typeof window !== "undefined"){
       fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")));
@@ -29,6 +30,7 @@ const FarmerReports = () => {
       fetchFarmTotalCows();
       setUserImage((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (localStorage.getItem("user_image") || noImage.src));
       setUserName(localStorage.getItem("user_fullname") || "");
+      
     }
     
   }, []);
@@ -76,7 +78,23 @@ const FarmerReports = () => {
     }
    }
   };
-
+  const fetchFarmerTotalFarms = async() =>{
+    // code to fetch farmer total farms
+    if(typeof window !== "undefined"){
+      try{
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-farmer-total-farms/${localStorage.getItem("farmer_id")}/`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        console.log("Farmer total farms", data.totalFarms); // Corrected type
+        setTotalFarms(data.totalFarms);
+        // setTotalFarms(data.totalFarms); // Uncomment and use this line when you have the data available. This line is just a placeholder.  // This is a placeholder for the farmer's total farms. You'll need to replace this with your own logic to fetch and display the farmer's total farms.  // This line is just a placeholder. You'll need to replace this with your own logic to fetch and display the farmer's total farms.  //
+      }catch(e){
+        console.error("Error fetching farmer total farms", e);
+      }
+    }
+  };
 
   return (
     <div className="bg-white font-sans leading-normal tracking-normal">
@@ -88,32 +106,8 @@ const FarmerReports = () => {
 
         {/* Main content */}
         <div className="flex-grow bg-white p-6">
-          <div className="flex justify-between items-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">
-              Farm Analysis
-            </h1>
-            <div className="flex items-center">
-              <input
-                type="text"
-                className="p-2 border rounded mr-4 text-gray-900"
-                placeholder="Search for anything..."
-              />
-              <div className="flex items-center space-x-4">
-                <div className="flex items-center space-x-2">
-                <img
-                    src={userImage}
-                    width={32}
-                    height={32}
-                    className="rounded-full"
-                    alt="User"
-                  />
-                  <span className="font-medium text-gray-900">
-                      {userName}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Replace existing header with the imported Header component */}
+          <Header />
 
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
             {/* Card items */}

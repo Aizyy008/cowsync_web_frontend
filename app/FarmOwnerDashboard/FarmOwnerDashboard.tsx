@@ -22,6 +22,7 @@ const FarmOwnerDashboard = () => {
   const [totalMilk, setTotalMilk] = useState<number | null>(null);
   const [userImage, setUserImage] = useState<string>(noImage.src);
   const [userName, setUserName] = useState<string>("");
+  const [totalFarms, setTotalFarms] = useState<number | null>(null);
 
   useEffect(() => {
     
@@ -31,6 +32,7 @@ const FarmOwnerDashboard = () => {
       fetchFarmTotalCows();
       setUserImage((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (localStorage.getItem("user_image") || noImage.src));
       setUserName(localStorage.getItem("user_fullname") || "");
+      fetchFarmerTotalFarms();
     }
   }, []);
 
@@ -78,6 +80,24 @@ const FarmOwnerDashboard = () => {
    }
   };
 
+  const fetchFarmerTotalFarms = async() =>{
+    // code to fetch farmer total farms
+    if(typeof window !== "undefined"){
+      try{
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-farmer-total-farms/${localStorage.getItem("farmer_id")}/`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        console.log("Farmer total farms", data.totalFarms); // Corrected type
+        setTotalFarms(data.totalFarms);
+        // setTotalFarms(data.totalFarms); // Uncomment and use this line when you have the data available. This line is just a placeholder.  // This is a placeholder for the farmer's total farms. You'll need to replace this with your own logic to fetch and display the farmer's total farms.  // This line is just a placeholder. You'll need to replace this with your own logic to fetch and display the farmer's total farms.  //
+      }catch(e){
+        console.error("Error fetching farmer total farms", e);
+      }
+    }
+  };
+
 
   return (
       <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
@@ -95,6 +115,11 @@ const FarmOwnerDashboard = () => {
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Card items */}
             {[
+               {
+                icon: <FcPieChart className="text-yellow-500 mb-2" size={32} />,
+                value: totalFarms !== null ? totalFarms.toString(): "Loading...",
+                label: "Total Farms",
+              },
               {
                 icon: <FcConferenceCall className="text-blue-500 mb-2" size={32} />,
                 value: totalCows !== null ? totalCows.toString() : "Loading...",
@@ -104,19 +129,8 @@ const FarmOwnerDashboard = () => {
                 icon: <FcPaid className="text-green-500 mb-2" size={32} />,
                 value: totalMilk !== null ? totalMilk.toString() + " Liters": "Loading...",
                 label: "Total Milk Production",
-              },
-              {
-                icon: <FcSalesPerformance className="text-red-500 mb-2" size={32} />,
-                value: "945",
-                change: "↓ 10%",
-                label: "Active IoT Users",
-              },
-              {
-                icon: <FcPieChart className="text-yellow-500 mb-2" size={32} />,
-                value: "102",
-                change: "↑ 2%",
-                label: "Total of Farms & Cows",
-              },
+              }
+             
             ].map((item, index) => (
               <div
                 key={index}

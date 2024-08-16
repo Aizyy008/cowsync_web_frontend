@@ -15,6 +15,7 @@ import { CgProfile } from "react-icons/cg";
 import Image from "next/image";
 import bgPic from "../assets/bgPic.jpg";
 import CreateFarmModal from "../components/CreateFarmModal";
+import { toast } from "react-toastify";
 
 const Sidebar = () => {
   const [open, setOpen] = useState(true);
@@ -54,11 +55,43 @@ const Sidebar = () => {
     }
    }
   };
-  const handleCreateFarm = (farm: { name: string; location: string }) => {
-    console.log('New farm created:', farm);
-    // Here you would handle the farm creation logic
-  };
+  const handleCreateFarm = async (name: string, location: string, image: File | null , e: FormEvent) => {
+    e.preventDefault();
 
+    if (typeof window !== "undefined") {
+      try {
+        const formData = new FormData();
+        formData.append('farmer', localStorage.getItem("farmer_id") || '');
+        formData.append('farm_name', name);
+        formData.append('farm_location', location);
+        if (image) {
+          formData.append('farm_image', image);
+        }
+
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-farm/`, {
+          method: 'POST',
+          body: formData
+        });
+        alert(`sending response to create farm with farmerID: ${localStorage.getItem("farmer_id")}, Farm Name: ${name}, Farm Location: ${location} and Image: ${image!}`);
+        if (response.ok) {
+          alert("Farm creates sucessfully");
+          setModalOpen(false); // Close the modal
+
+
+          toast.success('Farm created successfully!'); // Show success toast
+
+          
+          router.push('../FarmOwnerDashboard');
+        } else {
+          alert('Farm creation error:'+ response.status);
+          console.error('Farm creation error:', response.statusText);
+        }
+      } catch (error) {
+        alert('Farm creation error: Please check your internet connection.'+ error);
+        console.error('Farm creation error: Please check your internet connection.', error);
+      }
+    }
+  };
   const Menus = [
     { title: "Create a new Farm", onClick: () => setModalOpen(true), icon: <FaPlus  className="text-white" />, spacing: true },
     { title: "Dashboard", path: "../FarmOwnerDashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
