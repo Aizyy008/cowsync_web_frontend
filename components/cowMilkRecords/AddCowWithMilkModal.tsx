@@ -9,6 +9,7 @@ interface AddCowWithMilkModalProps {
   addCowWithMilk: (cow: CowWithMilk) => void;
   editCowWithMilk: (cow: CowWithMilk) => void;
   editingCowWithMilk: CowWithMilk | null;
+  setEditingCowWithMilk: React.Dispatch<React.SetStateAction<CowWithMilk | null>>
 }
 
 const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
@@ -17,6 +18,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
   addCowWithMilk,
   editCowWithMilk,
   editingCowWithMilk,
+  setEditingCowWithMilk
 }) => {
   const initialCowWithMilkState: CowWithMilk = {
     cowID: 0,
@@ -41,6 +43,9 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
       setCowWithMilk(initialCowWithMilkState);
     } else if (editingCowWithMilk) {
       setCowWithMilk(editingCowWithMilk);
+    }
+    return ()=>{
+      setCowWithMilk(initialCowWithMilkState);
     }
   }, [isModalOpen, editingCowWithMilk]);
 

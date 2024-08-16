@@ -152,7 +152,11 @@ const VetDoctorRecord: React.FC = () => {
             heading="Veterinary Doctor Records"
             addButton={
               <button
-                onClick={() => setIsAddModalOpen(true)}
+                onClick={() => {
+                  setIsAddModalOpen(true)
+                  setEditingVetDoctor(null);
+
+                }}
                 className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
               >
                 <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New VetDoctor
@@ -176,6 +180,7 @@ const VetDoctorRecord: React.FC = () => {
             addVetDoctor={handleSaveVetDoctor}
             editVetDoctor={handleSaveVetDoctor}
             editingVetDoctor={editingVetDoctor}
+            setEditingVetDoctor={setEditingVetDoctor}
           />
         )}
       </div>

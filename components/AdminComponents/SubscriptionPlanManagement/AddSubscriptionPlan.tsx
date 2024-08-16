@@ -8,6 +8,7 @@ interface AddSubscriptionPlanModalProps {
   addSubscriptionPlan: (SubscriptionPlan: SubscriptionPlan) => void;
   editSubscriptionPlan: (SubscriptionPlan: SubscriptionPlan) => void;
   editingSubscriptionPlan: SubscriptionPlan | null;
+  setEditingSubscriptionPlan: React.Dispatch<React.SetStateAction<SubscriptionPlan | null>>
 }
 
 
@@ -17,6 +18,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
   addSubscriptionPlan,
   editSubscriptionPlan,
   editingSubscriptionPlan,
+  setEditingSubscriptionPlan
 }) => {
   const initialSubscriptionPlanState: SubscriptionPlan = {
     subscriptionID: "",
@@ -38,6 +40,9 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
       if (editingSubscriptionPlan) {
         setSubscriptionPlan(editingSubscriptionPlan);
       } else {
+        setSubscriptionPlan(initialSubscriptionPlanState);
+      }
+      return ()=>{
         setSubscriptionPlan(initialSubscriptionPlanState);
       }
     }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, FormEvent } from 'react';
 import { Cow } from '../../types/types';
-import { headers } from 'next/headers';
+import { NumberFilterModel } from 'ag-grid-community';
 
 interface AddCowModalProps {
   isModalOpen: boolean;
@@ -8,6 +8,7 @@ interface AddCowModalProps {
   addCow: (cow: Cow) => void;
   editCow: (cow: Cow) => void;
   editingCow: Cow | null;
+  setEditingCow: React.Dispatch<React.SetStateAction<Cow | null>>
 }
 
 const AddCowModal: React.FC<AddCowModalProps> = ({
@@ -16,6 +17,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
   addCow,
   editCow,
   editingCow,
+  setEditingCow
 }) => {
   const initialCowState: Cow = useMemo(() => ({
     cowID: 0,
@@ -33,15 +35,25 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
+  // This useEffect ensures that the form resets properly when switching between add/edit modes
   useEffect(() => {
-    if (editingCow) {
-      setCow({
-        ...editingCow,
-        age: editingCow.age || 0,
-        weight: editingCow.weight || 0,
-      });
-    } else {
-      setCow(initialCowState);
+    if (isModalOpen) {
+      if (editingCow) {
+        // Edit mode: populate form with existing cow data
+        setCow({
+          ...editingCow,
+          age: editingCow.age || 0,
+          weight: editingCow.weight || 0,
+        });
+      } else {
+        // Add mode: reset to initial state
+        setCow(initialCowState);
+        setImageFile(null); // Clear the image file
+        setErrors({}); // Clear any previous errors
+      }
+      return ()=>{
+        setCow(initialCowState);
+      }
     }
   }, [editingCow, isModalOpen, initialCowState]);
 
@@ -75,70 +87,64 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     return isValid;
   };
 
-
   const addOrUpdateCowRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Form submission initiated");
+    alert("Editing cow is: "+editingCow); 
+    if (typeof window !== "undefined") {
+      if (validateForm()) {
+        const formData = new FormData();
 
-   if(typeof window !== "undefined"){
-    if (validateForm()) {
-      const formData = new FormData();
-
-      formData.append("breed", cow.breed);
-      const farmId = localStorage.getItem("farm_id");
+        formData.append("breed", cow.breed);
+        const farmId = localStorage.getItem("farm_id");
       
-      if (farmId) {
-        formData.append("farm", farmId);
-        cow.farm = Number(farmId)
-      } else {
-        console.error("Farmer ID not found in localStorage");
-      }
-      if (cow.age > 0) {
-        formData.append("age", cow.age.toString());
-      }
-      if (cow.weight > 0) {
-        formData.append("weight", cow.weight.toString());
-      }
-      formData.append("date_of_entry", cow.date_of_entry);
-      if (cow.health_status) {
-        formData.append("health_status", cow.health_status);
-      }
-
-      if (imageFile) {
-        formData.append("image", imageFile);
-      }
-
-      try {
-        alert("Farm ID: "+farmId);
-        editingCow ? alert("cow ID for editing cow record is:" +cow.cowID+ " farm ID is: "+ localStorage.getItem("farm_id") +" other is: "+farmId) : alert("not for editing");
-        const url = editingCow ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/` : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
-        const method = editingCow ? "PUT" : "POST";
-
-        const response = await fetch(url, {
-          method: method,
-          body: formData,
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          if (editingCow) {
-            editCow(data);
-            alert("Cow data is updated");
-          } else {
-            addCow(data);
-            alert("Cow data is added");
-          }
-          setIsModalOpen(false);
+        if (farmId) {
+          formData.append("farm", farmId);
+          cow.farm = Number(farmId);
         } else {
-          console.error("Submit error:", response.statusText);
+          console.error("Farmer ID not found in localStorage");
         }
-      } catch (error) {
-        console.error("Error submitting form:", error);
+
+        formData.append("age", cow.age.toString());
+        formData.append("weight", cow.weight.toString());
+        formData.append("date_of_entry", cow.date_of_entry);
+        formData.append("health_status", cow.health_status || "");
+
+        if (imageFile) {
+          formData.append("image", imageFile);
+        }
+
+        try {
+          
+          const url = editingCow 
+            ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/` 
+            : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
+          const method = editingCow ? "PUT" : "POST";
+
+          const response = await fetch(url, {
+            method: method,
+            body: formData,
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            if (editingCow) {
+              editCow(data);
+              alert("Cow data is updated");
+            } else {
+              addCow(data);
+              alert("Cow data is added");
+            }
+            setIsModalOpen(false);
+          } else {
+            console.error("Submit error:", response.statusText);
+          }
+        } catch (error) {
+          console.error("Error submitting form:", error);
+        }
+      } else {
+        console.log("Validation failed", errors);
       }
-    } else {
-      console.log("Validation failed", errors);
     }
-   }
   };
 
   if (!isModalOpen) return null;
@@ -220,19 +226,21 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
               />
             </div>
           </div>
-          <div className="flex justify-end space-x-4">
+          <div className="flex justify-end space-x-4 mt-4">
             <button
               type="button"
-              onClick={() => setIsModalOpen(false)}
-              className="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded"
+              onClick={() => {
+                setIsModalOpen(false)
+              }}
+              className="bg-gray-500 text-white px-4 py-2 rounded"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+              className="bg-blue-500 text-white px-4 py-2 rounded"
             >
-              {editingCow ? 'Save Changes' : 'Add Cow'}
+              {editingCow ? 'Update Cow' : 'Add Cow'}
             </button>
           </div>
         </form>
