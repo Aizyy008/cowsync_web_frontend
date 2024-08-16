@@ -9,7 +9,7 @@ import Papa from 'papaparse';
 import CustomButton from '../CustomButtons';
 import ViewCow from '../cowRecords/ViewCowDetails'; 
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
-import noImage from '../../assets/no-image.png';
+import noImage from '../../assets/no-cow-image.png';
 const CowRecord: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -137,20 +137,18 @@ const CowRecord: React.FC = () => {
       alert("response is received");
       setEditingCow(data);
       setIsModalOpen(true);
+
     } catch (e) {
       console.error("Failed to fetch cow record:", e);
     }
    }
   };
 
-  // Function to open the add cow modal
-  const handleAddCow = () => {
-    setEditingCow(null);
-    setIsModalOpen(true);
-  };
 
   // Function to save cow and refresh records
   const handleSaveCow = () => {
+    setEditingCow(null);
+    setIsModalOpen(true);
     fetchCowRecords(); // Refresh the cow records after saving
   };
 
@@ -238,7 +236,10 @@ const CowRecord: React.FC = () => {
               heading="Cow Records"
               addButton={
                 <button
-                  onClick={() => setIsModalOpen(true)}
+                  onClick={() =>{
+                    setIsModalOpen(true)
+                    setEditingCow(null);
+                  } }
                   className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
                 >
                   <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Cow
@@ -253,6 +254,7 @@ const CowRecord: React.FC = () => {
           addCow={handleSaveCow}
           editCow={handleSaveCow}
           editingCow={editingCow}
+          setEditingCow = {setEditingCow}
         />
         {isViewModalOpen && viewingCow && (
           <ViewCow

@@ -9,6 +9,7 @@ interface AddMedicineModalProps {
   addMedicine: (medicine: Medicine) => void;
   editMedicine: (medicine: Medicine) => void;
   editingMedicine: Medicine | null;
+  setEditingMedicine: React.Dispatch<React.SetStateAction<Medicine | null>>
 }
 
 const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
@@ -17,6 +18,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
   addMedicine,
   editMedicine,
   editingMedicine,
+  setEditingMedicine
 }) => {
   const initialMedicineState: Medicine = {
     disease_medicine_for: "1",
@@ -40,6 +42,10 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
     } else if (editingMedicine) {
       setMedicine(editingMedicine);
     }
+    return () => {
+      setMedicine(initialMedicineState);
+
+    };
   }, [isModalOpen, editingMedicine]);
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

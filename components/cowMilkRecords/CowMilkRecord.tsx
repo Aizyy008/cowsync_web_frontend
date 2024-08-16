@@ -7,7 +7,7 @@ import { CowWithMilk } from '../../types/types';
 import ViewCowWithMilk from './ViewCowWithMilk';
 import AddCowWithMilkModal from './AddCowWithMilkModal';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
-import noImage from '../../assets/no-image.png';
+import noImage from '../../assets/no-cow-image.png';
 import { TbWashDryP } from 'react-icons/tb';
 
 const CowMilkRecord: React.FC = () => {
@@ -25,8 +25,9 @@ const CowMilkRecord: React.FC = () => {
 
   // Function to fetch cow milk records
   const fetchFarmMilkRecords = async () => {
-    alert("FarmID for fetching cow milk record is:" +localStorage.getItem('farm_id'));
+    
    if(typeof window !== "undefined"){
+    alert("FarmID for fetching cow milk record is:" +localStorage.getItem('farm_id'));
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-milk-records/${localStorage.getItem('farm_id')}/`);
       if (!response.ok) {
@@ -173,14 +174,9 @@ const CowMilkRecord: React.FC = () => {
       headerName: 'Image',
       field: 'image',
       cellRenderer: (params: any) => {
-        const imageUrl = typeof params.data.image === 'string'
-          ? params.data.image
-          : params.data.image
-          ? params.data.image
-          : '/path/to/default-image.png';
-
+        const imageUrl = params.data.cow_image_url || noImage.src; // Fallback to noImage if the URL is not available
         return (
-          <img src={(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") +imageUrl as string || noImage.src} alt="cowID" style={{ width: '100px', height: 'auto' }} />
+          <img src={imageUrl} alt="cowID" style={{ width: '100px', height: 'auto' }} />
         );
       },
     },
@@ -224,7 +220,10 @@ const CowMilkRecord: React.FC = () => {
             heading="Cow's Milk Records"
              addButton={
                 <button
-                  onClick={() => setIsAddModalOpen(true)}
+                  onClick={() =>{
+                    setEditingCowWithMilk(null);
+                    setIsAddModalOpen(true);
+                  }}
                   className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
                 >
                   <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Cow
@@ -248,6 +247,7 @@ const CowMilkRecord: React.FC = () => {
             addCowWithMilk={handleSaveCowWithMilk}
             editCowWithMilk={handleSaveCowWithMilk}
             editingCowWithMilk={editingCowWithMilk}
+            setEditingCowWithMilk={setEditingCowWithMilk}
           />
         )}
       </div>

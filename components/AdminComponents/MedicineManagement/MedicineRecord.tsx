@@ -161,7 +161,11 @@ const MedicineRecord: React.FC = () => {
             heading="Medicine Records"
             addButton={
               <button
-                onClick={() => setIsAddModalOpen(true)}
+                onClick={() => {
+                  setIsAddModalOpen(true);
+                  setEditingMedicine(null);
+
+                }}
                 className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
               >
                 <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Medicine
@@ -185,6 +189,7 @@ const MedicineRecord: React.FC = () => {
             addMedicine={handleSaveMedicine}
             editMedicine={handleSaveMedicine}
             editingMedicine={editingMedicine}
+            setEditingMedicine={setEditingMedicine}
           />
         )}
       </div>

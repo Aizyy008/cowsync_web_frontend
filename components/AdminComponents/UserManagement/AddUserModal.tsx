@@ -7,6 +7,7 @@ interface AddUserModalProps {
   addUser: (user: User) => void;
   editUser: (user: User) => void;
   editingUser: User | null;
+  setEditingUser: React.Dispatch<React.SetStateAction<User | null>>
 }
 
 const AddUserModal: React.FC<AddUserModalProps> = ({
@@ -15,6 +16,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   addUser,
   editUser,
   editingUser,
+  setEditingUser
 }) => {
   const initialUserState: User = {
     first_name: "",
@@ -47,6 +49,9 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
         contact_no: editingUser.contact_no === 0 ? null : editingUser.contact_no,
       };
       setUser(editedUser);
+    }
+    return ()=>{
+      setUser(initialUserState);
     }
   }, [isModalOpen, editingUser]);
 

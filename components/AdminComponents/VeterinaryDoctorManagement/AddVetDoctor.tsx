@@ -9,6 +9,7 @@ interface AddVetDoctorProps {
   addVetDoctor: (VetDoctor: VetDoctor) => void;
   editVetDoctor: (VetDoctor: VetDoctor) => void;
   editingVetDoctor: VetDoctor | null;
+  setEditingVetDoctor: React.Dispatch<React.SetStateAction<VetDoctor | null>>
 }
 
 const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
@@ -17,6 +18,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
   addVetDoctor,
   editVetDoctor,
   editingVetDoctor,
+  setEditingVetDoctor
 }) => {
   const initialVetDoctorState: VetDoctor = {
     veterinarianID: 0,
@@ -59,6 +61,9 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
         setStartTime(start);
         setEndTime(end);
       }
+    }
+    return ()=>{
+      setVetDoctor(initialVetDoctorState);
     }
   }, [isModalOpen, editingVetDoctor]);
   

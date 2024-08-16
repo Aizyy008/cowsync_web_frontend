@@ -1,9 +1,9 @@
 'use client';
-
-
 import React from 'react';
 import { CowWithMilk } from '../../types/types';
-import noImage from '../../assets/no-image.png';
+import noImage from '../../assets/no-cow-image.png';
+
+
 interface ViewCowWithMilkModalProps {
   CowWithMilk: CowWithMilk;
   onClose: () => void;
@@ -15,7 +15,8 @@ const ViewCowWithMilk: React.FC<ViewCowWithMilkModalProps> = ({ CowWithMilk, onC
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
         <h2 className="text-2xl mb-4">Cow's Milk Details</h2>
         <div className="mb-4">
-          <img src={CowWithMilk.image as string || noImage.src} alt={CowWithMilk.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
+          
+          <img src={CowWithMilk.cow_image_url || noImage.src} alt={CowWithMilk.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
         </div>
         <div className="mb-4">
           <strong>Cow ID:</strong> {CowWithMilk.cowID}

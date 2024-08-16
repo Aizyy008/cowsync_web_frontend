@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, FormEvent } from 'react';
 import { FaBell } from 'react-icons/fa';
 import { IoMdArrowDropdown } from 'react-icons/io';
 import { Farm } from '@/types/types';
 import noImage from "../assets/no-image.png";
+import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 const Header = () => {
   const [showNotifications, setShowNotifications] = useState(false);
@@ -10,6 +12,7 @@ const Header = () => {
   const [farms, setFarms] = useState<Farm[]>([]);
   const [selectedFarmId, setSelectedFarmId] = useState<string>(""); // Initialize as empty string
   const [selectedFarm, setSelectedFarm] = useState<Farm | null>(null);
+  const router = useRouter();
 
   // Function to fetch farms associated with the farmer
   const fetchFarmerAllFarms = async () => {
@@ -42,6 +45,34 @@ const Header = () => {
     }
   };
 
+  const handleLogout = async (e: FormEvent) => {
+    e.preventDefault();
+    if (typeof window !== "undefined") {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/logout/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+        });
+
+        if (response.ok) {
+          Cookies.remove('jwt');
+          localStorage.removeItem('jwt');
+          localStorage.removeItem('FarmerUsername');
+          localStorage.removeItem('FarmerPassword');
+          localStorage.setItem('isAuthenticated', 'false');
+          router.push('../Login');
+        } else {
+          console.error('Logout error:', response.statusText);
+        }
+      } catch (error) {
+        console.error('Logout error: Please check your internet connection.', error);
+      }
+    }
+  };
+
   // Fetch farms when the component mounts
   useEffect(() => {
     fetchFarmerAllFarms();
@@ -64,7 +95,15 @@ const Header = () => {
       }
     }
   }, [farms]);
-
+  const handleSettingsNavigation = () => {
+    if (userRole === 'Admin') {
+      router.push('../AdminEditInfo');
+    } else if (userRole === 'Farmer') {
+      router.push('../EditProfile');
+    } else {
+      console.error('Unknown user role');
+    }
+  };
   // Handle farm selection change
   const handleFarmChange = async (event: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedFarmId = event.target.value;
@@ -176,10 +215,10 @@ const Header = () => {
                   ))}
                 </select>
 
-                <button className="mt-2 w-full text-left px-4 py-2 text-gray-800 hover:bg-gray-200" onClick={() => {/* Navigate to settings */ }}>
+                <button className="mt-2 w-full text-left px-4 py-2 text-gray-800 hover:bg-gray-200" onClick={handleSettingsNavigation}>
                   Settings
                 </button>
-                <button className="mt-2 w-full text-left px-4 py-2 text-gray-800 hover:bg-gray-200" onClick={() => {/* Handle logout */ }}>
+                <button className="mt-2 w-full text-left px-4 py-2 text-gray-800 hover:bg-gray-200" onClick={handleLogout}>
                   Logout
                 </button>
               </div>
