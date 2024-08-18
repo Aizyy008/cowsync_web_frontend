@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { ToastContainer, toast } from 'react-toastify'; // Import ToastContainer and toast
 import AdminSidebar from '../../AdminSidebar';
 import Header from '../../Header';
 import DynamicGrid from '../../DynamicTable';
@@ -8,7 +9,7 @@ import { VetDoctor } from '../../../types/types';
 import ViewVetDoctor from './ViewVetDoctor';
 import AddVetDoctorModal from '../VeterinaryDoctorManagement/AddVetDoctor';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
-import noImage from '../../../assets/no-image.png';
+import noImage from '../../../assets/no-user-image.png';
 
 const VetDoctorRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -31,7 +32,7 @@ const VetDoctorRecord: React.FC = () => {
       const data = await response.json();
       setVetDoctors(data);
     } catch (error) {
-      console.error("Failed to fetch:", error);
+      toast.error("Failed to fetch VetDoctor records. Please try again later.");
     }
   };
 
@@ -47,9 +48,11 @@ const VetDoctorRecord: React.FC = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
+        toast.success("VetDoctor deleted successfully.");
         fetchVetDoctorRecords();
+        
       } catch (e) {
-        console.error("Failed to delete VetDoctor record:", e);
+        toast.error("Failed to delete VetDoctor record. Please try again later.");
       }
     }
   };
@@ -64,7 +67,7 @@ const VetDoctorRecord: React.FC = () => {
       setViewingVetDoctor(data);
       setIsViewModalOpen(true);
     } catch (e) {
-      console.error("Failed to fetch VetDoctor record:", e);
+      toast.error("Failed to fetch VetDoctor record. Please try again later.");
     }
   };
 
@@ -78,7 +81,7 @@ const VetDoctorRecord: React.FC = () => {
       setEditingVetDoctor(data);
       setIsAddModalOpen(true);
     } catch (e) {
-      console.error("Failed to fetch VetDoctor record:", e);
+      toast.error("Failed to fetch VetDoctor record. Please try again later.");
     }
   };
 
@@ -91,10 +94,6 @@ const VetDoctorRecord: React.FC = () => {
     fetchVetDoctorRecords();
   };
 
-  const handleImportCsv = (data: any[]) => {
-    setVetDoctors(data);
-  };
-
   const filteredVetDoctors = vetDoctors.filter((vetDoctor) =>
     (`${vetDoctor.first_name} ${vetDoctor.last_name}`.toLowerCase().includes(searchTerm.toLowerCase()))
   );
@@ -104,12 +103,18 @@ const VetDoctorRecord: React.FC = () => {
     {
       headerName: 'Image',
       field: 'User_image',
-      cellRenderer: (params: any) => {
-
-        return (
-          <img src={params.data.veterinary_image_url != "" ?  params.data.veterinary_image_url : noImage.src} alt={params.data.first_name} style={{ width: '100px', height: 'auto' }} />
-        );
-      },
+      cellRenderer: (params: any) => (
+        <img
+          src={params.data.veterinary_image_url != null ?  params.data.veterinary_image_url : noImage.src}
+          alt={params.data.first_name}
+          style={{ 
+            width: '40px', 
+            height: '40px', 
+            objectFit: 'cover', 
+            borderRadius: '50%' // This makes the image circular
+          }}  
+        />
+      ),
     },
     { headerName: 'ID', field: 'veterinarianID' },
     { headerName: 'First Name', field: 'first_name' },
@@ -141,28 +146,21 @@ const VetDoctorRecord: React.FC = () => {
       <div className="flex flex-col w-full">
         <Header />
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
-         
           <DynamicGrid
             columnDefs={columnDefs}
             rowData={filteredVetDoctors}
             fetchRows={fetchVetDoctorRecords}
             deleteRow={deleteVetDoctor}
             viewRow={handleViewVetDoctor}
-            onImportCsv={handleImportCsv}
             heading="Veterinary Doctor Records"
             addButton={
               <button
-                onClick={() => {
-                  setIsAddModalOpen(true)
-                  setEditingVetDoctor(null);
-
-                }}
-                className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
+                onClick={handleAddVetDoctor}
+                className="bg-sky-800 hover:bg-sky-600 text-white text-xm p-1 rounded text-sm cursor-pointer liquid-button"
               >
                 <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New VetDoctor
               </button>
             }
-        
           />
         </div>
 
@@ -184,6 +182,9 @@ const VetDoctorRecord: React.FC = () => {
           />
         )}
       </div>
+
+      {/* Include ToastContainer to display toast notifications */}
+      <ToastContainer position="top-center" autoClose={5000} />
     </div>
   );
 };

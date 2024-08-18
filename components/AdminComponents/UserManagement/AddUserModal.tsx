@@ -1,5 +1,8 @@
 import React, { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { User } from "../../../types/types";
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import noImage from "../../../assets/no-user-image.png";
 
 interface AddUserModalProps {
   isModalOpen: boolean;
@@ -30,6 +33,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     password: "",
     confirm_password: "",
     status: false,
+    place_name:"",
+    place_location:"",
     user_image: "",
     id: "",
     date_of_registration: new Date().toISOString().split("T")[0],
@@ -37,66 +42,135 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
 
   const [user, setUser] = useState<User>(initialUserState);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
     if (isModalOpen && !editingUser) {
       setUser(initialUserState);
       setImageFile(null);
+      setImagePreview(null);
+
     } else if (editingUser) {
+      setImagePreview(editingUser.user_image_url || noImage.src);
       const editedUser: User = {
         ...editingUser,
         contact_no: editingUser.contact_no === 0 ? null : editingUser.contact_no,
+        
       };
       setUser(editedUser);
+
+   
+      
     }
     return ()=>{
       setUser(initialUserState);
+      
     }
   }, [isModalOpen, editingUser]);
 
   const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
     setImageFile(file);
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setImagePreview(null);
+    }
     setUser((prevUser) => ({ ...prevUser, user_image: file }));
   };
 
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
     let isValid = true;
-
-    if (!user.first_name) {
-      newErrors.first_name = "First Name is required.";
+  
+    // Validate first name and last name
+    if (!/^[A-Za-z\s]+$/.test(user.first_name)) {
+      newErrors.first_name = "First Name must contain only alphabets.";
       isValid = false;
     }
-    if (!user.last_name) {
-      newErrors.last_name = "Last Name is required.";
+    if (!/^[A-Za-z\s]+$/.test(user.last_name)) {
+      newErrors.last_name = "Last Name must contain only alphabets.";
       isValid = false;
     }
-    if (!user.email) {
-      newErrors.email = "Email is required.";
+  
+    // Validate contact number
+    if (user.contact_no && !/^\d{10}$/.test(user.contact_no.toString())) {
+      newErrors.contact_no = "Contact number must contain exactly 11 digits.";
       isValid = false;
     }
+  
+    if(!user.contact_no && !editingUser){
+      newErrors.contact_no = "Contact number is required.";
+      isValid = false;
+    }
+    if(!user.contact_no && editingUser){
+      newErrors.contact_no = "Contact number is required";
+      isValid = false;
+    }
+    // Validate username
+    if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(user.username)) {
+      newErrors.username = "Username must start with an alphabet.";
+      isValid = false;
+    }
+  
+    // Validate email
+    if (user.email && !/^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(user.email)) {
+      newErrors.email = "Email must start with an alphabet and include '@' and a valid domain.";
+      isValid = false;
+    }
+  
+    // Validate passwords
     if (!user.password && !editingUser) {
       newErrors.password = "Password is required.";
       isValid = false;
     }
-    if (!user.user_image && !editingUser) {
-      newErrors.image = "User Image is required.";
+    if (user.password && !/^(?=.*[A-Za-z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/.test(user.password)) {
+      newErrors.password = "Password: 4 letters,3 digits,1 special character.";
       isValid = false;
     }
     if (user.password !== user.confirm_password) {
-      newErrors.confirm_password = "Passwords must match.";
+      newErrors.confirm_password = "Passwords do not match.";
       isValid = false;
     }
 
+    //Validate place name and location
+    if(!user.place_name && editingUser){
+      newErrors.place_name = "Place name is required.";
+      isValid = false;
+    }
+    if(!user.place_location && editingUser){
+      newErrors.place_location = "Place location is required.";
+      isValid = false;
+    }
+  
+    // Validate image file size
+    if (imageFile && imageFile.size > 5 * 1024 * 1024) {
+      newErrors.image = "Image size must be less than 5 MB.";
+      isValid = false;
+    }
+    if(!imageFile){
+      newErrors.image = "Please select an image file.";
+      isValid = false;
+    }
+  
     setErrors(newErrors);
     return isValid;
   };
 
+  const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    const name = e.target.name;
+    setErrors((prevErrors) => ({ ...prevErrors, [name]: "" }));
+  };
+
+  
   const addOrUpdateUserRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    alert("Form data is submitted");
+    // alert("Form data is submitted");
   
     if (validateForm()) {
       const formData = new FormData();
@@ -119,20 +193,18 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   
       // Append fields conditionally for editing user
       if (editingUser) {
-        alert("User Role: "+user.role+" User Place Name: "+user.place_name+" User Place Location: "+user.place_location);
         // Append additional fields based on role
         if (user.role === "Farmer" || user.role === "Shop Owner") {
           formData.append("place_name", user.place_name || "");
           formData.append("place_location", user.place_location || "");
         }
         if (user.role === "Shop Owner") {
-          alert("Shop Delivery Service: "+user.deliveryService);
+          toast.success("Shop Delivery Service: "+user.deliveryService);
           formData.append("deliveryService", user.deliveryService ? "true" : "false");
         }
       }
   
       try {
-        alert(editingUser ? "Editing User ID: "+user.id : "Adding User Id: "+user.id);
         const url = editingUser ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${user.id}/`:`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/make-user-as-superuser/`;
         const method = editingUser ? "PUT" : "POST";
   
@@ -144,10 +216,11 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
         if (response.ok) {
           const data = await response.json();
           if (editingUser) {
+            toast.success("User data is updated");
             editUser(data);
-            alert("User data is updated");
+           
           } else {
-            alert("User data is added as admin");
+            toast.success("User data is added as admin");
             addUser(data);
           }
           try {
@@ -159,14 +232,14 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
             setUser(data);
             setIsModalOpen(false);
           } catch (error) {
-            console.error("Failed to fetch:", error);
+            toast.error("Failed to fetch user records. Please check your internet connection");
           }
           
         } else {
-          console.error("Submit error:", response.statusText);
+          toast.error("Form submission error. Please try again later");
         }
       } catch (error) {
-        console.error("Error submitting form:", error);
+        toast.error("Error submitting form. . Please check your internet connection");
       }
     }
   };
@@ -178,13 +251,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
-      <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
-        <h2 className="text-2xl font-bold mb-4">
+      <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w  p-6 mt-2 mb-2">
+        <h2 className="text-2xl text-center font-bold mb-4">
           {editingUser ? "Edit User" : "Add New User"}
         </h2>
 
         <form onSubmit={addOrUpdateUserRecord} className="space-y-4" encType="multipart/form-data">
-          <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
+        <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-4 sm:gap-x-4 ">
             <div>
               <label className="block text-gray-700 font-bold mb-2" htmlFor="first_name">
                 First Name
@@ -194,10 +267,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 id="first_name"
                 name="first_name"
                 value={user.first_name}
+                placeholder="e.g,. Asad"
                 onChange={(event) => setUser({ ...user, first_name: event.target.value })}
+                onFocus={handleFocus}
                 className="w-full p-2 border rounded"
-                required
+               
               />
+              {errors.first_name && <p className="text-red-500 text-sm">{errors.first_name}</p>}
             </div>
             <div>
               <label className="block text-gray-700 font-bold mb-2" htmlFor="last_name">
@@ -207,11 +283,14 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 type="text"
                 id="last_name"
                 name="last_name"
+                placeholder="e.g,. Khan"
                 value={user.last_name}
                 onChange={(event) => setUser({ ...user, last_name: event.target.value })}
+                onFocus={handleFocus}
                 className="w-full p-2 border rounded"
-                required
+                
               />
+               {errors.last_name && <p className="text-red-500 text-sm">{errors.last_name}</p>}
             </div>
             <div>
               <label className="block text-gray-700 font-bold mb-2" htmlFor="username">
@@ -221,11 +300,14 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 type="text"
                 id="username"
                 name="username"
+                placeholder="e.g,. asad121"
                 value={user.username}
                 onChange={(event) => setUser({ ...user, username: event.target.value })}
+                onFocus={handleFocus}
                 className="w-full p-2 border rounded"
-                required
+               
               />
+               {errors.username && <p className="text-red-500 text-sm">{errors.username}</p>}
             </div>
             <div>
               <label className="block text-gray-700 font-bold mb-2" htmlFor="email">
@@ -237,28 +319,16 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 name="email"
                 pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
                 title="Please enter a valid email address"
+                placeholder="e.g,. abc@gmail.com"
                 value={user.email}
                 onChange={(event) => setUser({ ...user, email: event.target.value })}
+                onFocus={handleFocus}
                 className="w-full p-2 border rounded"
-                required
+               
               />
+               {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
             </div>
-            <div>
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="contact_no">
-                Contact No.
-              </label>
-              <input
-                type="tel"
-                id="contact_no"
-                name="contact_no"
-                placeholder="Optional"
-                pattern="[0-9]{10}"
-                title="10 or 11 digit contact number"
-                value={user.contact_no !== null ? user.contact_no.toString() : ""}
-                onChange={(event) => setUser({ ...user, contact_no: Number(event.target.value) })}
-                className="w-full p-2 border rounded"
-              />
-            </div>
+            
             <div>
               <label className="block text-gray-700 font-bold mb-2" htmlFor="password">
                 Password
@@ -270,10 +340,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 minLength={8}
                 title="Password must contain at least 8 characters"
                 value={user.password}
+                placeholder="e.g,. 123@abc2"
                 onChange={(event) => setUser({ ...user, password: event.target.value })}
+                onFocus={handleFocus}
                 className="w-full p-2 border rounded"
-                required={!editingUser}
+                // required={!editingUser}
               />
+               {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
             </div>
             <div>
               <label className="block text-gray-700 font-bold mb-2" htmlFor="confirm_password">
@@ -286,10 +359,31 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 minLength={8}
                 title="Password must same as confirm password"
                 value={user.confirm_password}
+                placeholder="e.g,. 123@abc2"
                 onChange={(event) => setUser({ ...user, confirm_password: event.target.value })}
+                onFocus={handleFocus}
                 className="w-full p-2 border rounded"
-                required={!editingUser}
+                // required={!editingUser}
               />
+              {errors.confirm_password && <p className="text-red-500 text-sm">{errors.confirm_password}</p>}
+            </div>
+            <div>
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="contact_no">
+                Contact No.
+              </label>
+              <input
+                type="tel"
+                id="contact_no"
+                name="contact_no"
+                placeholder="3120777989"
+                pattern="[0-9]{10}"
+                title="10 or 11 digit contact number"
+                value={user.contact_no !== null ? user.contact_no.toString() : ""}
+                onChange={(event) => setUser({ ...user, contact_no: Number(event.target.value) })}
+                onFocus={handleFocus}
+                className="w-full p-2 border rounded"
+              />
+               {errors.contact_no && <p className="text-red-500 text-sm">{errors.contact_no}</p>}
             </div>
             {editingUser && (
  <div>
@@ -310,23 +404,24 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
 )}
               {editingUser && (user.role === "Farmer" || user.role === "Shop Owner") && (
               <div>
-                <label className="block text-gray-700 font-bold mb-2" htmlFor="place name">
-                  Place (Farm/Shop) Name
-                </label>
-                <input
-                  type="text"
-                  id="place_name"
-                  name="place_name"
-                  value={user.place_name}
-                  onChange={(event) => setUser({ ...user, place_name: event.target.value })}
-                  className="w-full p-2 border rounded"
-                />
-              </div>
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="place_name">
+                {user.role === "Farmer" ? "Farm Name" : "Shop Name"}
+              </label>
+              <input
+                type="text"
+                id="place_name"
+                name="place_name"
+                value={user.place_name}
+                onChange={(event) => setUser({ ...user, place_name: event.target.value })}
+                className="w-full p-2 border rounded"
+              />
+              {errors.place_name && <p className="text-red-500 text-sm">{errors.place_name}</p>}
+            </div>
             )}
               {editingUser && (user.role === "Farmer" || user.role === "Shop Owner") && (
               <div>
                 <label className="block text-gray-700 font-bold mb-2" htmlFor="place name">
-                  Place (Farm/Shop) Location
+                {user.role === "Farmer" ? "Farm Location" : "Shop Location"}
                 </label>
                 <input
                   type="text"
@@ -336,23 +431,25 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   onChange={(event) => setUser({ ...user, place_location: event.target.value })}
                   className="w-full p-2 border rounded"
                 />
+                {errors.place_location && <p className="text-red-500 text-sm">{errors.place_location}</p>}
               </div>
             )}
             {editingUser && (user.role === "Shop Owner") && (
-              <div>
-                <label className="block text-gray-700 font-bold mb-2" htmlFor="deliveryService">
-                  Delivery Service
-                </label>
-                <input
-                  type="checkbox"
-                  id="deliveryService"
-                  name="deliveryService"
-                  checked={user.deliveryService}
-                  onChange={(event) => setUser({ ...user, deliveryService: event.target.checked })}
-                  className="w-full p-2 border rounded"
-                />
-              </div>
-            )}
+  <div className="flex items-center space-x-3">
+    <input
+      type="checkbox"
+      id="deliveryService"
+      name="deliveryService"
+      checked={user.deliveryService}
+      onChange={(event) => setUser({ ...user, deliveryService: event.target.checked })}
+      className="h-6 w-6 mt-6 border-gray-300 rounded"
+    />
+    <label className="text-gray-700 mt-6 font-bold" htmlFor="deliveryService">
+      Delivery Service
+    </label>
+  </div>
+)}
+
             <div>
               <label className="block text-gray-700 font-bold mb-2" htmlFor="date_of_registration">
                 Date of Registration
@@ -377,15 +474,25 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 accept="image/*"
                 onChange={handleImageUpload}
                 className="w-full p-2 border rounded"
-                required={!editingUser}
+                // required={!editingUser}
               />
+              {errors.image && <p className="text-red-500 text-sm">{errors.image}</p>}
+               {imagePreview && (
+    <div className="mt-4">
+      <img src={imagePreview} alt="Image Preview" className="rounded-md w-32 h-20 object-cover" />
+      <p className="text-gray-600 mt-2">{imageFile?.name}</p> {/* Display the file name */}
+    </div>
+  )}
             </div>
 
           </div>
           <div className="flex justify-end space-x-4">
             <button
               type="button"
-              onClick={() => setIsModalOpen(false)}
+              onClick={() => {
+                setIsModalOpen(false)
+                setErrors({})
+              }}
               className="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded"
             >
               Cancel
@@ -399,6 +506,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           </div>
         </form>
       </div>
+      <ToastContainer position="top-center" autoClose={5000} />
     </div>
   );
 };

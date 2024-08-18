@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, FormEvent } from 'react';
 import { Cow } from '../../types/types';
-import { NumberFilterModel } from 'ag-grid-community';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
 
 interface AddCowModalProps {
   isModalOpen: boolean;
@@ -8,7 +9,7 @@ interface AddCowModalProps {
   addCow: (cow: Cow) => void;
   editCow: (cow: Cow) => void;
   editingCow: Cow | null;
-  setEditingCow: React.Dispatch<React.SetStateAction<Cow | null>>
+  setEditingCow: React.Dispatch<React.SetStateAction<Cow | null>>;
 }
 
 const AddCowModal: React.FC<AddCowModalProps> = ({
@@ -26,40 +27,52 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     weight: 0,
     date_of_entry: new Date().toISOString().split('T')[0],
     image: null,
-    health_status: "Healthy", // Default to Healthy
-    cow_image_url:"",
+    health_status: "Healthy",
+    cow_image_url: "",
     farm: 0
   }), []);
 
   const [cow, setCow] = useState<Cow>(initialCowState);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-  // This useEffect ensures that the form resets properly when switching between add/edit modes
   useEffect(() => {
     if (isModalOpen) {
+      setErrors({});
+  
       if (editingCow) {
-        // Edit mode: populate form with existing cow data
+        setImagePreview(editingCow.cow_image_url);
         setCow({
           ...editingCow,
           age: editingCow.age || 0,
           weight: editingCow.weight || 0,
         });
       } else {
-        // Add mode: reset to initial state
         setCow(initialCowState);
-        setImageFile(null); // Clear the image file
-        setErrors({}); // Clear any previous errors
+        setImageFile(null);
+        setImagePreview(null);
       }
-      return ()=>{
+  
+      return () => {
         setCow(initialCowState);
-      }
+        setErrors({});
+      };
     }
   }, [editingCow, isModalOpen, initialCowState]);
 
   const handleImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
     setImageFile(file);
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setImagePreview(null);
+    }
   }, []);
 
   const validateForm = () => {
@@ -88,164 +101,199 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
   };
 
   const addOrUpdateCowRecord = async (e: FormEvent<HTMLFormElement>) => {
+
     e.preventDefault();
-    alert("Editing cow is: "+editingCow); 
-    if (typeof window !== "undefined") {
-      if (validateForm()) {
-        const formData = new FormData();
+    if (validateForm()) {
+      const formData = new FormData();
 
-        formData.append("breed", cow.breed);
-        const farmId = localStorage.getItem("farm_id");
+      formData.append("breed", cow.breed);
+      const farmId = localStorage.getItem("farm_id");
       
-        if (farmId) {
-          formData.append("farm", farmId);
-          cow.farm = Number(farmId);
-        } else {
-          console.error("Farmer ID not found in localStorage");
-        }
-
-        formData.append("age", cow.age.toString());
-        formData.append("weight", cow.weight.toString());
-        formData.append("date_of_entry", cow.date_of_entry);
-        formData.append("health_status", cow.health_status || "");
-
-        if (imageFile) {
-          formData.append("image", imageFile);
-        }
-
-        try {
-          
-          const url = editingCow 
-            ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/` 
-            : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
-          const method = editingCow ? "PUT" : "POST";
-
-          const response = await fetch(url, {
-            method: method,
-            body: formData,
-          });
-
-          if (response.ok) {
-            const data = await response.json();
-            if (editingCow) {
-              editCow(data);
-              alert("Cow data is updated");
-            } else {
-              addCow(data);
-              alert("Cow data is added");
-            }
-            setIsModalOpen(false);
-          } else {
-            console.error("Submit error:", response.statusText);
-          }
-        } catch (error) {
-          console.error("Error submitting form:", error);
-        }
+      if (farmId) {
+        formData.append("farm", farmId);
+        cow.farm = Number(farmId);
       } else {
-        console.log("Validation failed", errors);
+        console.error("Farmer ID not found in localStorage");
+      }
+
+      formData.append("age", cow.age.toString());
+      formData.append("weight", cow.weight.toString());
+      formData.append("date_of_entry", cow.date_of_entry);
+      formData.append("health_status", cow.health_status || "");
+
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+
+      try {
+        
+        const url = editingCow 
+          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/` 
+          : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
+        const method = editingCow ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+          method: method,
+          body: formData,
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (editingCow) {
+            toast.success("Cow data is updated");
+            editCow(data);
+            
+          } else {
+            toast.success("Cow data is added");
+            addCow(data);
+            
+          }
+          // Delay closing the modal and resetting state
+        setTimeout(() => {
+          setIsModalOpen(false);
+        }, 2000); // Delay of 2 seconds
+        } else {
+          toast.error("Error submitting data");
+        }
+      } catch (error) {
+        toast.error("Server error");
       }
     }
+  };
+
+  const clearError = (field: string) => {
+    setErrors(prevErrors => ({
+      ...prevErrors,
+      [field]: ''
+    }));
   };
 
   if (!isModalOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
-      <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
-        <h2 className="text-2xl font-bold mb-4">{editingCow ? 'Edit Cow Entry' : 'Add Cow Entry'}</h2>
-        <form onSubmit={addOrUpdateCowRecord} className="space-y-4" encType="multipart/form-data">
-          <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
-            <div>
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="breed">Breed</label>
-              <input
-                type="text"
-                id="breed"
-                name="breed"
-                value={cow.breed}
-                onChange={(e) => setCow({ ...cow, breed: e.target.value })}
-                className="w-full p-2 border rounded"
-                required
-              />
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
+        <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
+          <h2 className="text-2xl font-bold mb-4">{editingCow ? 'Edit Cow Entry' : 'Add Cow Entry'}</h2>
+          <form onSubmit={addOrUpdateCowRecord} className="space-y-4" encType="multipart/form-data">
+            <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="breed">Breed</label>
+                <input
+                  type="text"
+                  id="breed"
+                  name="breed"
+                  placeholder='e.g,. Australian'
+                  value={cow.breed}
+                  onChange={(e) => setCow({ ...cow, breed: e.target.value })}
+                  onFocus={() => clearError('breed')}
+                  pattern="[A-Za-z\s]+" // Pattern to only allow alphabets and spaces
+                  title="Breed should only contain letters."
+                  className="w-full p-2 border rounded"
+                />
+                {errors.breed && <p className="text-red-500 text-sm mt-1">{errors.breed}</p>}
+              </div>
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="age">Age</label>
+                <input
+                  type="number"
+                  id="age"
+                  name="age"
+                  placeholder='e.g,. 3'
+                  value={cow.age > 0 ? cow.age.toString() : ''}
+                  onChange={(e) => setCow({ ...cow, age: e.target.value !== '' ? Number(e.target.value) : 0 })}
+                  onFocus={() => clearError('age')}
+                  className="w-full p-2 border rounded"
+                />
+                {errors.age && <p className="text-red-500 text-sm mt-1">{errors.age}</p>}
+              </div>
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="weight">Weight (kg)</label>
+                <input
+                  type="number"
+                  id="weight"
+                  name="weight"
+                  placeholder='e.g,. 200'
+                  value={cow.weight > 0 ? cow.weight.toString() : ''}
+                  onChange={(e) => setCow({ ...cow, weight: e.target.value !== '' ? Number(e.target.value) : 0 })}
+                  onFocus={() => clearError('weight')}
+                  pattern="\d*" // Pattern to only allow numbers
+                  title="Weight should only contain numbers."
+                  className="w-full p-2 border rounded"
+                />
+                {errors.weight && <p className="text-red-500 text-sm mt-1">{errors.weight}</p>}
+              </div>
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="health_status">Health Status</label>
+                <select
+                  id="health_status"
+                  name="health_status"
+                  value={cow.health_status}
+                  onChange={(e) => setCow({ ...cow, health_status: e.target.value })}
+                  className="w-full p-2 border rounded"
+                >
+                  <option value="Healthy">Healthy</option>
+                  <option value="Unhealthy">Unhealthy</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="date_of_entry">Date of Entry</label>
+                <input
+                  type="date"
+                  id="date_of_entry"
+                  name="date_of_entry"
+                  value={cow.date_of_entry}
+                  onChange={(e) => setCow({ ...cow, date_of_entry: e.target.value })}
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+              <div className="col-span-2">
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="image">Cow Image</label>
+                <input
+                  type="file"
+                  id="image"
+                  name="image"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="w-full p-2 border rounded"
+                />
+                {errors.image && <p className="text-red-500 text-sm mt-1">{errors.image}</p>}
+                {imagePreview && (
+                  <div className="mt-2">
+                    <img
+                      src={imagePreview}
+                      alt="Cow"
+                      className="w-32 h-32 object-cover rounded"
+                      style={{ maxWidth: '100%', height: 'auto' }}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
-            <div>
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="age">Age</label>
-              <input
-                type="number"
-                id="age"
-                name="age"
-                value={cow.age > 0 ? cow.age.toString() : ''}
-                onChange={(e) => setCow({ ...cow, age: e.target.value !== '' ? Number(e.target.value) : 0 })}
-                className="w-full p-2 border rounded"
-              />
-            </div>
-            <div>
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="weight">Weight (kg)</label>
-              <input
-                type="number"
-                id="weight"
-                name="weight"
-                value={cow.weight > 0 ? cow.weight.toString() : ''}
-                onChange={(e) => setCow({ ...cow, weight: e.target.value !== '' ? Number(e.target.value) : 0 })}
-                className="w-full p-2 border rounded"
-              />
-            </div>
-            <div>
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="health_status">Health Status</label>
-              <select
-                id="health_status"
-                name="health_status"
-                value={cow.health_status}
-                onChange={(e) => setCow({ ...cow, health_status: e.target.value })}
-                className="w-full p-2 border rounded"
-                required
+           
+            <div className="flex justify-end mt-4">
+              <button
+                type="submit"
+                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
               >
-                <option value="Healthy">Healthy</option>
-                <option value="Unhealthy">Unhealthy</option>
-              </select>
+                {editingCow ? 'Update Cow' : 'Add Cow'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsModalOpen(false)
+                  setErrors({});
+                }}
+                className="ml-2 px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+              >
+                Cancel
+              </button>
             </div>
-            <div className="sm:col-span-2">
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="date_of_entry">Date of Entry</label>
-              <input
-                type="text"
-                id="date_of_entry"
-                name="date_of_entry"
-                value={cow.date_of_entry}
-                readOnly
-                className="w-full p-2 border rounded bg-gray-200 cursor-not-allowed"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="imageFile">Upload Image</label>
-              <input
-                type="file"
-                id="imageFile"
-                name="image"
-                onChange={handleImageUpload}
-                className="w-full p-2 border rounded"
-                accept="image/*"
-              />
-            </div>
-          </div>
-          <div className="flex justify-end space-x-4 mt-4">
-            <button
-              type="button"
-              onClick={() => {
-                setIsModalOpen(false)
-              }}
-              className="bg-gray-500 text-white px-4 py-2 rounded"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="bg-blue-500 text-white px-4 py-2 rounded"
-            >
-              {editingCow ? 'Update Cow' : 'Add Cow'}
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
-    </div>
+      <ToastContainer position="top-center" autoClose={5000} />
+    </>
   );
 };
 

@@ -7,6 +7,8 @@ import { SubscriptionPlan } from '../../../types/types';
 import ViewSubscriptionPlan from '../SubscriptionPlanManagement/ViewSubscriptionPlanDetails';
 import AddSubscriptionPlanModal from './AddSubscriptionPlan'; // Import the AddSubscriptionPlanModal
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const SubscriptionPlanRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -31,7 +33,7 @@ const SubscriptionPlanRecord: React.FC = () => {
       const data = await response.json();
       setSubscriptionPlans(data);
     } catch (error) {
-      console.error("Failed to fetch:", error);
+      toast.error("Failed to fetch subscription records. Please check your internet connection");
     }
   };
 
@@ -50,7 +52,7 @@ const SubscriptionPlanRecord: React.FC = () => {
         }
         fetchSubscriptionPlanRecords(); // Refresh records after deletion
       } catch (e) {
-        console.error("Failed to delete subscription plan record:", e);
+        toast.error("Failed to delete subscription plan record. Please check your internet connection");
       }
     }
   };
@@ -66,7 +68,7 @@ const SubscriptionPlanRecord: React.FC = () => {
       setViewingSubscriptionPlan(data);
       setIsViewModalOpen(true);
     } catch (e) {
-      console.error("Failed to fetch subscription plan record:", e);
+      toast.error("Failed to fetch subscription plan record. Please check your internet connection");
     }
   };
 
@@ -81,7 +83,7 @@ const SubscriptionPlanRecord: React.FC = () => {
       setEditingSubscriptionPlan(data);
       setIsAddModalOpen(true);
     } catch (e) {
-      console.error("Failed to fetch subscription plan record:", e);
+      toast.error("Failed to fetch subscription plan record. Please check your internet connection");
     }
   };
 
@@ -94,11 +96,6 @@ const SubscriptionPlanRecord: React.FC = () => {
   // Function to save subscription plan and refresh records
   const handleSaveSubscriptionPlan = (subscriptionPlan: SubscriptionPlan) => {
     fetchSubscriptionPlanRecords(); // Refresh the subscription plan records after saving
-  };
-
-  // Function to handle CSV import
-  const handleImportCsv = (data: any[]) => {
-    setSubscriptionPlans(data);
   };
 
   // Filter subscription plans based on search term
@@ -183,7 +180,7 @@ const SubscriptionPlanRecord: React.FC = () => {
             fetchRows={fetchSubscriptionPlanRecords}
             deleteRow={deleteSubscriptionPlan}
             viewRow={handleViewSubscriptionPlan}
-            onImportCsv={handleImportCsv}
+
             heading="Subscription Records"
             addButton={
               <button

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, FormEvent, ChangeEvent } from "react";
+import React, { useState, useEffect, ChangeEvent } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import Image from "next/image";
 import loginpic2 from "../../assets/loginpic2.jpg";
@@ -8,8 +8,9 @@ import { FormInputs } from "../../types/types.js";
 import Link from "next/link";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
-import useCallback from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -23,16 +24,21 @@ const Login: React.FC = () => {
   } = useForm<FormInputs>();
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     const token = Cookies.get("jwt");
     if (token) {
       setIsAuthenticated(true);
-      if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Farmer") {
+      if (
+        typeof window !== "undefined" &&
+        localStorage.getItem("user_role") == "Farmer"
+      ) {
         router.push("../FarmOwnerDashboard");
-      } else if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Admin") {
-        router.push("../AdminDashboard"); // Redirect to dashboard if user is authenticated
+      } else if (
+        typeof window !== "undefined" &&
+        localStorage.getItem("user_role") == "Admin"
+      ) {
+        router.push("../AdminDashboard");
       }
     }
     setIsClient(true);
@@ -42,14 +48,18 @@ const Login: React.FC = () => {
     const handlePopState = (event: PopStateEvent) => {
       const token = Cookies.get("jwt");
       if (token) {
-        setErrorMessage(
-          "You can't go back to the login page until you log out."
-        );
+        toast.error("You can't go back to the login page until you log out.");
         event.preventDefault();
-        if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Farmer") {
-          router.push("../FarmOwnerDashboard");
-        } else if (typeof window !== "undefined" && localStorage.getItem("user_role") == "Admin") {
-          router.push("../AdminDashboard"); // Redirect to dashboard if user is authenticated
+        if (
+          typeof window !== "undefined" &&
+          localStorage.getItem("user_role") == "Farmer"
+        ) {
+          window.location.replace("../FarmOwnerDashboard");
+        } else if (
+          typeof window !== "undefined" &&
+          localStorage.getItem("user_role") == "Admin"
+        ) {
+          window.location.replace("../AdminDashboard");
         }
       }
     };
@@ -60,6 +70,7 @@ const Login: React.FC = () => {
       window.removeEventListener("popstate", handlePopState);
     };
   }, [router]);
+
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
@@ -72,41 +83,40 @@ const Login: React.FC = () => {
     setPassword(event.target.value);
   };
 
-  const checkFarmerID = async (username: string) => {};
-
-  const checkAdminID = async (username: string) => {};
-
   const submitLogin: SubmitHandler<FormInputs> = async (data) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/login/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: data.username,
-          password: data.password,
-        }),
-      });
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/login/`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: data.username,
+            password: data.password,
+          }),
+        }
+      );
   
       if (response.ok) {
         const data = await response.json();
         console.log("Login successful:", data);
   
-        // JWT stored in cookies
+        // Show success message
+        toast.success("Login successful!");
+  
         const token = data.jwt;
         Cookies.set("jwt", token, { expires: 7 });
   
-        if (typeof window !== 'undefined') {
+        if (typeof window !== "undefined") {
           localStorage.setItem("jwt", token);
   
-          // If the role is Admin
           if (data.user_role == "Admin") {
-            alert('Role is: ' + data.user_role);
             try {
               const adminResponse = await fetch(
                 `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-user-id/${username}/`,
                 {
                   method: "GET",
-                  headers: { "Content-Type": "application/json" }
+                  headers: { "Content-Type": "application/json" },
                 }
               );
   
@@ -114,12 +124,12 @@ const Login: React.FC = () => {
                 const adminData = await adminResponse.json();
                 localStorage.setItem("admin_id", adminData.user_id);
                 setIsAuthenticated(true);
-                router.push("../AdminDashboard");
+                window.location.replace("../AdminDashboard");
               } else {
-                setErrorMessage("Error: Please check your internet connection.");
+                toast.error("Error: Please check your internet connection.");
               }
             } catch (error) {
-              setErrorMessage((error as Error).message);
+              toast.error((error as Error).message);
             }
           } else if (data.user_role == "Farmer") {
             try {
@@ -138,12 +148,12 @@ const Login: React.FC = () => {
                 const farmerData = await farmerResponse.json();
                 localStorage.setItem("farmer_id", farmerData.id);
                 setIsAuthenticated(true);
-                router.push("../FarmOwnerDashboard");
+                window.location.replace("../FarmOwnerDashboard");
               } else {
-                setErrorMessage("Error getting role");
+                toast.error("Error getting role");
               }
             } catch (error) {
-              setErrorMessage((error as Error).message);
+              toast.error((error as Error).message);
             }
           }
   
@@ -163,26 +173,25 @@ const Login: React.FC = () => {
           setIsAuthenticated(true);
         }
       } else {
-        setErrorMessage("Login error: Please check your username and password.");
+        toast.error("Login error: Please check your username and password.");
       }
     } catch (error) {
-      setErrorMessage((error as Error).message);
+      toast.error((error as Error).message);
     }
-
-
+  
     if (typeof window != undefined && localStorage.getItem("isAuthenticated") === "true") {
-      return null; // Prevent rendering login form if user is authenticated
+      return null;
     }
-
+  
     if (!isClient) {
-      return null; // Prevent rendering until the component is mounted on the client
+      return null;
     }
   };
+  
 
   return (
     <>
       <div className="flex items-center justify-center h-screen relative">
-        {/* Background Image */}
         <div className="absolute top-0 left-0 w-full h-full">
           <Image
             src={loginpic2}
@@ -192,7 +201,6 @@ const Login: React.FC = () => {
           />
         </div>
 
-        {/* Form */}
         <div className="z-10 bg-gray-200 bg-opacity-50 rounded-xl p-8 transition duration-500 ease-in-out hover:bg-gray-100">
           <div className="text-center mb-8">
             <Image
@@ -203,13 +211,11 @@ const Login: React.FC = () => {
               className="mx-auto"
             />
             <h2 className="font-bold text-2xl text-[#002D74] mt-4">Login</h2>
-            <p className="text-sm text-[#002D74]">
+            <p className="text-sm mt-4 text-[#002D74]">
               If you are already a member, easily log in
             </p>
           </div>
-          {errorMessage && (
-            <p className="text-red-500 text-center mb-4">{errorMessage}</p>
-          )}
+          <ToastContainer position="top-center" autoClose={5000} />
           <form
             onSubmit={handleSubmit(submitLogin)}
             className="flex flex-col gap-4"
@@ -275,17 +281,26 @@ const Login: React.FC = () => {
               href="../forgotPassword"
               className="text-gray-800 hover:bg-gray-200 hover:text-gray-900 transition duration-500 ease-in-out ml-2"
             >
-              Forgot your password ?
+              Forgot your password?
             </Link>
           </div>
 
           <div className="mt-3 text-xs flex justify-center items-center">
-            <p className="text-gray-800">Don't have an account ?</p>
+            <p className="text-gray-800">Don't have an account?</p>
             <Link
               href="../Signup"
               className="text-gray-800 hover:bg-gray-200 hover:text-gray-900 transition duration-500 ease-in-out ml-2"
             >
               Register
+            </Link>
+          </div>
+          <div className="mt-3 text-xs flex justify-center items-center">
+            <p className="text-gray-800">Need Help?</p>
+            <Link
+              href="../ContactUs"
+              className="text-gray-800 hover:bg-gray-200 hover:text-gray-900 transition duration-500 ease-in-out ml-2"
+            >
+              Contact Us
             </Link>
           </div>
         </div>

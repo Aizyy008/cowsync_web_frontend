@@ -3,25 +3,119 @@ import React, { useState, ChangeEvent, FormEvent } from "react";
 import contactUs from "../../assets/contactuss.jpg";
 import Image from "next/image";
 import Logo from "../../assets/cowsyncLogo.png";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import Link from "next/link";
 
 const ContactUs: React.FC = () => {
   const [email, setEmail] = useState<string>("");
+  const [fullName, setFullName] = useState<string>("");
+  const [message, setMessage] = useState<string>("");
+
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const handleEmailChange = (event: ChangeEvent<HTMLInputElement>): void => {
     setEmail(event.target.value);
+    if (errors.email) {
+      setErrors((prevErrors) => ({ ...prevErrors, email: "" }));
+    }
   };
 
-  const handleSubmit = (event: FormEvent): void => {
-    event.preventDefault();
-    // Handle form submission
+  const handleFullNameChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    setFullName(event.target.value);
+    if (errors.fullName) {
+      setErrors((prevErrors) => ({ ...prevErrors, fullName: "" }));
+    }
   };
+
+  const handleMessageChange = (event: ChangeEvent<HTMLTextAreaElement>): void => {
+    setMessage(event.target.value);
+    if (errors.message) {
+      setErrors((prevErrors) => ({ ...prevErrors, message: "" }));
+    }
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: { [key: string]: string } = {};
+
+    // Email validation
+    if (!email) {
+      newErrors.email = "Email is required.";
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = "Email is not valid.";
+    }
+
+    // Full name validation
+    if (!fullName) {
+      newErrors.fullName = "Full name is required.";
+    } else if (!/^[a-zA-Z\s]+$/.test(fullName)) {
+      newErrors.fullName = "Full name can only contain alphabets and spaces.";
+    }
+
+    // Message validation
+    if (!message) {
+      newErrors.message = "Message is required.";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+
+    if (validateForm()) {
+        try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/send-query/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    full_name: fullName,
+                    email: email,
+                    message: message,
+                }),
+            });
+
+            if (response.ok) {
+                setFullName("");
+                setEmail("");
+                setMessage("");
+                toast.success('Query sent successfully.', {
+                    position: "top-center",
+                    autoClose: 3000,
+                });
+                toast.success('Do check your email for a response', {
+                    position: "top-center",
+                    autoClose: 3000,
+                });
+
+                // Navigate to login screen and prevent going back
+                setTimeout(() => {
+                    window.location.replace('../Login');
+                }, 3000); // Adjust the timeout to match your toast duration
+
+            } else {
+                toast.error('Failed to send query. Please try again later', {
+                    position: "top-center",
+                    autoClose: 3000,
+                });
+            }
+        } catch (e) {
+            toast.error('Failed to send query. Please check your internet connection', {
+                position: "top-center",
+                autoClose: 3000,
+            });
+        }
+    }
+};
+
 
   return (
     <>
-     <div className="flex items-center justify-center h-screen relative">
-    {/* Background Image */}
-    
-    <div className="absolute top-0 left-0 w-full h-full">
+      <div className="flex items-center justify-center h-screen relative">
+        {/* Background Image */}
+        <div className="absolute top-0 left-0 w-full h-full">
           <Image
             src={contactUs}
             alt="login banner"
@@ -30,38 +124,50 @@ const ContactUs: React.FC = () => {
           />
         </div>
 
-      {/* Form */}
-      <div className="z-10 bg-gray-200 bg-opacity-50 rounded-xl p-8 transition duration-500 ease-in-out hover:bg-gray-100">
-      <div className="text-center mb-8">
+        {/* Form */}
+        <div className="z-10 bg-gray-200 bg-opacity-50 rounded-xl p-8 transition duration-500 ease-in-out hover:bg-gray-100">
+          <div className="text-center mb-8">
             <h2 className="font-bold text-2xl text-[#002D74] mb-4">Contact Us</h2>
             <p className="text-sm font-bold text-[#002D74] mb-4">
               Fill out the form and we will offer the best solution for you.
             </p>
 
-            <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+            <form className="flex flex-col gap-4" onSubmit={handleSubmit} encType="multipart/form-data">
               <input
                 className="p-2 rounded-xl border w-full text-gray-800"
                 type="text"
-                name="contactnumber"
-                placeholder="Contact Number"
+                name="fullName"
+                placeholder="Your Full Name (e.g,. John Doe)"
+                value={fullName}
+                onChange={handleFullNameChange}
               />
-
+              {errors.fullName && (
+                <p className="text-red-500 text-xs">{errors.fullName}</p>
+              )}
               <input
                 className="p-2 rounded-xl border w-full text-gray-800"
                 type="email"
                 name="email"
-                placeholder="Email (optional)"
+                placeholder="Your email (e.g,. abc@gmail.com)"
                 value={email}
                 onChange={handleEmailChange}
               />
-
+              {errors.email && (
+                <p className="text-red-500 text-xs">{errors.email}</p>
+              )}
               <textarea
                 className="p-2 rounded-xl border w-full text-gray-800"
                 name="Message"
-                placeholder="Message"
+                placeholder="Your query"
                 rows={4}
                 cols={50}
+                value={message}
+                onChange={handleMessageChange}
               />
+              {errors.message && (
+                <p className="text-red-500 text-xs">{errors.message}</p>
+              )}
+
               <button
                 className="bg-[#002D74] text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out"
                 type="submit"
@@ -69,9 +175,19 @@ const ContactUs: React.FC = () => {
                 Send
               </button>
             </form>
-          </div>
+            <div className="mt-3 text-xs flex justify-center items-center">
+          <p className="text-sm text-[#002D74] ">Already have an account?</p>
+          <Link href="../Login" className="text-sm text-[#002D74]  transition duration-500 ease-in-out ml-2">
+            Login
+          </Link>
         </div>
+          </div>
+          
+        </div>
+       
       </div>
+
+      <ToastContainer position="top-center" autoClose={5000} />
     </>
   );
 };
