@@ -1,4 +1,4 @@
-import React, { useState, useRef, MouseEvent } from 'react';
+import React, { useState, useRef, MouseEvent as ReactMouseEvent } from 'react';
 
 interface CustomFilterFormProps {
   columns: string[];
@@ -29,7 +29,7 @@ const CustomFilterForm: React.FC<CustomFilterFormProps> = ({ columns, onApplyFil
     { label: 'not contains', value: 'notContains' }
   ];
 
-  const handleMouseDown = (e: MouseEvent) => {
+  const handleMouseDown = (e: ReactMouseEvent) => {
     setDragging(true);
     setOffset({ x: e.clientX - (formRef.current?.offsetLeft || 0), y: e.clientY - (formRef.current?.offsetTop || 0) });
   };
@@ -48,11 +48,14 @@ const CustomFilterForm: React.FC<CustomFilterFormProps> = ({ columns, onApplyFil
   };
 
   React.useEffect(() => {
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
+    const mouseMoveHandler = (e: MouseEvent) => handleMouseMove(e);
+    const mouseUpHandler = () => handleMouseUp();
+
+    document.addEventListener('mousemove', mouseMoveHandler);
+    document.addEventListener('mouseup', mouseUpHandler);
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('mousemove', mouseMoveHandler);
+      document.removeEventListener('mouseup', mouseUpHandler);
     };
   }, [dragging]);
 
