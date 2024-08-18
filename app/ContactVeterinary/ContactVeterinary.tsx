@@ -99,7 +99,7 @@ const MapWithVets: React.FC = () => {
     try {
       const geocoder = new google.maps.Geocoder();
       geocoder.geocode({ location: { lat, lng } }, (results, status) => {
-        if (status === 'OK' && results[0]) {
+        if (results && status === 'OK' && results[0]) {
           setLocationDetails(results[0].formatted_address);
         } else {
           console.error('Geocode was not successful for the following reason:', status);
@@ -113,17 +113,17 @@ const MapWithVets: React.FC = () => {
 
   const fetchNearbyVets = (lat: number, lng: number) => {
     if (!map) return; // Exit if map is not loaded
-
+  
     const service = new google.maps.places.PlacesService(map);
-    const request = {
+    const request: google.maps.places.PlaceSearchRequest = {
       location: new google.maps.LatLng(lat, lng),
-      radius: '5000',
-      type: ['veterinary_care'],
+      radius: 5000, // Ensure this is a number
+      type: 'veterinary_care', // Type should be an array of strings
     };
-
+  
     service.nearbySearch(request, (results, status) => {
       if (status === google.maps.places.PlacesServiceStatus.OK) {
-        const formattedVets = results.map((place) => ({
+        const formattedVets = results?.map((place) => ({
           id: place.place_id,
           name: place.name,
           lat: place.geometry?.location?.lat() || defaultLocation.lat,
@@ -136,12 +136,13 @@ const MapWithVets: React.FC = () => {
           services: ['Surgery', 'Vaccination', 'Emergency Care'],
           image: place.photos?.[0]?.getUrl({ maxWidth: 150, maxHeight: 100 }) || noImage.src,
         }));
-        setVets(formattedVets);
+        setVets(formattedVets!);
       } else {
         console.error('Failed to fetch nearby vets:', status);
       }
     });
   };
+  
 
   const handleVetClick = (vet: any) => {
     setSelectedVet(vet);
