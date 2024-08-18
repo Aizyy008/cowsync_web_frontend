@@ -10,61 +10,47 @@ import MenuItem from "@mui/material/MenuItem";
 import { styled } from "@mui/material/styles";
 import MedicineImage from "../../assets/no-medicine.jpeg"; // Placeholder image
 
-// Define options for diseases and severities
+type Severity = 'L' | 'M' | 'H'; // Define severities
+type Disease = 'LSD' | 'MS' | 'FMD'; // Define diseases
+
+interface PreventionInfo {
+  [key: string]: {
+    [key in Severity]: string[];
+  };
+}
+
+// Define DISEASE_OPTIONS and SEVERITY_OPTIONS
 const DISEASE_OPTIONS = [
-  { value: "LSD", label: "Lumpy Skin Disease" },
-  { value: "MS", label: "Mastitis" },
-  { value: "FMD", label: "Foot and Mouth Disease" }
+  { value: 'LSD', label: 'Lumpy Skin Disease' },
+  { value: 'MS', label: 'Mastitis' },
+  { value: 'FMD', label: 'Foot and Mouth Disease' }
 ];
 
 const SEVERITY_OPTIONS = [
-  { value: "L", label: "Low" },
-  { value: "M", label: "Moderate" },
-  { value: "H", label: "High" }
+  { value: 'L', label: 'Low' },
+  { value: 'M', label: 'Medium' },
+  { value: 'H', label: 'High' }
 ];
 
-// Static prevention information
-const PREVENTION_INFO = {
-  "LSD": {
-    "L": [
-      "Vaccination: Regular vaccination with LSD vaccines is crucial to prevent outbreaks.",
-      "Vector Control: Use insect repellents and control fly populations to reduce the risk of transmission."
-    ],
-    "M": [
-      "Good Hygiene: Maintain clean and dry living conditions for the cattle. Regularly clean and disinfect animal pens and equipment.",
-      "Quarantine: Isolate new or sick animals from the rest of the herd to prevent the spread of the disease."
-    ],
-    "H": [
-      "Proper Nutrition: Provide a balanced diet to boost the immune system of the cattle."
-    ]
-  },
-  "MS": {
-    "L": [
-      "Proper Milking Hygiene: Ensure clean and sanitized milking equipment and hands. Use disinfectants and avoid contaminated water."
-    ],
-    "M": [
-      "Teat Care: Regularly inspect and clean teats. Use teat dips to reduce the risk of infection.",
-      "Healthy Housing: Provide well-ventilated and clean bedding to minimize the risk of infection. Regularly clean and replace bedding."
-    ],
-    "H": [
-      "Good Nutrition: Provide a balanced diet to maintain overall health and immune function.",
-      "Prompt Treatment: Early detection and treatment of mastitis cases help prevent further spread."
-    ]
-  },
-  "FMD": {
-    "L": [
-      "Vaccination: Regular vaccination with FMD vaccines is essential to control the disease."
-    ],
-    "M": [
-      "Biosecurity Measures: Implement strict biosecurity measures, including quarantine and movement restrictions for new or sick animals."
-    ],
-    "H": [
-      "Hygiene Practices: Maintain clean and disinfected housing and equipment. Regularly clean and disinfect footbaths and pens.",
+const PREVENTION_INFO: PreventionInfo = {
+  LSD: { L: ["Vaccination: Regular vaccination with LSD vaccines is crucial to prevent outbreaks.",
+      "Vector Control: Use insect repellents and control fly populations to reduce the risk of transmission."], 
+      M: ["Good Hygiene: Maintain clean and dry living conditions for the cattle. Regularly clean and disinfect animal pens and equipment.",
+      "Quarantine: Isolate new or sick animals from the rest of the herd to prevent the spread of the disease."],
+       H: ["Proper Nutrition: Provide a balanced diet to boost the immune system of the cattle."] },
+  MS: { L: ["Proper Milking Hygiene: Ensure clean and sanitized milking equipment and hands. Use disinfectants and avoid contaminated water."],
+     M: ["Teat Care: Regularly inspect and clean teats. Use teat dips to reduce the risk of infection.",
+      "Healthy Housing: Provide well-ventilated and clean bedding to minimize the risk of infection. Regularly clean and replace bedding."], 
+     H: [ "Good Nutrition: Provide a balanced diet to maintain overall health and immune function.",
+      "Prompt Treatment: Early detection and treatment of mastitis cases help prevent further spread."] },
+  FMD: { L: ["Vaccination: Regular vaccination with FMD vaccines is essential to control the disease."], 
+    M: [ "Biosecurity Measures: Implement strict biosecurity measures, including quarantine and movement restrictions for new or sick animals."], 
+    H: [  "Hygiene Practices: Maintain clean and disinfected housing and equipment. Regularly clean and disinfect footbaths and pens.",
       "Isolation: Isolate infected animals and avoid contact with other herds to prevent the spread of the disease.",
-      "Monitoring: Regularly monitor for symptoms and implement early intervention measures to control outbreaks."
-    ]
-  }
+      "Monitoring: Regularly monitor for symptoms and implement early intervention measures to control outbreaks."] },
 };
+
+
 
 // Styled components
 const PreventionCard = styled(Box)(({ theme }) => ({
@@ -112,16 +98,19 @@ const DiseasePreventions: React.FC = () => {
     const fetchDiseasePreventions = async () => {
       if (selectedDisease && selectedSeverity) {
         try {
-          const preventionInfo = PREVENTION_INFO[selectedDisease] && PREVENTION_INFO[selectedDisease][selectedSeverity] ? PREVENTION_INFO[selectedDisease][selectedSeverity] : [];
+          // Type assertion to ensure valid indexing
+          const diseaseInfo = PREVENTION_INFO[selectedDisease as Disease];
+          const preventionInfo = diseaseInfo ? diseaseInfo[selectedSeverity as Severity] : [];
           setDiseasePreventions(preventionInfo);
         } catch (error) {
           console.error(error);
         }
       }
     };
-
+  
     fetchDiseasePreventions();
   }, [selectedDisease, selectedSeverity]);
+  
 
   useEffect(() => {
     const fetchDiseaseMedicine = async (severity: string) => {
