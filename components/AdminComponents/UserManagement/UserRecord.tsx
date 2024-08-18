@@ -12,7 +12,10 @@ import Papa from 'papaparse';
 import CustomButton from '../../CustomButtons';
 import ViewUser from './ViewUser'; 
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
-import noImage from '../../../assets/no-image.png';
+import noImage from '../../../assets/no-user-image.png';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 
 const UserRecord: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -37,7 +40,7 @@ const UserRecord: React.FC = () => {
       const data = await response.json();
       setUsers(data);
     } catch (error) {
-      console.error("Failed to fetch:", error);
+      toast.error("Failed to fetch users record. Please check your internet connection.");
     }
   };
 
@@ -57,7 +60,7 @@ const UserRecord: React.FC = () => {
         setUsers(users.filter(u => u.id !== id.toString()));
         fetchUserRecords();
       } catch (e) {
-        console.error("Failed to delete user record:", e);
+        toast.error("Failed to delete user record. Please check your internet connection.");
       }
     }
   };
@@ -73,7 +76,7 @@ const UserRecord: React.FC = () => {
       setViewingUser(data);
       setIsViewModalOpen(true);
     } catch (e) {
-      console.error("Failed to fetch user record:", e);
+      toast.error("Failed to fetch user record. Please check your internet connection.")
     }
   };
 
@@ -89,7 +92,7 @@ const UserRecord: React.FC = () => {
       setEditingUser(data);
       setIsModalOpen(true);
     } catch (e) {
-      console.error("Failed to fetch user record:", e);
+      toast.error("Failed to fetch user record. Please check your internet connection.");
     }
   };
 
@@ -102,11 +105,6 @@ const UserRecord: React.FC = () => {
   // Function to save user and refresh records
   const handleSaveUser = () => {
     fetchUserRecords(); // Refresh the user records after saving
-  };
-
-  // Function to handle CSV import
-  const handleImportCsv = (data: any[]) => {
-    setUsers(data);
   };
 
   // Function to handle CSV export
@@ -145,9 +143,14 @@ const UserRecord: React.FC = () => {
         
         return (
           <img
-            src={imageUrlWithTimestamp || noImage.src}
+            src={imageUrl != null ? imageUrl : noImage.src}
             alt={params.data.first_name}
-            style={{ width: '100px', height: 'auto' }}
+            style={{ 
+              width: '40px', 
+              height: '40px', 
+              objectFit: 'cover', 
+              borderRadius: '50%' 
+            }} 
           />
         );
       },
@@ -194,7 +197,6 @@ const UserRecord: React.FC = () => {
               fetchRows={fetchUserRecords}
               deleteRow={deleteUser}
               viewRow={handleViewUser}
-              onImportCsv={handleImportCsv}
               heading="User Records"
               addButton={
                 <button

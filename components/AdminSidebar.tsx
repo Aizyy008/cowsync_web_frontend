@@ -1,22 +1,29 @@
-import React, { useState, FormEvent } from "react";
+import React, { FormEvent, useState } from "react";
 import Link from "next/link";
 import { MdAddHomeWork, MdOutlineSettings, MdLogout } from "react-icons/md";
-import { BsArrowLeftShort, BsSearch, BsChevronDown } from "react-icons/bs";
-import { RiDashboardFill, RiGpsFill, RiHealthBookFill } from "react-icons/ri";
-import { GiMilkCarton, GiCow } from "react-icons/gi";
+import { BsArrowLeftShort, BsChevronDown, BsShop } from "react-icons/bs";
+import { RiAdminFill, RiDashboardFill, RiGpsFill, RiHealthBookFill, RiMedicineBottleLine } from "react-icons/ri";
+import { GiMilkCarton, GiCow, GiFarmTractor } from "react-icons/gi";
 import { TbReportAnalytics } from "react-icons/tb";
 import { CgProfile } from "react-icons/cg";
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { MdQuestionAnswer } from 'react-icons/md'; // Import the question circle icon
 
-const Sidebar = () => {
+
+const AdminSidebar = () => {
   const [open, setOpen] = useState(true);
-  const [submenuOpen, setSubmenuOpen] = useState(true);
+  const [submenuStates, setSubmenuStates] = useState<{ [key: string]: boolean }>({});
+
   const router = useRouter();
-  
-  const handleLogout = async (e: React.MouseEvent) => {
+
+  const handleLogout = async (e: FormEvent) => {
     e.preventDefault();
+    console.log("Logout button clicked"); // Debugging
     alert("logout functionality called");
+
     if (typeof window !== "undefined") {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/logout/`, {
@@ -24,31 +31,37 @@ const Sidebar = () => {
           headers: {
             'Content-Type': 'application/json',
           },
-          credentials: 'include', // Ensure cookies (e.g., jwt) are sent with the request
+          credentials: 'include',
         });
 
-        if (response.ok) {
-          // Remove JWT and other user-related data from cookies/localStorage
+        if (response.status === 200) {
+          console.log("Logout successful"); // Debugging
           Cookies.remove('jwt');
-          localStorage.removeItem('jwt');
-          localStorage.removeItem('FarmerUsername');
-          localStorage.removeItem('FarmerPassword');
-          localStorage.setItem('isAuthenticated', 'false');
-
-          // Redirect to the login page after logout
-          router.push('/Login');
+          localStorage.clear();
+          toast.success("Logout successful! Redirecting to login page...", {
+            autoClose: 3000, // 3 seconds
+            onClose: () => window.location.replace('../Login'), // Redirect after the toast closes
+          });
         } else {
           const errorData = await response.text();
           console.error('Logout error:', response.statusText, errorData);
+          toast.error('Logout failed. Please try again.');
         }
       } catch (error) {
         console.error('Logout error: Please check your internet connection.', error);
+        toast.error('Logout failed. Please check your internet connection.');
       }
     }
   };
 
+  const toggleSubmenu = (title: string) => {
+    setSubmenuStates((prevState) => ({
+      ...prevState,
+      [title]: !prevState[title],
+    }));
+  };
   const Menus = [
-    { title: "Dashboard", path: "/AdminDashboard", icon: <RiDashboardFill className="text-indigo-400" />, spacing: true },
+    { title: "Dashboard", path: "../AdminDashboard", icon: <RiDashboardFill className="text-indigo-400" />, spacing: true },
     { title: "User Oversight", path: "/UserRecords", icon: <MdAddHomeWork className="text-purple-400" />, spacing: true },
     { title: "Report & Analysis", path: "", icon: <RiGpsFill className="text-pink-400" />, spacing: true },
     {
@@ -56,16 +69,28 @@ const Sidebar = () => {
       icon: <GiMilkCarton className="text-blue-400" />,
       submenu: true,
       submenuItems: [
-        { title: "Farm Management", path: "/FarmRecords" },
-        { title: "Shop Management", path: "/ShopRecords" },
-        { title: "Medicine Management", path: "/MedicineRecords" },
+        { title: "Farm Management", path: "/FarmRecords", icon: <GiFarmTractor className="text-green-400" />, spacing: true },
+        { title: "Shop Management", path: "../ShopRecords", icon: <BsShop className="text-green-400" />, spacing: true },
+        { title: "Medicine Management", path: "/MedicineRecords", icon: <RiMedicineBottleLine className="text-green-400" />, spacing: true },
+        {
+          title: "Queries",
+          path: "/Queries", // Adjust path to point to the correct page
+          icon: <MdQuestionAnswer className="text-green-400" />, // Use the question circle icon
+          spacing: true,
+        }
       ],
     },
-    { title: "Subscription Plan Management", path: "/SubscriptionPlanRecords", icon: <RiHealthBookFill className="text-green-400" /> },
+    { title: "Subscription Plan Management", path: "/SubscriptionPlanRecords", icon: <RiHealthBookFill className="text-rose-400" /> },
     { title: "Alert Generation", path: "", icon: <TbReportAnalytics className="text-red-400" /> },
     { title: "Veterinary Integration", path: "/VetDoctorRecords", icon: <CgProfile className="text-yellow-400" /> },
-    { title: "Setting", path: "/AdminSetting", icon: <MdOutlineSettings className="text-cyan-400" /> },
-    { title: "Logout", onClick: handleLogout, icon: <MdLogout className="text-gray-400" /> },
+    {
+      title: "Setting", path: "", icon: <MdOutlineSettings className="text-cyan-400" />,
+      submenu: true,
+      submenuItems: [
+        { title: "Edit Profile", path: "/AdminEditInfo", icon: <RiAdminFill className="text-green-400" />, spacing: true },
+      ],
+    },
+    { title: "Logout", onClick: handleLogout, icon: <MdLogout className="text-gray-400" /> }
   ];
 
   return (
@@ -96,6 +121,7 @@ const Sidebar = () => {
                 <Link href={menu.path} passHref>
                   <li
                     className={`liquid-button text-white text-sm flex items-center gap-x-4 cursor-pointer p-2 rounded-md mt-2 ${menu.spacing ? "mt-14" : "mt-3"}`}
+                    onClick={() => menu.submenu && toggleSubmenu(menu.title)}  // Attach the submenu toggle to the whole menu item
                   >
                     <span className="text-2xl block float-left">
                       {menu.icon ? menu.icon : <RiDashboardFill className="text-yellow-400" />}
@@ -107,16 +133,15 @@ const Sidebar = () => {
                     </span>
                     {menu.submenu && open && (
                       <BsChevronDown
-                        className={`${submenuOpen && "rotate-180"}`}
-                        onClick={() => setSubmenuOpen(!submenuOpen)}
+                        className={`${submenuStates[menu.title] && "rotate-180"}`}
                       />
                     )}
                   </li>
                 </Link>
               ) : (
                 <li
-                  onClick={menu.onClick}
                   className={`liquid-button text-white text-sm flex items-center gap-x-4 cursor-pointer p-2 rounded-md mt-2 ${menu.spacing ? "mt-14" : "mt-3"}`}
+                  onClick={() => menu.submenu && toggleSubmenu(menu.title)}  // Attach the submenu toggle to the whole menu item
                 >
                   <span className="text-2xl block float-left">
                     {menu.icon ? menu.icon : <RiDashboardFill className="text-yellow-400" />}
@@ -128,20 +153,24 @@ const Sidebar = () => {
                   </span>
                   {menu.submenu && open && (
                     <BsChevronDown
-                      className={`${submenuOpen && "rotate-180"}`}
-                      onClick={() => setSubmenuOpen(!submenuOpen)}
+                      className={`${submenuStates[menu.title] && "rotate-180"}`}
                     />
                   )}
                 </li>
               )}
-              {menu.submenu && submenuOpen && open && (
+              {menu.submenu && submenuStates[menu.title] && open && (
                 <ul>
                   {menu.submenuItems.map((submenuItem, subIndex) => (
                     <Link href={submenuItem.path} key={subIndex} passHref>
                       <li
                         className={`text-white text-sm flex items-center gap-x-4 cursor-pointer p-2 rounded-md liquid-button`}
                       >
-                        {submenuItem.title}
+                        <span className="text-2xl ml-10 block float-left">
+                          {submenuItem.icon}
+                        </span>
+                        <span className="text-base font-medium flex-1 duration-200">
+                          {submenuItem.title}
+                        </span>
                       </li>
                     </Link>
                   ))}
@@ -155,4 +184,4 @@ const Sidebar = () => {
   );
 };
 
-export default Sidebar;
+export default AdminSidebar;

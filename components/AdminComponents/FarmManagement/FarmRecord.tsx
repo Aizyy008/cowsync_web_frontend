@@ -6,7 +6,7 @@ import DynamicGrid from '../../DynamicTable';
 import { Farm } from '../../../types/types';
 import ViewFarm from './ViewFarm';
 import { FaEye, FaTrash } from 'react-icons/fa';
-import noImage from '../../../assets/no-image.png';
+import noImage from '../../../assets/no-farm.png';
 
 
 const FarmRecord: React.FC = () => {
@@ -73,9 +73,7 @@ const FarmRecord: React.FC = () => {
     }
   };
 
-  const handleImportCsv = (data: any[]) => {
-    setFarms(data);
-  };
+ 
 
   const filteredFarms = farms.filter((farm) =>
     farm.farm_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -89,9 +87,14 @@ const FarmRecord: React.FC = () => {
       field: 'farm_image',
       cellRenderer: (params: any) => (
         <img
-          src={params.data.farm_image_url != "" ?  params.data.farm_image_url : noImage.src}
+          src={params.data.farm_image_url != null ?  params.data.farm_image_url : noImage.src}
           alt="Farm Image"
-          style={{ width: '50px', height: '50px', objectFit: 'cover' }}
+          style={{ 
+            width: '40px', 
+            height: '40px', 
+            objectFit: 'cover', 
+            borderRadius: '50%' // This makes the image circular
+          }} 
         />
       ),
     },
@@ -129,7 +132,6 @@ const FarmRecord: React.FC = () => {
             fetchRows={fetchFarmRecords}
             deleteRow={deleteFarm}
             viewRow={handleViewFarm}
-            onImportCsv={handleImportCsv}
             heading="Farm Records"
           />
         </div>

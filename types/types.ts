@@ -77,11 +77,18 @@ export type VetDoctor = {
   veterinarian_address: string; // CharField with max_length=1000
   appointment_fees: number; // IntegerField
   availability_timing?: string | null; // TextField (nullable)
-  veterinarian_image: string; // FileField with max_length=500
+  veterinarian_image: File | string | null; // FileField with max_length=500
   clinic_name: string; // CharField with max_length=255
   veterinary_image_url?:string;
 };
 
+export interface Query{
+  queryID:number;
+  user_fullName:string;
+  query_mail:string;
+  message:string;
+  query_status:string;
+}
 export interface AdminInfo {
   fullName?: string;
   firstName?: string;

@@ -1,7 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, FormEvent } from "react";
+import React, { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { VetDoctor } from "../../../types/types";
+import noUserImage from "../../../assets/no-user-image.png";
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
+
 
 interface AddVetDoctorProps {
   isModalOpen: boolean;
@@ -36,6 +40,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
 
   const [VetDoctor, setVetDoctor] = useState<VetDoctor>(initialVetDoctorState);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   
   // State for availability days and times
@@ -49,8 +54,10 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
       setSelectedDays([]);
       setStartTime("");
       setEndTime("");
+      setImagePreview(null);
     } else if (editingVetDoctor) {
       setVetDoctor(editingVetDoctor);
+      setImagePreview(editingVetDoctor.veterinary_image_url || noUserImage.src);
       // Set availability days and times based on the existing data
       const [days, timeRange] = editingVetDoctor.availability_timing!.split(" to ");
       if (days) {
@@ -68,10 +75,31 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
   }, [isModalOpen, editingVetDoctor]);
   
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
+    if (file && file.size > 5 * 1024 * 1024) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        veterinarian_image: "Image size should not exceed 5MB."
+      }));
+      setImageFile(null);
+      setImagePreview(null);
+      return;
+    }
     setImageFile(file);
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setImagePreview(null);
+    }
+    setErrors((prevErrors) => ({ ...prevErrors, veterinarian_image: "" }));
+    setVetDoctor((prevVet) => ({ ...prevVet, veterinarian_image: file }));
   };
+  
 
   const handleDayChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const day = event.target.value;
@@ -86,6 +114,14 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
     const newErrors: { [key: string]: string } = {};
     let isValid = true;
 
+    if (!VetDoctor.first_name) {
+      newErrors.first_name = "First Name is required.";
+      isValid = false;
+    }
+    if (!VetDoctor.last_name) {
+      newErrors.last_name = "Last Name is required.";
+      isValid = false;
+    }
     if (!/^(.+@.+\..+)$/.test(VetDoctor.email)) {
       newErrors.email = "Please enter a valid email address.";
       isValid = false;
@@ -98,16 +134,12 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
       newErrors.appointment_fees = "Appointment Fees must be a positive number.";
       isValid = false;
     }
-    if (!VetDoctor.first_name) {
-      newErrors.first_name = "First Name is required.";
-      isValid = false;
-    }
-    if (!VetDoctor.last_name) {
-      newErrors.last_name = "Last Name is required.";
-      isValid = false;
-    }
     if (!VetDoctor.speciality) {
       newErrors.speciality = "Speciality is required.";
+      isValid = false;
+    }
+    if (!VetDoctor.veterinarian_address) {
+      newErrors.veterinarian_address = "Clinic Location is required.";
       isValid = false;
     }
     if (selectedDays.length === 0) {
@@ -119,9 +151,15 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
       isValid = false;
     }
 
+     // Validate image field
+     if (!imageFile && !editingVetDoctor) {
+      newErrors.veterinarian_image = "VetDoctor Image is required.";
+      isValid = false;
+    }
     setErrors(newErrors);
     return isValid;
   };
+
 
   const addOrUpdateVetDoctorRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -144,6 +182,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
       const timing = `${days} ${startTime} to ${endTime}`;
       if(!editingVetDoctor){
         formData.append("availability_timing", timing)
+        VetDoctor.availability_timing = timing;
       }
       
 
@@ -151,11 +190,8 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
       if (imageFile) {
         formData.append("veterinarian_image", imageFile);
       }
-      alert("First Name: "+VetDoctor.first_name+" \nLast Name: "+VetDoctor.last_name+" \nEmail: "+VetDoctor.email+" \nContact No: "+VetDoctor.contact_number.toString()
-      +" \nSpeciality: "+VetDoctor.speciality+" \nClinic Location: "+ VetDoctor.veterinarian_address+" \nAppointment Fees: "+VetDoctor.appointment_fees.toString()+" \nClinic Name:"+VetDoctor.clinic_name
-    +" \nAvailability: "+timing+" \nImage: "+imageFile);
       try {
-      alert("vet doctor id is: "+VetDoctor.veterinarianID);
+
         const url = editingVetDoctor
           ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-doctor/doctor/${VetDoctor.veterinarianID}/`
           : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-doctor/`;
@@ -169,18 +205,23 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
         if (response.ok) {
           const data = await response.json();
           if (editingVetDoctor) {
+            toast.success("VetDoctor data is updated");
             editVetDoctor(data);
-            alert("VetDoctor data is updated");
+            
           } else {
+            toast.success("VetDoctor data is added");
             addVetDoctor(data);
-            alert("VetDoctor data is added");
+            
           }
-          setIsModalOpen(false);
+          setTimeout(() => {
+            setIsModalOpen(false);
+          }, 2000); // Delay of 2 seconds
         } else {
-          console.error("Submit error:", response.statusText);
+
+          toast.error("Error submitting form: Please try again: "+response.status);
         }
       } catch (error) {
-        console.error("Error submitting form:", error);
+        toast.error("Error submitting form: Check your internet connection");
       }
     }
   };
@@ -191,13 +232,13 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
-      <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
-        <h2 className="text-2xl font-bold mb-4">
+      <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w  p-6 mt-2 mb-2">
+        <h2 className="text-2xl text-center font-bold mb-4">
           {editingVetDoctor ? "Edit VetDoctor" : "Add New VetDoctor"}
         </h2>
 
         <form onSubmit={addOrUpdateVetDoctorRecord} className="space-y-4" encType="multipart/form-data">
-          <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
+          <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-4 sm:gap-x-4 ">
             {/* Existing Fields */}
             <div>
               <label
@@ -215,7 +256,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                   setVetDoctor({ ...VetDoctor, first_name: event.target.value })
                 }
                 className="w-full p-2 border rounded"
-                required
+                placeholder="e.g,. Asad"
               />
               {errors.first_name && <p className="text-red-500 text-xs mt-1">{errors.first_name}</p>}
             </div>
@@ -235,7 +276,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                   setVetDoctor({ ...VetDoctor, last_name: event.target.value })
                 }
                 className="w-full p-2 border rounded"
-                required
+                placeholder="e.g,. Khan"
               />
               {errors.last_name && <p className="text-red-500 text-xs mt-1">{errors.last_name}</p>}
             </div>
@@ -255,7 +296,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                   setVetDoctor({ ...VetDoctor, email: event.target.value })
                 }
                 className="w-full p-2 border rounded"
-                required
+                placeholder="e.g,. abc@gmail.com"
               />
               {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
             </div>
@@ -278,7 +319,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                   })
                 }
                 className="w-full p-2 border rounded"
-                required
+                placeholder="03120777989"
               />
               {errors.contact_number && <p className="text-red-500 text-xs mt-1">{errors.contact_number}</p>}
             </div>
@@ -298,7 +339,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                   setVetDoctor({ ...VetDoctor, speciality: event.target.value })
                 }
                 className="w-full p-2 border rounded"
-                required
+                placeholder="e.g,. Gynacologists"
               />
               {errors.speciality && <p className="text-red-500 text-xs mt-1">{errors.speciality}</p>}
             </div>
@@ -318,7 +359,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                   setVetDoctor({ ...VetDoctor, clinic_name: event.target.value })
                 }
                 className="w-full p-2 border rounded"
-                required
+                placeholder="e.g,. Vet Clinic"
               />
               {errors.clinic_name && <p className="text-red-500 text-xs mt-1">{errors.clinic_name}</p>}
             </div>
@@ -338,7 +379,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                   setVetDoctor({ ...VetDoctor, veterinarian_address: event.target.value })
                 }
                 className="w-full p-2 border rounded"
-                required
+                placeholder="e.g,. Chak Shehzad Islamabad"
               />
               {errors.veterinarian_address && <p className="text-red-500 text-xs mt-1">{errors.veterinarian_address}</p>}
             </div>
@@ -358,7 +399,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                   setVetDoctor({ ...VetDoctor, appointment_fees: Number(event.target.value) })
                 }
                 className="w-full p-2 border rounded"
-                required
+                placeholder="100"
               />
               {errors.appointment_fees && <p className="text-red-500 text-xs mt-1">{errors.appointment_fees}</p>}
             </div>
@@ -395,7 +436,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                     value={startTime}
                     onChange={(event) => setStartTime(event.target.value)}
                     className="w-full p-2 border rounded"
-                    required
+                    
                   />
                   <span className="text-gray-600">to</span>
                   <input
@@ -403,7 +444,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
                     value={endTime}
                     onChange={(event) => setEndTime(event.target.value)}
                     className="w-full p-2 border rounded"
-                    required
+                  
                   />
                 </div>
               </div>
@@ -426,13 +467,23 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
               onChange={handleImageUpload}
               className="w-full border rounded p-2"
             />
+             {errors.veterinarian_image && <p className="text-red-500 text-sm mt-1">{errors.veterinarian_image}</p>}
+            {imagePreview && (
+    <div className="mt-4">
+      <img src={imagePreview} alt="Image Preview" className="rounded-md w-32 h-20 object-cover" />
+      <p className="text-gray-600 mt-2">{imageFile?.name}</p>
+    </div>
+  )}
           </div>
 
           {/* Buttons */}
           <div className="mt-6 flex justify-end space-x-4">
             <button
               type="button"
-              onClick={() => setIsModalOpen(false)}
+              onClick={() => {
+                setIsModalOpen(false)
+                setErrors({});
+              }}
               className="bg-gray-500 text-white py-2 px-4 rounded"
             >
               Cancel
@@ -446,6 +497,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
           </div>
         </form>
       </div>
+      <ToastContainer position="top-center" autoClose={5000} />
     </div>
   );
 };

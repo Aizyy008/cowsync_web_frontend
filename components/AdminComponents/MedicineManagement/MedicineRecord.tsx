@@ -7,8 +7,9 @@ import { Medicine } from '../../../types/types';
 import ViewMedicine from './ViewMedicine';
 import AddMedicineModal from './AddMedicineModal'; // Import the AddMedicineModal
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
-import noImage from '../../../assets/no-image.png';
-
+import noImage from '../../../assets/no-medicine.jpeg';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const MedicineRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -33,27 +34,26 @@ const MedicineRecord: React.FC = () => {
       const data = await response.json();
       setMedicines(data);
     } catch (error) {
-      console.error("Failed to fetch:", error);
+      toast.error("Failed to fetch medicine records. Please try again later.");
     }
   };
 
   // Function to delete a medicine record
   const deleteMedicine = async (medicineID: number) => {
-    if (window.confirm('Are you sure you want to delete this medicine?')) {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-medicine-record/${medicineID}/`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-          }
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-medicine-record/${medicineID}/`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
         }
-        fetchMedicineRecords(); // Refresh records after deletion
-      } catch (e) {
-        console.error("Failed to delete medicine record:", e);
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
+      fetchMedicineRecords(); // Refresh records after deletion
+      toast.success("Medicine record deleted successfully.");
+    } catch (e) {
+      toast.error("Failed to delete medicine record. Please try again later.");
     }
   };
 
@@ -68,7 +68,7 @@ const MedicineRecord: React.FC = () => {
       setViewingMedicine(data);
       setIsViewModalOpen(true);
     } catch (e) {
-      console.error("Failed to fetch medicine record:", e);
+      toast.error("Failed to fetch medicine record. Please try again later.");
     }
   };
 
@@ -83,7 +83,7 @@ const MedicineRecord: React.FC = () => {
       setEditingMedicine(data);
       setIsAddModalOpen(true);
     } catch (e) {
-      console.error("Failed to fetch medicine record:", e);
+      toast.error("Failed to fetch medicine record. Please try again later.");
     }
   };
 
@@ -96,11 +96,7 @@ const MedicineRecord: React.FC = () => {
   // Function to save medicine and refresh records
   const handleSaveMedicine = (medicine: Medicine) => {
     fetchMedicineRecords(); // Refresh the medicine records after saving
-  };
-
-  // Function to handle CSV import
-  const handleImportCsv = (data: any[]) => {
-    setMedicines(data);
+    toast.success("Medicine record saved successfully.");
   };
 
   // Filter medicines based on search term
@@ -114,12 +110,14 @@ const MedicineRecord: React.FC = () => {
     {
       headerName: 'Image',
       field: 'medicine_image',
-      cellRenderer: (params: any) => {
-    
-        return (
-          <img  src={params.data.medicine_image_url != "" ?  params.data.medicine_image_url : noImage.src} style={{ width: '50px', height: '50px', objectFit: 'cover' }} />
-        );
-      },
+      cellRenderer: (params: any) => (
+        <img src={params.data.medicine_image_url != null ? params.data.medicine_image_url : noImage.src} style={{ 
+          width: '40px', 
+          height: '40px', 
+          objectFit: 'cover', 
+          borderRadius: '50%' // This makes the image circular
+        }} />
+      ),
     },
     { headerName: 'ID', field: 'medicine_id' },
     { headerName: 'Medicine Name', field: 'medicine_name' },
@@ -150,29 +148,22 @@ const MedicineRecord: React.FC = () => {
       <div className="flex flex-col w-full">
         <Header />
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
-         
           <DynamicGrid
             columnDefs={columnDefs}
             rowData={filteredMedicines}
             fetchRows={fetchMedicineRecords}
             deleteRow={deleteMedicine}
             viewRow={handleViewMedicine}
-            onImportCsv={handleImportCsv}
             heading="Medicine Records"
             addButton={
               <button
-                onClick={() => {
-                  setIsAddModalOpen(true);
-                  setEditingMedicine(null);
-
-                }}
-                className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
+                onClick={handleAddMedicine}
+                className="bg-sky-800 hover:bg-sky-600 text-white text-xm p-1 rounded text-sm cursor-pointer liquid-button"
               >
                 <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Medicine
               </button>
             }
-        />
-          
+          />
         </div>
 
         {isViewModalOpen && viewingMedicine && (
@@ -193,6 +184,9 @@ const MedicineRecord: React.FC = () => {
           />
         )}
       </div>
+
+      {/* Include ToastContainer to display toast notifications */}
+      <ToastContainer position="top-center" autoClose={5000} />
     </div>
   );
 };

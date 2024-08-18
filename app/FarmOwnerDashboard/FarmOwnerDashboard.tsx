@@ -13,48 +13,47 @@ import { MdStore } from "react-icons/md";
 import { MilkLineChart } from "@/components/charts/MilkLineChart";
 import { CowHealthBarChart } from "@/components/charts/CowHealthBarChart";
 import { CowEntryBarChart } from "@/components/charts/CowEntryBarChart";
-import noImage from "../../assets/no-image.png";
+import noUserImage from "../../assets/no-user-image.png";
 import Header from './../../components/Header';
 
 const FarmOwnerDashboard = () => {
 
   const [totalCows, setTotalCows] = useState<number | null>(null);
   const [totalMilk, setTotalMilk] = useState<number | null>(null);
-  const [userImage, setUserImage] = useState<string>(noImage.src);
+  const [userImage, setUserImage] = useState<string>(noUserImage.src);
   const [userName, setUserName] = useState<string>("");
   const [totalFarms, setTotalFarms] = useState<number | null>(null);
 
   useEffect(() => {
     
     if(typeof window !== "undefined"){
-      fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")));
       fetchFarmTotalMilk();
       fetchFarmTotalCows();
-      setUserImage((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (localStorage.getItem("user_image") || noImage.src));
+      setUserImage((localStorage.getItem("user_image_url") || noUserImage.src));
       setUserName(localStorage.getItem("user_fullname") || "");
       fetchFarmerTotalFarms();
     }
   }, []);
 
-  const fetchFarmIDThroughFarmerID = async (farmerID: number) => {
-    if(typeof window !== "undefined"){
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmID-by-farmerID/${farmerID}/`);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data: { farmID: number } = await response.json(); // Corrected type
-        localStorage.setItem('farm_id', data.farmID.toString());
-      } catch (error) {
-        console.error("Failed to fetch:", error);
-      }
-    }
-  };
+  // const fetchFarmIDThroughFarmerID = async (farmerID: number) => {
+  //   if(typeof window !== "undefined"){
+  //     try {
+  //       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmID-by-farmerID/${farmerID}/`);
+  //       if (!response.ok) {
+  //                 throw new Error(`HTTP error! Status: ${response.status}`);
+  //       }
+  //       const data: { farmID: number } = await response.json(); // Corrected type
+  //       localStorage.setItem('farm_id', data.farmID.toString());
+  //     } catch (error) {
+  //       console.error("Failed to fetch:", error);
+  //     }
+  //   }
+  // };
   const fetchFarmTotalCows = async ()=>{
     if(typeof window !== "undefined"){
       try{
-        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-farm-total-cows/farm/${localStorage.getItem("farm_id")}/`);
-        if (!response.ok) {
+        const response = await fetch(` ${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-farm-total-cows/farm/${localStorage.getItem("farm_id")}/`);
+        if (!response.ok){
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();

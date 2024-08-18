@@ -33,10 +33,6 @@ const ForgotPassword: React.FC = () => {
       
     } catch (error) {
       console.error("Error sending OTP:", error);
-      toast.error("Failed to send OTP to " + email + ". Please try again.", {
-        position: "top-center",
-        autoClose: 3000,
-      });
     }
   };
 
@@ -46,10 +42,6 @@ const ForgotPassword: React.FC = () => {
       await verifyOTP(email, Number(verificationCode));
     } catch (error) {
       console.error("Error verifying OTP:", error);
-      toast.error("Invalid or expired OTP. Please try again.", {
-        position: "top-center",
-        autoClose: 3000,
-      });
     }
   };
 
@@ -60,13 +52,9 @@ const ForgotPassword: React.FC = () => {
         await resetPassword(username, newPassword);
       } catch (error) {
         console.error("Error resetting password:", error);
-        toast.error("Failed to reset password. Please try again.", {
-          position: "top-center",
-          autoClose: 3000,
-        });
       }
     } else {
-      toast.error("Passwords don't match", {
+      toast.error("Passwords don't match each other", {
         position: "top-center",
         autoClose: 3000,
       });
@@ -83,22 +71,19 @@ const ForgotPassword: React.FC = () => {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Failed to fetch user by username: ${errorText}`);
-      } else {
-        const data = await response.json();
-        alert("Email fetched is this: "+data.email);
-        setEmail(data.email);
-        toast.success("User Email fetched successfully: " + data.email, {
+        toast.error(`Username is not registered. Please provide valid username`,{
           position: "top-center",
           autoClose: 3000,
         });
+      } else {
+        const data = await response.json();
+        setEmail(data.email);
         await sendOTP(data.email);
         
       }
     } catch (error) {
       console.error("Error fetching user by username:", error);
-      toast.error("No user with this username exists. Please try again.", {
+      toast.error("Error fetching user by username. Please try again.", {
         position: "top-center",
         autoClose: 3000,
       });
@@ -107,7 +92,6 @@ const ForgotPassword: React.FC = () => {
 
   const sendOTP = async (email: string) => {
    if(typeof window !== "undefined"){
-    alert("email to whom otp is sent: "+email);
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/send_otp/${email}/`, {
         method: "GET",
@@ -117,8 +101,10 @@ const ForgotPassword: React.FC = () => {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Failed to send OTP: ${errorText}`);
+        toast.error(`Failed to send OTP. Please try again`, {
+          position: "top-center",
+          autoClose: 3000,
+        });
       } else {
         const data = await response.json();
         localStorage.setItem("Generated OTP", data.OTP);
@@ -130,7 +116,7 @@ const ForgotPassword: React.FC = () => {
       }
     } catch (error) {
       console.error("Error sending OTP:", error);
-      toast.error(`Error sending OTP: ${error}`, {
+      toast.error(`Error sending OTP. Please check your internet connection`, {
         position: "top-center",
         autoClose: 3000,
       });
@@ -148,7 +134,10 @@ const ForgotPassword: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error("Invalid or expired OTP");
+        toast.error("OTP is not valid. Please enter valid OTP", {
+          position: "top-center",
+          autoClose: 3000,
+        });
       } else {
         toast.success("OTP verified successfully", {
           position: "top-center",
@@ -158,7 +147,7 @@ const ForgotPassword: React.FC = () => {
       }
     } catch (error) {
       console.error("Error verifying OTP:", error);
-      toast.error(`Error verifying OTP: ${error}`, {
+      toast.error(`OTP verification failed. Check your internet connection: ${error}`, {
         position: "top-center",
         autoClose: 3000,
       });
@@ -166,7 +155,6 @@ const ForgotPassword: React.FC = () => {
   };
 
   const resetPassword = async (username: string, newPassword: string) => {
-    alert("Username of whom password is updated is: "+username+" and new password is: "+newPassword);
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-user-password/${username}/password/${newPassword}/`, {
         method: "PUT",
@@ -176,7 +164,10 @@ const ForgotPassword: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to reset password");
+        toast.error("Error reseting password. Please try again", {
+          position: "top-center",
+          autoClose: 3000,
+        });
       }else{
         toast.success("Password updated successfully", {
           position: "top-center",
@@ -186,7 +177,10 @@ const ForgotPassword: React.FC = () => {
       }
     } catch (error) {
       console.error("Error resetting password:", error);
-      throw error;
+      toast.error("Error resetting password. Please check your internet connection", {
+        position: "top-center",
+        autoClose: 3000,
+      });
     }
   };
 
@@ -220,7 +214,7 @@ const ForgotPassword: React.FC = () => {
               <p className="text-md text-center text-[#002D74] mb-10">Enter your Username to reset Password</p>
               <input
                 type="text"
-                placeholder="Enter your username (e.g. bob123)"
+                placeholder="Enter your username (e.g. rehman123)"
                 className="p-2 rounded-xl border text-gray-800 w-full"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -231,7 +225,14 @@ const ForgotPassword: React.FC = () => {
               >
                 Continue
               </button>
+              <div className="mt-3 text-xs flex justify-center items-center">
+          <p className="text-sm text-[#002D74] ">Already have an account?</p>
+          <Link href="../Login" className="text-sm text-[#002D74]  transition duration-500 ease-in-out ml-2">
+            Login
+          </Link>
+        </div>
             </div>
+            
           )}
 
           {step === 2 && (
@@ -251,46 +252,63 @@ const ForgotPassword: React.FC = () => {
               >
                 Verify
               </button>
+              <div className="mt-3 text-xs flex justify-center items-center">
+          <p className="text-sm text-[#002D74] ">Already have an account?</p>
+          <Link href="../Login" className="text-sm text-[#002D74]  transition duration-500 ease-in-out ml-2">
+            Login
+          </Link>
+        </div>
             </div>
           )}
 
-          {step === 3 && (
-            <div className="w-full max-w-md p-8 pb-0 pt-0">
-              <h3 className="font-bold text-2xl text-[#002D74] mb-6 text-center">Reset Password</h3>
-              <input
-                type={showNewPassword ? "text" : "password"}
-                placeholder="New password"
-                className="p-2 rounded-xl border text-gray-800 w-full"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-              <div
-                onClick={() => setShowNewPassword(!showNewPassword)}
-                className="cursor-pointer absolute top-[40%] right-4 text-gray-700"
-              >
-                {showNewPassword ? <FaEyeSlash /> : <FaEye />}
-              </div>
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirm new password"
-                className="p-2 rounded-xl border text-gray-800 w-full mt-4"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-              <div
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="cursor-pointer absolute top-[55%] right-4 text-gray-700"
-              >
-                {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-              </div>
-              <button
-                onClick={handlePasswordSubmit}
-                className="w-full p-3 bg-[#002D74] mt-5 text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out text-center"
-              >
-                Reset Password
-              </button>
-            </div>
-          )}
+{step === 3 && (
+  <div className="w-full max-w-md p-8 pb-0 pt-0 relative">
+    <h3 className="font-bold text-2xl text-[#002D74] mb-6 text-center">Reset Password</h3>
+    <div className="relative">
+      <input
+        type={showNewPassword ? "text" : "password"}
+        placeholder="New password"
+        className="p-2 rounded-xl border text-gray-800 w-full pr-12"
+        value={newPassword}
+        onChange={(e) => setNewPassword(e.target.value)}
+      />
+      <div
+        onClick={() => setShowNewPassword(!showNewPassword)}
+        className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-700 cursor-pointer"
+      >
+        {showNewPassword ? <FaEyeSlash /> : <FaEye />}
+      </div>
+    </div>
+    <div className="relative mt-4">
+      <input
+        type={showConfirmPassword ? "text" : "password"}
+        placeholder="Confirm new password"
+        className="p-2 rounded-xl border text-gray-800 w-full pr-12"
+        value={confirmPassword}
+        onChange={(e) => setConfirmPassword(e.target.value)}
+      />
+      <div
+        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+        className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-700 cursor-pointer"
+      >
+        {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+      </div>
+    </div>
+    <button
+      onClick={handlePasswordSubmit}
+      className="w-full p-3 bg-[#002D74] mt-5 text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out text-center"
+    >
+      Reset Password
+    </button>
+    <div className="mt-3 text-xs flex justify-center items-center">
+      <p className="text-sm text-[#002D74]">Already have an account?</p>
+      <Link href="../Login" className="text-sm text-[#002D74] transition duration-500 ease-in-out ml-2">
+        Login
+      </Link>
+    </div>
+  </div>
+)}
+
 
           {step === 4 && (
             <div className="w-full max-w-md p-8 pb-0 pt-0">
@@ -307,7 +325,7 @@ const ForgotPassword: React.FC = () => {
             </div>
           )}
         </form>
-        <ToastContainer />
+        <ToastContainer position="top-center" autoClose={5000} />
       </div>
     </div>
   );

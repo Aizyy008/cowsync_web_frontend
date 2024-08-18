@@ -7,7 +7,7 @@ import ViewShop from './../ShopManagement/ViewShop';
 import { Shop } from '../../../types/types';
 import CustomButton from '../../CustomButtons';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
-import noImage from "../../../assets/no-image.png";
+import noImage from "../../../assets/no-shop.png";
 
 const ShopRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -67,34 +67,10 @@ const ShopRecord: React.FC = () => {
     }
   };
 
-  const handleEditShop = async (shopID: number) => {
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-shop-record/${shopID}/`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const data = await response.json();
-      setEditingShop(data);
-      setIsAddModalOpen(true);
-    } catch (e) {
-      console.error("Failed to fetch shop record:", e);
-    }
-  };
-
   const handleAddShop = () => {
     setEditingShop(null);
     setIsAddModalOpen(true);
   };
-
-  const handleSaveShop = () => {
-    fetchAllShops(); // Refresh the shop records after saving
-  };
-
-  const handleImportCsv = (data: Shop[]) => {
-    setShops(data);
-  };
-
-  
 
   const filteredShops = shops.filter((shop) => {
     const shopName = shop.shop_name?.toLowerCase() ?? '';
@@ -107,14 +83,14 @@ const ShopRecord: React.FC = () => {
       headerName: 'Image',
       field: 'image',
       cellRenderer: (params: any) => {
-        const imageUrl = typeof params.data.image === 'string'
-          ? params.data.image
-          : params.data.image
-          ? params.data.image
-          : '/path/to/default-image.png';
 
         return (
-          <img src={params.data.shop_image_url != "" ?  params.data.shop_image_url : noImage.src} alt="shop" style={{ width: '100px', height: 'auto' }} />
+          <img src={params.data.shop_image_url != null ?  params.data.shop_image_url : noImage.src} style={{ 
+            width: '40px', 
+            height: '40px', 
+            objectFit: 'cover', 
+            borderRadius: '50%' 
+          }}  />
         );
       },
     },
@@ -152,7 +128,7 @@ const ShopRecord: React.FC = () => {
               fetchRows={fetchAllShops}
               deleteRow={deleteShop}
               viewRow={handleViewShop}
-              onImportCsv={handleImportCsv}
+
               heading="Shop Records"
           />
         </div>

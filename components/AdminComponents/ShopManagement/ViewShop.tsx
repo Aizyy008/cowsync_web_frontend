@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Shop } from '../../../types/types';
-import noImage from "../../../assets/no-image.png";
+import noImage from "../../../assets/no-shop.png";
 
 interface ViewShopProps {
   Shop: Shop;
@@ -13,16 +13,17 @@ const ViewShop: React.FC<ViewShopProps> = ({ Shop, onClose }) => {
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
-        <h2 className="text-2xl mb-4">Shop Details</h2>
+        <h2 className="text-2xl text-center mb-4">Shop Details</h2>
         <div className="flex flex-col items-center mb-4">
-          <img 
-            src={Shop.shop_image_url != "" ?  Shop.shop_image_url : noImage.src}
-            alt={Shop.shop_name} 
+          <img
+            src={Shop.shop_image_url != null ? Shop.shop_image_url : noImage.src}
+            alt={Shop.shop_name}
             className="w-16 h-16 object-cover rounded-full"
           />
           <div className="text-sm text-gray-600 mt-2">
-            <strong>Ratings:</strong> {Shop.average_ratings}
+            <strong>Ratings:</strong> {Shop.average_ratings !== null ? Shop.average_ratings : 0}
           </div>
+
         </div>
         <div className="mb-4">
           <strong>ID:</strong> {Shop.shopID}

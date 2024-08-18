@@ -7,6 +7,7 @@ import { FiDownload } from "react-icons/fi";
 import { MdOutlineEmojiNature } from "react-icons/md";
 import { FaUserPlus, FaUserFriends } from "react-icons/fa";
 import Papa from "papaparse";
+import CustomFilterForm from "../components/CustomFilterForm"; // Import the CustomFilterForm component
 
 interface DynamicGridProps {
   columnDefs: ColDef[];
@@ -14,8 +15,7 @@ interface DynamicGridProps {
   fetchRows: () => void;
   deleteRow: (id: number) => void;
   viewRow: (id: number) => void;
-  onImportCsv: (data: any[]) => void;
-  addButton?: React.ReactNode; // Add this line
+  addButton?: React.ReactNode;
   heading: string;
 }
 
@@ -25,18 +25,30 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   fetchRows,
   deleteRow,
   viewRow,
-  onImportCsv,
   addButton,
-  heading 
+  heading
 }) => {
   const gridApiRef = useRef<GridApi | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [quickFilterValue, setQuickFilterValue] = useState("");
+  const [filterFormOpen, setFilterFormOpen] = useState(false);
+  const [filters, setFilters] = useState<any[]>([]);
+
+  const columnFields: string[] = columnDefs
+    .map(col => col.field)
+    .filter((field): field is string => field !== undefined);
 
   const onGridReady = (params: GridReadyEvent) => {
     gridApiRef.current = params.api;
     fetchRows();
+  };
+
+  const applyQuickFilter = (filterText: string) => {
+    if (gridApiRef.current) {
+      gridApiRef.current.setGridOption('quickFilterText',filterText);
+    }
   };
 
   const onExportClick = () => {
@@ -65,25 +77,50 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   };
 
   const onDeleteSelectedClick = () => {
-    if (window.confirm("Are you sure you want to delete selected farms?")) {
+    if (window.confirm("Are you sure you want to delete selected items?")) {
       selectedRows.forEach((row) => deleteRow(row.farmID));
       setSelectedRows([]);
     }
     setDropdownOpen(false);
   };
 
-  const handleImportCsv = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      Papa.parse(file, {
-        header: true,
-        complete: (results) => {
-          onImportCsv(results.data);
-        },
-        error: (error) => {
-          console.error("Error importing CSV:", error);
-        },
+  const handleClearFilters = () => {
+    if (gridApiRef.current) {
+      gridApiRef.current.setFilterModel(null); // Clear all filters
+      gridApiRef.current.onFilterChanged(); // Trigger the filter process
+    }
+    setFilters([]); // Clear the local state of filters
+  };
+
+  const handleQuickFilterChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    setQuickFilterValue(value);
+    applyQuickFilter(value);
+  };
+
+  const toggleFilterForm = () => {
+    setFilterFormOpen(!filterFormOpen);
+  };
+
+  const handleApplyFilter = (filter: any) => {
+    const updatedFilters = [...filters, filter];
+    setFilters(updatedFilters);
+    applyCustomFilter(updatedFilters); // Pass updated filters to applyCustomFilter
+  };
+
+  const applyCustomFilter = (filterArray: any[]) => {
+    if (gridApiRef.current) {
+      const filterModel: any = {};
+
+      filterArray.forEach((filter) => {
+        filterModel[filter.selectedColumn] = {
+          type: filter.operator,
+          filter: filter.value
+        };
       });
+
+      gridApiRef.current.setFilterModel(filterModel);
+      gridApiRef.current.onFilterChanged(); // Trigger the filter process
     }
   };
 
@@ -95,36 +132,30 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
     ] : [])
   ];
 
-  // enables pagination in the grid
   const pagination = true;
-
-  // sets 10 rows per page (default is 100)
   const paginationPageSize = 10;
-
-  // allows the user to select the page size from a predefined list of page sizes
   const paginationPageSizeSelector = [10, 20, 50, 100];
 
-  // Custom column definitions based on column header
   const customizedColumnDefs = columnDefs.map((colDef) => {
     if (colDef.headerName === "Select") {
       return {
         ...colDef,
-        headerName: "", // Make Select header empty
+        headerName: "",
         sortable: false,
         filter: false,
         floatingFilter: false,
-        width: 30, // Minimized width for the column
-        minWidth: 30, // Ensures column doesn't shrink below this width
-        maxWidth: 50, // Optional: you can set a maximum width if needed
+        width: 30,
+        minWidth: 30,
+        maxWidth: 50,
       };
     }
-    if (colDef.headerName === "Actions") {
+    if (colDef.headerName === "Actions" || colDef.headerName === "Image") {
       return {
         ...colDef,
         sortable: false,
         filter: false,
         floatingFilter: false,
-        width: colDef.width || 100, // Use original width or default width
+        width: colDef.width || 100,
       };
     }
     return colDef;
@@ -151,11 +182,9 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
     <div className="overflow-x-auto">
       <style jsx>{`
         .ag-theme-alpine {
-      
-        '--ag-background-color': 'rgba(0, 0, 0, 0.5)', // Background color with opacity
-        '--ag-header-background-color': 'rgba(0, 0, 0, 0.03)', // Header background color
-        '--ag-odd-row-background-color': 'rgba(0, 0, 0, 0.03)', // Odd row background color
-
+          '--ag-background-color': 'rgba(0, 0, 0, 0.5)',
+          '--ag-header-background-color': 'rgba(0, 0, 0, 0.03)',
+          '--ag-odd-row-background-color': 'rgba(0, 0, 0, 0.03)',
         }
       `}</style>
       <div
@@ -164,11 +193,18 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
       >
         <div className="flex items-center space-x-2 liquid-button">
           <h2 className="bg-transparent text-white p-1 rounded text-md flex items-center liquid-button">
-            <FaUserFriends className="mr-1 " /> {heading}
+            <FaUserFriends className="mr-1" /> {heading}
           </h2>
         </div>
         <div className="flex items-center space-x-2">
-          {addButton} {/* Rendered the add button */}
+          <input
+            type="text"
+            placeholder="Search..."
+            value={quickFilterValue}
+            onChange={handleQuickFilterChange}
+            className="p-1 border border-gray-300 rounded text-sm"
+          />
+          {addButton}
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={onExportClick}
@@ -178,7 +214,7 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
               Download
             </button>
             {dropdownOpen && (
-              <div className="absolute left-1 mt-2 w-48 bg-white border border-gray-300 rounded shadow-lg z-10 ">
+              <div className="absolute left-1 mt-2 w-48 bg-white border border-gray-300 rounded shadow-lg z-10">
                 {dropdownOptions.map(option => (
                   <button
                     key={option.value}
@@ -191,31 +227,45 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
               </div>
             )}
           </div>
-          <input
-            type="file"
-            onChange={handleImportCsv}
-            className="hidden "
-            id="import-csv"
-          />
-          <label
-            htmlFor="import-csv"
-            className="bg-sky-800 hover:bg-sky-600 text-white p-1 rounded text-sm cursor-pointer flex items-center liquid-button"
+
+          <button
+            onClick={toggleFilterForm}
+            className="bg-green-800 hover:bg-green-600 text-white p-1 rounded text-sm flex items-center liquid-button"
           >
-            <FaUserPlus className="mr-1 " />
-            Import from CSV
-          </label>
+            <MdOutlineEmojiNature className="mr-1" />
+            Custom Filter
+          </button>
         </div>
       </div>
 
-      <div className="ag-theme-alpine " style={{ height: "550px", width: "100%" }}>
+      {filterFormOpen && (
+        <div
+          className="absolute z-20 bg-white border border-gray-300 rounded shadow-lg mt-0"
+          style={{
+            top: '35%',
+            left: '60%',
+            transform: 'translate(-50%, -50%)',
+            minWidth: '300px',
+          }}
+        >
+          <CustomFilterForm
+            columns={columnFields}
+            onApplyFilter={handleApplyFilter}
+            onClear={handleClearFilters} // Pass the clear filters function
+            onClose={() => setFilterFormOpen(false)}
+          />
+        </div>
+      )}
+
+      <div className="ag-theme-alpine" style={{ height: "550px", width: "100%" }}>
         <AgGridReact
           rowData={rowData}
           columnDefs={customizedColumnDefs}
           defaultColDef={{
             sortable: true,
-            editable: false, // Set editable to false
+            editable: false,
             filter: true,
-            floatingFilter: true,
+            floatingFilter: false,
             flex: 1,
           }}
           rowSelection="multiple"
@@ -231,3 +281,6 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
 };
 
 export default DynamicGrid;
+
+
+

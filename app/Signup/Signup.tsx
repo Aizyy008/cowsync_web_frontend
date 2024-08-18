@@ -7,6 +7,9 @@ import signUpPic from "../../assets/signuppic2.jpg";
 import Logo from "../../assets/cowsyncLogo.png";
 import { useRouter } from 'next/navigation';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 
 
 const Signup: React.FC = () => {
@@ -77,7 +80,7 @@ const Signup: React.FC = () => {
     };
 
     if (validateForm()) {
-      alert("Form submitted successfully!");
+
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-farmer/`, {
           method: 'POST',
@@ -90,14 +93,15 @@ const Signup: React.FC = () => {
           console.log(formData)
           console.log('Farmer Signup successful:', await response.json());
           // Redirect to the login page after successful signup
-          router.push("../Login");
+          window.location.replace("../Login");
         } else {
           // Handle signup error
-          console.error('Signup error:', response.statusText);
+          toast.error("Signup failed. Please try again")
         }
       } catch (error) {
         // Handle fetch error
-        console.error('Error submitting signup form:', error);
+        toast.error("Signup failed. Please check your internet connection");
+
       }
       
       setSubmitted(true); // Update submitted state
@@ -121,7 +125,6 @@ const Signup: React.FC = () => {
     };
 
     if (validateForm()) {
-      alert("Form submitted successfully!");
       
      if(typeof window !== "undefined"){
       try {
@@ -149,11 +152,12 @@ const Signup: React.FC = () => {
           submitFarmer(e);
         } else {
           // Handle signup error
-          console.error('Signup error:', response.statusText);
+          toast.error("Signup failed. Please try again")
         }
       } catch (error) {
         // Handle fetch error
-        console.error('Error submitting signup form:', error);
+        toast.error("Signup failed. Please check your internet connection");
+
       }
      }
       
@@ -167,50 +171,45 @@ const Signup: React.FC = () => {
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
     let isValid = true;
-
-    if (!first_name) {
-      newErrors.first_name = "First Name is required.";
+  
+    // Validate first name and last name
+    if (!/^[A-Za-z]+$/.test(first_name)) {
+      newErrors.first_name = "First Name must contain only alphabets.";
       isValid = false;
     }
-    if (!last_name) {
-      newErrors.last_name = "Last Name is required.";
+    if (!/^[A-Za-z]+$/.test(last_name)) {
+      newErrors.last_name = "Last Name must contain only alphabets.";
       isValid = false;
     }
-    if (!contact_no) {
-      newErrors.contact_no = "Contact Number is required.";
+    // Validate contact number
+    if (!/^\d{11}$/.test(contact_no)) {
+      newErrors.contact_no = "Contact number must contain exactly 11 digits.";
       isValid = false;
     }
-    else if (!/^\d{10,11}$/.test(contact_no)) {
-      newErrors.contact_no = "Contact number should be 10 or 11 digits.";
+    // Validate username
+    if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(username)) {
+      newErrors.username = "Username must start with an alphabet";
       isValid = false;
     }
-    if (!email) {
-      newErrors.email = "Email is required.";
-      isValid = false;
-    } else if (!/^[^\s@]+@gmail\.com$/.test(email)) {
-      newErrors.email = "Email should be a valid @gmail.com address.";
-      isValid = false;
-    }
-    if (!username) {
-      newErrors.username = "Username is required.";
-      isValid = false;
-    }
-    if (!password) {
-      newErrors.password = "Password is required.";
+     // Validate email
+  if (!/^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+    newErrors.email = "Email must start with an alphabet and include '@' and a valid domain.";
+    isValid = false;
+  }
+    // Validate passwords
+    if (!/^(?=.*[A-Za-z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/.test(password)) {
+      newErrors.password = "Password must have 8 characters: 4 letters, 3 digits, 1 special.";
       isValid = false;
     }
-    if (!confirmPassword) {
-      newErrors.confirmPassword = "Confirm Password is required.";
-      isValid = false;
-    } else if (password !== confirmPassword) {
+    if (password !== confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match.";
       isValid = false;
     }
-
+  
     setErrors(newErrors);
     return isValid;
   };
-
+  
 
   const handleFocus = (e: FocusEvent<HTMLInputElement>) => {
     const name = e.target.name;
@@ -219,6 +218,8 @@ const Signup: React.FC = () => {
 
 
   return (
+    
+
     <div className="flex items-center justify-center h-screen relative">
       {/* Image */}
       <div className="absolute top-0 left-0 w-full h-full">
@@ -350,6 +351,7 @@ const Signup: React.FC = () => {
           </Link>
         </div>
       </div>
+      <ToastContainer position="top-center" autoClose={5000} />
     </div>
 
   );

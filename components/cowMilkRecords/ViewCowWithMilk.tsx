@@ -13,7 +13,7 @@ const ViewCowWithMilk: React.FC<ViewCowWithMilkModalProps> = ({ CowWithMilk, onC
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
-        <h2 className="text-2xl mb-4">Cow's Milk Details</h2>
+        <h2 className="text-2xl text-center mb-4">Cow's Milk Details</h2>
         <div className="mb-4">
           
           <img src={CowWithMilk.cow_image_url || noImage.src} alt={CowWithMilk.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />

@@ -8,7 +8,7 @@ import { MyPieChart } from "../../components/charts/MyPieChart";
 import { MyBarChart } from "../../components/charts/MyBarChart";
 import { MyRadarChart } from "../../components/charts/MyRadarChart";
 import { SystemUsageChart } from "../../components/charts/SystemUsageChart";
-import noImage from "../../assets/no-image.png";
+import noImage from "../../assets/no-user-image.png";
 const AdminDashboard: React.FC = () => {
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
   const [totalFarms, setTotalFarms] = useState<number | null>(null);
@@ -61,7 +61,7 @@ const AdminDashboard: React.FC = () => {
     checkOverallRevenueStats();
     checkTotalDevicesSoldStatistics();
     if (typeof window !== "undefined") {
-      setUserImage((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (localStorage.getItem("user_image") || noImage.src));
+      setUserImage((localStorage.getItem("user_image_url") || noImage.src));
       setUserFullName(localStorage.getItem("user_fullname") || "");
     }
   }, []);
@@ -241,12 +241,7 @@ const AdminDashboard: React.FC = () => {
               Admin Dashboard
             </h1>
             <div className="flex items-center">
-              <input
-                type="text"
-                className="p-2 border rounded mr-4 text-gray-900"
-                placeholder="Search for anything..."
-                onChange={handleSearch}
-              />
+          
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
                   <img
@@ -254,7 +249,7 @@ const AdminDashboard: React.FC = () => {
                     width={32}
                     height={32}
                     className="rounded-full"
-                    alt="User"
+                    alt={noImage.src}
                   />
                   <span className="font-medium text-gray-900">
                     {userFullName}

@@ -9,11 +9,14 @@ import { OxygenChart } from "@/components/charts/IotCharts/OxygenChart";
 import Header from "@/components/Header";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
 import noImage from "../../assets/no-cow-image.png";
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ErrorIcon from '@mui/icons-material/Error';
 
 const IOtDiseaseDetails: React.FC = () => {
-  const [cows, setCows] = useState<any[]>([]); // Replace `any` with your Cow type if available
-  const [selectedCow, setSelectedCow] = useState<any | null>(null); // Replace `any` with your Cow type if available
+  const [cows, setCows] = useState<any[]>([]);
+  const [selectedCow, setSelectedCow] = useState<any | null>(null);
   const detailBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,7 +31,6 @@ const IOtDiseaseDetails: React.FC = () => {
   }, []);
   
   useEffect(() => {
-    // Fetch cow data when the component mounts
     const fetchCows = async () => {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${localStorage.getItem("farm_id")}/`);
@@ -46,20 +48,14 @@ const IOtDiseaseDetails: React.FC = () => {
   return (
     <div className="bg-white font-sans leading-normal tracking-normal">
       <div className="flex flex-no-wrap">
-        {/* Sidebar */}
         <div className="sticky top-0 h-screen">
           <Sidebar />
         </div>
-
-        {/* Main content */}
         <div className="flex flex-col w-full">
           <Header />
-
-          {/* Cow selection and details */}
           <Typography className="grid-cols-1 ml-10" variant="h5" gutterBottom sx={{ mb: 2 }}>
             Select a Cow
           </Typography>
-
           <div className="grid grid-cols-1 ml-7 mr-7">
             <div className="flex justify-center">
               <Box
@@ -69,13 +65,13 @@ const IOtDiseaseDetails: React.FC = () => {
                   whiteSpace: 'nowrap',
                   width: '100%',
                   padding: '10px',
-                  borderBottom: '2px solid #ddd', // Border below scrollable area
-                  boxShadow: '0px 2px 6px rgba(0, 0, 0, 0.1)', // Shadow below scrollable area
+                  borderBottom: '2px solid #ddd',
+                  boxShadow: '0px 2px 6px rgba(0, 0, 0, 0.1)',
                   '&::-webkit-scrollbar': {
-                    display: 'none', // Hide scrollbar in Webkit-based browsers
+                    display: 'none',
                   },
-                  msOverflowStyle: 'none', // Hide scrollbar in IE and Edge
-                  scrollbarWidth: 'none', // Hide scrollbar in Firefox
+                  msOverflowStyle: 'none',
+                  scrollbarWidth: 'none',
                 }}
               >
                 <Box
@@ -86,43 +82,61 @@ const IOtDiseaseDetails: React.FC = () => {
                 >
                   {cows.map(cow => (
                     <Box
-                    key={cow.cowID}
-                    sx={{
-                      cursor: 'pointer',
-                      border: selectedCow?.cowID === cow.cowID ? '2px solid #007AFF' : '2px solid transparent',
-                      borderRadius: '12px', // This rounds the border of each card
-                      boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-                      overflow: 'hidden',
-                      width: '120px', // Fixed width for each box
-                      height: '120px', // Fixed height for each box
-                      backgroundColor: '#fff',
-                      transition: 'border 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease',
-                      '&:hover': {
-                        borderColor: '#007AFF',
-                        transform: 'scale(1.05)',
-                        boxShadow: '0px 6px 12px rgba(0, 0, 0, 0.3)',
-                      },
-                      '& img': {
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        borderRadius: 'inherit', // This makes the image follow the same border radius
-                      },
-                    }}
-                    onClick={() => setSelectedCow(cow)}
-                  >
-                    <img
-                      src={cow.cow_image_url || noImage.src} // Fallback to noImage if the URL is not available}
-                      alt={`Cow ${cow.cowID}`}
-                    />
-                  </Box>
-                  
+                      key={cow.cowID}
+                      sx={{
+                        cursor: 'pointer',
+                        backgroundColor: cow.health_status === 'Healthy' ? '#e0f7e9' : '#fde0e0',
+                        borderRadius: '12px',
+                        boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+                        overflow: 'hidden',
+                        width: '120px',
+                        height: '120px',
+                        position: 'relative',
+                        transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                        '&:hover': {
+                          transform: 'scale(1.05)',
+                          boxShadow: '0px 6px 12px rgba(0, 0, 0, 0.3)',
+                        },
+                        '& img': {
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          borderRadius: 'inherit',
+                        },
+                      }}
+                      onClick={() => setSelectedCow(cow)}
+                    >
+                      <img
+                        src={cow.cow_image_url || noImage.src}
+                        alt={`Cow ${cow.cowID}`}
+                      />
+                      {cow.health_status === 'Healthy' ? (
+                        <CheckCircleIcon 
+                          sx={{
+                            position: 'absolute',
+                            bottom: 4,
+                            right: 4,
+                            color: 'green',
+                            fontSize: '24px',
+                          }}
+                        />
+                      ) : (
+                        <ErrorIcon 
+                          sx={{
+                            position: 'absolute',
+                            bottom: 4,
+                            right: 4,
+                            color: 'red',
+                            fontSize: '24px',
+                          }}
+                        />
+                      )}
+                    </Box>
                   ))}
                 </Box>
               </Box>
             </div>
           </div>
-
           <div>
             {selectedCow && (
               <Box
@@ -156,15 +170,38 @@ const IOtDiseaseDetails: React.FC = () => {
                     <Typography variant="body1"><strong>ID:</strong> {selectedCow.cowID}</Typography>
                     <Typography variant="body1"><strong>Breed:</strong> {selectedCow.breed}</Typography>
                     <Typography variant="body1"><strong>Age:</strong> {selectedCow.age}</Typography>
-                    <Typography variant="body1"><strong>Weight:</strong> {selectedCow.weight}</Typography>
+                    <Typography variant="body1"><strong>Weight:</strong> {selectedCow.weight} kg</Typography>
                     <Typography variant="body1"><strong>Date Of Entry:</strong> {selectedCow.date_of_entry}</Typography>
+                    <Typography variant="body1">
+                      <strong>Status:</strong> {selectedCow.health_status === "Healthy" ? "Healthy" : "Unhealthy"}
+                    </Typography>
+                    {selectedCow.health_status !== "Healthy" && (
+                      <Button
+                        variant="contained"
+                        color="secondary"
+                        sx={{
+                          mt: 2,
+                          backgroundColor: 'red',
+                          color: 'white',
+                          borderRadius: '20px',
+                          padding: '4px 12px',
+                          '&:hover': {
+                            backgroundColor: '#cc0000',
+                          },
+                        }}
+                        onClick={() => {
+                          // Handle "Check Prevention" button click
+                        }}
+                      >
+                        Check Prevention
+                      </Button>
+                    )}
                   </Box>
                 </Box>
               </Box>
             )}
           </div>
 
-          {/* Other Components */}
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex justify-center">
               <TemperatureComponent selectedCow={selectedCow}/>
@@ -173,14 +210,14 @@ const IOtDiseaseDetails: React.FC = () => {
               <HumidityComponent selectedCow={selectedCow}/>
             </div>
           </div>
-          <div className="mt-8 p-6">
-            <CowOrientation  selectedCow={selectedCow}/>
+          <div className="mt-8 p-6 mr-10">
+            <CowOrientation selectedCow={selectedCow}/>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow">
+            <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow mr-10">
               <HeartRateChart selectedCow={selectedCow}/>
             </div>
-            <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow">
+            <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow mr-10">
               <OxygenChart selectedCow={selectedCow}/>
             </div>
           </div>
