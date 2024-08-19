@@ -31,10 +31,10 @@ const AdminSidebar = () => {
           credentials: 'include',
         });
         if (response.status === 200) {
-          alert("response is ok");
+ 
           Cookies.remove('jwt');
           localStorage.clear();
-          alert("local storage removed");
+          
           toast.success("Logout successful! Redirecting to login page...", {
             autoClose: 3000, // 3 seconds
             onClose: () => window.location.replace('../Login') // Redirect after the toast closes
