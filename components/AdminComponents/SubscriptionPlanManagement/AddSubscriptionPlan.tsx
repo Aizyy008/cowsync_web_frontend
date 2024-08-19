@@ -303,7 +303,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={5000} />
+      <ToastContainer position="top-center" autoClose={3000} />
     </div>
   );
 };
