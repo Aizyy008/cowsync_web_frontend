@@ -124,7 +124,6 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
             toast.success("Subscription data is updated");
             editSubscriptionPlan(data);
             fetchAllSubscriptionPlans();
-            editingSubscriptionPlan = null;
           } else {
             toast.success("Subscription data is added");
             addSubscriptionPlan(data);
@@ -196,7 +195,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
               <input
                 type="number"
                 id="planPrice"
-                value={SubscriptionPlan.subscription_plan_price!.toString()}
+                value={SubscriptionPlan.subscription_plan_price!}
                 onChange={(event) =>
                   setSubscriptionPlan({
                     ...SubscriptionPlan,
@@ -268,7 +267,6 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                 value={SubscriptionPlan.iot_device || ""}
                 onChange={(event) => {
                   const value = Number(event.target.value);
-                  toast.success('Selected IoT Device Value:'+value); // Debug line
                   setSubscriptionPlan({
                     ...SubscriptionPlan,
                     iot_device: value,
