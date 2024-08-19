@@ -497,7 +497,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={5000} />
+      <ToastContainer position="top-center" autoClose={3000} />
     </div>
   );
 };

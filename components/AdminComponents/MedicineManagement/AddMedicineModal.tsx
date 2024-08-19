@@ -316,7 +316,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
           </div>
         </form>
       </div>
-      <ToastContainer />
+      <ToastContainer position="top-center" autoClose={3000} />
     </div>
   );
 };
