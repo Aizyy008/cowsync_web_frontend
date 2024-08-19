@@ -155,7 +155,7 @@ const MapWithVets: React.FC = () => {
           <Sidebar />
         </div>
         <div className="flex flex-col w-full">
-          <Header />
+          <Header pageName='Veterinary Doctors'/>
           <div className="flex flex-col w-full p-4">
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
               <IconButton 

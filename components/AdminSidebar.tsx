@@ -17,13 +17,10 @@ const AdminSidebar = () => {
   const [open, setOpen] = useState(true);
   const [submenuStates, setSubmenuStates] = useState<{ [key: string]: boolean }>({});
 
-  const router = useRouter();
 
-  const handleLogout = async (e: FormEvent) => {
+  const handleLogout = async (e:FormEvent) => {
     e.preventDefault();
-    console.log("Logout button clicked"); // Debugging
-    alert("logout functionality called");
-
+    alert("loggout called")
     if (typeof window !== "undefined") {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/logout/`, {
@@ -33,18 +30,16 @@ const AdminSidebar = () => {
           },
           credentials: 'include',
         });
-
-        if (response.status === 200) {
-          console.log("Logout successful"); // Debugging
+        alert("response sent");
+        if (response.ok) {
           Cookies.remove('jwt');
           localStorage.clear();
           toast.success("Logout successful! Redirecting to login page...", {
             autoClose: 3000, // 3 seconds
-            onClose: () => window.location.replace('../Login'), // Redirect after the toast closes
+            onClose: () => window.location.replace('/Login') // Redirect after the toast closes
           });
         } else {
-          const errorData = await response.text();
-          console.error('Logout error:', response.statusText, errorData);
+          console.error('Logout error:', response.statusText);
           toast.error('Logout failed. Please try again.');
         }
       } catch (error) {
@@ -53,6 +48,7 @@ const AdminSidebar = () => {
       }
     }
   };
+  
 
   const toggleSubmenu = (title: string) => {
     setSubmenuStates((prevState) => ({
@@ -82,7 +78,6 @@ const AdminSidebar = () => {
     },
     { title: "Subscription Plan Management", path: "/SubscriptionPlanRecords", icon: <RiHealthBookFill className="text-rose-400" /> },
     { title: "Alert Generation", path: "", icon: <TbReportAnalytics className="text-red-400" /> },
-    { title: "Veterinary Integration", path: "/VetDoctorRecords", icon: <CgProfile className="text-yellow-400" /> },
     {
       title: "Setting", path: "", icon: <MdOutlineSettings className="text-cyan-400" />,
       submenu: true,

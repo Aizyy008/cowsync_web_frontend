@@ -34,7 +34,6 @@ const CowMilkRecord: React.FC = () => {
         }
         const data = await response.json();
         setCowsWithMilk(data);
-        toast.success('Cow milk records fetched successfully');
       } catch (error) {
         console.error("Failed to fetch:", error);
         toast.error('Failed to fetch cow milk records. Please try again.');
@@ -190,7 +189,7 @@ const CowMilkRecord: React.FC = () => {
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
       <Sidebar />
       <div className="flex flex-col w-full">
-        <Header />
+      <Header pageName='Records'/>
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           
           <DynamicGrid

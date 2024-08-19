@@ -100,7 +100,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   
     // Validate contact number
     if (user.contact_no && !/^\d{10}$/.test(user.contact_no.toString())) {
-      newErrors.contact_no = "Contact number must contain exactly 11 digits.";
+      newErrors.contact_no = "Contact number must contain exactly 10 digits.";
       isValid = false;
     }
   
@@ -113,8 +113,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       isValid = false;
     }
     // Validate username
-    if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(user.username)) {
-      newErrors.username = "Username must start with an alphabet.";
+    if(!user.username && !editingUser){
+      newErrors.username = "Username is required.";
+      isValid = false;
+    }
+    if(!user.username && editingUser){
+      newErrors.username = "Username is required.";
       isValid = false;
     }
   
@@ -123,37 +127,71 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       newErrors.email = "Email must start with an alphabet and include '@' and a valid domain.";
       isValid = false;
     }
+    if(!user.email && !editingUser){
+      newErrors.email = "Email is required.";
+      isValid = false;
+    }
+    if(!user.email && editingUser){
+      newErrors.email = "Email is required.";
+      isValid = false;
+    }
   
     // Validate passwords
     if (!user.password && !editingUser) {
       newErrors.password = "Password is required.";
       isValid = false;
     }
-    if (user.password && !/^(?=.*[A-Za-z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/.test(user.password)) {
-      newErrors.password = "Password: 4 letters,3 digits,1 special character.";
+    if(!user.password&& editingUser){
+      newErrors.password = "Password is required.";
       isValid = false;
     }
+    if (!user.confirm_password && !editingUser) {
+      newErrors.confirm_password = "Confirm Password is required.";
+      isValid = false;
+    }
+    if (!user.confirm_password && editingUser) {
+      newErrors.confirm_password = "Confirm Password is required.";
+      isValid = false;
+    }
+    // if (user.password && !/^(?=.*[A-Za-z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/.test(user.password)) {
+    //   newErrors.password = "Password: 4 letters,3 digits,1 special character.";
+    //   isValid = false;
+    // }
     if (user.password !== user.confirm_password) {
       newErrors.confirm_password = "Passwords do not match.";
       isValid = false;
     }
 
-    //Validate place name and location
-    if(!user.place_name && editingUser){
+   if(user.role === "Farmer" || user.role === "Shop Owner"){
+     //Validate place name and location
+     if(!user.place_name && editingUser){
       newErrors.place_name = "Place name is required.";
+      isValid = false;
+    }
+    if(!user.place_name && !editingUser){
+      newErrors.place_name = "Place name is required.";
+      isValid = false;
+    }
+    if(!user.place_location && !editingUser){
+      newErrors.place_location = "Place location is required.";
       isValid = false;
     }
     if(!user.place_location && editingUser){
       newErrors.place_location = "Place location is required.";
       isValid = false;
     }
+   }
   
     // Validate image file size
     if (imageFile && imageFile.size > 5 * 1024 * 1024) {
       newErrors.image = "Image size must be less than 5 MB.";
       isValid = false;
     }
-    if(!imageFile){
+    if(!imageFile && editingUser){
+      newErrors.image = "Please select an image file.";
+      isValid = false;
+    }
+    if(!imageFile && !editingUser){
       newErrors.image = "Please select an image file.";
       isValid = false;
     }
@@ -170,11 +208,9 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   
   const addOrUpdateUserRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // alert("Form data is submitted");
-  
     if (validateForm()) {
       const formData = new FormData();
-  
+
       // Common fields
       formData.append("first_name", user.first_name);
       formData.append("last_name", user.last_name);
@@ -213,27 +249,39 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           body: formData,
         });
   
+
         if (response.ok) {
           const data = await response.json();
           if (editingUser) {
             toast.success("User data is updated");
             editUser(data);
-           
+            try {
+              const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-all-users-records/`);
+              if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+              }
+              const data = await response.json();
+              setUser(data);
+              setIsModalOpen(false);
+            } catch (error) {
+              toast.error("Failed to fetch user records. Please check your internet connection");
+            }
           } else {
             toast.success("User data is added as admin");
             addUser(data);
-          }
-          try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-all-users-records/`);
-            if (!response.ok) {
-              throw new Error(`HTTP error! status: ${response.status}`);
+            try {
+              const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-all-users-records/`);
+              if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+              }
+              const data = await response.json();
+              setUser(data);
+              setIsModalOpen(false);
+            } catch (error) {
+              toast.error("Failed to fetch user records. Please check your internet connection");
             }
-            const data = await response.json();
-            setUser(data);
-            setIsModalOpen(false);
-          } catch (error) {
-            toast.error("Failed to fetch user records. Please check your internet connection");
           }
+          
           
         } else {
           toast.error("Form submission error. Please try again later");
@@ -241,6 +289,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       } catch (error) {
         toast.error("Error submitting form. . Please check your internet connection");
       }
+    }else{
+      toast.error("Form validation failed. Please check the errors above");
     }
   };
   

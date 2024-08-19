@@ -48,138 +48,172 @@ const AdminInfoSetting: React.FC = () => {
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
     let isValid = true;
-
-    if (!userInfo.firstName) newErrors.firstName = 'First Name is required.';
-    else if (!/^[A-Za-z\s]+$/.test(userInfo.firstName || "")) {
+  
+    if (!userInfo.firstName) {
+      newErrors.firstName = 'First Name is required.';
+      isValid = false;
+    } else if (!/^[A-Za-z\s]+$/.test(userInfo.firstName || "")) {
       newErrors.firstName = "First Name must contain only alphabets and spaces.";
       isValid = false;
     }
-    if (!userInfo.lastName) newErrors.lastName = 'Last Name is required.';
-    else if (!/^[A-Za-z]+$/.test(userInfo.lastName || "")) {
+  
+    if (!userInfo.lastName) {
+      newErrors.lastName = 'Last Name is required.';
+      isValid = false;
+    } else if (!/^[A-Za-z]+$/.test(userInfo.lastName || "")) {
       newErrors.lastName = "Last Name must contain only alphabets.";
       isValid = false;
-    }    
-    
+    }
+  
     // Validate contact number
-    if (!/^\d{10}$/.test(userInfo.phone)) {
-      newErrors.phone = "Contact number must contain exactly 11 digits.";
+    if (!userInfo.phone) {
+      newErrors.phone = 'Phone number is required.';
       isValid = false;
-    }else  if (!userInfo.phone) newErrors.phone = 'Phone number is required.';
-
+    } else if (!/^\d{10}$/.test(userInfo.phone)) {
+      newErrors.phone = "Contact number must contain exactly 10 digits.";
+      isValid = false;
+    }
+  
     // Validate username
-    if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(userInfo.username || "")) {
+    if (!userInfo.username) {
+      newErrors.username = 'Username is required.';
+      isValid = false;
+    } else if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(userInfo.username || "")) {
       newErrors.username = "Username must start with an alphabet.";
       isValid = false;
-    }else if (!userInfo.username) newErrors.username = 'Username is required.';
-
-
+    }
+  
     // Validate email (optional)
     if (userInfo.email && !/^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(userInfo.email)) {
       newErrors.email = "Email must start with an alphabet and include '@' and a valid domain.";
       isValid = false;
-    }else  if (!userInfo.email) newErrors.email = 'Email is required.';
-
-    if (image && image.size > 5 * 1024 * 1024) newErrors.image = 'Image size must be less than 5MB.';
-    else if (!image) newErrors.image = 'Please select an image to upload.';
-    
-
-
-    if (!userInfo.gender) newErrors.gender = 'Gender is required.';
-
+    } else if (!userInfo.email) {
+      newErrors.email = 'Email is required.';
+      isValid = false;
+    }
+  
+    if (image) {
+      if (image.size > 5 * 1024 * 1024) {
+        newErrors.image = 'Image size must be less than 5MB.';
+        isValid = false;
+      }
+    } else {
+      newErrors.image = 'Please select an image to upload.';
+      isValid = false;
+    }
+  
+    if (!userInfo.gender) {
+      newErrors.gender = 'Gender is required.';
+      isValid = false;
+    }
+  
     setErrorMessages(newErrors);
     return isValid;
   };
-
+  
   const validatePasswordFields = () => {
     const newErrors: { [key: string]: string } = {};
-    
+  
     // Check if Current Password is provided
-    if (!passwords.currentPassword) newErrors.currentpassword = 'Current Password is required.';
-
+    if (!passwords.currentPassword) {
+      newErrors.currentpassword = 'Current Password is required.';
+    }
+  
     // Check if New Password is provided
-    if (!passwords.newPassword) newErrors.newpassword = 'New Password is required.';
-    else {
-        // Check New Password length
-        if (passwords.newPassword.length < 8) newErrors.newpassword = 'Password must be at least 8 characters long.';
-        
-        // Check New Password pattern
-        const passwordPattern = /^(?=.*[a-zA-Z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-        if (!passwordPattern.test(passwords.newPassword)) {
-            newErrors.newpassword = 'Password must contain at least 4 letters, 3 numbers, and 1 special character.';
-        }
-    }
-    const passwordPattern = /^(?=.*[a-zA-Z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-    // Check if Confirm Password is provided and matches New Password
-    if (!passwords.confirmPassword) newErrors.confirmpassword = 'Confirm Password is required.';
-    else if (passwords.newPassword !== passwords.confirmPassword) newErrors.confirmpassword = 'Passwords do not match.';
-    
-    else if (!passwordPattern.test(passwords.confirmPassword)) {
-        newErrors.confirmpassword = 'Confirm Password must match the required pattern.';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-};
-  const handleSave = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!validateForm()) {
-      return; // Stop form submission if validation fails
-    }
-   
-    const formData = new FormData();
-    formData.append('first_name', userInfo.firstName || "");
-    formData.append('last_name', userInfo.lastName || "");
-    formData.append('email', userInfo.email);
-    formData.append('contact_no', userInfo.phone.toString());
-    formData.append('username', userInfo.username || "");
-    
-    // Handle image file if it exists
-    if (image) {
-      formData.append('user_image', image);
-    }
-    if(typeof window !== "undefined"){
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
-          method: 'PUT',
-          body: formData,
-        });
-      
-        if (response.ok) {
-          const result = await response.json();
-          userInfo.image = result.image_url;
-        
-      
-          localStorage.setItem("user_fullname", `${userInfo.firstName} ${userInfo.lastName}`);
-          localStorage.setItem("user_email", userInfo.email);
-          localStorage.setItem("user_contactNo", userInfo.phone);
-          localStorage.setItem("user_address", userInfo.address || "");
-          localStorage.setItem("user_gender", userInfo.gender || "");
-          localStorage.setItem("user_image_url", userInfo.image || "");
-          toast.success("Profile updated successfully", {
-            position: "top-center",
-            autoClose: 5000,
-          });
-          window.location.reload();
-        } else {
-          toast.error("Error updating profile. Please try again later", {
-            position: "top-center",
-            autoClose: 5000,
-          });
-        }
-      } catch (error) {
-
-        toast.error("Error updating profile. Please check your internet connection", {
-          position: "top-center",
-          autoClose: 5000,
-        });
+    if (!passwords.newPassword) {
+      newErrors.newpassword = 'New Password is required.';
+    } else {
+      // Check New Password length
+      if (passwords.newPassword.length < 8) {
+        newErrors.newpassword = 'Password must be at least 8 characters long.';
+      }
+  
+      // Check New Password pattern
+      const passwordPattern = /^(?=.*[a-zA-Z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+      if (!passwordPattern.test(passwords.newPassword)) {
+        newErrors.newpassword = 'Password must contain at least 4 letters, 3 numbers, and 1 special character.';
       }
     }
+  
+    // Check if Confirm Password is provided and matches New Password
+    if (!passwords.confirmPassword) {
+      newErrors.confirmpassword = 'Confirm Password is required.';
+    } else if (passwords.newPassword !== passwords.confirmPassword) {
+      newErrors.confirmpassword = 'Passwords do not match.';
+    } else {
+      // Check Confirm Password pattern
+      const passwordPattern = /^(?=.*[a-zA-Z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+      if (!passwordPattern.test(passwords.confirmPassword)) {
+        newErrors.confirmpassword = 'Confirm Password must match the required pattern.';
+      }
+    }
+  
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
+  
+  const handleSave = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+  
+    // Validate form and password fields
+    if (validateForm()) {
+      const formData = new FormData();
+      formData.append('first_name', userInfo.firstName || "");
+      formData.append('last_name', userInfo.lastName || "");
+      formData.append('email', userInfo.email || "");
+      formData.append('contact_no', userInfo.phone.toString());
+      formData.append('username', userInfo.username || "");
+    
+      // Handle image file if it exists
+      if (image) {
+        formData.append('user_image', image);
+      }
+    
+      if (typeof window !== "undefined") {
+        try {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
+            method: 'PUT',
+            body: formData,
+          });
+    
+          if (response.ok) {
+            const result = await response.json();
+            userInfo.image = result.image_url;
+    
+            localStorage.setItem("user_fullname", `${userInfo.firstName} ${userInfo.lastName}`);
+            localStorage.setItem("user_email", userInfo.email);
+            localStorage.setItem("user_contactNo", userInfo.phone);
+            localStorage.setItem("user_address", userInfo.address || "");
+            localStorage.setItem("user_gender", userInfo.gender || "");
+            localStorage.setItem("user_image_url", userInfo.image || "");
+            toast.success("Profile updated successfully", {
+              position: "top-center",
+              autoClose: 5000,
+            });
+            window.location.reload();
+          } else {
+            toast.error("Error updating profile. Please try again later", {
+              position: "top-center",
+              autoClose: 5000,
+            });
+          }
+        } catch (error) {
+          toast.error("Error updating profile. Please check your internet connection", {
+            position: "top-center",
+            autoClose: 5000,
+          });
+        }
+      }
+    }
+  
 
+  };
+  
   const closeModal = useCallback(() => {
     setErrors({});
     setShowPasswordModal(false);
   }, []);
+  
 
 const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -276,9 +310,11 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
-      <AdminSideBar />
+      <div className="sticky top-0 h-screen">
+        <AdminSideBar />
+      </div>
       <div className="flex flex-col w-full">
-        <Header />
+        <Header pageName='Edit Profile'/>
         <div className="min-h-screen bg-gray-100 p-4">
           <div className="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-md">
             <h1 className="text-2xl font-bold mb-4">Admin Information</h1>

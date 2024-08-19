@@ -63,102 +63,105 @@ const EditProfile: React.FC = () => {
 
   const validatePasswordFields = () => {
     const newErrors: { [key: string]: string } = {};
-    
+
     // Check if Current Password is provided
     if (!passwords.currentPassword) newErrors.currentpassword = 'Current Password is required.';
 
     // Check if New Password is provided
     if (!passwords.newPassword) newErrors.newpassword = 'New Password is required.';
     else {
-        // Check New Password length
-        if (passwords.newPassword.length < 8) newErrors.newpassword = 'Password must be at least 8 characters long.';
-        
-        // Check New Password pattern
-        const passwordPattern = /^(?=.*[a-zA-Z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-        if (!passwordPattern.test(passwords.newPassword)) {
-            newErrors.newpassword = 'Password must contain at least 4 letters, 3 numbers, and 1 special character.';
-        }
+      // Check New Password length
+      if (passwords.newPassword.length < 8) newErrors.newpassword = 'Password must be at least 8 characters long.';
+
+      // Check New Password pattern
+      const passwordPattern = /^(?=.*[a-zA-Z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+      if (!passwordPattern.test(passwords.newPassword)) {
+        newErrors.newpassword = 'Password must contain at least 4 letters, 3 numbers, and 1 special character.';
+      }
     }
     const passwordPattern = /^(?=.*[a-zA-Z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
     // Check if Confirm Password is provided and matches New Password
     if (!passwords.confirmPassword) newErrors.confirmpassword = 'Confirm Password is required.';
     else if (passwords.newPassword !== passwords.confirmPassword) newErrors.confirmpassword = 'Passwords do not match.';
-    
+
     else if (!passwordPattern.test(passwords.confirmPassword)) {
-        newErrors.confirmpassword = 'Confirm Password must match the required pattern.';
+      newErrors.confirmpassword = 'Confirm Password must match the required pattern.';
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-};
+  };
 
 
   const handleSave = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!validateFields()) return;
-    // Create a new FormData object
-    const formData = new FormData();
+    if (validateFields()) {
+      // Create a new FormData object
+      const formData = new FormData();
 
-    // Append fields to the FormData object
-    formData.append('first_name', userInfo.firstName || "");
-    formData.append('last_name', userInfo.lastName || "");
-    formData.append('username', userInfo.username || "");
-    formData.append('contact_no', userInfo.phone.toString());
-    formData.append('email', userInfo.email);
+      // Append fields to the FormData object
+      formData.append('first_name', userInfo.firstName || "");
+      formData.append('last_name', userInfo.lastName || "");
+      formData.append('username', userInfo.username || "");
+      formData.append('contact_no', userInfo.phone.toString());
+      formData.append('email', userInfo.email);
 
-    // Handle image file if it exists
-    if (image) {
-      formData.append('user_image', image);
-    }
-
-
-    if (typeof window !== "undefined") {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
-          method: 'PUT',
-          body: formData,
-        });
+      // Handle image file if it exists
+      if (image) {
+        formData.append('user_image', image);
+      }
 
 
-        if (response.ok) {
-          const result = await response.json();
-
-          // Update localStorage and local state with the new image URL
-          setUserInfo(prevState => ({
-            ...prevState,
-            image: result.image_url
-          }));
-          localStorage.setItem("user_fullname", userInfo.firstName + " " + userInfo.lastName);
-          localStorage.setItem("user_username", userInfo.username || "");
-          localStorage.setItem("user_email", userInfo.email);
-          localStorage.setItem("user_contactNo", userInfo.phone.toString());
-          localStorage.setItem("user_firstName", userInfo.firstName || "");
-          localStorage.setItem("user_lastName", userInfo.lastName || "");
-          localStorage.setItem("user_image_url", result.image_url || ""); // Store the new image URL in localStorage
-
-          toast.success("Profile updated successfully", {
-            position: "top-center",
-            autoClose: 5000,
+      if (typeof window !== "undefined") {
+        try {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
+            method: 'PUT',
+            body: formData,
           });
-          window.location.reload();
 
 
-        } else {
-          const errorText = await response.text();
-          alert("response is not ok: " + response.status);
+          if (response.ok) {
+            const result = await response.json();
+
+            // Update localStorage and local state with the new image URL
+            setUserInfo(prevState => ({
+              ...prevState,
+              image: result.image_url
+            }));
+            localStorage.setItem("user_fullname", userInfo.firstName + " " + userInfo.lastName);
+            localStorage.setItem("user_username", userInfo.username || "");
+            localStorage.setItem("user_email", userInfo.email);
+            localStorage.setItem("user_contactNo", userInfo.phone.toString());
+            localStorage.setItem("user_firstName", userInfo.firstName || "");
+            localStorage.setItem("user_lastName", userInfo.lastName || "");
+            localStorage.setItem("user_image", result.image_url || "");
+            localStorage.setItem("user_image_url", result.image_url || ""); // Store the new image URL in localStorage
+
+            toast.success("Profile updated successfully", {
+              position: "top-center",
+              autoClose: 5000,
+            });
+            window.location.reload();
+
+
+          } else {
+            const errorText = await response.text();
+            alert("response is not ok: " + response.status);
+            toast.error("Error updating profile", {
+              position: "top-center",
+              autoClose: 5000,
+            });
+          }
+        } catch (error) {
+          console.error('Fetch error:', error);
           toast.error("Error updating profile", {
             position: "top-center",
             autoClose: 5000,
           });
         }
-      } catch (error) {
-        console.error('Fetch error:', error);
-        toast.error("Error updating profile", {
-          position: "top-center",
-          autoClose: 5000,
-        });
       }
-    }
+    };
+
   };
 
   const closeModal = useCallback(() => {
@@ -169,32 +172,32 @@ const EditProfile: React.FC = () => {
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    
+
     // Update the passwords state
     setPasswords(prev => ({ ...prev, [name]: value }));
 
     // Clear errors for the specific field being edited
     setErrors(prev => {
-        const newErrors = { ...prev };
-        if (name === 'currentPassword') delete newErrors.currentpassword;
-        if (name === 'newPassword') {
-            delete newErrors.newpassword;
-            // Also clear confirm password error if new password is edited
-            if (passwords.confirmPassword && passwords.newPassword !== passwords.confirmPassword) {
-                newErrors.confirmpassword = 'Passwords do not match.';
-            } else {
-                delete newErrors.confirmpassword;
-            }
+      const newErrors = { ...prev };
+      if (name === 'currentPassword') delete newErrors.currentpassword;
+      if (name === 'newPassword') {
+        delete newErrors.newpassword;
+        // Also clear confirm password error if new password is edited
+        if (passwords.confirmPassword && passwords.newPassword !== passwords.confirmPassword) {
+          newErrors.confirmpassword = 'Passwords do not match.';
+        } else {
+          delete newErrors.confirmpassword;
         }
-        if (name === 'confirmPassword') {
-            delete newErrors.confirmpassword;
-            if (passwords.newPassword !== value) {
-                newErrors.confirmpassword = 'Passwords do not match.';
-            }
+      }
+      if (name === 'confirmPassword') {
+        delete newErrors.confirmpassword;
+        if (passwords.newPassword !== value) {
+          newErrors.confirmpassword = 'Passwords do not match.';
         }
-        return newErrors;
+      }
+      return newErrors;
     });
-};
+  };
 
 
   const changePassword = useCallback(async () => {
@@ -263,11 +266,11 @@ const EditProfile: React.FC = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
-       <div className="sticky top-0 h-screen">
-          <Sidebar />
-        </div>
+      <div className="sticky top-0 h-screen">
+        <Sidebar />
+      </div>
       <div className="flex flex-col w-full">
-        <Header />
+        <Header pageName='Edit Profile'/>
         <div className="min-h-screen bg-gray-100 p-4">
           <div className="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-md">
             <h1 className="text-2xl font-bold mb-4">Personal Information</h1>
@@ -275,7 +278,7 @@ const EditProfile: React.FC = () => {
               <div className="flex flex-col items-center">
                 <div className="relative">
                   {isMounted && userInfo.image ? (
-                    <img src={(typeof window !== "undefined" && localStorage.getItem("user_image_url")) as string || noImage.src} alt="Profile" className="w-32 h-32 rounded-full object-cover" />
+                    <img src={(typeof window !== "undefined" && localStorage.getItem("user_image_url")) || noImage.src} alt="Profile" className="w-32 h-32 rounded-full object-cover" />
                   ) : (
                     <div className="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center text-4xl text-gray-700">
                       {isMounted ? `${userInfo.firstName![0] || ''}${userInfo.lastName![0] || ''}` : ''}
@@ -401,68 +404,68 @@ const EditProfile: React.FC = () => {
       </div>
 
       {showPasswordModal && (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center">
-        <div className="bg-white p-6 rounded shadow-lg w-1/3">
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center">
+          <div className="bg-white p-6 rounded shadow-lg w-1/3">
             <h2 className="text-xl font-semibold mb-4">Change Password</h2>
             <div>
-                <label className="block text-gray-700 mb-2">Current Password</label>
-                {errors.currentpassword && (
-                    <div className="text-red-500 text-sm mt-1">{errors.currentpassword}</div>
-                )}
-                <input
-                    type="password"
-                    name="currentPassword"
-                    value={passwords.currentPassword}
-                    onChange={handlePasswordChange}
-                    className="w-full border border-gray-300 p-2 rounded mb-4"
-                />
-                
+              <label className="block text-gray-700 mb-2">Current Password</label>
+              {errors.currentpassword && (
+                <div className="text-red-500 text-sm mt-1">{errors.currentpassword}</div>
+              )}
+              <input
+                type="password"
+                name="currentPassword"
+                value={passwords.currentPassword}
+                onChange={handlePasswordChange}
+                className="w-full border border-gray-300 p-2 rounded mb-4"
+              />
+
             </div>
             <div>
-                <label className="block text-gray-700 mb-2">New Password</label>
-                {errors.newpassword && (
-                    <div className="text-red-500 text-sm mt-1">{errors.newpassword}</div>
-                )}
-                <input
-                    type="password"
-                    name="newPassword"
-                    value={passwords.newPassword}
-                    onChange={handlePasswordChange}
-                    className="w-full border border-gray-300 p-2 rounded mb-4"
-                />
-                
+              <label className="block text-gray-700 mb-2">New Password</label>
+              {errors.newpassword && (
+                <div className="text-red-500 text-sm mt-1">{errors.newpassword}</div>
+              )}
+              <input
+                type="password"
+                name="newPassword"
+                value={passwords.newPassword}
+                onChange={handlePasswordChange}
+                className="w-full border border-gray-300 p-2 rounded mb-4"
+              />
+
             </div>
             <div>
-                <label className="block text-gray-700 mb-2">Confirm New Password</label>
-                {errors.confirmpassword && (
-                    <div className="text-red-500 text-sm mt-1">{errors.confirmpassword}</div>
-                )}
-                <input
-                    type="password"
-                    name="confirmPassword"
-                    value={passwords.confirmPassword}
-                    onChange={handlePasswordChange}
-                    className="w-full border border-gray-300 p-2 rounded mb-4"
-                />
-               
+              <label className="block text-gray-700 mb-2">Confirm New Password</label>
+              {errors.confirmpassword && (
+                <div className="text-red-500 text-sm mt-1">{errors.confirmpassword}</div>
+              )}
+              <input
+                type="password"
+                name="confirmPassword"
+                value={passwords.confirmPassword}
+                onChange={handlePasswordChange}
+                className="w-full border border-gray-300 p-2 rounded mb-4"
+              />
+
             </div>
             <div className="flex justify-end space-x-4">
-                <button
-                    onClick={closeModal}
-                    className="bg-gray-500 text-white px-4 py-2 rounded"
-                >
-                    Cancel
-                </button>
-                <button
-                    onClick={handlePasswordSave}
-                    className="bg-blue-500 text-white px-4 py-2 rounded"
-                >
-                    Save
-                </button>
+              <button
+                onClick={closeModal}
+                className="bg-gray-500 text-white px-4 py-2 rounded"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handlePasswordSave}
+                className="bg-blue-500 text-white px-4 py-2 rounded"
+              >
+                Save
+              </button>
             </div>
+          </div>
         </div>
-    </div>
-)}
+      )}
 
       <ToastContainer position="top-center" autoClose={5000} />
     </div>

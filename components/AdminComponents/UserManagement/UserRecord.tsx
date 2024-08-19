@@ -15,6 +15,7 @@ import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../../assets/no-user-image.png';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import page from '../../../app/AdminDashboard/page';
 
 
 const UserRecord: React.FC = () => {
@@ -82,7 +83,6 @@ const UserRecord: React.FC = () => {
 
   // Function to handle editing a user record
   const handleEditUser = async (id: string) => {
-    alert("editing user method called")
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-user/${id}/`);
       if (!response.ok) {
@@ -188,7 +188,7 @@ const UserRecord: React.FC = () => {
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
       <AdminSidebar />
       <div className="flex flex-col w-full">
-        <Header />
+      <Header pageName='Records'/>
       
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <DynamicGrid

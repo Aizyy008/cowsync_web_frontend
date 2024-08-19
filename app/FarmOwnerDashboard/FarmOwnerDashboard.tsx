@@ -15,6 +15,9 @@ import { CowHealthBarChart } from "@/components/charts/CowHealthBarChart";
 import { CowEntryBarChart } from "@/components/charts/CowEntryBarChart";
 import noUserImage from "../../assets/no-user-image.png";
 import Header from './../../components/Header';
+import { Check } from 'lucide-react';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const FarmOwnerDashboard = () => {
 
@@ -23,32 +26,56 @@ const FarmOwnerDashboard = () => {
   const [userImage, setUserImage] = useState<string>(noUserImage.src);
   const [userName, setUserName] = useState<string>("");
   const [totalFarms, setTotalFarms] = useState<number | null>(null);
+  const [hasFarm, setHasFarm] = useState<boolean>(false);
 
   useEffect(() => {
-    
-    if(typeof window !== "undefined"){
-      fetchFarmTotalMilk();
-      fetchFarmTotalCows();
-      setUserImage((localStorage.getItem("user_image_url") || noUserImage.src));
-      setUserName(localStorage.getItem("user_fullname") || "");
-      fetchFarmerTotalFarms();
-    }
-  }, []);
+    if (typeof window !== "undefined") {
+      const farmerId = Number(localStorage.getItem("farmer_id"));
+      const farmId = localStorage.getItem("farm_id");
+      if (farmerId != 0) {
+        // Check if the farmer has any farm
+        CheckIfFarmerHasAnyFarm(farmerId).then(() => {
+          if (farmId == null) {
+            // If the farmer has no farms, show the registration error message
+            toast.error("Please register your farm", {
+              position: "top-center",
+              autoClose: 5000,
+            });
+          } else if (!farmId) {
+            // If the farmer has farms but no farm is selected, show the selection error message
+            toast.error("First select a farm to get statistics", {
+              position: "top-center",
+              autoClose: 5000,
+            });
+          } else {
+            // Fetch statistics if a farm is selected
+            fetchFarmTotalMilk();
+            fetchFarmTotalCows();
+            fetchFarmerTotalFarms();
+          }
+        });
+      }
 
-  // const fetchFarmIDThroughFarmerID = async (farmerID: number) => {
-  //   if(typeof window !== "undefined"){
-  //     try {
-  //       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmID-by-farmerID/${farmerID}/`);
-  //       if (!response.ok) {
-  //                 throw new Error(`HTTP error! Status: ${response.status}`);
-  //       }
-  //       const data: { farmID: number } = await response.json(); // Corrected type
-  //       localStorage.setItem('farm_id', data.farmID.toString());
-  //     } catch (error) {
-  //       console.error("Failed to fetch:", error);
-  //     }
-  //   }
-  // };
+      // Set user information
+      setUserImage(localStorage.getItem("user_image_url") || noUserImage.src);
+      setUserName(localStorage.getItem("user_fullname") || "");
+    }
+  }, [hasFarm]); // Add `hasFarm` to dependency array to ensure useEffect runs again when `hasFarm` changes
+
+  const CheckIfFarmerHasAnyFarm = async (farmerID: number) => {
+    if(typeof window !== "undefined"){
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-if-farmer-has-farm/${farmerID}/`);
+        if (!response.ok) {
+                  throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        const data = await response.json(); // Corrected type
+        setHasFarm(data.hasFarms);
+      } catch (error) {
+        console.error("Failed to fetch:", error);
+      }
+    }
+  };
   const fetchFarmTotalCows = async ()=>{
     if(typeof window !== "undefined"){
       try{
@@ -99,19 +126,19 @@ const FarmOwnerDashboard = () => {
 
 
   return (
-      <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
+      <div className=" bg-white font-sans leading-normal tracking-normal">
       <div className="flex flex-no-wrap  ">
         <div className="sticky top-0 h-screen">
         <Sidebar />
         </div>
       
       <div className="flex flex-col w-full">
-        <Header />
+        <Header pageName="Farmer Dashboard"/>
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
 
         
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-8 grid grid-cols-3  gap-6">
             {/* Card items */}
             {[
                {

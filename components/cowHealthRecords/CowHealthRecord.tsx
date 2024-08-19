@@ -7,6 +7,7 @@ import ViewCowHealth from "../cowHealthRecords/ViewCowHealthDetails";
 import { CowHealth } from '../../types/types';
 import Header from '../Header';
 import Papa from 'papaparse';
+import page from '../../app/AdminDashboard/page';
 
 const CowHealthRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -90,7 +91,7 @@ const CowHealthRecord: React.FC = () => {
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
       <Sidebar />
       <div className="flex flex-col w-full">
-        <Header />
+      <Header pageName='Records'/>
 
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <CowHealthList 
