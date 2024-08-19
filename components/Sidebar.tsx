@@ -11,6 +11,8 @@ import { FaPlus, FaUserDoctor } from "react-icons/fa6";
 import { LuMilk } from "react-icons/lu";
 import { ImProfile } from "react-icons/im";
 import { GiMilkCarton, GiCow } from "react-icons/gi";
+import { GiFarmTractor } from 'react-icons/gi'; // Represents farming/tractor
+
 import { TbReportAnalytics, TbPhotoSensor3 } from "react-icons/tb";
 import { CgProfile } from "react-icons/cg";
 import Image from "next/image";
@@ -88,6 +90,8 @@ localStorage.clear();
     }
   };
 
+  
+
   const toggleSubmenu = (index: number) => {
     setSubmenuStates((prevState) => ({
       ...prevState,
@@ -99,15 +103,8 @@ localStorage.clear();
     { title: "Create a new Farm", onClick: () => setModalOpen(true), icon: <FaPlus className="text-white" />, spacing: true },
     { title: "Dashboard", path: "../FarmOwnerDashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
     { title: "Cow Management", path: "../CowRecords", icon: <MdAddHomeWork className="text-white" /> },
-    { title: "Geofencing", path: "../geofencing", icon: <RiGpsFill className="text-white" /> },
-    {
-      title: "Milk Production",
-      icon: <GiMilkCarton className="text-white" />,
-      submenu: true,
-      submenuItems: [
-        { title: "Manage Milk Record", path: "../CowMilkRecords", icon: <LuMilk className="text-white" /> },
-      ],
-    },
+    { title: "Geofencing", path: "", icon: <RiGpsFill className="text-white" /> },
+    { title: "Manage Milk Record", path: "../CowMilkRecords", icon: <GiMilkCarton className="text-white" /> },
     {
       title: "Health Monitoring", icon: <RiHealthBookFill className="text-white" />, submenu: true,
       submenuItems: [
@@ -121,7 +118,9 @@ localStorage.clear();
       title: "Setting", icon: <MdOutlineSettings className="text-white" />,
       submenu: true,
       submenuItems: [
+        // { title: "Edit Farm", path: "../EditProfile", icon: <GiFarmTractor className="text-white" /> },
         { title: "Edit Profile", path: "../EditProfile", icon: <ImProfile className="text-white" /> },
+        
       ],
     },
     { title: "Logout", onClick: handleLogout, icon: <MdLogout className="text-white" /> },

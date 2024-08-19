@@ -59,7 +59,7 @@ const AdminSidebar = () => {
   const Menus = [
     { title: "Dashboard", path: "../AdminDashboard", icon: <RiDashboardFill className="text-indigo-400" />, spacing: true },
     { title: "User Oversight", path: "/UserRecords", icon: <MdAddHomeWork className="text-purple-400" />, spacing: true },
-    { title: "Report & Analysis", path: "", icon: <RiGpsFill className="text-pink-400" />, spacing: true },
+    { title: "Report & Analysis", path: "../AdminReports", icon: <RiGpsFill className="text-pink-400" />, spacing: true },
     {
       title: "Record Handling",
       icon: <GiMilkCarton className="text-blue-400" />,

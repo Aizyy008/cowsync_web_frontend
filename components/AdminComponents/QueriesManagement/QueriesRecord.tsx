@@ -137,12 +137,12 @@ const QueriesRecord: React.FC = () => {
         {isViewModalOpen && viewingQuery && (
           <ViewQuery
             query={viewingQuery}
-            onClose={() => setIsViewModalOpen(false)}
+            onClose={() => {setIsViewModalOpen(false)}}
             fetchRecords={()=>fetchAllQueries()}
           />
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={5000} />
+      {/* <ToastContainer position="top-center" autoClose={5000} /> */}
     </div>
   );
 };

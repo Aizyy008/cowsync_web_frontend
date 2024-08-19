@@ -148,7 +148,7 @@ const Header: React.FC<HeaderProps> = ({ pageName }) => {
   }, []);
 
   return (
-    <div className="flex flex-col p-4 border-b mr-5 ml-5 rounded-lg mt-2 mb-5 bg-white">
+    <div className="flex flex-col p-4 border mr-5 ml-5 rounded-lg mt-2 mb-5 bg-white">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-900">
           {pageName || (userRole === 'Admin' ? "Admin Dashboard" : "Farmer Dashboard")}

@@ -8,6 +8,9 @@ import { MdOutlineEmojiNature } from "react-icons/md";
 import { FaUserPlus, FaUserFriends } from "react-icons/fa";
 import Papa from "papaparse";
 import CustomFilterForm from "../components/CustomFilterForm"; // Import the CustomFilterForm component
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+
 
 interface DynamicGridProps {
   columnDefs: ColDef[];
@@ -58,6 +61,41 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   const handleExportToCSV = () => {
     if (gridApiRef.current) {
       gridApiRef.current.exportDataAsCsv({ fileName: "data.csv" });
+    }
+    setDropdownOpen(false);
+  };
+  const handleExportToPDF = () => {
+    if (gridApiRef.current) {
+      // Get all data as CSV format
+      const csvData = gridApiRef.current.getDataAsCsv({ onlySelected: false });
+      
+      // Parse CSV data with headers
+      const parsedData = Papa.parse(csvData!, { header: true });
+  
+      // Filter out unwanted columns and ensure data is clean
+      const filteredData = parsedData.data!.map((row: any) => {
+        // Remove unwanted fields
+        const { Select, Image, Actions, ...rest } = row;
+        // Ensure no undefined values
+        return Object.fromEntries(
+          Object.entries(rest).map(([key, value]) => [key, value || ''])
+        );
+      });
+  
+      // Get column headers excluding unwanted columns
+      const columnHeaders = columnDefs
+        .filter(col => !['Select', 'Image', 'Actions'].includes(col.headerName!))
+        .map(col => col.headerName ?? ''); // Ensure column header is not undefined
+  
+      const doc = new jsPDF();
+  
+      // Generate PDF table
+      autoTable(doc, {
+        head: [columnHeaders], // Fixed error here
+        body: filteredData.map(row => columnHeaders.map(header => row[header] || ''))
+      });
+  
+      doc.save("data.pdf");
     }
     setDropdownOpen(false);
   };
@@ -126,11 +164,12 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
 
   const dropdownOptions = [
     { value: 'exportToCSV', label: 'Export to CSV', onClick: handleExportToCSV },
+    { value: 'exportToPDF', label: 'Export to PDF', onClick: handleExportToPDF },
     ...(selectedRows.length > 0 ? [
       { value: 'exportSelected', label: 'Export Selected to CSV', onClick: onExportSelectedClick },
       { value: 'deleteSelected', label: 'Delete Selected', onClick: onDeleteSelectedClick },
-    ] : [])
-  ];
+    ] : [])
+  ];
 
   const pagination = true;
   const paginationPageSize = 10;
