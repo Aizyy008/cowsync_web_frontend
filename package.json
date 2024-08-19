@@ -24,6 +24,8 @@
     "cowsync_web": "file:",
     "date-fns": "^3.6.0",
     "js-cookie": "^3.0.5",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2",
     "lucide-react": "^0.416.0",
     "next": "^14.2.5",
     "papaparse": "^5.4.1",

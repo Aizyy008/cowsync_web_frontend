@@ -107,7 +107,7 @@ export function MilkLineChart() {
     <Card>
       <CardHeader className="flex items-center gap-2 space-y-0 border-b py-5 sm:flex-row">
         <div className="grid flex-1 gap-1 text-center sm:text-left">
-          <CardTitle>Milk Production Chart</CardTitle>
+          <CardTitle>Milk Production</CardTitle>
           <CardDescription>
             Showing total milk production over time
           </CardDescription>

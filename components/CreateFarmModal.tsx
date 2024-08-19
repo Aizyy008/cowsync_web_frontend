@@ -98,7 +98,6 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
               className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
               Create Farm
-              <FaPlus className="ml-2" />
             </button>
           </form>
         </div>

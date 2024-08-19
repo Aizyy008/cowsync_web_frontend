@@ -8,7 +8,7 @@ import 'react-toastify/dist/ReactToastify.css';
 interface ViewQueryProps {
   query: Query;
   onClose: () => void;
-  fetchRecords: ()=>void
+  fetchRecords: () => void;
 }
 
 const ViewQuery: React.FC<ViewQueryProps> = ({ query, onClose, fetchRecords }) => {
@@ -30,7 +30,6 @@ const ViewQuery: React.FC<ViewQueryProps> = ({ query, onClose, fetchRecords }) =
     return true;
   };
 
-  
   const handleSendResponse = async () => {
     if (!validateForm()) {
       return; // Do not proceed if validation fails
@@ -46,25 +45,26 @@ const ViewQuery: React.FC<ViewQueryProps> = ({ query, onClose, fetchRecords }) =
       if (!response.ok) {
         toast.error('Server Error', {
           position: "top-center",
-          autoClose: 3000,
+          autoClose: 1000,
         });
-        return;
+      } else {
+        // Handle success (e.g., show a message or refresh data)
+        toast.success('Query sent successfully.', {
+          position: "top-center",
+          autoClose: 1000,
+        });
+        // Delay closing the modal to ensure the toast message is visible
+        setTimeout(() => {
+          onClose();
+          fetchRecords(); // Refresh the records after closing the modal
+        }, 1000); // Match the autoClose time of the toast
+        query.query_status = "S";
       }
-      // Handle success (e.g., show a message or refresh data)
-      toast.success('Query sent successfully.', {
-        position: "top-center",
-        autoClose: 3000,
-      });
-      query.query_status = "S";
-      // Delay closing the modal
-      setTimeout(() => {
-        onClose();
-      }, 3000); // Matches the autoClose time of the toast
-      fetchRecords();
+
     } catch (error) {
       toast.error('Error sending response. Please check your internet connection', {
         position: "top-center",
-        autoClose: 3000,
+        autoClose: 1000,
       });
     }
   };
@@ -95,10 +95,7 @@ const ViewQuery: React.FC<ViewQueryProps> = ({ query, onClose, fetchRecords }) =
         </div>
         <div className="flex justify-end gap-2">
           <button
-            onClick={()=>{
-                onClose
-                setError("")
-            }}
+            onClick={onClose}
             className="bg-gray-500 text-white px-4 py-2 rounded"
           >
             Close
@@ -111,7 +108,7 @@ const ViewQuery: React.FC<ViewQueryProps> = ({ query, onClose, fetchRecords }) =
           </button>
         </div>
       </div>
-      <ToastContainer position="top-center" autoClose={5000} />
+      <ToastContainer />
     </div>
   );
 };
