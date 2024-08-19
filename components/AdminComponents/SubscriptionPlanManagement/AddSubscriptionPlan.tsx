@@ -1,3 +1,4 @@
+"use client";
 import React, { useState, useEffect, FormEvent } from "react";
 import { SubscriptionPlan } from "../../../types/types"; // Ensure your types are updated accordingly
 import { toast, ToastContainer } from 'react-toastify';
