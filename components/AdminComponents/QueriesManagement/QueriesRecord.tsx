@@ -10,6 +10,7 @@ import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from "../../../assets/no-shop.png"; // Adjust if needed for queries
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import AdminSidebar from '../../AdminSidebar';
 
 const QueriesRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -120,7 +121,9 @@ const QueriesRecord: React.FC = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
-      <Sidebar />
+            <div className="sticky top-0 h-screen">
+        <AdminSidebar />
+      </div>
       <div className="flex flex-col w-full">
       <Header pageName='Records'/>
       
