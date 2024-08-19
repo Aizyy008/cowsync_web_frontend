@@ -144,6 +144,31 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
       }
     }
   };
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+
+    // Validate numeric input and maximum length
+    const numericValue = value.replace(/[^0-9]/g, ''); // Remove non-numeric characters
+    const maxLength = 5;
+    let errorMessage = "";
+
+    if (numericValue.length > maxLength) {
+      errorMessage = `Maximum length is ${maxLength} digits.`;
+    }
+
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      subscription_plan_price: errorMessage,
+    }));
+
+    if (!errorMessage) {
+      setSubscriptionPlan({
+        ...SubscriptionPlan,
+        subscription_plan_price: Number(numericValue),
+      });
+    }
+  };
  
   if (!isModalOpen) {
     return null;
@@ -198,12 +223,9 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                 type="number"
                 id="planPrice"
                 value={SubscriptionPlan.subscription_plan_price!}
-                onChange={(event) =>
-                  setSubscriptionPlan({
-                    ...SubscriptionPlan,
-                    subscription_plan_price: Number(event.target.value),
-                  })
-                }
+                
+                
+                onChange={handleInputChange}
                 className={`w-full p-2 border rounded ${errors.subscription_plan_price ? "border-red-500" : ""}`}
               />
               {errors.subscription_plan_price && <p className="text-red-500 text-sm">{errors.subscription_plan_price}</p>}

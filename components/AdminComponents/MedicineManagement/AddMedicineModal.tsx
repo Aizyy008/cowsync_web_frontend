@@ -53,12 +53,21 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
-    setMedicine((prevMedicine) => ({ ...prevMedicine, [name]: value }));
-    if (errors[name]) {
-      setErrors((prevErrors) => ({ ...prevErrors, [name]: "" }));
+  
+    if (name === "medicine_name") {
+      // Regular expression to allow only alphanumeric characters and spaces
+      const sanitizedValue = value.replace(/[^a-zA-Z0-9\s]/g, '');
+      setMedicine((prevMedicine) => ({ ...prevMedicine, [name]: sanitizedValue }));
+      if (errors[name]) {
+        setErrors((prevErrors) => ({ ...prevErrors, [name]: "" }));
+      }
+    } else {
+      setMedicine((prevMedicine) => ({ ...prevMedicine, [name]: value }));
+      if (errors[name]) {
+        setErrors((prevErrors) => ({ ...prevErrors, [name]: "" }));
+      }
     }
   };
-
   const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
     if (file && file.size > 5 * 1024 * 1024) {
@@ -219,6 +228,8 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
                 onChange={handleInputChange}
                 className="w-full p-2 border rounded"
                 placeholder="e.g,. MedicineABC"
+                maxLength={25}
+                minLength={3}
               />
               {errors.medicine_name && <p className="text-red-500 text-sm mt-1">{errors.medicine_name}</p>}
             </div>
@@ -234,6 +245,8 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
                 onChange={handleInputChange}
                 className="w-full p-2 border rounded"
                 placeholder="e.g,. CompositionABC"
+                maxLength={25}
+                minLength={3}
               />
               {errors.medicine_composition && <p className="text-red-500 text-sm mt-1">{errors.medicine_composition}</p>}
             </div>
@@ -248,6 +261,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
                 onChange={handleInputChange}
                 className="w-full p-2 border rounded"
                 placeholder="e.g,. Instructions ABC"
+              
               />
               {errors.in_taking_instructions && <p className="text-red-500 text-sm mt-1">{errors.in_taking_instructions}</p>}
             </div>
