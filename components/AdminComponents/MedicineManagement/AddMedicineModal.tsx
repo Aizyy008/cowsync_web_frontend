@@ -149,7 +149,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
           const data = await response.json();
           if (editingMedicine) {
             editMedicine(data);
-            toast.success("Veterinary Doctor record is updated successfully");
+            toast.success("Medicine data record is updated successfully");
           } else {
             addMedicine(data);
             toast.success("Medicine data is added successfully");
