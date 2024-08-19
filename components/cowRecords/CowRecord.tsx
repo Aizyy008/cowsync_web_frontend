@@ -224,6 +224,7 @@ const CowRecord: React.FC = () => {
           />
         )}
       </div>
+      <ToastContainer position="top-center" autoClose={2000}/>
     </div>
   );
 };

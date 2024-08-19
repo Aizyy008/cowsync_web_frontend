@@ -49,7 +49,10 @@ const VetDoctorRecord: React.FC = () => {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         toast.success("VetDoctor deleted successfully.");
-        fetchVetDoctorRecords();
+        setTimeout(() => {
+          fetchVetDoctorRecords(); // Refresh records after deletion
+        }, 3000); // Delay of 2 seconds
+
         
       } catch (e) {
         toast.error("Failed to delete VetDoctor record. Please try again later.");
@@ -184,6 +187,7 @@ const VetDoctorRecord: React.FC = () => {
           />
         )}
       </div>
+      <ToastContainer position="top-center" autoClose={2000}/>
     </div>
   );
 };

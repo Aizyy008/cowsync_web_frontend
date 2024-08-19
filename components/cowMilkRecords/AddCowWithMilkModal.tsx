@@ -237,7 +237,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={5000} />
+      <ToastContainer position="top-center" autoClose={2000} />
     </div>
   );
 };

@@ -59,7 +59,10 @@ const UserRecord: React.FC = () => {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         setUsers(users.filter(u => u.id !== id.toString()));
-        fetchUserRecords();
+        setTimeout(() => {
+          fetchUserRecords(); // Refresh records after deletion
+        }, 3000); // Delay of 2 seconds
+
       } catch (e) {
         toast.error("Failed to delete user record. Please check your internet connection.");
       }
@@ -229,6 +232,7 @@ const UserRecord: React.FC = () => {
           />
         )}
       </div>
+      <ToastContainer position="top-center" autoClose={2000}/>
     </div>
   );
 };

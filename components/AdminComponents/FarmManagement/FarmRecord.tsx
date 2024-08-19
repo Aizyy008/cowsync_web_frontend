@@ -7,6 +7,7 @@ import { Farm } from '../../../types/types';
 import ViewFarm from './ViewFarm';
 import { FaEye, FaTrash } from 'react-icons/fa';
 import noImage from '../../../assets/no-farm.png';
+import { ToastContainer } from 'react-toastify';
 
 
 const FarmRecord: React.FC = () => {
@@ -67,7 +68,9 @@ const FarmRecord: React.FC = () => {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      fetchFarmRecords();
+      setTimeout(() => {
+        fetchFarmRecords();
+      }, 2000); // Delay of 2 seconds
     } catch (e) {
       console.error("Failed to fetch farm record:", e);
     }
@@ -145,6 +148,7 @@ const FarmRecord: React.FC = () => {
           />
         )}
       </div>
+      <ToastContainer position="top-center" autoClose={2000}/>
     </div>
   );
 };

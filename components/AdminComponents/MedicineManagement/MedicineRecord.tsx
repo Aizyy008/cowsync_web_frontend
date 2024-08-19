@@ -50,8 +50,14 @@ const MedicineRecord: React.FC = () => {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      fetchMedicineRecords(); // Refresh records after deletion
+      
       toast.success("Medicine record deleted successfully.");
+   
+      
+        setTimeout(() => {
+          fetchMedicineRecords(); // Refresh records after deletion
+        }, 3000); // Delay of 2 seconds
+
     } catch (e) {
       toast.error("Failed to delete medicine record. Please try again later.");
     }
@@ -185,6 +191,7 @@ const MedicineRecord: React.FC = () => {
           />
         )}
       </div>
+      <ToastContainer position="top-center" autoClose={2000}/>
     </div>
   );
 };

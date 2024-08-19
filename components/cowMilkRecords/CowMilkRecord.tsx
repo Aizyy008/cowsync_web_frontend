@@ -9,7 +9,7 @@ import AddCowWithMilkModal from './AddCowWithMilkModal';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../assets/no-cow-image.png';
 import { TbWashDryP } from 'react-icons/tb';
-import { toast } from 'react-toastify'; // Import toast
+import { toast, ToastContainer } from 'react-toastify'; // Import toast
 
 const CowMilkRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -64,7 +64,9 @@ const CowMilkRecord: React.FC = () => {
             throw new Error(`HTTP error! status: ${deleteResponse.status}`);
           }
           toast.success('Cow milk record deleted successfully');
-          fetchFarmMilkRecords(); // Refresh records after deletion
+          setTimeout(() => {
+            fetchFarmMilkRecords();
+          }, 3000); // Delay of 2 seconds
         } catch (error) {
           console.error("Failed to delete cow milk record:", error);
           toast.error('Failed to delete cow milk record. Please try again.');
@@ -234,6 +236,7 @@ const CowMilkRecord: React.FC = () => {
           />
         )}
       </div>
+      <ToastContainer position="top-center" autoClose={2000}/>
     </div>
   );
 };
