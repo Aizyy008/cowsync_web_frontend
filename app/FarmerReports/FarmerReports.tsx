@@ -13,55 +13,82 @@ import { MdStore } from "react-icons/md";
 import { MilkLineChart } from "@/components/charts/MilkLineChart";
 import { CowHealthBarChart } from "@/components/charts/CowHealthBarChart";
 import { CowEntryBarChart } from "@/components/charts/CowEntryBarChart";
-import noImage from "../../assets/no-image.png";
-import Header from "@/components/Header";
+import noUserImage from "../../assets/no-user-image.png";
+import Header from './../../components/Header';
+import { Check } from 'lucide-react';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const FarmerReports = () => {
 
   const [totalCows, setTotalCows] = useState<number | null>(null);
   const [totalMilk, setTotalMilk] = useState<number | null>(null);
-  const [userImage, setUserImage] = useState<string>(noImage.src);
+  const [userImage, setUserImage] = useState<string>(noUserImage.src);
   const [userName, setUserName] = useState<string>("");
   const [totalFarms, setTotalFarms] = useState<number | null>(null);
-  useEffect(() => {
-    if(typeof window !== "undefined"){
-      fetchFarmIDThroughFarmerID(Number(localStorage.getItem("farmer_id")));
-      fetchFarmTotalMilk();
-      fetchFarmTotalCows();
-      setUserImage((process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "") + (localStorage.getItem("user_image") || noImage.src));
-      setUserName(localStorage.getItem("user_fullname") || "");
-      
-    }
-    
-  }, []);
+  const [hasFarm, setHasFarm] = useState<boolean>(false);
 
-  const fetchFarmIDThroughFarmerID = async (farmerID: number) => {
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const farmerId = Number(localStorage.getItem("farmer_id"));
+      const farmId = localStorage.getItem("farm_id");
+      if (farmerId != 0) {
+        // Check if the farmer has any farm
+        CheckIfFarmerHasAnyFarm(farmerId).then(() => {
+          if (farmId == null) {
+            // If the farmer has no farms, show the registration error message
+            toast.error("Please register your farm", {
+              position: "top-center",
+              autoClose: 5000,
+            });
+          } else if (!farmId) {
+            // If the farmer has farms but no farm is selected, show the selection error message
+            toast.error("First select a farm to get statistics", {
+              position: "top-center",
+              autoClose: 5000,
+            });
+          } else {
+            // Fetch statistics if a farm is selected
+            fetchFarmTotalMilk();
+            fetchFarmTotalCows();
+            fetchFarmerTotalFarms();
+          }
+        });
+      }
+
+      // Set user information
+      setUserImage(localStorage.getItem("user_image_url") || noUserImage.src);
+      setUserName(localStorage.getItem("user_fullname") || "");
+    }
+  }, [hasFarm]); // Add `hasFarm` to dependency array to ensure useEffect runs again when `hasFarm` changes
+
+  const CheckIfFarmerHasAnyFarm = async (farmerID: number) => {
     if(typeof window !== "undefined"){
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmID-by-farmerID/${farmerID}/`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-if-farmer-has-farm/${farmerID}/`);
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+                  throw new Error(`HTTP error! Status: ${response.status}`);
         }
-        const data: { farmID: number } = await response.json(); // Corrected type
-        localStorage.setItem('farm_id', data.farmID.toString());
+        const data = await response.json(); // Corrected type
+        setHasFarm(data.hasFarms);
       } catch (error) {
         console.error("Failed to fetch:", error);
       }
     }
   };
   const fetchFarmTotalCows = async ()=>{
-  if(typeof window !== 'undefined'){
-    try{
-      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-farm-total-cows/farm/${localStorage.getItem("farm_id")}/`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+    if(typeof window !== "undefined"){
+      try{
+        const response = await fetch(` ${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-farm-total-cows/farm/${localStorage.getItem("farm_id")}/`);
+        if (!response.ok){
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        setTotalCows(data.totalCows);
+      }catch(e){
+        console.error("Error fetching farm total cows", e);
       }
-      const data = await response.json();
-      setTotalCows(data.totalCows);
-    }catch(e){
-      console.error("Error fetching farm total cows", e);
     }
-  }
   };
 
   const fetchFarmTotalMilk = async ()=>{
@@ -78,6 +105,7 @@ const FarmerReports = () => {
     }
    }
   };
+
   const fetchFarmerTotalFarms = async() =>{
     // code to fetch farmer total farms
     if(typeof window !== "undefined"){
@@ -96,22 +124,28 @@ const FarmerReports = () => {
     }
   };
 
+
   return (
-    <div className="bg-white font-sans leading-normal tracking-normal">
-      <div className="flex flex-no-wrap">
-        {/* Sidebar */}
+      <div className=" bg-white font-sans leading-normal tracking-normal">
+      <div className="flex flex-no-wrap  ">
         <div className="sticky top-0 h-screen">
-          <Sidebar />
+        <Sidebar />
         </div>
+      
+      <div className="flex flex-col w-full">
+        <Header pageName="Farm Analysis"/>
+        <div className="bg-gray-100 p-6 pt-0 flex-grow">
 
-        {/* Main content */}
-        <div className="flex-grow bg-white p-6">
-          {/* Replace existing header with the imported Header component */}
-          <Header />
+        
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+          <div className="mt-8 grid grid-cols-3  gap-6">
             {/* Card items */}
             {[
+               {
+                icon: <FcPieChart className="text-yellow-500 mb-2" size={32} />,
+                value: totalFarms !== null ? totalFarms.toString(): "Loading...",
+                label: "Total Farms",
+              },
               {
                 icon: <FcConferenceCall className="text-blue-500 mb-2" size={32} />,
                 value: totalCows !== null ? totalCows.toString() : "Loading...",
@@ -121,7 +155,8 @@ const FarmerReports = () => {
                 icon: <FcPaid className="text-green-500 mb-2" size={32} />,
                 value: totalMilk !== null ? totalMilk.toString() + " Liters": "Loading...",
                 label: "Total Milk Production",
-              },
+              }
+             
             ].map((item, index) => (
               <div
                 key={index}
@@ -185,6 +220,8 @@ const FarmerReports = () => {
           </div>
         </div>
       </div>
+    </div>
+
     </div>
   );
 }

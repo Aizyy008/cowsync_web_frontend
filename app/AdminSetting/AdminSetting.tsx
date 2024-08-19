@@ -13,7 +13,7 @@ const AdminSetting: React.FC = () => {
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
       <AdminSidebar />
       <div className="flex flex-col w-full">
-        <Header />
+        <Header pageName='Settings'/>
         <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 ">
           <div className="text-center">
             <h1 className="text-2xl font-bold mb-4">Account Settings</h1>

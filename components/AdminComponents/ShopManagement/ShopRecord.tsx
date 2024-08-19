@@ -119,7 +119,7 @@ const ShopRecord: React.FC = () => {
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
       <Sidebar />
       <div className="flex flex-col w-full">
-        <Header />
+      <Header pageName='Records'/>
       
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <DynamicGrid

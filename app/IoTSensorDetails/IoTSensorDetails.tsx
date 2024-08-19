@@ -13,11 +13,13 @@ import Button from "@mui/material/Button";
 import noImage from "../../assets/no-cow-image.png";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
+import { useRouter } from 'next/navigation';
 
 const IOtDiseaseDetails: React.FC = () => {
   const [cows, setCows] = useState<any[]>([]);
   const [selectedCow, setSelectedCow] = useState<any | null>(null);
   const detailBoxRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -45,6 +47,10 @@ const IOtDiseaseDetails: React.FC = () => {
     fetchCows();
   }, []);
 
+  const handleButtonClick = () => {
+    // Navigate to the desired screen
+    router.push('../DiseasePreventions'); // Replace with the path of the screen you want to navigate to
+  };
   return (
     <div className="bg-white font-sans leading-normal tracking-normal">
       <div className="flex flex-no-wrap">
@@ -52,8 +58,8 @@ const IOtDiseaseDetails: React.FC = () => {
           <Sidebar />
         </div>
         <div className="flex flex-col w-full">
-          <Header />
-          <Typography className="grid-cols-1 ml-10" variant="h5" gutterBottom sx={{ mb: 2 }}>
+          <Header pageName="Cows Health Analysis"/>
+          <Typography className="grid-cols-1 ml-10" variant="h5" gutterBottom sx={{ mb: 2, ml: 4 }}>
             Select a Cow
           </Typography>
           <div className="grid grid-cols-1 ml-7 mr-7">
@@ -189,9 +195,7 @@ const IOtDiseaseDetails: React.FC = () => {
                             backgroundColor: '#cc0000',
                           },
                         }}
-                        onClick={() => {
-                          // Handle "Check Prevention" button click
-                        }}
+                        onClick={handleButtonClick}
                       >
                         Check Prevention
                       </Button>
