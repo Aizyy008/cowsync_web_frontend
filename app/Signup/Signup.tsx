@@ -149,7 +149,7 @@ const Signup: React.FC = () => {
           localStorage.setItem('registered_user_contactNo',data.contact_no);
           localStorage.setItem('registered_user_password',data.password);
           localStorage.setItem('registered_user_confirm_password',data.confirm_password);
-          submitFarmer(e);
+          // submitFarmer(e);
         } else {
           // Handle signup error
           toast.error("Signup failed. Please try again")
