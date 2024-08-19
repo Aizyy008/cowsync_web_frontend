@@ -96,7 +96,6 @@ const MedicineRecord: React.FC = () => {
   // Function to save medicine and refresh records
   const handleSaveMedicine = (medicine: Medicine) => {
     fetchMedicineRecords(); // Refresh the medicine records after saving
-    toast.success("Medicine record saved successfully.");
   };
 
   // Filter medicines based on search term
