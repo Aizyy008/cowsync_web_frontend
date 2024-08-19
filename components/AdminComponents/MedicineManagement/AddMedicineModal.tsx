@@ -148,11 +148,13 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
         if (response.ok) {
           const data = await response.json();
           if (editingMedicine) {
-            editMedicine(data);
             toast.success("Medicine data record is updated successfully");
+            editMedicine(data);
+            
           } else {
-            addMedicine(data);
             toast.success("Medicine data is added successfully");
+            addMedicine(data);
+            
           }
           setTimeout(() => {
             setIsModalOpen(false);
