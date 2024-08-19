@@ -8,6 +8,7 @@ import { Shop } from '../../../types/types';
 import CustomButton from '../../CustomButtons';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from "../../../assets/no-shop.png";
+import AdminSidebar from '../../AdminSidebar';
 
 const ShopRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -117,7 +118,9 @@ const ShopRecord: React.FC = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
-      <Sidebar />
+            <div className="sticky top-0 h-screen">
+        <AdminSidebar />
+      </div>
       <div className="flex flex-col w-full">
       <Header pageName='Records'/>
       

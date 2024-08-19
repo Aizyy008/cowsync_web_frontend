@@ -143,7 +143,9 @@ const MedicineRecord: React.FC = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
-      <AdminSidebar />
+            <div className="sticky top-0 h-screen">
+        <AdminSidebar />
+      </div>
       <div className="flex flex-col w-full">
         <Header pageName='Records'/>
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
