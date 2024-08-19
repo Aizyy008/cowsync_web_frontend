@@ -42,8 +42,7 @@ const Sidebar = () => {
 
         if (response.status === 200) {
           Cookies.remove('jwt');
-          localStorage.removeItem('jwt');
-localStorage.clear();
+          localStorage.clear();
           toast.success("Logout successful! Redirecting to login page...", {
             autoClose: 3000, // 3 seconds
             onClose: () => window.location.replace('../Login') // Redirect after the toast closes
