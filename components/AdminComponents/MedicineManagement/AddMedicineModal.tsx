@@ -158,7 +158,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
           }
           setTimeout(() => {
             setIsModalOpen(false);
-          }, 2000); // Delay of 2 seconds
+          }, 3000); // Delay of 2 seconds
         } else {
           toast.error('Error submitting form. Please try again');
         }
@@ -316,7 +316,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={3000} />
+      <ToastContainer position="top-center" autoClose={2000} />
     </div>
   );
 };

@@ -187,10 +187,6 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       newErrors.image = "Image size must be less than 5 MB.";
       isValid = false;
     }
-    if(!imageFile && editingUser){
-      newErrors.image = "Please select an image file.";
-      isValid = false;
-    }
     if(!imageFile && !editingUser){
       newErrors.image = "Please select an image file.";
       isValid = false;
@@ -235,7 +231,6 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           formData.append("place_location", user.place_location || "");
         }
         if (user.role === "Shop Owner") {
-          toast.success("Shop Delivery Service: "+user.deliveryService);
           formData.append("deliveryService", user.deliveryService ? "true" : "false");
         }
       }
@@ -262,7 +257,9 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
               }
               const data = await response.json();
               setUser(data);
-              setIsModalOpen(false);
+              setTimeout(() => {
+                setIsModalOpen(false);
+              }, 3000); // Delay of 2 seconds
             } catch (error) {
               toast.error("Failed to fetch user records. Please check your internet connection");
             }
@@ -428,7 +425,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 placeholder="3120777989"
                 pattern="[0-9]{10}"
                 title="10 or 11 digit contact number"
-                value={user.contact_no !== null ? user.contact_no.toString() : ""}
+                value={user.contact_no !== null ? user.contact_no : ""}
                 onChange={(event) => setUser({ ...user, contact_no: Number(event.target.value) })}
                 onFocus={handleFocus}
                 className="w-full p-2 border rounded"
@@ -556,7 +553,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={3000} />
+      <ToastContainer position="top-center" autoClose={2000} />
     </div>
   );
 };

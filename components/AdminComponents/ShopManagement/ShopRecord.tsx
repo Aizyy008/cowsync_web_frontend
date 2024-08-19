@@ -9,6 +9,7 @@ import CustomButton from '../../CustomButtons';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from "../../../assets/no-shop.png";
 import AdminSidebar from '../../AdminSidebar';
+import { ToastContainer } from 'react-toastify';
 
 const ShopRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -47,7 +48,9 @@ const ShopRecord: React.FC = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        fetchAllShops(); // Refresh records after deletion
+        setTimeout(() => {
+          fetchAllShops();
+        }, 2000); // Delay of 2 seconds
       } catch (e) {
         console.error("Failed to delete shop record:", e);
       }
@@ -143,6 +146,7 @@ const ShopRecord: React.FC = () => {
         )}
        
       </div>
+      <ToastContainer position="top-center" autoClose={2000}/>
     </div>
   );
 };

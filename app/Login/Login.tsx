@@ -304,6 +304,7 @@ const Login: React.FC = () => {
             </Link>
           </div>
         </div>
+        <ToastContainer/>
       </div>
     </>
   );

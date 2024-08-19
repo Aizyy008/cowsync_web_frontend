@@ -292,7 +292,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
           </form>
         </div>
       </div>
-      <ToastContainer position="top-center" autoClose={5000} />
+      <ToastContainer position="top-center" autoClose={2000} />
     </>
   );
 };

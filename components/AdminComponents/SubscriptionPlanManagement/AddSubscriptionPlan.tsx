@@ -27,7 +27,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
     subscriptionID: "",
     subscription_plan_name: "",
     subscription_plan_duration: "M",
-    subscription_plan_price: 0,
+    subscription_plan_price: null,
     subscription_plan_status: "A",
     sensor_working: "",
     iot_device: 0,
@@ -95,43 +95,46 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
 
   const addOrUpdateSubscriptionPlan = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-  
+ 
     if (validateForm()) {
       const formData = new FormData();
-  
-      formData.append("iot_device", SubscriptionPlan.iot_device.toString()); // Ensure this is the expected type
+ 
+      formData.append("iot_device", SubscriptionPlan.iot_device.toString()); 
       formData.append("subscription_plan_name", SubscriptionPlan.subscription_plan_name.toString());
       formData.append("subscription_plan_duration", SubscriptionPlan.subscription_plan_duration);
       formData.append("subscription_plan_price", SubscriptionPlan.subscription_plan_price!.toString());
       formData.append("subscription_plan_status", SubscriptionPlan.subscription_plan_status);
+ 
       try {
         const url = editingSubscriptionPlan
           ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/updateSubscriptionPlan/${SubscriptionPlan.subscriptionID}/`
           : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/addSubscriptionPlan/`;
-
+ 
         const method = editingSubscriptionPlan ? "PUT" : "POST";
         const response = await fetch(url, {
           method: method,
           body: formData,
         });
-  
-        const responseText = await response.text(); // Get response text for debugging
-  
+ 
+        const responseText = await response.text(); 
         if (response.ok) {
           const data = JSON.parse(responseText);
-  
+ 
           if (editingSubscriptionPlan) {
-            toast.success("Subscription data is updated");
             editSubscriptionPlan(data);
-            fetchAllSubscriptionPlans();
           } else {
-            toast.success("Subscription data is added");
             addSubscriptionPlan(data);
-            fetchAllSubscriptionPlans();
           }
+ 
+         
+          toast.success(
+            editingSubscriptionPlan ? "Subscription data is updated" : "Subscription data is added",
+            { autoClose: 2000, position: "top-center" }
+          );
+ 
           setTimeout(() => {
             setIsModalOpen(false);
-          }, 2000); // Delay of 2 seconds
+          }, 3000); 
         } else {
           const errorMessage = await response.text();
           toast.error("Error submitting form. Please try again");
@@ -141,8 +144,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
       }
     }
   };
-  
-
+ 
   if (!isModalOpen) {
     return null;
   }
@@ -303,7 +305,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={3000} />
+      <ToastContainer position="top-center" autoClose={2000}/>
     </div>
   );
 };

@@ -50,7 +50,11 @@ const SubscriptionPlanRecord: React.FC = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        fetchSubscriptionPlanRecords(); // Refresh records after deletion
+        toast.success("Subscription plan record deleted successfully");
+        setTimeout(() => {
+          fetchSubscriptionPlanRecords(); // Refresh records after deletion
+        }, 3000); // Delay of 2 seconds
+
       } catch (e) {
         toast.error("Failed to delete subscription plan record. Please check your internet connection");
       }
@@ -218,6 +222,7 @@ const SubscriptionPlanRecord: React.FC = () => {
           />
         )}
       </div>
+      <ToastContainer position="top-center" autoClose={2000} />
     </div>
   );
 };
