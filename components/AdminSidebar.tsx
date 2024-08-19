@@ -18,9 +18,9 @@ const AdminSidebar = () => {
   const [submenuStates, setSubmenuStates] = useState<{ [key: string]: boolean }>({});
 
 
-  const handleLogout = async (e:FormEvent) => {
+  const handleLogout = async (e: FormEvent) => {
     e.preventDefault();
-    alert("loggout called")
+
     if (typeof window !== "undefined") {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/logout/`, {
@@ -30,13 +30,14 @@ const AdminSidebar = () => {
           },
           credentials: 'include',
         });
-        alert("response sent");
-        if (response.ok) {
+        if (response.status === 200) {
+          alert("response is ok");
           Cookies.remove('jwt');
           localStorage.clear();
+          alert("local storage removed");
           toast.success("Logout successful! Redirecting to login page...", {
             autoClose: 3000, // 3 seconds
-            onClose: () => window.location.replace('/Login') // Redirect after the toast closes
+            onClose: () => window.location.replace('../Login') // Redirect after the toast closes
           });
         } else {
           console.error('Logout error:', response.statusText);
@@ -48,7 +49,7 @@ const AdminSidebar = () => {
       }
     }
   };
-  
+
 
   const toggleSubmenu = (title: string) => {
     setSubmenuStates((prevState) => ({
@@ -116,7 +117,7 @@ const AdminSidebar = () => {
                 <Link href={menu.path} passHref>
                   <li
                     className={`liquid-button text-white text-sm flex items-center gap-x-4 cursor-pointer p-2 rounded-md mt-2 ${menu.spacing ? "mt-14" : "mt-3"}`}
-                    onClick={() => menu.submenu && toggleSubmenu(menu.title)}  // Attach the submenu toggle to the whole menu item
+                    onClick={() => { menu.submenu && toggleSubmenu(menu.title) }}  // Attach the submenu toggle to the whole menu item
                   >
                     <span className="text-2xl block float-left">
                       {menu.icon ? menu.icon : <RiDashboardFill className="text-yellow-400" />}
@@ -136,7 +137,12 @@ const AdminSidebar = () => {
               ) : (
                 <li
                   className={`liquid-button text-white text-sm flex items-center gap-x-4 cursor-pointer p-2 rounded-md mt-2 ${menu.spacing ? "mt-14" : "mt-3"}`}
-                  onClick={() => menu.submenu && toggleSubmenu(menu.title)}  // Attach the submenu toggle to the whole menu item
+                  onClick={(e) => {
+
+                    menu.onClick ? menu.onClick(e) :
+                      menu.submenu && toggleSubmenu(menu.title)
+
+                  }}  // Attach the submenu toggle to the whole menu item
                 >
                   <span className="text-2xl block float-left">
                     {menu.icon ? menu.icon : <RiDashboardFill className="text-yellow-400" />}
@@ -175,6 +181,7 @@ const AdminSidebar = () => {
           ))}
         </ul>
       </div>
+      <ToastContainer position="top-center" autoClose={5000} />
     </div>
   );
 };

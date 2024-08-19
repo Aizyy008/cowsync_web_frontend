@@ -26,41 +26,49 @@ const FarmOwnerDashboard = () => {
   const [userImage, setUserImage] = useState<string>(noUserImage.src);
   const [userName, setUserName] = useState<string>("");
   const [totalFarms, setTotalFarms] = useState<number | null>(null);
-  const [hasFarm, setHasFarm] = useState<boolean>(false);
+  const [hasFarm, setHasFarm] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const farmerId = Number(localStorage.getItem("farmer_id"));
-      const farmId = localStorage.getItem("farm_id");
-      if (farmerId != 0) {
+      const farmId = Number(localStorage.getItem("farm_id"));
+      if (farmerId !== 0) {
         // Check if the farmer has any farm
-        CheckIfFarmerHasAnyFarm(farmerId).then(() => {
-          if (farmId == null) {
-            // If the farmer has no farms, show the registration error message
-            toast.error("Please register your farm", {
-              position: "top-center",
-              autoClose: 5000,
-            });
-          } else if (!farmId) {
-            // If the farmer has farms but no farm is selected, show the selection error message
-            toast.error("First select a farm to get statistics", {
-              position: "top-center",
-              autoClose: 5000,
-            });
-          } else {
-            // Fetch statistics if a farm is selected
-            fetchFarmTotalMilk();
-            fetchFarmTotalCows();
-            fetchFarmerTotalFarms();
-          }
-        });
+        CheckIfFarmerHasAnyFarm(farmerId);
       }
 
       // Set user information
       setUserImage(localStorage.getItem("user_image_url") || noUserImage.src);
       setUserName(localStorage.getItem("user_fullname") || "");
     }
-  }, [hasFarm]); // Add `hasFarm` to dependency array to ensure useEffect runs again when `hasFarm` changes
+  }, []);
+
+  useEffect(() => {
+    if (hasFarm !== null) {
+
+      if (!hasFarm) {
+        // If the farmer has no farms, show the registration error message
+        toast.error("Please register your farm", {
+          position: "top-center",
+          autoClose: 5000,
+        });
+      } else if (hasFarm) {
+        const farmId = Number(localStorage.getItem("farm_id"));
+        if (farmId === 0) {
+          // If the farmer has farms but no farm is selected, show the selection error message
+          toast.error("First select a farm to get statistics", {
+            position: "top-center",
+            autoClose: 5000,
+          });
+        } else {
+          // Fetch statistics if a farm is selected
+          fetchFarmTotalMilk();
+          fetchFarmTotalCows();
+          fetchFarmerTotalFarms();
+        }
+      }
+    }
+  }, [hasFarm]); // This useEffect now runs when `hasFarm` changes
 
   const CheckIfFarmerHasAnyFarm = async (farmerID: number) => {
     if(typeof window !== "undefined"){
