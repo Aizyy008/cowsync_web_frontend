@@ -144,7 +144,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
             }
             setTimeout(() => {
               setIsModalOpen(false);
-            }, 2000); // Delay of 2 seconds
+            }, 3000); // Delay of 2 seconds
           } else {
             const errorMessage = await response.text();
             toast.error(`Submit error: ${response.statusText}, ${errorMessage}`);

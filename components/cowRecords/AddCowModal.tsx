@@ -151,7 +151,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
           // Delay closing the modal and resetting state
         setTimeout(() => {
           setIsModalOpen(false);
-        }, 2000); // Delay of 2 seconds
+        }, 3000); // Delay of 2 seconds
         } else {
           toast.error("Error submitting data");
         }
