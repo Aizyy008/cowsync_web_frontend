@@ -29,7 +29,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
     age: 0,
     weight: 0,
     date_of_entry: '',
-    milk_amount: 0,
+    milk_amount: null,
     milk_amount_unit: '',
     image: '',
     cow_image_url: "",
@@ -81,7 +81,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
       newErrors.milk_amount = "Milk Amount is required";
       isValid = false;
     }
-    if (cowWithMilk.milk_amount <= 0) {
+    if (cowWithMilk.milk_amount! <= 0) {
       newErrors.milk_amount = "Milk Amount must be greater than zero";
       isValid = false;
     }
@@ -111,7 +111,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
         formData.append("cow", cowWithMilk.cowID.toString());
       }
       
-      formData.append("milk_amount", cowWithMilk.milk_amount.toString());
+      formData.append("milk_amount", cowWithMilk.milk_amount!.toString());
       formData.append("milk_amount_unit", cowWithMilk.milk_amount_unit);
 
       // Format the date of collection
@@ -161,6 +161,14 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
 
   const handleFieldChange = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
+
+        // Restrict milk_amount to only 3 digits
+        if (name === 'milk_amount') {
+          const numericValue = parseInt(value, 10);
+          if (numericValue > 999) return; // Ignore value if it exceeds 3 digits
+        }
+
+        
     setCowWithMilk(prev => ({ ...prev, [name]: value }));
     setErrors(prevErrors => ({ ...prevErrors, [name]: '' })); // Remove error for the field
   };

@@ -40,7 +40,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
   useEffect(() => {
     if (isModalOpen) {
       setErrors({});
-  
+
       if (editingCow) {
         setImagePreview(editingCow.cow_image_url);
         setCow({
@@ -53,7 +53,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
         setImageFile(null);
         setImagePreview(null);
       }
-  
+
       return () => {
         setCow(initialCowState);
         setErrors({});
@@ -108,7 +108,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
 
       formData.append("breed", cow.breed);
       const farmId = localStorage.getItem("farm_id");
-      
+
       if (farmId) {
         formData.append("farm", farmId);
         cow.farm = Number(farmId);
@@ -126,9 +126,9 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
       }
 
       try {
-        
-        const url = editingCow 
-          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/` 
+
+        const url = editingCow
+          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/`
           : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
         const method = editingCow ? "PUT" : "POST";
 
@@ -142,16 +142,16 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
           if (editingCow) {
             toast.success("Cow data is updated");
             editCow(data);
-            
+
           } else {
             toast.success("Cow data is added");
             addCow(data);
-            
+
           }
           // Delay closing the modal and resetting state
-        setTimeout(() => {
-          setIsModalOpen(false);
-        }, 3000); // Delay of 2 seconds
+          setTimeout(() => {
+            setIsModalOpen(false);
+          }, 3000); // Delay of 2 seconds
         } else {
           toast.error("Error submitting data");
         }
@@ -183,44 +183,60 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
                   type="text"
                   id="breed"
                   name="breed"
-                  placeholder='e.g,. Australian'
+                  placeholder='e.g., Australian'
                   value={cow.breed}
-                  onChange={(e) => setCow({ ...cow, breed: e.target.value })}
+                  onChange={(e) => {
+                    const inputValue = e.target.value;
+                    if (inputValue.length <= 15) { // Allow only up to 15 characters
+                      setCow({ ...cow, breed: inputValue });
+                    }
+                  }}
                   onFocus={() => clearError('breed')}
-                  pattern="[A-Za-z\s]+" // Pattern to only allow alphabets and spaces
-                  title="Breed should only contain letters."
+                  pattern="[A-Za-z\s]*" // Pattern to only allow alphabets and spaces
+                  title="Breed should only contain letters and spaces."
                   className="w-full p-2 border rounded"
                 />
+
                 {errors.breed && <p className="text-red-500 text-sm mt-1">{errors.breed}</p>}
               </div>
               <div>
                 <label className="block text-gray-700 font-bold mb-2" htmlFor="age">Age</label>
                 <input
-                  type="number"
+                  type="text" // Use type "text" to handle length restrictions
                   id="age"
                   name="age"
-                  placeholder='e.g,. 3'
+                  placeholder='e.g., 3'
                   value={cow.age > 0 ? cow.age.toString() : ''}
-                  onChange={(e) => setCow({ ...cow, age: e.target.value !== '' ? Number(e.target.value) : 0 })}
+                  onChange={(e) => {
+                    const inputValue = e.target.value;
+                    if (/^\d{0,3}$/.test(inputValue)) { // Allow only up to 3 digits
+                      setCow({ ...cow, age: inputValue !== '' ? Number(inputValue) : 0 });
+                    }
+                  }}
                   onFocus={() => clearError('age')}
                   className="w-full p-2 border rounded"
                 />
+
                 {errors.age && <p className="text-red-500 text-sm mt-1">{errors.age}</p>}
               </div>
               <div>
                 <label className="block text-gray-700 font-bold mb-2" htmlFor="weight">Weight (kg)</label>
                 <input
-                  type="number"
+                  type="text" // Use type "text" to handle length restrictions
                   id="weight"
                   name="weight"
-                  placeholder='e.g,. 200'
+                  placeholder='e.g., 200'
                   value={cow.weight > 0 ? cow.weight.toString() : ''}
-                  onChange={(e) => setCow({ ...cow, weight: e.target.value !== '' ? Number(e.target.value) : 0 })}
+                  onChange={(e) => {
+                    const inputValue = e.target.value;
+                    if (/^\d{0,3}$/.test(inputValue)) { // Allow only up to 3 digits
+                      setCow({ ...cow, weight: inputValue !== '' ? Number(inputValue) : 0 });
+                    }
+                  }}
                   onFocus={() => clearError('weight')}
-                  pattern="\d*" // Pattern to only allow numbers
-                  title="Weight should only contain numbers."
                   className="w-full p-2 border rounded"
                 />
+
                 {errors.weight && <p className="text-red-500 text-sm mt-1">{errors.weight}</p>}
               </div>
               <div>
@@ -270,7 +286,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
                 )}
               </div>
             </div>
-           
+
             <div className="flex justify-end mt-4">
               <button
                 type="submit"

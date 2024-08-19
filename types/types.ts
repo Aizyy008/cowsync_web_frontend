@@ -14,7 +14,7 @@ export type Cow = {
 
 export type Milk = {
   milkID:number; // Change from string to number
-  milk_amount:number; // Change from string to number
+  milk_amount:number | null; // Change from string to number
   milk_amount_unit:string; 
   date_of_collection:string;
 };

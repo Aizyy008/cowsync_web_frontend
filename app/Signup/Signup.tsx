@@ -37,16 +37,26 @@ const Signup: React.FC = () => {
   };
 
   const handleFirst_name = (event: ChangeEvent<HTMLInputElement>) => {
-    setFirst_name(event.target.value);
+    const inputValue = event.target.value;
+  const filteredValue = inputValue.replace(/[^A-Za-z]/g, ''); // Remove non-alphabetic characters
+  setFirst_name(filteredValue);
+  setErrors(prevErrors => ({ ...prevErrors, first_name: '' }));
   };
 
   const handleLast_name = (event: ChangeEvent<HTMLInputElement>) => {
-    setLast_name(event.target.value);
+    const inputValue = event.target.value;
+    const filteredValue = inputValue.replace(/[^A-Za-z]/g, ''); // Remove non-alphabetic characters
+    setLast_name(filteredValue);
+    setErrors(prevErrors => ({ ...prevErrors, last_name: '' }));
   };
 
   const handleContactNo = (event: ChangeEvent<HTMLInputElement>) => {
-    setContactNo(event.target.value);
+    const value = event.target.value;
+    if (value.length <= 15 && /^\d*$/.test(value)) {
+      setContactNo(value);
+    }
   };
+  
 
   const handleUserName = (event: ChangeEvent<HTMLInputElement>) => {
     setUserName(event.target.value);
@@ -139,7 +149,7 @@ const Signup: React.FC = () => {
           // Handle successful signup response
           console.log(formData)
           const data = await response.json();
-          console.log('User Signup successful:',data);
+
           localStorage.setItem('registered_user_id',data.id);
           localStorage.setItem('registered_user_username',data.username);
           localStorage.setItem('registered_user_first_name',data.first_name);
@@ -149,10 +159,26 @@ const Signup: React.FC = () => {
           localStorage.setItem('registered_user_contactNo',data.contact_no);
           localStorage.setItem('registered_user_password',data.password);
           localStorage.setItem('registered_user_confirm_password',data.confirm_password);
+
+
+           // Show success toast message
+           toast.success("Signup successful! Welcome aboard.");
+
+           // Clear all fields
+           setFirst_name("");
+           setLast_name("");
+           setContactNo("");
+           setUserName("");
+           setEmail("");
+           setPassword("");
+           setConfirmPassword("");
+           
+           // Optionally, redirect or perform other actions
+           window.location.replace("../Login");
           // submitFarmer(e);
         } else {
           // Handle signup error
-          toast.error("Signup failed. Please try again")
+          toast.error("Signup failed. Username already taken")
         }
       } catch (error) {
         // Handle fetch error
@@ -187,15 +213,17 @@ const Signup: React.FC = () => {
       isValid = false;
     }
     // Validate username
-    if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(username)) {
-      newErrors.username = "Username must start with an alphabet";
+    if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(username) || username.length < 5 || username.length > 10) {
+      newErrors.username = "Username must start with an alphabet and be between 5 to 10 characters.";
       isValid = false;
     }
+    
      // Validate email
-  if (!/^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
-    newErrors.email = "Email must start with an alphabet and include '@' and a valid domain.";
-    isValid = false;
-  }
+     if (!/^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+      newErrors.email = "Email must follow standard email format.";
+      isValid = false;
+    }
+    
     // Validate passwords
     if (!/^(?=.*[A-Za-z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/.test(password)) {
       newErrors.password = "Password must have 8 characters: 4 letters, 3 digits, 1 special.";
@@ -216,6 +244,7 @@ const Signup: React.FC = () => {
     setErrors((prevErrors) => ({ ...prevErrors, [name]: "" }));
   };
 
+  
 
   return (
     
@@ -246,6 +275,7 @@ const Signup: React.FC = () => {
                 value={first_name}
                 onChange={handleFirst_name}
                 onFocus={handleFocus}
+                maxLength={15}
               />
             </div>
             <div className="w-full">
@@ -258,6 +288,7 @@ const Signup: React.FC = () => {
                 value={last_name}
                 onChange={handleLast_name}
                 onFocus={handleFocus}
+                maxLength={15}
               />
             </div>
           </div>
@@ -272,6 +303,8 @@ const Signup: React.FC = () => {
               value={contact_no}
               onChange={handleContactNo}
               onFocus={handleFocus}
+              maxLength={11}
+            
             />
           </div>
           <div className="w-full relative">
@@ -284,6 +317,7 @@ const Signup: React.FC = () => {
               value={email}
               onChange={handleEmailChange}
               onFocus={handleFocus}
+              maxLength={50}
             />
           </div>
           <div className="w-full relative">
@@ -296,6 +330,8 @@ const Signup: React.FC = () => {
               value={username}
               onChange={handleUserName}
               onFocus={handleFocus}
+              maxLength={10}
+              minLength={5}
             />
           </div>
           <div className="relative w-full">
@@ -307,6 +343,8 @@ const Signup: React.FC = () => {
               placeholder="Password"
               value={password}
               onChange={handlePasswordChange}
+              max={15}
+              min={8}
               onFocus={handleFocus}
             />
             <span
@@ -324,6 +362,8 @@ const Signup: React.FC = () => {
               name="confirmPassword"
               placeholder="Confirm Password"
               value={confirmPassword}
+              max={15}
+              min={8}
               onChange={handleConfirmPasswordChange}
               onFocus={handleFocus}
             />

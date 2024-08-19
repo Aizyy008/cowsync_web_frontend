@@ -79,7 +79,8 @@ const Sidebar = () => {
         if (response.ok) {
           setModalOpen(false);
           toast.success('Farm created successfully!');
-          router.push('../FarmOwnerDashboard');
+          window.location.replace('../FarmOwnerDashboard');
+          window.location.reload();
         } else {
           console.error('Farm creation error:', response.statusText);
         }

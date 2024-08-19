@@ -6,6 +6,7 @@ import { FarmOwner } from '../../types/types';
 import noImage from '../../assets/no-user-image.png';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { FaCamera } from 'react-icons/fa';
 
 const EditProfile: React.FC = () => {
   const [userInfo, setUserInfo] = useState<FarmOwner>({
@@ -169,35 +170,57 @@ const EditProfile: React.FC = () => {
     setErrors({});
   }, []);
 
-
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-
+  
     // Update the passwords state
     setPasswords(prev => ({ ...prev, [name]: value }));
-
-    // Clear errors for the specific field being edited
+  
+    // Validate passwords
     setErrors(prev => {
       const newErrors = { ...prev };
-      if (name === 'currentPassword') delete newErrors.currentpassword;
+  
+      if (name === 'currentPassword') {
+        delete newErrors.currentpassword;
+      }
+  
       if (name === 'newPassword') {
         delete newErrors.newpassword;
-        // Also clear confirm password error if new password is edited
-        if (passwords.confirmPassword && passwords.newPassword !== passwords.confirmPassword) {
+  
+        // Validate new password
+        if (value.length < 8 || value.length > 15) {
+          newErrors.newpassword = 'Password must be between 8 and 15 characters.';
+        } else if (!/^[\w!@#$%^&*()_+=-]+$/.test(value)) {
+          newErrors.newpassword = 'Password contains invalid characters.';
+        } else {
+          delete newErrors.newpassword;
+        }
+  
+        // Check if the confirm password matches
+        if (passwords.confirmPassword && value !== passwords.confirmPassword) {
           newErrors.confirmpassword = 'Passwords do not match.';
         } else {
           delete newErrors.confirmpassword;
         }
       }
+  
       if (name === 'confirmPassword') {
         delete newErrors.confirmpassword;
-        if (passwords.newPassword !== value) {
+  
+        // Validate confirm password
+        if (value.length < 8 || value.length > 15) {
+          newErrors.confirmpassword = 'Password must be between 8 and 15 characters.';
+        } else if (passwords.newPassword !== value) {
           newErrors.confirmpassword = 'Passwords do not match.';
+        } else {
+          delete newErrors.confirmpassword;
         }
       }
+  
       return newErrors;
     });
   };
+  
 
 
   const changePassword = useCallback(async () => {
@@ -247,19 +270,19 @@ const EditProfile: React.FC = () => {
   const handleImageChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      if (file.size <= 5 * 1024 * 1024) {
+      if (file.size <= 5 * 1024 * 1024) {  // Check file size
         setImage(file);
 
-        // Preview the image
+        // Create a preview of the image
         const reader = new FileReader();
         reader.onloadend = () => {
           setImagePreview(reader.result);
         };
         reader.readAsDataURL(file);
 
-        setErrors((prev) => ({ ...prev, image: '' })); // Clear image error if any
+        setErrors(prev => ({ ...prev, image: '' })); // Clear previous image errors
       } else {
-        setErrors((prev) => ({ ...prev, image: 'Image size must be less than 5MB.' }));
+        setErrors(prev => ({ ...prev, image: 'Image size must be less than 5MB.' }));
       }
     }
   }, []);
@@ -276,20 +299,38 @@ const EditProfile: React.FC = () => {
             <h1 className="text-2xl font-bold mb-4">Personal Information</h1>
             <form onSubmit={handleSave} encType="multipart/form-data">
               <div className="flex flex-col items-center">
-                <div className="relative">
-                  {isMounted && userInfo.image ? (
-                    <img src={(typeof window !== "undefined" && localStorage.getItem("user_image_url")) || noImage.src} alt="Profile" className="w-32 h-32 rounded-full object-cover" />
+              <div className="relative">
+                  {imagePreview ? (
+                    <img
+                      src={imagePreview as string || noImage.src}
+                      alt="User Preview"
+                      className="w-32 h-32 rounded-full object-cover"
+                    />
+
+
                   ) : (
-                    <div className="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center text-4xl text-gray-700">
-                      {isMounted ? `${userInfo.firstName![0] || ''}${userInfo.lastName![0] || ''}` : ''}
-                    </div>
+                    <img
+                      src={userInfo.image || noImage.src}
+                      alt="User"
+                      className="w-32 h-32 rounded-full object-cover"
+                    />
+
                   )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                    onChange={handleImageChange}
-                  />
+                  <label
+                    htmlFor="imageUpload"
+                    className="absolute bottom-2 right-2 bg-gray-800 p-2 rounded-full cursor-pointer"
+                  >
+                    <FaCamera className="text-white" />
+                    <input
+                      type="file"
+                      id="imageUpload"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
+                    />
+                  </label>
+
+
 
                 </div>
                 {errors.image && (
@@ -302,7 +343,15 @@ const EditProfile: React.FC = () => {
                   <input
                     type="text"
                     value={userInfo.firstName}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, firstName: e.target.value }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (/^[A-Za-z]{0,10}$/.test(value)) {
+                        setUserInfo((prev) => ({ ...prev, firstName: value }));
+                        setErrors((prev) => ({ ...prev, firstName: '' }));
+                      } else {
+                        setErrors((prev) => ({ ...prev, firstName: 'First name must be up to 10 alphabetic characters.' }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errors.firstName && (
@@ -314,7 +363,15 @@ const EditProfile: React.FC = () => {
                   <input
                     type="text"
                     value={userInfo.lastName}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, lastName: e.target.value }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (/^[A-Za-z]{0,10}$/.test(value)) {
+                        setUserInfo((prev) => ({ ...prev, lastName: value }));
+                        setErrors((prev) => ({ ...prev, lastName: '' }));
+                      } else {
+                        setErrors((prev) => ({ ...prev, lastName: 'Last name must be up to 10 alphabetic characters.' }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errors.lastName && (
@@ -326,7 +383,15 @@ const EditProfile: React.FC = () => {
                   <input
                     type="email"
                     value={userInfo.email}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, email: e.target.value }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(value) && value.length <= 25) {
+                        setUserInfo((prev) => ({ ...prev, email: value }));
+                        setErrors((prev) => ({ ...prev, email: '' }));
+                      } else {
+                        setErrors((prev) => ({ ...prev, email: 'Email must be a valid Gmail address and up to 25 characters.' }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errors.email && (
@@ -338,7 +403,15 @@ const EditProfile: React.FC = () => {
                   <input
                     type="text"
                     value={userInfo.phone.toString()}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, phone: Number(e.target.value) }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (/^\d{10,11}$/.test(value)) {
+                        setUserInfo((prev) => ({ ...prev, phone: Number(value) }));
+                        setErrors((prev) => ({ ...prev, phone: '' }));
+                      } else {
+                        setErrors((prev) => ({ ...prev, phone: 'Phone number must be a valid number with 10 or 11 digits.' }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errors.phone && (
@@ -351,7 +424,15 @@ const EditProfile: React.FC = () => {
                   <input
                     type="text"
                     value={userInfo.username}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, username: e.target.value }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value.length <= 15) {
+                        setUserInfo((prev) => ({ ...prev, username: value }));
+                        setErrors((prev) => ({ ...prev, username: '' }));
+                      } else {
+                        setErrors((prev) => ({ ...prev, username: 'Username must be up to 15 characters.' }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errors.username && (

@@ -63,6 +63,8 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
                 value={farmName}
                 onChange={(e) => setFarmName(e.target.value)}
                 required
+                maxLength={20}
+                minLength={5}
               />
             </div>
             <div className="mb-4">
@@ -75,6 +77,8 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
                 value={farmLocation}
                 onChange={(e) => setFarmLocation(e.target.value)}
                 required
+                maxLength={80}
+                minLength={5}
               />
             </div>
             <div className="mb-4">

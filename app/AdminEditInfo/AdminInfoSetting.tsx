@@ -6,6 +6,7 @@ import { AdminInfo } from '../../types/types';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import noImage from '../../assets/no-user-image.png';
+import { FaCamera } from 'react-icons/fa';
 
 const initialAdminInfo: AdminInfo = {
   email: '',
@@ -48,77 +49,72 @@ const AdminInfoSetting: React.FC = () => {
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
     let isValid = true;
-  
+
     if (!userInfo.firstName) {
       newErrors.firstName = 'First Name is required.';
       isValid = false;
-    } else if (!/^[A-Za-z\s]+$/.test(userInfo.firstName || "")) {
-      newErrors.firstName = "First Name must contain only alphabets and spaces.";
-      isValid = false;
+
     }
-  
+
     if (!userInfo.lastName) {
       newErrors.lastName = 'Last Name is required.';
       isValid = false;
-    } else if (!/^[A-Za-z]+$/.test(userInfo.lastName || "")) {
-      newErrors.lastName = "Last Name must contain only alphabets.";
-      isValid = false;
+
     }
-  
+
     // Validate contact number
     if (!userInfo.phone) {
       newErrors.phone = 'Phone number is required.';
       isValid = false;
-    } else if (!/^\d{10}$/.test(userInfo.phone)) {
-      newErrors.phone = "Contact number must contain exactly 10 digits.";
-      isValid = false;
+
     }
-  
+
     // Validate username
     if (!userInfo.username) {
       newErrors.username = 'Username is required.';
       isValid = false;
-    } else if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(userInfo.username || "")) {
-      newErrors.username = "Username must start with an alphabet.";
-      isValid = false;
+
     }
-  
-    // Validate email (optional)
-    if (userInfo.email && !/^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(userInfo.email)) {
-      newErrors.email = "Email must start with an alphabet and include '@' and a valid domain.";
-      isValid = false;
-    } else if (!userInfo.email) {
+
+    // Validate email
+    if (!userInfo.email) {
       newErrors.email = 'Email is required.';
       isValid = false;
+
     }
-  
+
+    // Validate image if necessary
+    // Handle image validation
+    const existingImageUrl = typeof window !== "undefined" && localStorage.getItem("user_image_url");
+
     if (image) {
+      // Check if the new image exceeds the size limit
       if (image.size > 5 * 1024 * 1024) {
         newErrors.image = 'Image size must be less than 5MB.';
         isValid = false;
+
       }
-    } else {
+    } else if (!existingImageUrl) {
+      // No new image provided and no existing image URL in localStorage
       newErrors.image = 'Please select an image to upload.';
       isValid = false;
+    } else {
+      // Use existing image URL from localStorage if no new image is provided
+      userInfo.image = existingImageUrl;
     }
-  
-    if (!userInfo.gender) {
-      newErrors.gender = 'Gender is required.';
-      isValid = false;
-    }
-  
+
     setErrorMessages(newErrors);
     return isValid;
   };
-  
+
   const validatePasswordFields = () => {
     const newErrors: { [key: string]: string } = {};
-  
+
     // Check if Current Password is provided
     if (!passwords.currentPassword) {
       newErrors.currentpassword = 'Current Password is required.';
     }
-  
+
     // Check if New Password is provided
     if (!passwords.newPassword) {
       newErrors.newpassword = 'New Password is required.';
@@ -127,14 +123,14 @@ const AdminInfoSetting: React.FC = () => {
       if (passwords.newPassword.length < 8) {
         newErrors.newpassword = 'Password must be at least 8 characters long.';
       }
-  
+
       // Check New Password pattern
       const passwordPattern = /^(?=.*[a-zA-Z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
       if (!passwordPattern.test(passwords.newPassword)) {
         newErrors.newpassword = 'Password must contain at least 4 letters, 3 numbers, and 1 special character.';
       }
     }
-  
+
     // Check if Confirm Password is provided and matches New Password
     if (!passwords.confirmPassword) {
       newErrors.confirmpassword = 'Confirm Password is required.';
@@ -147,14 +143,14 @@ const AdminInfoSetting: React.FC = () => {
         newErrors.confirmpassword = 'Confirm Password must match the required pattern.';
       }
     }
-  
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-  
+
   const handleSave = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-  
+
     // Validate form and password fields
     if (validateForm()) {
       const formData = new FormData();
@@ -163,23 +159,24 @@ const AdminInfoSetting: React.FC = () => {
       formData.append('email', userInfo.email || "");
       formData.append('contact_no', userInfo.phone.toString());
       formData.append('username', userInfo.username || "");
-    
+
       // Handle image file if it exists
       if (image) {
-        formData.append('user_image', image);
+        formData.append('user_image', userInfo.image || "");
       }
-    
+
       if (typeof window !== "undefined") {
+
         try {
           const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${localStorage.getItem("login_user_id")}/`, {
             method: 'PUT',
             body: formData,
           });
-    
+
           if (response.ok) {
             const result = await response.json();
             userInfo.image = result.image_url;
-    
+
             localStorage.setItem("user_fullname", `${userInfo.firstName} ${userInfo.lastName}`);
             localStorage.setItem("user_email", userInfo.email);
             localStorage.setItem("user_contactNo", userInfo.phone);
@@ -204,50 +201,75 @@ const AdminInfoSetting: React.FC = () => {
           });
         }
       }
+    } else {
+      alert("form is not validated");
+      alert(
+        `First Name: ${userInfo.firstName || "N/A"}\n` +
+        `Last Name: ${userInfo.lastName || "N/A"}\n` +
+        `Email: ${userInfo.email || "N/A"}\n` +
+        `Contact No: ${userInfo.phone.toString() || "N/A"}\n` +
+        `Username: ${userInfo.username || "N/A"}\n` +
+        `User Image: ${userInfo.image || "N/A"}`
+      );
     }
-  
+
 
   };
-  
+
   const closeModal = useCallback(() => {
     setErrors({});
     setShowPasswordModal(false);
   }, []);
-  
 
-const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    
+
     // Update the passwords state
     setPasswords(prev => ({ ...prev, [name]: value }));
 
-    // Clear errors for the specific field being edited
+    // Clear or set errors for the specific field being edited
     setErrors(prev => {
-        const newErrors = { ...prev };
-        if (name === 'currentPassword') delete newErrors.currentpassword;
-        if (name === 'newPassword') {
-            delete newErrors.newpassword;
-            // Also clear confirm password error if new password is edited
-            if (passwords.confirmPassword && passwords.newPassword !== passwords.confirmPassword) {
-                newErrors.confirmpassword = 'Passwords do not match.';
-            } else {
-                delete newErrors.confirmpassword;
-            }
-        }
-        if (name === 'confirmPassword') {
-            delete newErrors.confirmpassword;
-            if (passwords.newPassword !== value) {
-                newErrors.confirmpassword = 'Passwords do not match.';
-            }
-        }
-        return newErrors;
-    });
-};
+      const newErrors = { ...prev };
 
+      if (name === 'currentPassword') {
+        if (value.length < 8 || value.length > 15) {
+          newErrors.currentpassword = 'Current password must be between 8 and 15 characters long.';
+        } else {
+          delete newErrors.currentpassword;
+        }
+      }
+
+      if (name === 'newPassword') {
+        if (value.length < 8 || value.length > 15) {
+          newErrors.newpassword = 'New password must be between 8 and 15 characters long.';
+        } else {
+          delete newErrors.newpassword;
+        }
+
+        // Also clear confirm password error if the new password is edited
+        if (passwords.confirmPassword && value !== passwords.confirmPassword) {
+          newErrors.confirmpassword = 'Passwords do not match.';
+        } else if (passwords.confirmPassword) {
+          delete newErrors.confirmpassword;
+        }
+      }
+
+      if (name === 'confirmPassword') {
+        if (value !== passwords.newPassword) {
+          newErrors.confirmpassword = 'Passwords do not match.';
+        } else {
+          delete newErrors.confirmpassword;
+        }
+      }
+
+      return newErrors;
+    });
+  };
 
   const changePassword = useCallback(async () => {
     const adminID = Number(typeof window !== "undefined" && localStorage.getItem("login_user_id"));
-    if(typeof window !== "undefined"){
+    if (typeof window !== "undefined") {
       try {
         const requestBody = {
           current_password: passwords.currentPassword,
@@ -287,26 +309,26 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!validatePasswordFields()) return;
     changePassword();
   }, [changePassword]);
-
   const handleImageChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      if (file.size <= 5 * 1024 * 1024) {
+      if (file.size <= 5 * 1024 * 1024) {  // Check file size
         setImage(file);
 
-        // Preview the image
+        // Create a preview of the image
         const reader = new FileReader();
         reader.onloadend = () => {
           setImagePreview(reader.result);
         };
         reader.readAsDataURL(file);
 
-        setErrors((prev) => ({ ...prev, image: '' })); // Clear image error if any
+        setErrors(prev => ({ ...prev, image: '' })); // Clear previous image errors
       } else {
-        setErrors((prev) => ({ ...prev, image: 'Image size must be less than 5MB.' }));
+        setErrors(prev => ({ ...prev, image: 'Image size must be less than 5MB.' }));
       }
     }
   }, []);
+
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans leading-normal tracking-normal">
@@ -314,29 +336,45 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         <AdminSideBar />
       </div>
       <div className="flex flex-col w-full">
-        <Header pageName='Edit Profile'/>
+        <Header pageName='Edit Profile' />
         <div className="min-h-screen bg-gray-100 p-4">
           <div className="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-md">
             <h1 className="text-2xl font-bold mb-4">Admin Information</h1>
             <form onSubmit={handleSave} encType="multipart/form-data">
               <div className="flex flex-col items-center">
                 <div className="relative">
-                  {userInfo.image ? (
-                    <img src={userInfo.image as string} alt={userInfo.fullName} className="w-32 h-32 rounded-full object-cover" />
+                  {imagePreview ? (
+                    <img
+                      src={imagePreview as string || noImage.src}
+                      alt="User Preview"
+                      className="w-32 h-32 rounded-full object-cover"
+                    />
+
+
                   ) : (
-                    <div className="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center text-4xl text-gray-700">
-                      {userInfo.firstName!}{userInfo.lastName!}
-                    </div>
+                    <img
+                      src={userInfo.image || noImage.src}
+                      alt="User"
+                      className="w-32 h-32 rounded-full object-cover"
+                    />
+
                   )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                    onChange={handleImageChange}
-                  />
-                  {errors.image && (
-                  <div className="text-red-500 text-sm mt-1">{errors.image}</div>
-                )}
+                  <label
+                    htmlFor="imageUpload"
+                    className="absolute bottom-2 right-2 bg-gray-800 p-2 rounded-full cursor-pointer"
+                  >
+                    <FaCamera className="text-white" />
+                    <input
+                      type="file"
+                      id="imageUpload"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
+                    />
+                  </label>
+
+
+
                 </div>
               </div>
               <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -345,7 +383,19 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                   <input
                     type="text"
                     value={userInfo.firstName}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, firstName: e.target.value }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const valid = /^[A-Za-z]{1,10}$/.test(value);
+                      if (valid) {
+                        setUserInfo((prev) => ({ ...prev, firstName: value }));
+                        setErrorMessages((prev) => ({ ...prev, firstName: "" }));
+                      } else {
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          firstName: "First name must contain only alphabets and be up to 10 characters long.",
+                        }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errorMessages.firstName && <p className="text-red-500 mt-2">{errorMessages.firstName}</p>}
@@ -355,7 +405,19 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                   <input
                     type="text"
                     value={userInfo.lastName}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, lastName: e.target.value }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const valid = /^[A-Za-z]{1,10}$/.test(value);
+                      if (valid) {
+                        setUserInfo((prev) => ({ ...prev, lastName: value }));
+                        setErrorMessages((prev) => ({ ...prev, lastName: "" }));
+                      } else {
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          lastName: "Last name must contain only alphabets and be up to 10 characters long.",
+                        }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errorMessages.lastName && <p className="text-red-500 mt-2">{errorMessages.lastName}</p>}
@@ -365,7 +427,19 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                   <input
                     type="email"
                     value={userInfo.email}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, email: e.target.value }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const valid = /^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(value);
+                      if (valid && value.length <= 25) {
+                        setUserInfo((prev) => ({ ...prev, email: value }));
+                        setErrorMessages((prev) => ({ ...prev, email: "" }));
+                      } else {
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          email: "Email must be a valid Gmail address and up to 25 characters long.",
+                        }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errorMessages.email && <p className="text-red-500 mt-2">{errorMessages.email}</p>}
@@ -375,7 +449,19 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                   <input
                     type="number"
                     value={userInfo.phone}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, phone: e.target.value }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const valid = /^\d{10,11}$/.test(value);
+                      if (valid) {
+                        setUserInfo((prev) => ({ ...prev, phone: value }));
+                        setErrorMessages((prev) => ({ ...prev, phone: "" }));
+                      } else {
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          phone: "Phone number must contain only numbers and be 10-11 digits long.",
+                        }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errorMessages.phone && <p className="text-red-500 mt-2">{errorMessages.phone}</p>}
@@ -385,7 +471,19 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                   <input
                     type="text"
                     value={userInfo.username}
-                    onChange={(e) => setUserInfo((prev) => ({ ...prev, username: e.target.value }))}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const valid = /^[A-Za-z0-9]{1,15}$/.test(value);
+                      if (valid) {
+                        setUserInfo((prev) => ({ ...prev, username: value }));
+                        setErrorMessages((prev) => ({ ...prev, username: "" }));
+                      } else {
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          username: "Username must be alphanumeric and up to 15 characters long.",
+                        }));
+                      }
+                    }}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errorMessages.username && <p className="text-red-500 mt-2">{errorMessages.username}</p>}
@@ -429,7 +527,7 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                   <h2 className="text-xl font-bold mb-4">Change Password</h2>
                   {errors.currentpassword && (
                     <div className="text-red-500 text-sm mt-1">{errors.currentpassword}</div>
-                )}
+                  )}
                   <input
                     type="password"
                     name="currentPassword"
@@ -438,10 +536,10 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                     onChange={handlePasswordChange}
                     className="w-full border border-gray-300 p-2 rounded mb-4"
                   />
-                  
-                {errors.newpassword && (
+
+                  {errors.newpassword && (
                     <div className="text-red-500 text-sm mt-1">{errors.newpassword}</div>
-                )}
+                  )}
                   <input
                     type="password"
                     name="newPassword"
@@ -450,10 +548,10 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                     onChange={handlePasswordChange}
                     className="w-full border border-gray-300 p-2 rounded mb-4"
                   />
-                  
-                 {errors.confirmpassword && (
+
+                  {errors.confirmpassword && (
                     <div className="text-red-500 text-sm mt-1">{errors.confirmpassword}</div>
-                )}
+                  )}
                   <input
                     type="password"
                     name="confirmPassword"
@@ -462,7 +560,7 @@ const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                     onChange={handlePasswordChange}
                     className="w-full border border-gray-300 p-2 rounded mb-4"
                   />
-                  
+
                   <button
                     onClick={handlePasswordSave}
                     className="bg-blue-500 text-white py-2 px-4 rounded"

@@ -286,8 +286,6 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       } catch (error) {
         toast.error("Error submitting form. . Please check your internet connection");
       }
-    }else{
-      toast.error("Form validation failed. Please check the errors above");
     }
   };
   
@@ -315,9 +313,19 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 name="first_name"
                 value={user.first_name}
                 placeholder="e.g,. Asad"
-                onChange={(event) => setUser({ ...user, first_name: event.target.value })}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const valid = /^[A-Za-z]{0,10}$/.test(value); // Allow only up to 10 alphabetic characters
+                  if (valid) {
+                    setUser({ ...user, first_name: value });
+                    setErrors({ ...errors, first_name: '' });
+                  } else {
+                    setErrors({ ...errors, first_name: 'Only 10 alphabetic characters are allowed' });
+                  }
+                }}
                 onFocus={handleFocus}
                 className="w-full p-2 border rounded"
+                max={15}
                
               />
               {errors.first_name && <p className="text-red-500 text-sm">{errors.first_name}</p>}
@@ -332,9 +340,19 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 name="last_name"
                 placeholder="e.g,. Khan"
                 value={user.last_name}
-                onChange={(event) => setUser({ ...user, last_name: event.target.value })}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const valid = /^[A-Za-z]{0,10}$/.test(value); // Allow only up to 10 alphabetic characters
+                  if (valid) {
+                    setUser({ ...user, last_name: value });
+                    setErrors({ ...errors, last_name: '' });
+                  } else {
+                    setErrors({ ...errors, last_name: 'Only 10 alphabetic characters are allowed' });
+                  }
+                }}
                 onFocus={handleFocus}
                 className="w-full p-2 border rounded"
+                max={15}
                 
               />
                {errors.last_name && <p className="text-red-500 text-sm">{errors.last_name}</p>}
@@ -349,9 +367,19 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 name="username"
                 placeholder="e.g,. asad121"
                 value={user.username}
-                onChange={(event) => setUser({ ...user, username: event.target.value })}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value.length <= 15) {
+                    setUser({ ...user, username: value });
+                    setErrors({ ...errors, username: '' });
+                  } else {
+                    setErrors({ ...errors, username: 'Username can be up to 15 characters long' });
+                  }
+                }}
                 onFocus={handleFocus}
                 className="w-full p-2 border rounded"
+                max={10}
+              minLength={5}
                
               />
                {errors.username && <p className="text-red-500 text-sm">{errors.username}</p>}
@@ -368,9 +396,19 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 title="Please enter a valid email address"
                 placeholder="e.g,. abc@gmail.com"
                 value={user.email}
-                onChange={(event) => setUser({ ...user, email: event.target.value })}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const valid = /^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(value) && value.length <= 25;
+                  if (valid) {
+                    setUser({ ...user, email: value });
+                    setErrors({ ...errors, email: '' });
+                  } else {
+                    setErrors({ ...errors, email: 'Email must be a valid Gmail address and up to 25 characters' });
+                  }
+                }}
                 onFocus={handleFocus}
                 className="w-full p-2 border rounded"
+                max={50}
                
               />
                {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
@@ -388,10 +426,21 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 title="Password must contain at least 8 characters"
                 value={user.password}
                 placeholder="e.g,. 123@abc2"
-                onChange={(event) => setUser({ ...user, password: event.target.value })}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const valid = value.length >= 8 && value.length <= 15;
+                  if (valid) {
+                    setUser({ ...user, password: value });
+                    setErrors({ ...errors, password: '' });
+                  } else {
+                    setErrors({ ...errors, password: 'Password must be between 8 and 15 characters' });
+                  }
+                }}
                 onFocus={handleFocus}
                 className="w-full p-2 border rounded"
                 // required={!editingUser}
+                max={15}
+              min={8}
               />
                {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
             </div>
@@ -407,10 +456,21 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 title="Password must same as confirm password"
                 value={user.confirm_password}
                 placeholder="e.g,. 123@abc2"
-                onChange={(event) => setUser({ ...user, confirm_password: event.target.value })}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const valid = value.length >= 8 && value.length <= 15;
+                  if (valid) {
+                    setUser({ ...user, confirm_password: value });
+                    setErrors({ ...errors, confirm_password: '' });
+                  } else {
+                    setErrors({ ...errors, confirm_password: 'Confirm password must be between 8 and 15 characters' });
+                  }
+                }}
                 onFocus={handleFocus}
                 className="w-full p-2 border rounded"
                 // required={!editingUser}
+                max={15}
+              min={8}
               />
               {errors.confirm_password && <p className="text-red-500 text-sm">{errors.confirm_password}</p>}
             </div>
@@ -423,12 +483,21 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 id="contact_no"
                 name="contact_no"
                 placeholder="3120777989"
-                pattern="[0-9]{10}"
-                title="10 or 11 digit contact number"
+                // pattern="[0-9]{10}"
                 value={user.contact_no !== null ? user.contact_no : ""}
-                onChange={(event) => setUser({ ...user, contact_no: Number(event.target.value) })}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const valid = /^[0-9]{10,11}$/.test(value);
+                  if (valid) {
+                    setUser({ ...user, contact_no: parseInt(value) });
+                    setErrors({ ...errors, contact_no: '' });
+                  } else {
+                    setErrors({ ...errors, contact_no: 'Contact number must be 10 or 11 digits' });
+                  }
+                }}
                 onFocus={handleFocus}
                 className="w-full p-2 border rounded"
+                max={11}
               />
                {errors.contact_no && <p className="text-red-500 text-sm">{errors.contact_no}</p>}
             </div>
@@ -459,8 +528,18 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 id="place_name"
                 name="place_name"
                 value={user.place_name}
-                onChange={(event) => setUser({ ...user, place_name: event.target.value })}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const valid = /^[A-Za-z][A-Za-z0-9]{0,14}$/.test(value);
+                  if (valid) {
+                    setUser({ ...user, place_name: value });
+                    setErrors({ ...errors, place_name: '' });
+                  } else {
+                    setErrors({ ...errors, place_name: 'Farm name must start with an alphabet and be up to 15 characters long' });
+                  }
+                }}
                 className="w-full p-2 border rounded"
+                max={25}
               />
               {errors.place_name && <p className="text-red-500 text-sm">{errors.place_name}</p>}
             </div>
@@ -475,7 +554,16 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   id="place_location"
                   name="place_location"
                   value={user.place_location}
-                  onChange={(event) => setUser({ ...user, place_location: event.target.value })}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    const valid = /[A-Za-z]/.test(value);
+                    if (valid) {
+                      setUser({ ...user, place_location: value });
+                      setErrors({ ...errors, place_location: '' });
+                    } else {
+                      setErrors({ ...errors, place_location: 'Farm location must contain at least one alphabet' });
+                    }
+                  }}
                   className="w-full p-2 border rounded"
                 />
                 {errors.place_location && <p className="text-red-500 text-sm">{errors.place_location}</p>}
