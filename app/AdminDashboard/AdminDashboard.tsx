@@ -224,7 +224,8 @@ const AdminDashboard: React.FC = () => {
   const devicesIsIncrease = totalDevicesSoldChange === "increase";
   const devicesArrowIcon = devicesIsIncrease ? <FaArrowUp className="text-green-500" /> : <FaArrowDown className="text-red-500" />;
   const devicesChangeColor = devicesIsIncrease ? "text-green-500" : "text-red-500";
-  const devicesChangeText = `${totalDevicesSoldPercentageChange}%`;
+  const devicesChangeText = `${totalDevicesSoldPercentageChange.toFixed(1)}%`;
+
 
   return (
     <div className="bg-white font-sans leading-normal tracking-normal">

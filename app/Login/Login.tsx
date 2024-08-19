@@ -215,7 +215,7 @@ const Login: React.FC = () => {
               If you are already a member, easily log in
             </p>
           </div>
-          <ToastContainer position="top-center" autoClose={5000} />
+          <ToastContainer position="top-center" autoClose={3000} />
           <form
             onSubmit={handleSubmit(submitLogin)}
             className="flex flex-col gap-4"
@@ -304,7 +304,7 @@ const Login: React.FC = () => {
             </Link>
           </div>
         </div>
-        <ToastContainer/>
+        <ToastContainer position="top-center" autoClose={3000}/>
       </div>
     </>
   );
