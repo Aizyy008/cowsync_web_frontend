@@ -183,9 +183,6 @@ const MedicineRecord: React.FC = () => {
           />
         )}
       </div>
-
-      {/* Include ToastContainer to display toast notifications */}
-      <ToastContainer position="top-center" autoClose={5000} />
     </div>
   );
 };
