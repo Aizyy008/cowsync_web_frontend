@@ -15,16 +15,22 @@ const ContactUs: React.FC = () => {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const handleEmailChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    setEmail(event.target.value);
-    if (errors.email) {
+    const value = event.target.value;
+    if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(value)) {
+      setErrors((prevErrors) => ({ ...prevErrors, email: "Invalid Gmail address." }));
+    } else {
       setErrors((prevErrors) => ({ ...prevErrors, email: "" }));
     }
+    setEmail(value);
   };
 
   const handleFullNameChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    setFullName(event.target.value);
-    if (errors.fullName) {
+    const value = event.target.value;
+    if (/^[a-zA-Z\s]{0,35}$/.test(value)) {
+      setFullName(value);
       setErrors((prevErrors) => ({ ...prevErrors, fullName: "" }));
+    } else {
+      setErrors((prevErrors) => ({ ...prevErrors, fullName: "Only alphabets and spaces are allowed, max 35 characters." }));
     }
   };
 
@@ -34,22 +40,21 @@ const ContactUs: React.FC = () => {
       setErrors((prevErrors) => ({ ...prevErrors, message: "" }));
     }
   };
-
   const validateForm = (): boolean => {
     const newErrors: { [key: string]: string } = {};
 
     // Email validation
     if (!email) {
       newErrors.email = "Email is required.";
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newErrors.email = "Email is not valid.";
+    } else if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(email)) {
+      newErrors.email = "Invalid Gmail address.";
     }
 
     // Full name validation
     if (!fullName) {
       newErrors.fullName = "Full name is required.";
-    } else if (!/^[a-zA-Z\s]+$/.test(fullName)) {
-      newErrors.fullName = "Full name can only contain alphabets and spaces.";
+    } else if (!/^[a-zA-Z\s]{0,35}$/.test(fullName)) {
+      newErrors.fullName = "Only alphabets and spaces are allowed, max 35 characters.";
     }
 
     // Message validation
