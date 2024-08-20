@@ -99,6 +99,11 @@ const Sidebar = () => {
     }));
   };
 
+  const handleClose = ()=>{
+    setModalOpen(false);
+    setErrorMessage('');
+  }
+
   const Menus = [
     { title: "Create a new Farm", onClick: () => setModalOpen(true), icon: <FaPlus className="text-white" />, spacing: true },
     { title: "Dashboard", path: "../FarmOwnerDashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
@@ -197,7 +202,7 @@ const Sidebar = () => {
       </div>
       <CreateFarmModal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={handleClose}
         onCreateFarm={handleCreateFarm}
       />
       
