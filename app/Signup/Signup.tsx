@@ -213,8 +213,8 @@ const Signup: React.FC = () => {
       isValid = false;
     }
     // Validate username
-    if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(username) || username.length < 5 || username.length > 10) {
-      newErrors.username = "Username must start with an alphabet and be between 5 to 10 characters.";
+    if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(username) || username.length < 5 || username.length > 25) {
+      newErrors.username = "Username must start with an alphabet and be between 5 to 25 characters.";
       isValid = false;
     }
     
@@ -330,7 +330,7 @@ const Signup: React.FC = () => {
               value={username}
               onChange={handleUserName}
               onFocus={handleFocus}
-              maxLength={10}
+              maxLength={25}
               minLength={5}
             />
           </div>

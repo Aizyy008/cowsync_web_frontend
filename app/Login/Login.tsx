@@ -83,6 +83,8 @@ const Login: React.FC = () => {
     setPassword(event.target.value);
   };
 
+
+  
   const submitLogin: SubmitHandler<FormInputs> = async (data) => {
     try {
       const response = await fetch(
@@ -230,6 +232,8 @@ const Login: React.FC = () => {
                 value={username}
                 onChange={handleUserName}
                 placeholder="Username"
+                maxLength={25}
+                minLength={5}
               />
               {errors.username && (
                 <p className="text-red-500 text-xs mt-1">
@@ -247,6 +251,8 @@ const Login: React.FC = () => {
                 value={password}
                 onChange={handlePasswordChange}
                 placeholder="Password"
+                max={15}
+                min={8}
               />
               {errors.password && (
                 <p className="text-red-500 text-xs mt-1">
