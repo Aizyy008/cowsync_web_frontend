@@ -20,6 +20,7 @@ import bgPic from "../assets/bgPic.jpg";
 import CreateFarmModal from "../components/CreateFarmModal";
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import EditFarmModal from "./EditFarmModal";
 
 const Sidebar = () => {
   const [open, setOpen] = useState(true);
@@ -27,6 +28,36 @@ const Sidebar = () => {
   const router = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [selectedFarm, setSelectedFarm] = useState<{
+    id: number;
+    name: string;
+    location: string;
+    imageUrl: string | null;
+  } | null>(null);
+  
+  // const handleEditFarm = (farm: { id: number; name: string; location: string; imageUrl: string | null }) => {
+  //   console.log("Edit Farm Clicked:", farm);
+  //   setSelectedFarm({
+  //     id: 1,
+  //     name: "General solutions",
+  //     location: "islamabad",
+  //     imageUrl: null,
+  //   });
+  //   setEditModalOpen(true);
+  // };
+
+  const handleFarmUpdated = (updatedFarm: { id: number; name: string; location: string; imageUrl: string | null }) => {
+    // Update the farm list or state accordingly
+    setEditModalOpen(false);
+    toast.success("Farm updated successfully!");
+  };
+  
+  const handleFarmDeleted = () => {
+    // Handle farm deletion logic, such as removing the farm from the list or state
+    setEditModalOpen(false);
+    toast.success("Farm deleted successfully!");
+  };
 
   const handleLogout = async (e: FormEvent) => {
     e.preventDefault();
@@ -78,6 +109,7 @@ const Sidebar = () => {
 
         if (response.ok) {
           setModalOpen(false);
+          setErrorMessage("");
           toast.success('Farm created successfully!');
           window.location.replace('../FarmOwnerDashboard');
           window.location.reload();
@@ -86,6 +118,82 @@ const Sidebar = () => {
         }
       } catch (error) {
         console.error('Farm creation error: Please check your internet connection.', error);
+      }
+    }
+  };
+
+  const handleEditFarm = async (name: string, location: string, image: File | null, e: FormEvent) => {
+    e.preventDefault();
+    
+    
+    if (typeof window !== "undefined") {
+      try {
+        const formData = new FormData();
+        formData.append('farm_name', localStorage.getItem("selected_farm_name") || "");
+        formData.append('farm_location', localStorage.getItem("selected_farm_location") || "");
+        if (image) {
+          formData.append('farm_image', image || "");
+        }
+        const farmID = localStorage.getItem("farm_id");
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-farm/${farmID}/`, {
+          method: 'PUT',
+          body: formData
+        });
+        if (response.ok) {
+          setEditModalOpen(false);
+          setErrorMessage("");
+
+          const data = await response.json();
+
+          toast.success('Farm updated successfully!');
+
+          // Set a delay to close the modal and reload the page
+          setTimeout(() => {
+            setEditModalOpen(false);  // Close the modal
+            localStorage.setItem("selected_farm_name", data.farm_name);
+            localStorage.setItem("selected_farm_location", data.farm_location);
+            localStorage.setItem("selected_farm_image_url", data.farm_image);
+
+            // Redirect and reload
+            window.location.replace('../FarmOwnerDashboard');
+            window.location.reload();
+          }, 2000);  // 2000 milliseconds = 2 seconds
+        } else {
+          toast.error("Farm updating error. Please try again later.");
+          console.error('Farm updating error:', response.statusText);
+        }
+      } catch (error) {
+        toast.error("Farm updating error: Please check your internet connection.");
+        console.error('Farm creation error: Please check your internet connection.', error);
+      }
+    }
+  };
+
+  const deleteFarm = async () => {
+    if (typeof window !== "undefined") {
+      if (window.confirm('Are you sure you want to delete this cow?')) {
+        try {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-farm/${Number(localStorage.getItem("farm_id"))}/`, {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+            }
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          toast.success("Farm record deleted successfully.");
+          // Set a delay to close the modal and reload the page
+          setTimeout(() => {
+            setEditModalOpen(false);  // Close the modal
+            window.location.replace('../FarmOwnerDashboard');
+            window.location.reload();
+          }, 2000);  // 2000 milliseconds = 2 seconds
+        
+        } catch (e) {
+          toast.error(`Server error: Failed to delete farm record.${e}`);
+          console.error("Failed to delete cow record:", e);
+        }
       }
     }
   };
@@ -104,8 +212,14 @@ const Sidebar = () => {
     setErrorMessage('');
   }
 
+  const handleEditClose = ()=>{
+    setEditModalOpen(false);
+    setErrorMessage('');
+  }
+
   const Menus = [
     { title: "Create a new Farm", onClick: () => setModalOpen(true), icon: <FaPlus className="text-white" />, spacing: true },
+    { title: "Manage Farm Details", onClick: () => setEditModalOpen(true), icon: <GiFarmTractor className="text-white" /> },
     { title: "Dashboard", path: "../FarmOwnerDashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
     { title: "Cow Management", path: "../CowRecords", icon: <MdAddHomeWork className="text-white" /> },
     { title: "Geofencing", path: "", icon: <RiGpsFill className="text-white" /> },
@@ -123,7 +237,7 @@ const Sidebar = () => {
       title: "Setting", icon: <MdOutlineSettings className="text-white" />,
       submenu: true,
       submenuItems: [
-        // { title: "Edit Farm", path: "../EditProfile", icon: <GiFarmTractor className="text-white" /> },
+        // { title: "Edit Farm", onClick: () => setEditModalOpen(true),path:"", icon: <GiFarmTractor className="text-white" /> },
         { title: "Edit Profile", path: "../EditProfile", icon: <ImProfile className="text-white" /> },
         
       ],
@@ -205,7 +319,12 @@ const Sidebar = () => {
         onClose={handleClose}
         onCreateFarm={handleCreateFarm}
       />
-      
+      <EditFarmModal
+      isOpen = {editModalOpen}
+      onClose={handleEditClose}
+      onEditFarm={handleEditFarm}
+      onDeleteFarm={deleteFarm}
+      />
     </div>
   );
 };
