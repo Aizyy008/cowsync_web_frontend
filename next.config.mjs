@@ -1,4 +1,9 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {};
-
-export default nextConfig;
+const nextConfig = {
+    images: {
+      domains: ['storage.googleapis.com'], // Add domains you need here
+    },
+  };
+  
+  export default nextConfig;
+  

@@ -120,6 +120,7 @@ const Header: React.FC<HeaderProps> = ({ pageName }) => {
       if (farm) {
         localStorage.setItem('farm_id', selectedFarmId);
         localStorage.setItem('selected_farm_name', farm.farm_name);
+        localStorage.setItem('selected_farm_location', farm.farm_location);
         localStorage.setItem('selected_farm_image_url', farm.farm_image_url || noFarmImage.src);
       } else {
         localStorage.removeItem('farm_id');
