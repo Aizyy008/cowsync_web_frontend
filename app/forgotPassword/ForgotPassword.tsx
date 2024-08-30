@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, ChangeEvent, MouseEvent } from "react";
+import React, { useState, ChangeEvent, MouseEvent, useEffect } from "react";
 import Image from "next/image";
 import forgotPassword from "../../assets/forgot3.jpg";
 import Link from "next/link";
@@ -18,7 +18,21 @@ const ForgotPassword: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [timer, setTimer] = useState(30);
+  const [isButtonDisabled, setIsButtonDisabled] = useState(true);
 
+
+  useEffect(() => {
+    // Timer countdown logic
+    if (timer > 0) {
+      const countdown = setTimeout(() => setTimer(timer - 1), 1000);
+      return () => clearTimeout(countdown);
+    } else {
+      setIsButtonDisabled(false);
+    }
+  }, [timer]);
+  
   const notify = () => {
     toast.success("Continue to login", {
       position: "top-center",
@@ -28,16 +42,55 @@ const ForgotPassword: React.FC = () => {
 
   const handleEmailSubmit = async (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    try {
-      await getUserMailByUsername(username);
-      
-    } catch (error) {
-      console.error("Error sending OTP:", error);
+    
+    const newErrors: any = {};
+    let isValid = true;
+  
+    // Check if username is not empty
+    if (!username) {
+      newErrors.username = "Username is required";
+      isValid = false;
+    }
+    // Check if username length is between 5 to 25 characters
+    else if (username.length < 5 || username.length > 25) {
+      newErrors.username = "Username must be between 5 to 25 characters.";
+      isValid = false;
+    }
+    // Check if username follows the standard pattern
+    else if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(username)) {
+      newErrors.username = "Username must start with an alphabet and can contain letters, numbers, dots, underscores, or hyphens.";
+      isValid = false;
+    }
+  
+    // If all validations pass, call the method
+    if (isValid) {
+      try {
+        await getUserMailByUsername(username);
+      } catch (error) {
+        console.error("Error sending OTP:", error);
+      }
+    } else {
+      setErrors(newErrors);
     }
   };
+  
 
   const handleVerificationSubmit = async (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    const newErrors: { otp?: string } = {};
+
+    // Validate OTP
+    if (!verificationCode) {
+      newErrors.otp = "OTP is required";
+    } else if (!/^\d{5}$/.test(verificationCode)) {
+      newErrors.otp = "OTP must be exactly 5 digits";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
     try {
       await verifyOTP(email, Number(verificationCode));
     } catch (error) {
@@ -45,21 +98,67 @@ const ForgotPassword: React.FC = () => {
     }
   };
 
+  const resendOTP = () => {
+    sendOTP(email);  // Assuming sendOTP is a function that sends the OTP
+    setTimer(30);    // Reset the timer
+    setIsButtonDisabled(true);  // Disable the button again
+  };
   const handlePasswordSubmit = async (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    if (newPassword === confirmPassword) {
-      try {
-        await resetPassword(username, newPassword);
-      } catch (error) {
-        console.error("Error resetting password:", error);
-      }
-    } else {
-      toast.error("Passwords don't match each other", {
+    const newErrors: { password?: string; confirmPassword?: string } = {};
+    let isValid = true;
+
+    // Step 1: Check if both fields are not empty
+    if (!newPassword) {
+      newErrors.password = "Password is required.";
+      isValid = false;
+    }
+
+    if (!confirmPassword) {
+      newErrors.confirmPassword = "Please confirm your password.";
+      isValid = false;
+    }
+
+    // Early return if either field is empty
+    if (!isValid) {
+      setErrors(newErrors);
+      return;
+    }
+
+    // Step 2: Validate password format if fields are not empty
+    if (!/^(?=.*[A-Za-z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/.test(newPassword)) {
+      newErrors.password = "Password must have at least 8 characters: 4 letters, 3 digits, and 1 special character.";
+      isValid = false;
+    }
+
+    // Step 3: Validate if passwords match
+    if (newPassword !== confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match.";
+      isValid = false;
+    }
+
+    // Step 4: Set errors and return if any validations fail
+    if (!isValid) {
+      setErrors(newErrors); // Assuming you have a setErrors method to handle errors.
+      return;
+    }
+
+    // Step 5: If all validations pass, proceed to reset the password
+    try {
+      await resetPassword(username, newPassword);
+      toast.success("Password reset successfully!", {
+        position: "top-center",
+        autoClose: 3000,
+      });
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      toast.error("Failed to reset password. Please try again.", {
         position: "top-center",
         autoClose: 3000,
       });
     }
   };
+
 
   const getUserMailByUsername = async (username: string) => {
     try {
@@ -107,12 +206,14 @@ const ForgotPassword: React.FC = () => {
         });
       } else {
         const data = await response.json();
-        localStorage.setItem("Generated OTP", data.OTP);
-        toast.success("OTP is sent to your email", {
+        localStorage.setItem("Generated OTP", data.otp);
+        toast.success(`OTP is sent to your registered email.`, {
           position: "top-center",
           autoClose: 3000,
         });
-        setStep(2);
+        setTimeout(() => {
+          setStep(2);
+      }, 2000); 
       }
     } catch (error) {
       console.error("Error sending OTP:", error);
@@ -143,7 +244,10 @@ const ForgotPassword: React.FC = () => {
           position: "top-center",
           autoClose: 3000,
         });
-        setStep(3);
+
+        setTimeout(() => {
+          setStep(3);
+      }, 2000); 
       }
     } catch (error) {
       console.error("Error verifying OTP:", error);
@@ -209,56 +313,87 @@ const ForgotPassword: React.FC = () => {
         </div>
         <form className="flex flex-col gap-4 w-80 h-50" encType="multipart/form-data">
           {step === 1 && (
-            <div className="w-full max-w-md">
-              <h2 className="font-bold text-2xl text-[#002D74] mb-3 text-center">Forgot Password</h2>
-              <p className="text-md text-center text-[#002D74] mb-10">Enter your Username to reset Password</p>
-              <input
-                type="text"
-                placeholder="Enter your username (e.g. rehman123)"
-                className="p-2 rounded-xl border text-gray-800 w-full"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-              <button
-                onClick={handleEmailSubmit}
-                className="w-full p-3 bg-[#002D74] mt-5 text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out text-center"
-              >
-                Continue
-              </button>
-              <div className="mt-3 text-xs flex justify-center items-center">
-          <p className="text-sm text-[#002D74] ">Already have an account?</p>
-          <Link href="../Login" className="text-sm text-[#002D74]  transition duration-500 ease-in-out ml-2">
-            Login
-          </Link>
-        </div>
-            </div>
-            
+           <div className="w-full max-w-md">
+           <h2 className="font-bold text-2xl text-[#002D74] mb-3 text-center">Forgot Password</h2>
+           <p className="text-md text-center text-[#002D74] mb-10">Enter your Username to reset Password</p>
+           <input
+             type="text"
+             placeholder="Enter your username (e.g. rehman123)"
+             className={`p-2 rounded-xl border text-gray-800 w-full ${errors.email ? 'border-red-500' : ''}`}
+             value={username}
+             onChange={(e) => setUsername(e.target.value)}
+             maxLength={25}
+             minLength={5}
+           />
+           {errors.username && (
+             <span className="text-red-500 text-xs mt-1 block">
+               {errors.username}
+             </span>
+           )}
+           <button
+             onClick={handleEmailSubmit}
+             className="w-full p-3 bg-[#002D74] mt-5 text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out text-center"
+           >
+             Continue
+           </button>
+           <div className="mt-3 text-xs flex justify-center items-center">
+             <p className="text-sm text-[#002D74]">Already have an account?</p>
+             <Link href="../Login" className="text-sm text-[#002D74] transition duration-500 ease-in-out ml-2">
+               Login
+             </Link>
+           </div>
+         </div>
+         
           )}
 
           {step === 2 && (
-            <div className="w-full max-w-md p-8 pb-0 pt-0">
-              <h3 className="font-bold text-2xl text-[#002D74] mb-6 text-center">Verify OTP</h3>
-              <p className="text-md text-center text-[#002D74] mb-10">Please check your email for OTP</p>
-              <input
-                type="text"
-                placeholder="Enter verification code"
-                className="p-2 rounded-xl border text-gray-800 w-full"
-                value={verificationCode}
-                onChange={(e) => setVerificationCode(e.target.value)}
-              />
-              <button
-                onClick={handleVerificationSubmit}
-                className="w-full p-3 bg-[#002D74] mt-5 text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out text-center"
-              >
-                Verify
-              </button>
-              <div className="mt-3 text-xs flex justify-center items-center">
-          <p className="text-sm text-[#002D74] ">Already have an account?</p>
-          <Link href="../Login" className="text-sm text-[#002D74]  transition duration-500 ease-in-out ml-2">
-            Login
-          </Link>
-        </div>
-            </div>
+           <div className="w-full max-w-md p-8 pb-0 pt-0">
+           <h3 className="font-bold text-2xl text-[#002D74] mb-6 text-center">Verify OTP</h3>
+           <p className="text-md text-center text-[#002D74] mb-10">Please check your email for OTP</p>
+     
+           <input
+             type="text"
+             placeholder="Enter verification code"
+             className="p-2 rounded-xl border text-gray-800 w-full"
+             value={verificationCode}
+             maxLength={5}
+             onChange={(e) => {
+              setVerificationCode(e.target.value)
+              setErrors({...errors, otp: '' });
+             }}
+             onKeyPress={(e) => {
+              // Prevent non-numeric input
+              if (!/[0-9]/.test(e.key)) {
+                e.preventDefault();
+                setErrors({ ...errors, otp: 'Please enter only numeric values.' });
+              }
+            }}
+           />
+           {errors.otp && <span className="text-red-500 text-xs mt-1 block">{errors.otp}</span>}
+     
+           <button
+             onClick={handleVerificationSubmit}
+             className="w-full p-3 bg-[#002D74] mt-5 text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out text-center"
+           >
+             Verify
+           </button>
+     
+           <button
+             onClick={resendOTP}
+             disabled={isButtonDisabled}
+             className={`w-full p-3 mt-3 text-white rounded-xl py-2 text-center transition duration-500 ease-in-out ${isButtonDisabled ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#002D74] hover:bg-blue-700'}`}
+           >
+             {isButtonDisabled ? `Resend OTP in ${timer}s` : 'Resend OTP'}
+           </button>
+     
+           <div className="mt-3 text-xs flex justify-center items-center">
+             <p className="text-sm text-[#002D74] ">Already have an account?</p>
+             <Link href="../Login" className="text-sm text-[#002D74] transition duration-500 ease-in-out ml-2">
+               Login
+             </Link>
+           </div>
+         </div>
+          
           )}
 
 {step === 3 && (
@@ -270,8 +405,11 @@ const ForgotPassword: React.FC = () => {
         placeholder="New password"
         className="p-2 rounded-xl border text-gray-800 w-full pr-12"
         value={newPassword}
+        max={15}
+        min={8}
         onChange={(e) => setNewPassword(e.target.value)}
       />
+      {errors.password && <span className="text-red-500 text-xs mt-1 block">{errors.password}</span>}
       <div
         onClick={() => setShowNewPassword(!showNewPassword)}
         className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-700 cursor-pointer"
@@ -285,8 +423,11 @@ const ForgotPassword: React.FC = () => {
         placeholder="Confirm new password"
         className="p-2 rounded-xl border text-gray-800 w-full pr-12"
         value={confirmPassword}
+        max={15}
+        min={8}
         onChange={(e) => setConfirmPassword(e.target.value)}
       />
+      {errors.confirmPassword && <span className="text-red-500 text-xs mt-1 block">{errors.confirmPassword}</span>}
       <div
         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
         className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-700 cursor-pointer"
