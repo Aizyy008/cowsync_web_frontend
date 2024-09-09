@@ -13,6 +13,7 @@ import ViewCow from '../cowRecords/ViewCowDetails';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../assets/no-cow-image.png';
 import page from '../../app/AdminDashboard/page';
+import { error } from 'console';
 
 const CowRecord: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -49,21 +50,25 @@ const CowRecord: React.FC = () => {
   // Function to delete a cow record
   const deleteCow = async (cowID: number) => {
     if (typeof window !== "undefined") {
+
       if (window.confirm('Are you sure you want to delete this cow?')) {
+        
         try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/${Number(localStorage.getItem("farm_id"))}/cow/${cowID}/`, {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-cow-record/${Number(localStorage.getItem("farm_id"))}/cow/${cowID}/`, {
             method: 'DELETE',
             headers: {
               'Content-Type': 'application/json',
             }
           });
+         
           if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+            
+           throw new Error(`HTTP error! status: ${response.status}`);
           }
           toast.success("Cow record deleted successfully.");
           setCows(cows.filter(u => u.cowID !== cowID));
         } catch (e) {
-          toast.error("Server error: Failed to delete cow record.");
+          toast.error("Server error: Failed to delete cow record."+e);
           console.error("Failed to delete cow record:", e);
         }
       }

@@ -222,7 +222,7 @@ const Sidebar = () => {
     { title: "Manage Farm Details", onClick: () => setEditModalOpen(true), icon: <GiFarmTractor className="text-white" /> },
     { title: "Dashboard", path: "../FarmOwnerDashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
     { title: "Cow Management", path: "../CowRecords", icon: <MdAddHomeWork className="text-white" /> },
-    { title: "Geofencing", path: "", icon: <RiGpsFill className="text-white" /> },
+    { title: "Geofencing", path: "../Geofencing", icon: <RiGpsFill className="text-white" /> },
     { title: "Manage Milk Record", path: "../CowMilkRecords", icon: <GiMilkCarton className="text-white" /> },
     {
       title: "Health Monitoring", icon: <RiHealthBookFill className="text-white" />, submenu: true,
