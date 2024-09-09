@@ -188,7 +188,72 @@ export type ExportCsvButtonProps = {
   handleExport: () => void;
 };
 
+//Geofencing
 
+
+export interface Geofence {
+  geofenceID: number;
+  geofence_name: string;
+  geofence_latitude: number;
+  geofence_longitude: number;
+  geofence_area: number;
+  geofence_length: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Coordinates {
+  lat: number;
+  lng: number;
+}
+
+export interface MapInfo {
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface GeoMapResponse {
+  color: string;
+  coordinates: Coordinates[];
+}
+
+export interface MapProps {
+  apiKey: string;
+  center: Coordinates;
+  paths?: Coordinates[];
+  point: (paths: Coordinates[]) => void;
+  color: string;
+  setColor: (color: string) => void;
+}
+
+export interface EditMapProps {
+  apiKey: string;
+  paths: Coordinates[];
+  point: Coordinates[];
+  center: Coordinates;
+  setPoint: (points: Coordinates[]) => void;
+  close: () => void;
+  id: number;
+  color: string;
+  setColor: (color: string) => void;
+}
+
+export interface ViewMapProps {
+  points: Coordinates[];
+  setModalView: (view: boolean) => void;
+  color: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface Map1Props {
+  id: number;
+  name: string;
+  index: number;
+  map: MapInfo;
+}
 
 
 export interface FormInputs {

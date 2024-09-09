@@ -109,7 +109,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
       formData.append("breed", cow.breed);
       const farmId = localStorage.getItem("farm_id");
 
-      if (farmId) {
+      if (farmId && !editingCow) {
         formData.append("farm", farmId);
         cow.farm = Number(farmId);
       } else {
@@ -128,7 +128,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
       try {
 
         const url = editingCow
-          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${localStorage.getItem("farm_id")}/cow/${cow.cowID}/`
+          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${Number(localStorage.getItem("farm_id"))}/cow/${cow.cowID}/`
           : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
         const method = editingCow ? "PUT" : "POST";
 
