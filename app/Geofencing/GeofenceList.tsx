@@ -1,112 +1,77 @@
 import React from "react";
-import { FaEye, FaEdit, FaTrash, FaSave } from "react-icons/fa";
+import { FaEdit, FaTrash, FaEye } from "react-icons/fa";
 
-interface GeofenceListProps {
-  geofences: any[];
-  onViewGeofence: (geofence: any) => void;
-  onEditGeofence: (geofence: any) => void;
-  onDeleteGeofence: (id: number) => void;
-  onSaveGeofence: (id: number) => void;
-  onCancelEdit: () => void;
-  selectedGeofenceId: number | null;
-  calculateArea: (path: google.maps.LatLngLiteral[]) => string;
-  calculateLength: (path: google.maps.LatLngLiteral[]) => string;
+interface Geofence {
+  id: number;
+  name: string;
+  area: number; // Area in your data
+  length: string; // Length in your data
+  latitude: number;
+  longitude: number;
 }
 
-const GeofenceList: React.FC<GeofenceListProps> = ({
-  geofences,
-  onViewGeofence,
-  onEditGeofence,
-  onDeleteGeofence,
-  onSaveGeofence,
-  onCancelEdit,
-  selectedGeofenceId,
-  calculateArea,
-  calculateLength,
-}) => {
+interface GeofenceListProps {
+  geofences: Geofence[];
+  onViewGeofence: (id: number) => void; // Update function name to onViewGeofence
+  onEdit: (id: number) => void;
+  onDelete: (id: number) => void;
+}
+
+const GeofenceList: React.FC<GeofenceListProps> = ({ geofences, onViewGeofence, onEdit, onDelete }) => {
   return (
-    <div className="mt-6 w-full">
-      <h3 className="text-3xl font-bold text-gray-800 mb-6">List of Geofences</h3>
-      <div className="overflow-x-auto">
-        <table className="min-w-full bg-white shadow-lg rounded-lg overflow-hidden">
-          <thead>
-            <tr className="bg-gray-800 text-white uppercase text-sm leading-normal">
-              <th className="py-4 px-6 text-left">Name</th>
-              <th className="py-4 px-6 text-left">Area (sq km)</th>
-              <th className="py-4 px-6 text-left">Length (km)</th>
-              <th className="py-4 px-6 text-center">Actions</th>
+    <div className="geofence-list p-8 bg-gradient-to-r from-teal-400 to-blue-600 rounded-lg shadow-xl">
+      <h3 className="text-white text-3xl font-extrabold mb-6 text-center">Geofence List</h3>
+      <table className="w-full bg-white rounded-lg shadow-lg border border-gray-300">
+        <thead className="bg-gray-900 text-white">
+          <tr>
+            <th className="py-4 px-6 text-left">Name</th>
+            <th className="py-4 px-6 text-left">Area (sq km)</th>
+            <th className="py-4 px-6 text-left">Length (km)</th>
+            <th className="py-4 px-6 text-left">Latitude</th>
+            <th className="py-4 px-6 text-left">Longitude</th>
+            <th className="py-4 px-6 text-left">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {geofences.map((geofence) => (
+            <tr key={geofence.id} className="hover:bg-gray-100 transition-colors">
+              <td className="py-4 px-6">{geofence.name}</td>
+              <td className="py-4 px-6">{geofence.area}</td>
+              <td className="py-4 px-6">{geofence.length}</td>
+              <td className="py-4 px-6">{geofence.latitude.toFixed(6)}</td>
+              <td className="py-4 px-6">{geofence.longitude.toFixed(6)}</td>
+              <td className="py-4 px-6 flex space-x-3">
+                {/* View Button */}
+                <button
+                  onClick={() => onViewGeofence(geofence.id)} // Updated to match the function in the parent
+                  className="p-3 rounded-full bg-green-600 text-white hover:bg-green-700 transition-colors shadow-lg"
+                  title="View"
+                >
+                  <FaEye size={18} />
+                </button>
+
+                {/* Edit Button */}
+                <button
+                  onClick={() => onEdit(geofence.id)}
+                  className="p-3 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-lg"
+                  title="Edit"
+                >
+                  <FaEdit size={18} />
+                </button>
+
+                {/* Delete Button */}
+                <button
+                  onClick={() => onDelete(geofence.id)}
+                  className="p-3 rounded-full bg-red-600 text-white hover:bg-red-700 transition-colors shadow-lg"
+                  title="Delete"
+                >
+                  <FaTrash size={18} />
+                </button>
+              </td>
             </tr>
-          </thead>
-          <tbody className="text-gray-700 text-sm font-medium">
-            {geofences.map((geofence) => (
-              <tr
-                key={geofence.id}
-                className={`border-b border-gray-200 hover:bg-gray-100 transition-all duration-300 ${
-                  selectedGeofenceId === geofence.id ? "bg-yellow-100" : ""
-                }`}
-              >
-                <td className="py-4 px-6 text-left whitespace-nowrap">
-                  {geofence.name}
-                </td>
-                <td className="py-4 px-6 text-left">
-                  {calculateArea(geofence.area)}
-                </td>
-                <td className="py-4 px-6 text-left">
-                  {calculateLength(geofence.area)}
-                </td>
-                <td className="py-4 px-6 text-center">
-                  <div className="flex justify-center space-x-4">
-                    {selectedGeofenceId === geofence.id ? (
-                      <>
-                        <button
-                          className="text-green-600 hover:text-green-800 transition-colors transform hover:scale-110"
-                          onClick={() => onSaveGeofence(geofence.id)}
-                        >
-                          <FaSave />
-                        </button>
-                        <button
-                          className="text-gray-500 hover:text-gray-700 transition-colors transform hover:scale-110"
-                          onClick={onCancelEdit}
-                        >
-                          Cancel
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          className="text-blue-600 hover:text-blue-800 transition-colors transform hover:scale-110"
-                          onClick={() => onViewGeofence(geofence)}
-                        >
-                          <FaEye />
-                        </button>
-                        <button
-                          className="text-yellow-500 hover:text-yellow-700 transition-colors transform hover:scale-110"
-                          onClick={() => onEditGeofence(geofence)}
-                        >
-                          <FaEdit />
-                        </button>
-                        <button
-                          className="text-red-600 hover:text-red-800 transition-colors transform hover:scale-110"
-                          onClick={() => onDeleteGeofence(geofence.id)}
-                        >
-                          <FaTrash />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {geofences.length === 0 && (
-              <tr>
-                <td colSpan={4} className="py-4 px-6 text-center text-gray-500">
-                  No geofences available.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };
