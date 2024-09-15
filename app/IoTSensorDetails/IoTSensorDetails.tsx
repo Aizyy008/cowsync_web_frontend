@@ -54,14 +54,20 @@ const IOtDiseaseDetails: React.FC = () => {
     
     // Build the query string
     const queryString = new URLSearchParams({
-      hasFMD: "true",
+      hasFMD: hasFMD.toString(),
       fmdSeverity,
       hasMastitis: hasMastitis.toString(),
       mastitisSeverity,
     }).toString();
-    alert(`Query String: ${queryString}`);
-    // Navigate with query parameters
-    router.push(`../DiseasePreventions?${queryString}`);
+
+    if(typeof window !== "undefined"){
+      localStorage.setItem("hasFMD", hasFMD.toString());
+      localStorage.setItem("hasMastitis", hasMastitis.toString());
+      localStorage.setItem("fmdSeverity", fmdSeverity);
+      localStorage.setItem("mastitisSeverity", mastitisSeverity);
+
+    }
+    router.push(`../DiseasePreventions`);
   };
   
   
@@ -71,8 +77,6 @@ const IOtDiseaseDetails: React.FC = () => {
     let fmdSeverity = 'L'; // Default severity for FMD
     let hasMastitis = false;
     let mastitisSeverity = 'L'; // Default severity for Mastitis
-  
-    alert('Temperature: '+ cow.temperature); // Log temperature
   
     // Example conditions to determine FMD presence and severity
     if (cow.temperature > 30 ) {
@@ -86,8 +90,6 @@ const IOtDiseaseDetails: React.FC = () => {
       }
     }
     
-    alert('Has FMD: '+ hasFMD); // Log FMD status
-    alert('FMD Severity: '+ fmdSeverity); // Log FMD severity
   
     // Example conditions to determine Mastitis presence and severity
     if (cow.oxygen_level < 90 && cow.humidity_level > 75) {
