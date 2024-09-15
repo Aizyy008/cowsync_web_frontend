@@ -136,20 +136,21 @@ const DiseasePreventions: React.FC = () => {
   const [mastitisSeverity, setMastitisSeverity] = useState<string>('');
 
   const router = useRouter();
-  const searchParams = useSearchParams(); // Access query parameters
 
   useEffect(() => {
-    const params = new URLSearchParams(searchParams.toString());
-    const hasFMDParam = params.get('hasFMD') || '';
-    const fmdSeverityParam = params.get('fmdSeverity') || '';
-    const hasMastitisParam = params.get('hasMastitis') || '';
-    const mastitisSeverityParam = params.get('mastitisSeverity') || '';
+    if (typeof window !== "undefined") {
+      
+      const hasFMDParam = localStorage.getItem('hasFMD') || '';
+      const fmdSeverityParam = localStorage.getItem('fmdSeverity') || '';
+      const hasMastitisParam = localStorage.getItem('hasMastitis') || '';
+      const mastitisSeverityParam = localStorage.getItem('mastitisSeverity') || '';
 
-    setHasFMD(hasFMDParam);
-    setFmdSeverity(fmdSeverityParam);
-    setHasMastitis(hasMastitisParam);
-    setMastitisSeverity(mastitisSeverityParam);
-  }, [searchParams]);
+      setHasFMD(hasFMDParam);
+      setFmdSeverity(fmdSeverityParam);
+      setHasMastitis(hasMastitisParam);
+      setMastitisSeverity(mastitisSeverityParam);
+    }
+  }, []);
 
   useEffect(() => {
     if (hasFMD === 'true') {
