@@ -9,6 +9,8 @@ import Select, { SelectChangeEvent } from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { styled } from "@mui/material/styles";
 import MedicineImage from "../../assets/no-medicine.jpeg"; // Placeholder image
+import { useRouter, useSearchParams } from 'next/navigation';
+
 
 type Severity = 'L' | 'M' | 'H'; // Define severities
 type Disease = 'LSD' | 'MS' | 'FMD'; // Define diseases
@@ -128,6 +130,39 @@ const DiseasePreventions: React.FC = () => {
   const [medicines, setMedicines] = useState<any[]>([]);
   const [selectedDisease, setSelectedDisease] = useState<string>("");
   const [selectedSeverity, setSelectedSeverity] = useState<string>("");
+  const [hasFMD, setHasFMD] = useState<string>('');
+  const [fmdSeverity, setFmdSeverity] = useState<string>('');
+  const [hasMastitis, setHasMastitis] = useState<string>('');
+  const [mastitisSeverity, setMastitisSeverity] = useState<string>('');
+
+  const router = useRouter();
+  const searchParams = useSearchParams(); // Access query parameters
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    const hasFMDParam = params.get('hasFMD') || '';
+    const fmdSeverityParam = params.get('fmdSeverity') || '';
+    const hasMastitisParam = params.get('hasMastitis') || '';
+    const mastitisSeverityParam = params.get('mastitisSeverity') || '';
+
+    setHasFMD(hasFMDParam);
+    setFmdSeverity(fmdSeverityParam);
+    setHasMastitis(hasMastitisParam);
+    setMastitisSeverity(mastitisSeverityParam);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (hasFMD === 'true') {
+      setSelectedDisease('FMD');
+      setSelectedSeverity(fmdSeverity || 'L');
+    } else if (hasMastitis === 'true') {
+      setSelectedDisease('MS');
+      setSelectedSeverity(mastitisSeverity || 'L');
+    } else {
+      setSelectedDisease('');
+      setSelectedSeverity('');
+    }
+  }, [hasFMD, fmdSeverity, hasMastitis, mastitisSeverity]);
 
   useEffect(() => {
     const fetchDiseasePreventions = async () => {
@@ -172,14 +207,32 @@ const DiseasePreventions: React.FC = () => {
     }
   }, [selectedDisease, selectedSeverity]);
 
-  const handleDiseaseChange = (event: SelectChangeEvent<unknown>, child: React.ReactNode) => {
-    setSelectedDisease(event.target.value as string);
+  const handleDiseaseChange = (event: SelectChangeEvent<string>) => {
+    const selected = event.target.value;
+    setSelectedDisease(selected);
+    setDiseasePreventions([]);
+    setMedicines([]);
   };
-  
 
   const handleSeverityChange = (event: SelectChangeEvent<string>) => {
-    setSelectedSeverity(event.target.value);
+    const selected = event.target.value;
+    setSelectedSeverity(selected);
+    setDiseasePreventions([]);
+    setMedicines([]);
   };
+
+  useEffect(() => {
+    if (hasFMD === 'true') {
+      setSelectedDisease('FMD');
+      setSelectedSeverity(fmdSeverity || 'L');
+    } else if (hasMastitis === 'true') {
+      setSelectedDisease('MS');
+      setSelectedSeverity(mastitisSeverity || 'L');
+    } else {
+      setSelectedDisease('');
+      setSelectedSeverity('');
+    }
+  }, [hasFMD, fmdSeverity, hasMastitis, mastitisSeverity]);
   
   
 
@@ -248,7 +301,7 @@ const DiseasePreventions: React.FC = () => {
                 Prevention Measures
               </Typography>
               <PreventionCard>
-                {diseasePreventions.length ? (
+                {Array.isArray(diseasePreventions) && diseasePreventions.length > 0 ? (
                   diseasePreventions.map((prevention, index) => (
                     <Typography
                     key={index}

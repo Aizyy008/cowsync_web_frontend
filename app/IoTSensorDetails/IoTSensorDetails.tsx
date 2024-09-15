@@ -15,10 +15,12 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import { useRouter } from 'next/navigation';
 
+
 const IOtDiseaseDetails: React.FC = () => {
   const [cows, setCows] = useState<any[]>([]);
   const [selectedCow, setSelectedCow] = useState<any | null>(null);
   const detailBoxRef = useRef<HTMLDivElement>(null);
+  
   const router = useRouter();
 
   useEffect(() => {
@@ -47,10 +49,64 @@ const IOtDiseaseDetails: React.FC = () => {
     fetchCows();
   }, []);
 
-  const handleButtonClick = () => {
-    // Navigate to the desired screen
-    router.push('../DiseasePreventions'); // Replace with the path of the screen you want to navigate to
+  const handleButtonClick = (cow: any) => {
+    const { hasFMD, fmdSeverity, hasMastitis, mastitisSeverity } = checkForDisease(cow);
+    
+    // Build the query string
+    const queryString = new URLSearchParams({
+      hasFMD: "true",
+      fmdSeverity,
+      hasMastitis: hasMastitis.toString(),
+      mastitisSeverity,
+    }).toString();
+    alert(`Query String: ${queryString}`);
+    // Navigate with query parameters
+    router.push(`../DiseasePreventions?${queryString}`);
   };
+  
+  
+  // Function to check for disease conditions
+  const checkForDisease = (cow: any) => {
+    let hasFMD = false;
+    let fmdSeverity = 'L'; // Default severity for FMD
+    let hasMastitis = false;
+    let mastitisSeverity = 'L'; // Default severity for Mastitis
+  
+    alert('Temperature: '+ cow.temperature); // Log temperature
+  
+    // Example conditions to determine FMD presence and severity
+    if (cow.temperature > 30 ) {
+      hasFMD = true;
+      if (cow.temperature > 40) {
+        fmdSeverity = 'H';
+      } else if (cow.temperature > 39.5) {
+        fmdSeverity = 'M';
+      } else {
+        fmdSeverity = 'L';
+      }
+    }
+    
+    alert('Has FMD: '+ hasFMD); // Log FMD status
+    alert('FMD Severity: '+ fmdSeverity); // Log FMD severity
+  
+    // Example conditions to determine Mastitis presence and severity
+    if (cow.oxygen_level < 90 && cow.humidity_level > 75) {
+      hasMastitis = true;
+      if (cow.oxygen_level < 85) {
+        mastitisSeverity = 'H';
+      } else if (cow.oxygen_level < 88) {
+        mastitisSeverity = 'M';
+      } else {
+        mastitisSeverity = 'L';
+      }
+    }
+  
+    return { hasFMD, fmdSeverity, hasMastitis, mastitisSeverity };
+  };
+  
+  
+
+
   return (
     <div className="bg-white font-sans leading-normal tracking-normal">
       <div className="flex flex-no-wrap">
