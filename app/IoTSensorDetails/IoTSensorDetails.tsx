@@ -35,18 +35,20 @@ const IOtDiseaseDetails: React.FC = () => {
   }, []);
   
   useEffect(() => {
-    const fetchCows = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${localStorage.getItem("farm_id")}/`);
-        if (!response.ok) throw new Error('Failed to fetch cows');
-        const data = await response.json();
-        setCows(data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchCows();
+    if(typeof window !== 'undefined'){
+      const fetchCows = async () => {
+        try {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${localStorage.getItem("farm_id")}/`);
+          if (!response.ok) throw new Error('Failed to fetch cows');
+          const data = await response.json();
+          setCows(data);
+        } catch (error) {
+          console.error(error);
+        }
+      };
+      fetchCows();
+    }
+    
   }, []);
 
   const handleButtonClick = (cow: any) => {

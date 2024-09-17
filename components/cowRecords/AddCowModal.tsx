@@ -107,7 +107,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
       const formData = new FormData();
 
       formData.append("breed", cow.breed);
-      const farmId = localStorage.getItem("farm_id");
+      const farmId = (typeof window !== "undefined" && localStorage.getItem("farm_id"));
 
       if (farmId && !editingCow) {
         formData.append("farm", farmId);
@@ -125,38 +125,40 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
         formData.append("image", imageFile);
       }
 
-      try {
+      if(typeof window !== "undefined"){
+        try {
 
-        const url = editingCow
-          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${Number(localStorage.getItem("farm_id"))}/cow/${cow.cowID}/`
-          : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
-        const method = editingCow ? "PUT" : "POST";
-
-        const response = await fetch(url, {
-          method: method,
-          body: formData,
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          if (editingCow) {
-            toast.success("Cow data is updated");
-            editCow(data);
-
+          const url = editingCow
+            ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${Number(localStorage.getItem("farm_id"))}/cow/${cow.cowID}/`
+            : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
+          const method = editingCow ? "PUT" : "POST";
+  
+          const response = await fetch(url, {
+            method: method,
+            body: formData,
+          });
+  
+          if (response.ok) {
+            const data = await response.json();
+            if (editingCow) {
+              toast.success("Cow data is updated");
+              editCow(data);
+  
+            } else {
+              toast.success("Cow data is added");
+              addCow(data);
+  
+            }
+            // Delay closing the modal and resetting state
+            setTimeout(() => {
+              setIsModalOpen(false);
+            }, 3000); // Delay of 2 seconds
           } else {
-            toast.success("Cow data is added");
-            addCow(data);
-
+            toast.error("Error submitting data");
           }
-          // Delay closing the modal and resetting state
-          setTimeout(() => {
-            setIsModalOpen(false);
-          }, 3000); // Delay of 2 seconds
-        } else {
-          toast.error("Error submitting data");
+        } catch (error) {
+          toast.error("Server error");
         }
-      } catch (error) {
-        toast.error("Server error");
       }
     }
   };

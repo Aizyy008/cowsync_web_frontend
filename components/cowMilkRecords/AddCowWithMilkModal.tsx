@@ -119,7 +119,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
       formData.append("date_of_collection", formattedDate);
 
       try {
-        const farmId = localStorage.getItem("farm_id");
+        const farmId = (typeof window !== "undefined" && localStorage.getItem("farm_id"));
 
         if (farmId) {
           const url = editingCowWithMilk

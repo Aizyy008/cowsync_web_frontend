@@ -44,27 +44,29 @@ const FarmOwnerDashboard = () => {
   }, []);
 
   useEffect(() => {
-    if (hasFarm !== null) {
+    if(typeof window !== "undefined"){
+      if (hasFarm !== null) {
 
-      if (!hasFarm) {
-        // If the farmer has no farms, show the registration error message
-        toast.error("Please register your farm", {
-          position: "top-center",
-          autoClose: 5000,
-        });
-      } else if (hasFarm) {
-        const farmId = Number(localStorage.getItem("farm_id"));
-        if (farmId === 0) {
-          // If the farmer has farms but no farm is selected, show the selection error message
-          toast.error("First select a farm to get statistics", {
+        if (!hasFarm) {
+          // If the farmer has no farms, show the registration error message
+          toast.error("Please register your farm", {
             position: "top-center",
             autoClose: 5000,
           });
-        } else {
-          // Fetch statistics if a farm is selected
-          fetchFarmTotalMilk();
-          fetchFarmTotalCows();
-          fetchFarmerTotalFarms();
+        } else if (hasFarm) {
+          const farmId = Number(localStorage.getItem("farm_id"));
+          if (farmId === 0) {
+            // If the farmer has farms but no farm is selected, show the selection error message
+            toast.error("First select a farm to get statistics", {
+              position: "top-center",
+              autoClose: 5000,
+            });
+          } else {
+            // Fetch statistics if a farm is selected
+            fetchFarmTotalMilk();
+            fetchFarmTotalCows();
+            fetchFarmerTotalFarms();
+          }
         }
       }
     }
