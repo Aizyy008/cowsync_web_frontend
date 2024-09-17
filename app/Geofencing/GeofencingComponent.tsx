@@ -56,7 +56,7 @@ const GeofencingMap: React.FC = () => {
 
 
   const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: "AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE",
+    googleMapsApiKey: `${process.env.NEXT_PUBLIC_MAPS_API_KEY}`,
     libraries: ["drawing", "places", "geometry"],
   });
 
@@ -189,7 +189,7 @@ const GeofencingMap: React.FC = () => {
   const fetchAddress = async (location: google.maps.LatLngLiteral) => {
     try {
       const response = await fetch(
-        "https://maps.googleapis.com/maps/api/geocode/json?latlng=${location.lat},${location.lng}&key=AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE"
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${location.lat},${location.lng}&key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}`
       );
       const data = await response.json();
       if (data.results && data.results.length > 0) {
@@ -249,7 +249,7 @@ const GeofencingMap: React.FC = () => {
   const handleSearch = async (query: string) => {
     try {
       const response = await fetch(
-        "        https://maps.googleapis.com/maps/api/place/textsearch/json?query=${query}&key=AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE&region=pk");
+        `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${query}&key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}&region=pk`);
       const data = await response.json();
       if (data.results && data.results.length > 0) {
         const location = data.results[0].geometry.location;
