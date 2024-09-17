@@ -129,8 +129,8 @@ const Sidebar = () => {
     if (typeof window !== "undefined") {
       try {
         const formData = new FormData();
-        formData.append('farm_name', localStorage.getItem("selected_farm_name") || "");
-        formData.append('farm_location', localStorage.getItem("selected_farm_location") || "");
+        formData.append('farm_name', name || "");
+        formData.append('farm_location', location || "");
         if (image) {
           formData.append('farm_image', image || "");
         }
@@ -144,16 +144,16 @@ const Sidebar = () => {
           setErrorMessage("");
 
           const data = await response.json();
-
           toast.success('Farm updated successfully!');
+      
+          localStorage.setItem("selected_farm_name", data.farm_name);
+          localStorage.setItem("selected_farm_location", data.farm_location);
+          localStorage.setItem("selected_farm_image_url", data.farm_image);
 
+        
           // Set a delay to close the modal and reload the page
           setTimeout(() => {
             setEditModalOpen(false);  // Close the modal
-            localStorage.setItem("selected_farm_name", data.farm_name);
-            localStorage.setItem("selected_farm_location", data.farm_location);
-            localStorage.setItem("selected_farm_image_url", data.farm_image);
-
             // Redirect and reload
             window.location.replace('../FarmOwnerDashboard');
             window.location.reload();

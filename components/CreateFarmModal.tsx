@@ -68,8 +68,8 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
     if (!farmName) {
       newErrors.farmName = 'Farm name is required.';
       valid = false;
-    } else if (!/^[a-zA-Z][a-zA-Z0-9\s]{0,39}$/.test(farmName)) {
-      newErrors.farmName = 'Farm name must start with an alphabet and can only contain alphabets, numbers, and spaces (max 40 characters).';
+    } else if (!/^[a-zA-Z][a-zA-Z0-9\s]{0,49}$/.test(farmName)) {
+      newErrors.farmName = 'Farm name must start with an alphabet and can only contain alphabets, numbers, and spaces (max 50 characters).';
       valid = false;
     }
 
