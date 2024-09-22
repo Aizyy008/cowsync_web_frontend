@@ -31,7 +31,7 @@ type EntityType = "Farm" | "Shop" | "Medicine" | "User" | "Cow" | "CowMilk" | "S
 const entityApiEndpointMap: Record<EntityType, string> = {
   Farm: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-farms/`,
   Shop: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-shops/`,
-  Medicine: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-medicines/`,
+  Medicine: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-medicines/`,
   User: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-users/`,
   Cow: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-cows/`,
   CowMilk: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-cow-milks/`,
@@ -177,7 +177,35 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
 
     if (result.isConfirmed) {
       try {
-        const body = { [`${entityType.toLowerCase()}IDs`]: selectedIds };
+        let body;
+      switch (entityType) {
+        case "Farm":
+          body = { farmIDs: selectedIds };
+          break;
+        case "Shop":
+          body = { shopIDs: selectedIds };
+          break;
+        case "Medicine":
+          body = { medicineIDs: selectedIds };
+          break;
+        case "User":
+          body = { userIDs: selectedIds };
+          break;
+        case "Cow":
+          body = { cowIDs: selectedIds };
+          break;
+        case "CowMilk":
+          body = { milkIDs: selectedIds };
+          break;
+        case "Subscription":
+          body = { subscriptionIDs: selectedIds };
+          break;
+        case "Queries":
+          body = { queryIDs: selectedIds };
+          break;
+        default:
+          body = {};
+      }
         const response = await fetch(apiUrl, {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
@@ -185,9 +213,9 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
         });
 
         if (!response.ok) {
-          toast.error("Failed to delete selected records. Please try again later");
+          toast.error(`Failed to delete selected ${entityType.toLowerCase()}s record. Please try again later`);
         } else {
-          toast.success("Selected records deleted successfully.");
+          toast.success(`Selected  ${entityType.toLowerCase()}s record deleted successfully. `);
           setTimeout(() => {
             window.location.reload();
             fetchRows(); // Refresh the table after deletion
@@ -195,7 +223,7 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
 
         }
       } catch (error) {
-        toast.error("Failed to delete selected records. Check your internet connection");
+        toast.error(`Failed to delete selected  ${entityType.toLowerCase()}s record. Check your internet connection`);
         console.error("Error:", error);
       }
     }
@@ -302,12 +330,26 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   }, [dropdownOpen]);
 
 
+  const idMapping: Record<string, string> = {
+    farm: 'farmID',
+    shop: 'shopID',
+    medicine: 'medicine_id',
+    subscription: 'subscriptionID',
+    user: 'id',
+    query: 'queryID',
+    cow: 'cowID',
+    milk: 'milkID',
+  };
+  
   const handleSelectionChange = (event: { api: { getSelectedNodes: () => any; }; }) => {
     const selectedNodes = event.api.getSelectedNodes();
-    const selectedIds = selectedNodes.map((node: { data: { [x: string]: any; }; }) => node.data[`${entityType.toLowerCase()}ID`]); // Use dynamic key based on entityType
+    const key = idMapping[entityType.toLowerCase()]; // Get the dynamic key based on entityType
+  
+    const selectedIds = selectedNodes.map((node: { data: { [key: string]: any; }; }) => node.data[key]);
     setSelectedIds(selectedIds);
     setSelectedRows(selectedNodes.map((node: { data: any; }) => node.data));
   };
+  
 
   return (
     <div className="overflow-x-auto">
