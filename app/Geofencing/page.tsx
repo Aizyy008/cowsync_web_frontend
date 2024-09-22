@@ -1,4 +1,4 @@
-import GeofencingComponent from '../Geofencing/GeofencingComponent';
+import GeofencingComponent from '../../components/Geofencing/GeofencingComponent';
 
 const page = () => {
   return (
