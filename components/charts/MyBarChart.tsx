@@ -16,6 +16,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import numeral from "numeral";
 
 const chartConfig: ChartConfig = {
   views: {
@@ -33,8 +34,8 @@ const chartConfig: ChartConfig = {
 
 export function MyBarChart() {
   const [activeChart, setActiveChart] = React.useState<keyof typeof chartConfig>("desktop");
-  const [totalDeviceRevenue, setTotalDeviceRevenue] = React.useState(0);
-  const [totalSubscriptionRevenue, setTotalSubscriptionRevenue] = React.useState(0);
+  const [totalDeviceRevenue, setTotalDeviceRevenue] = React.useState("");
+  const [totalSubscriptionRevenue, setTotalSubscriptionRevenue] = React.useState("");
   const [chartData, setChartData] = React.useState<any[]>([]);
 
   const fetchSubscriptionStats = async () => {
@@ -57,7 +58,8 @@ export function MyBarChart() {
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-subscriptions-revenue/`);
       if (response.ok) {
         const data = await response.json();
-        setTotalSubscriptionRevenue(data.total_revenue);
+        const formattedRevenue = numeral(data.total_revenue).format('0.0a'); // Format as desired
+        setTotalSubscriptionRevenue(formattedRevenue);
       } else {
         console.error("Failed to fetch data", response.status);
         return [];
@@ -72,7 +74,8 @@ export function MyBarChart() {
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-device-revenue/`)
       if (response.ok) {
         const data = await response.json()
-        setTotalDeviceRevenue(data.total_price)
+        const formattedRevenue = numeral(data.total_price).format('0.0a'); // Format as desired
+        setTotalDeviceRevenue(formattedRevenue)
       } else {
         console.error("Failed to fetch data", response.status)
       }

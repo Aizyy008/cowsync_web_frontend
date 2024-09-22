@@ -152,6 +152,7 @@ const VetDoctorRecord: React.FC = () => {
             fetchRows={fetchVetDoctorRecords}
             deleteRow={deleteVetDoctor}
             viewRow={handleViewVetDoctor}
+            entityType='VetDoctor'
             heading="Veterinary Doctor Records"
             fileName= "Veterinary_Doctors_Record"
             addButton={
