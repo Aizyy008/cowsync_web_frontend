@@ -11,6 +11,9 @@ import { MyRadarChart } from "../../components/charts/MyRadarChart";
 import { SystemUsageChart } from "../../components/charts/SystemUsageChart";
 import noImage from "../../assets/no-user-image.png";
 import Image from "next/image";
+import numeral from 'numeral';
+
+
 const AdminDashboard: React.FC = () => {
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
   const [totalFarms, setTotalFarms] = useState<number | null>(null);
@@ -32,7 +35,7 @@ const AdminDashboard: React.FC = () => {
   const [userChangeStatus, setUserChangeStatus] = useState("");
 
 
-  const [overallRevenue, setOverallRevenue] = useState<number | null>(null);
+  const [overallRevenue, setOverallRevenue] = useState<string | null>(null);
   const [overallRevenueTrend, setOverallRevenueTrend] = useState("");
   const [overallRevenueChange, setOverallRevenueChange] = useState(0);
 
@@ -72,7 +75,8 @@ const AdminDashboard: React.FC = () => {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const data = await response.json();
-      setOverallRevenue(data.total_combined_revenue);
+      const formattedRevenue = numeral(data.total_combined_revenue).format('0.0a'); // Format as desired
+      setOverallRevenue(formattedRevenue);
     } catch (error) {
       console.error("Error:", error);
     }
@@ -91,6 +95,8 @@ const AdminDashboard: React.FC = () => {
       console.error("Error:", e);
     }
   };
+
+
   const getTotalUsers = async () => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-total-users/`);
