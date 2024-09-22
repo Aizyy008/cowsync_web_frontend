@@ -1,5 +1,4 @@
-import React from 'react';
-import GeofencingComponent from '../../components/Geofencing/GeofencingComponent';
+import GeofencingComponent from '../Geofencing/GeofencingComponent';
 
 const page = () => {
   return (

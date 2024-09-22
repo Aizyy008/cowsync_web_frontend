@@ -1,14 +1,14 @@
 /* eslint-disable react/jsx-key */
 "use client";
-import avatar1 from "@/assets/landingPageAssests/avatar-1.png";
-import avatar2 from "@/assets/landingPageAssests/avatar-2.png";
-import avatar3 from "@/assets/landingPageAssests/avatar-3.png";
-import avatar4 from "@/assets/landingPageAssests/avatar-4.png";
-import avatar5 from "@/assets/landingPageAssests/avatar-5.png";
-import avatar6 from "@/assets/landingPageAssests/avatar-6.png";
-import avatar7 from "@/assets/landingPageAssests/avatar-7.png";
-import avatar8 from "@/assets/landingPageAssests/avatar-8.png";
-import avatar9 from "@/assets/landingPageAssests/avatar-9.png";
+import avatar1 from "@/assets/landingPageAssests/avatar-1.jpg";
+import avatar2 from "@/assets/landingPageAssests/avatar-2.jpg";
+import avatar3 from "@/assets/landingPageAssests/avatar-3.jpg";
+import avatar4 from "@/assets/landingPageAssests/avatar-4.jpeg";
+import avatar5 from "@/assets/landingPageAssests/avatar-5.jpg";
+import avatar6 from "@/assets/landingPageAssests/avatar-6.jpeg";
+import avatar7 from "@/assets/landingPageAssests/avatar-7.jpg";
+import avatar8 from "@/assets/landingPageAssests/avatar-8.jpg";
+import avatar9 from "@/assets/landingPageAssests/avatar-9.jpeg";
 import Image from "next/image";
 import React from "react";
 import { twMerge } from "tailwind-merge";
@@ -16,58 +16,58 @@ import { motion, useScroll, useTransform } from "framer-motion";
 
 const testimonials = [
   {
-    text: "As a seasoned designer always on the lookout for innovative tools, Framer.com instantly grabbed my attention.",
+    text: "COWSYNC has completely transformed how I manage my dairy farm—super easy to track cow health and milk production!",
     imageSrc: avatar1.src,
-    name: "Natasha Khan",
-    username: "@natasha00",
+    name: "Hafiza Sundus Farooq",
+    username: "@SundusFarooq",
   },
   {
-    text: "Our team's productivity has skyrocketed since we started using this tool. ",
+    text: "The disease detection feature saved us time and money no more guesswork in diagnosing cow illnesses.",
     imageSrc: avatar2.src,
-    name: "Aizan Ahmed",
-    username: "@ahmeedAizan",
+    name: "Dr. Iftikhar Azim Niaz",
+    username: "@IftikharAzim",
   },
   {
-    text: "This app has completely transformed how I manage my projects and deadlines.",
+    text: "Thanks to COWSYNC’s geofencing, I always know where my cows are. It’s like having extra eyes on the farm!",
     imageSrc: avatar3.src,
-    name: "Abdul Rehman Khan",
-    username: "@mani11811",
+    name: "Dr Javed Iqbal",
+    username: "@javedIqbal",
   },
   {
-    text: "I was amazed at how quickly we were able to integrate this app into our workflow.",
+    text: "The app’s user-friendly interface makes managing my cows a breeze. Couldn’t ask for a better system!",
     imageSrc: avatar4.src,
-    name: "Usman Khan",
-    username: "@usmaan19",
+    name: "Muzzafar Iqbal",
+    username: "@IqbalMuzzafar",
   },
   {
-    text: "Planning and executing events has never been easier. This app helps me keep track of all the moving parts, ensuring nothing slips through the cracks.",
+    text: "With COWSYNC, tracking milk production is effortless, and it’s boosted our efficiency tremendously.",
     imageSrc: avatar5.src,
-    name: "Sameer",
-    username: "@Sam129",
+    name: "Mr. Muhammad Rashid Mukhtar",
+    username: "@Rashid",
   },
   {
-    text: "The customizability and integration capabilities of this app are top-notch.",
+    text: "The advanced analytics are a lifesaver! I can make informed decisions for my farm with detailed data at my fingertips.",
     imageSrc: avatar6.src,
-    name: "Fatima Sana",
-    username: "@sanaFatima23",
+    name: "Dr Tehseen Riaz Abbasi",
+    username: "@tehseenAbbasi",
   },
   {
-    text: "Adopting this app for our team has streamlined our project management and improved communication across the board.",
+    text: "Since using COWSYNC, I’ve been able to manage my livestock with more precision and care, which my farm truly needed.",
     imageSrc: avatar7.src,
-    name: "Tayyab Zia",
-    username: "@tayyab123",
+    name: "Miss Lailma Javed",
+    username: "@Lailmajaved",
   },
   {
-    text: "With this app, we can easily assign tasks, track progress, and manage documents all in one place.",
+    text: "I love how COWSYNC integrates cow health records and daily reports seamlessly. My workflow is much smoother now",
     imageSrc: avatar8.src,
-    name: "Mareeha",
-    username: "@mehahah",
+    name: "Dr. Nusrat Shaheen",
+    username: "@Nusrat",
   },
   {
-    text: "Its user-friendly interface and robust features support our diverse needs.",
+    text: "COWSYNC’s customer support is fantastic—whenever I need help, they’re quick to respond and guide me.",
     imageSrc: avatar9.src,
-    name: "Abdullah Khan",
-    username: "@abdullah09",
+    name: "Dr. Majid Iqbal Khan",
+    username: "@MajidKhan",
   },
 ];
 
@@ -126,12 +126,10 @@ const Testimonials = () => {
       <div className="container">
         <div className="max-w-[540px] mx-auto">
           <div className=" flex justify-center">
-            <div className=" text-sm inline-flex border border[#222]/10 px-3 py-1 rounded-lg tracking-tight">
-              Testimonials
-            </div>
+            
           </div>
-          <h2 className=" text-center text-3xl font-bold tracking-tighter bg-gradient-to-b from-black to-[#002E80] text-transparent bg-clip-text mt-5   md:text-[54px] md:leading-[60px]">
-            What our users say
+          <h2 className=" text-center text-3xl font-bold tracking-tighter bg-gradient-to-b from-black to-[#002E80] text-transparent bg-clip-text mt-5   md:text-[50px] md:leading-[60px]">
+            What our customers say about their experience 
           </h2>
           <p className="text-center text-[22px] leading-[30px] tracking-tighter text-[#010D3E] mt-5">
             From intutive design to powerful features,our app has become an

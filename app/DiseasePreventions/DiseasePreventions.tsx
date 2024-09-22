@@ -10,6 +10,7 @@ import MenuItem from "@mui/material/MenuItem";
 import { styled } from "@mui/material/styles";
 import MedicineImage from "../../assets/no-medicine.jpeg"; // Placeholder image
 import { useRouter, useSearchParams } from 'next/navigation';
+import Image from "next/image";
 
 
 type Severity = 'L' | 'M' | 'H'; // Define severities
@@ -336,7 +337,7 @@ const DiseasePreventions: React.FC = () => {
                   medicines.map((medicine, index) => (
                     <MedicineCard key={index} onClick={() => console.log("Medicine clicked:", medicine)}>
                     <Box sx={{ textAlign: "left", marginBottom: "16px" }}>
-                      <img
+                    <img
                         src={medicine.medicine_image_url || MedicineImage}
                         alt={medicine.medicine_name}
                         style={{ width: "200px", height: "100px", objectFit: "cover", borderRadius: "8px", display: "block", margin: "auto" }}

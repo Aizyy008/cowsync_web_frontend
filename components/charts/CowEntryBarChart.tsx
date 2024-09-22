@@ -101,13 +101,13 @@ export function CowEntryBarChart() {
   }, [])
 
   return (
-    <Card>
+    <Card >
       <CardHeader>
         <CardTitle>Cow Entries Statistics</CardTitle>
         <CardDescription>Last six months including current month</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig}>
+        <ChartContainer className="w-full h-80" config={chartConfig}>
           <BarChart
             data={chartData}
             layout="vertical"
@@ -143,7 +143,7 @@ export function CowEntryBarChart() {
         <div className="flex gap-2 font-medium leading-none">
           {changeDescription === 'increase' ? (
             <>
-              Trending up by {percentageChange}% this month <TrendingUp className="h-4 w-4" />
+              Increase by {percentageChange}% this month <TrendingUp className="h-4 w-4" />
             </>
           ) : changeDescription === 'decrease' ? (
             <>

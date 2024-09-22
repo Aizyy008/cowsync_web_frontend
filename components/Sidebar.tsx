@@ -218,9 +218,9 @@ const Sidebar = () => {
   }
 
   const Menus = [
-    { title: "Create a new Farm", onClick: () => setModalOpen(true), icon: <FaPlus className="text-white" />, spacing: true },
-    { title: "Manage Farm Details", onClick: () => setEditModalOpen(true), icon: <GiFarmTractor className="text-white" /> },
+    
     { title: "Dashboard", path: "../FarmOwnerDashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
+    { title: "Manage Farm Details",path: "../FarmOwnerFarmRecords" , icon: <GiFarmTractor className="text-white" /> },
     { title: "Cow Management", path: "../CowRecords", icon: <MdAddHomeWork className="text-white" /> },
     { title: "Geofencing", path: "../Geofencing", icon: <RiGpsFill className="text-white" /> },
     { title: "Manage Milk Record", path: "../CowMilkRecords", icon: <GiMilkCarton className="text-white" /> },
@@ -246,13 +246,13 @@ const Sidebar = () => {
   ];
 
   return (
-    <div className="flex min-h-screen relative ">
-      <Image
-        src={bgPic}
-        alt="login banner"
-        layout="fill"
-        objectFit="cover"
-      />
+    <div className="flex min-h-screen relative "
+    style={{
+      background: 'linear-gradient(145deg, #00A3FF, #4B0082, #001F54)', // Gradient from cyan to deep indigo and dark blue
+      boxShadow: '0 8px 16px rgba(0, 0, 0, 0.3), inset 0 1px 5px rgba(255, 255, 255, 0.2)',
+      
+    }}>
+      
       <div
         className={`min-h-screen p-5 pt-8 ${open ? "w-72" : "w-20"} relative duration-300 bg-transparent`}
       >

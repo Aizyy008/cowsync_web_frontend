@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Query } from '../../../types/types'; // Adjust import based on your types
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import React, { useState } from "react";
+import { Query } from "../../../types/types"; // Adjust import based on your types
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 interface ViewQueryProps {
   query: Query;
@@ -11,20 +11,26 @@ interface ViewQueryProps {
   fetchRecords: () => void;
 }
 
-const ViewQuery: React.FC<ViewQueryProps> = ({ query, onClose, fetchRecords }) => {
-  const [adminResponse, setAdminResponse] = useState<string>('');
-  const [error, setError] = useState<string>('');
+const ViewQuery: React.FC<ViewQueryProps> = ({
+  query,
+  onClose,
+  fetchRecords,
+}) => {
+  const [adminResponse, setAdminResponse] = useState<string>("");
+  const [error, setError] = useState<string>("");
 
-  const handleResponseChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+  const handleResponseChange = (
+    event: React.ChangeEvent<HTMLTextAreaElement>
+  ) => {
     setAdminResponse(event.target.value);
     if (error) {
-      setError(''); // Clear error message when user starts typing
+      setError(""); // Clear error message when user starts typing
     }
   };
 
   const validateForm = (): boolean => {
-    if (adminResponse.trim() === '') {
-      setError('Response cannot be empty.');
+    if (adminResponse.trim() === "") {
+      setError("Response cannot be empty.");
       return false;
     }
     return true;
@@ -35,21 +41,24 @@ const ViewQuery: React.FC<ViewQueryProps> = ({ query, onClose, fetchRecords }) =
       return; // Do not proceed if validation fails
     }
     try {
-      const response: Response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/send-query-response/${query.queryID}/${query.query_mail}/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ response: adminResponse }),
-      });
+      const response: Response = await fetch(
+        `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/send-query-response/${query.queryID}/${query.query_mail}/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ response: adminResponse }),
+        }
+      );
       if (!response.ok) {
-        toast.error('Server Error', {
+        toast.error("Server Error", {
           position: "top-center",
           autoClose: 1000,
         });
       } else {
         // Handle success (e.g., show a message or refresh data)
-        toast.success('Query sent successfully.', {
+        toast.success("Query sent successfully.", {
           position: "top-center",
           autoClose: 1000,
         });
@@ -60,12 +69,14 @@ const ViewQuery: React.FC<ViewQueryProps> = ({ query, onClose, fetchRecords }) =
         }, 1000); // Match the autoClose time of the toast
         query.query_status = "S";
       }
-
     } catch (error) {
-      toast.error('Error sending response. Please check your internet connection', {
-        position: "top-center",
-        autoClose: 1000,
-      });
+      toast.error(
+        "Error sending response. Please check your internet connection",
+        {
+          position: "top-center",
+          autoClose: 1000,
+        }
+      );
     }
   };
 
@@ -88,7 +99,9 @@ const ViewQuery: React.FC<ViewQueryProps> = ({ query, onClose, fetchRecords }) =
             value={adminResponse}
             onChange={handleResponseChange}
             rows={4}
-            className={`w-full border ${error ? 'border-red-500' : 'border-gray-300'} rounded p-2 mt-2`}
+            className={`w-full border ${
+              error ? "border-red-500" : "border-gray-300"
+            } rounded p-2 mt-2`}
             placeholder="Enter your response here"
           />
           {error && <p className="text-red-500 text-sm mt-2">{error}</p>}

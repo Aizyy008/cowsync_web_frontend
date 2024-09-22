@@ -7,6 +7,7 @@ import noImage from '../../assets/no-user-image.png';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { FaCamera } from 'react-icons/fa';
+import Image from 'next/image';
 
 const EditProfile: React.FC = () => {
   const [userInfo, setUserInfo] = useState<FarmOwner>({
@@ -265,6 +266,7 @@ const EditProfile: React.FC = () => {
     if (!validatePasswordFields()) return;
     // Call changePassword when Save button is clicked
     changePassword();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [changePassword]);
 
   const handleImageChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
@@ -301,11 +303,11 @@ const EditProfile: React.FC = () => {
               <div className="flex flex-col items-center">
               <div className="relative">
                   {imagePreview ? (
-                    <img
-                      src={imagePreview as string || noImage.src}
-                      alt="User Preview"
-                      className="w-32 h-32 rounded-full object-cover"
-                    />
+                   <img
+                   src={imagePreview as string || noImage.src}
+                   alt="User Preview"
+                   className="w-32 h-32 rounded-full object-cover"
+                 />
 
 
                   ) : (

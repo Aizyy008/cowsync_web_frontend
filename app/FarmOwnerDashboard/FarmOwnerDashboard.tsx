@@ -191,43 +191,11 @@ const FarmOwnerDashboard = () => {
             <div className="bg-gray-50 p-6 rounded-lg shadow">
               <MilkLineChart />
             </div>
-            <div className="bg-gray-50 p-6 rounded-lg shadow">
+            
+          </div>
+          <div className=" content-center mt-8 bg-gray-50 p-6 rounded-lg shadow ">
               <CowEntryBarChart />
             </div>
-            <div className="bg-gray-50 p-6 rounded-lg shadow">
-              <h2 className="text-xl font-bold mb-4 text-gray-800">
-                Geofencing Areas
-              </h2>
-              <div className="flex items-center justify-between mb-4">
-                <span className="font-medium text-gray-800">All</span>
-              </div>
-              <div className="relative h-3/5">
-                <Image
-                  className="absolute inset-0 w-full h-full object-cover rounded-lg"
-                  src={geofence}
-                  alt={""}
-                />
-              </div>
-              <div className="flex justify-between mt-4">
-                <div className="text-center">
-                  <p className="text-xl font-bold text-gray-800">40</p>
-                  <p className="text-gray-600">Block A</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-xl font-bold text-gray-800">26</p>
-                  <p className="text-gray-600">Block B</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-xl font-bold text-gray-800">35</p>
-                  <p className="text-gray-600">Block C</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-xl font-bold text-gray-800">15</p>
-                  <p className="text-gray-600">Block D</p>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

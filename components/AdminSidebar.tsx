@@ -60,24 +60,33 @@ const AdminSidebar = () => {
   const Menus = [
     { title: "Dashboard", path: "../AdminDashboard", icon: <RiDashboardFill className="text-indigo-400" />, spacing: true },
     { title: "User Oversight", path: "/UserRecords", icon: <MdAddHomeWork className="text-purple-400" />, spacing: true },
-    { title: "Report & Analysis", path: "../AdminReports", icon: <RiGpsFill className="text-pink-400" />, spacing: true },
     {
-      title: "Record Handling",
-      icon: <GiMilkCarton className="text-blue-400" />,
-      submenu: true,
-      submenuItems: [
-        { title: "Farm Management", path: "/FarmRecords", icon: <GiFarmTractor className="text-green-400" />, spacing: true },
-        { title: "Shop Management", path: "../ShopRecords", icon: <BsShop className="text-green-400" />, spacing: true },
-        { title: "Medicine Management", path: "/MedicineRecords", icon: <RiMedicineBottleLine className="text-green-400" />, spacing: true },
-        {
-          title: "Queries",
-          path: "/Queries", // Adjust path to point to the correct page
-          icon: <MdQuestionAnswer className="text-green-400" />, // Use the question circle icon
-          spacing: true,
-        }
-      ],
+      title: "Farm Records", 
+      path: "/FarmRecords", 
+      icon: <GiFarmTractor className="text-green-500" />,  
+      spacing: true
     },
-    { title: "Subscription Plan Management", path: "/SubscriptionPlanRecords", icon: <RiHealthBookFill className="text-rose-400" /> },
+    {
+      title: "Shop Oversight", 
+      path: "../ShopRecords", 
+      icon: <BsShop className="text-yellow-500" />,  
+      spacing: true
+    },
+    {
+      title: "Health Supplies", 
+      path: "/MedicineRecords", 
+      icon: <RiMedicineBottleLine className="text-emerald-500" />,  
+      spacing: true
+    },
+    {
+      title: "Queries", 
+      path: "/Queries", 
+      icon: <MdQuestionAnswer className="text-orange-500" />,  
+      spacing: true
+    },
+    
+    { title: "Subscription Plans", path: "/SubscriptionPlanRecords", icon: <RiHealthBookFill className="text-rose-400" /> },
+    { title: "Report & Analysis", path: "../AdminReports", icon: <RiGpsFill className="text-pink-400" />, spacing: true },
     { title: "Alert Generation", path: "", icon: <TbReportAnalytics className="text-red-400" /> },
     {
       title: "Setting", path: "", icon: <MdOutlineSettings className="text-cyan-400" />,

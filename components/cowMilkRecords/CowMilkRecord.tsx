@@ -10,6 +10,8 @@ import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../assets/no-cow-image.png';
 import { TbWashDryP } from 'react-icons/tb';
 import { toast, ToastContainer } from 'react-toastify'; // Import toast
+import Image from 'next/image';
+import Swal from 'sweetalert2';
 
 const CowMilkRecord: React.FC = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -43,36 +45,46 @@ const CowMilkRecord: React.FC = () => {
 
   // Function to delete a cow milk record
   const deleteCowWithMilk = async (milkID: number) => {
-    if (window.confirm('Are you sure you want to delete this cow milk record?')) {
-      if (typeof window !== "undefined") {
-        try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-cowID-from-milkID/${milkID}/`);
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-          const data = await response.json();
-          localStorage.setItem("Checked-cowID", data.cowID);
-
-          const cowID = localStorage.getItem("Checked-cowID");
-          const deleteResponse = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-cow-milk/${localStorage.getItem("farm_id")}/cow/${cowID}/milk/${milkID}/`, {
-            method: 'DELETE',
-            headers: {
-              'Content-Type': 'application/json',
+    const result = await Swal.fire({
+      title: "Are you sure to delete cow's milk record?",
+      text: 'You won’t be able to revert this!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!'
+    });
+      if(result.isConfirmed){
+        if (typeof window !== "undefined") {
+          try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-cowID-from-milkID/${milkID}/`);
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
             }
-          });
-          if (!deleteResponse.ok) {
-            throw new Error(`HTTP error! status: ${deleteResponse.status}`);
+            const data = await response.json();
+            localStorage.setItem("Checked-cowID", data.cowID);
+  
+            const cowID = localStorage.getItem("Checked-cowID");
+            const deleteResponse = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-cow-milk/${localStorage.getItem("farm_id")}/cow/${cowID}/milk/${milkID}/`, {
+              method: 'DELETE',
+              headers: {
+                'Content-Type': 'application/json',
+              }
+            });
+            if (!deleteResponse.ok) {
+              throw new Error(`HTTP error! status: ${deleteResponse.status}`);
+            }
+            toast.success('Cow milk record deleted successfully');
+            setTimeout(() => {
+              fetchFarmMilkRecords();
+            }, 3000); // Delay of 2 seconds
+          } catch (error) {
+            console.error("Failed to delete cow milk record:", error);
+            toast.error('Failed to delete cow milk record. Please try again.');
           }
-          toast.success('Cow milk record deleted successfully');
-          setTimeout(() => {
-            fetchFarmMilkRecords();
-          }, 3000); // Delay of 2 seconds
-        } catch (error) {
-          console.error("Failed to delete cow milk record:", error);
-          toast.error('Failed to delete cow milk record. Please try again.');
-        }
+      
       }
-    }
+      }
   };
 
   // Function to handle viewing a cow milk record
@@ -193,7 +205,7 @@ const CowMilkRecord: React.FC = () => {
         <Sidebar />
       </div>
       <div className="flex flex-col w-full">
-      <Header pageName='Records'/>
+      <Header pageName="Cow's Milk Records"/>
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           
           <DynamicGrid
@@ -202,7 +214,9 @@ const CowMilkRecord: React.FC = () => {
             fetchRows={fetchFarmMilkRecords}
             deleteRow={deleteCowWithMilk}
             viewRow={handleViewCowWithMilk}
+            entityType="Cow Milk" 
             heading="Cow's Milk Records"
+             fileName= "Cow's_Milk_Records"
              addButton={
                 <button
                   onClick={() =>{

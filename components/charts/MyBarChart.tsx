@@ -127,6 +127,7 @@ export function MyBarChart() {
 
   return (
     <Card>
+      <CardTitle className="m-5">Total Revenue</CardTitle>
       <CardHeader className="flex flex-col items-stretch space-y-0 border-b p-0 sm:flex-row">
         <div className="flex">
           {["desktop", "mobile"].map((key) => {
@@ -135,13 +136,13 @@ export function MyBarChart() {
               <button
                 key={chart}
                 data-active={activeChart === chart}
-                className="relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l data-[active=true]:bg-muted/50 sm:border-l sm:border-t-0 sm:px-8 sm:py-6"
+                className="relative z-30 flex flex-1 flex-col justify-center gap-1 border px-6 py-4 text-center even:border-l data-[active=true]:bg-muted/50 sm:border-l sm:border-t sm:px-8 sm:py-6"
                 onClick={() => setActiveChart(chart)}
               >
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground flex-inline">
                   {chartConfig[chart].label}
                 </span>
-                <span className="text-lg font-bold leading-none sm:text-3xl">
+                <span className="text-lg font-bold leading-none sm:text-lg ">
                   {total[key as keyof typeof total].toLocaleString()}
                 </span>
               </button>
@@ -149,10 +150,11 @@ export function MyBarChart() {
           })}
         </div>
       </CardHeader>
+      
       <CardContent className="px-2 sm:p-6">
         <ChartContainer
           config={chartConfig}
-          className="aspect-auto h-[250px] w-full"
+          className=" h-72 w-full"
         >
           <BarChart
             data={chartData}
@@ -173,7 +175,7 @@ export function MyBarChart() {
                 return value;
               }}
             />
-            <YAxis />
+            <YAxis  />
             <ChartTooltip
               content={
                 <ChartTooltipContent

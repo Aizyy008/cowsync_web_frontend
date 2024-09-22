@@ -23,8 +23,8 @@ const CallToAction = () => {
            Signup For Free Today
           </h2>
           <p className="text-center text-[22px] leading-[30px] tracking-tighter text-[#010D3E] mt-5">
-            Celebrate the joy of accomplishment with an app designed to track
-            your progress motivate your efforts and celebrate your success
+          Unlock the future of smart farming with cutting-edge tools and real-time insights.
+          Maximize your farms potential with features designed to track progress, boost efficiency, and ensure healthier livestock.
           </p>
           <motion.img
             src={StarImage.src}
@@ -46,10 +46,10 @@ const CallToAction = () => {
           />
           <div className="flex gap-2 justify-center mt-[40px]">
           <Link href="../Signup" className="btn btn-primary">Join Now</Link>
-            <button className="btn btn-text gap-1">
+            {/* <button className="btn btn-text gap-1">
               <span>Learn more</span>
               <ArrowIcon className="h-5 w-5 gap-2 inline-flex" />
-            </button>
+            </button> */}
           </div>
 
       </div>

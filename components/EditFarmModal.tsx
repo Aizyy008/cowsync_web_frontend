@@ -73,14 +73,16 @@ const EditFarmModal: React.FC<EditFarmModalProps> = ({ isOpen, onClose,  onEditF
   };
   const handleFarmNameChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-
-    if (/^[a-zA-Z]*$/.test(value)) {
+  
+    // Updated regex to allow spaces in between alphabets
+    if (/^[a-zA-Z\s]*$/.test(value)) {
       setFarmName(value);
       setErrors((prevErrors) => ({ ...prevErrors, farmName: '' }));
     } else {
-      setErrors((prevErrors) => ({ ...prevErrors, farmName: 'Farm name can only contain alphabets.' }));
+      setErrors((prevErrors) => ({ ...prevErrors, farmName: 'Farm name can only contain alphabets and spaces.' }));
     }
   };
+  
 
   const handleFarmLocationChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -101,8 +103,8 @@ const EditFarmModal: React.FC<EditFarmModalProps> = ({ isOpen, onClose,  onEditF
     if (!farmName) {
       newErrors.farmName = 'Farm name is required.';
       valid = false;
-    } else if (!/^[a-zA-Z][a-zA-Z0-9\s]{0,49}$/.test(farmName)) {
-      newErrors.farmName = 'Farm name must start with an alphabet and can only contain alphabets, numbers, and spaces (max 50 characters).';
+    } else if (!/^[a-zA-Z][a-zA-Z0-9\s]{0,39}$/.test(farmName)) {
+      newErrors.farmName = 'Farm name must start with an alphabet and can only contain alphabets, numbers, and spaces (max 40 characters).';
       valid = false;
     }
 
@@ -118,11 +120,7 @@ const EditFarmModal: React.FC<EditFarmModalProps> = ({ isOpen, onClose,  onEditF
       valid = false;
     }
 
-    // Image Validation
-    if (!farmImage) {
-      newErrors.farmImage = 'Image is required.';
-      valid = false;
-    }
+   
 
     setErrors(newErrors);
     return valid;

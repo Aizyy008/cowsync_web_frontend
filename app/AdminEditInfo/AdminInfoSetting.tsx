@@ -7,6 +7,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import noImage from '../../assets/no-user-image.png';
 import { FaCamera } from 'react-icons/fa';
+import Image from 'next/image';
 
 const initialAdminInfo: AdminInfo = {
   email: '',
@@ -178,6 +179,8 @@ const AdminInfoSetting: React.FC = () => {
             userInfo.image = result.image_url;
 
             localStorage.setItem("user_fullname", `${userInfo.firstName} ${userInfo.lastName}`);
+            localStorage.setItem("user_firstName", userInfo.firstName || "");
+            localStorage.setItem("user_lastName", userInfo.lastName || "");            
             localStorage.setItem("user_email", userInfo.email);
             localStorage.setItem("user_contactNo", userInfo.phone);
             localStorage.setItem("user_address", userInfo.address || "");
@@ -308,6 +311,7 @@ const AdminInfoSetting: React.FC = () => {
   const handlePasswordSave = useCallback(() => {
     if (!validatePasswordFields()) return;
     changePassword();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [changePassword]);
   const handleImageChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -344,11 +348,11 @@ const AdminInfoSetting: React.FC = () => {
               <div className="flex flex-col items-center">
                 <div className="relative">
                   {imagePreview ? (
-                    <img
-                      src={imagePreview as string || noImage.src}
-                      alt="User Preview"
-                      className="w-32 h-32 rounded-full object-cover"
-                    />
+                   <img
+                   src={imagePreview as string || noImage.src}
+                   alt="User Preview"
+                   className="w-32 h-32 rounded-full object-cover"
+                 />
 
 
                   ) : (
@@ -377,117 +381,122 @@ const AdminInfoSetting: React.FC = () => {
 
                 </div>
               </div>
-              <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="mb-4">
-                  <label className="block text-gray-700 mb-2">First Name</label>
-                  <input
-                    type="text"
-                    value={userInfo.firstName}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      const valid = /^[A-Za-z]{1,10}$/.test(value);
-                      if (valid) {
-                        setUserInfo((prev) => ({ ...prev, firstName: value }));
-                        setErrorMessages((prev) => ({ ...prev, firstName: "" }));
-                      } else {
-                        setErrorMessages((prev) => ({
-                          ...prev,
-                          firstName: "First name must contain only alphabets and be up to 10 characters long.",
-                        }));
-                      }
-                    }}
-                    className="w-full border border-gray-300 p-2 rounded"
-                  />
-                  {errorMessages.firstName && <p className="text-red-500 mt-2">{errorMessages.firstName}</p>}
-                </div>
-                <div className="mb-4">
-                  <label className="block text-gray-700 mb-2">Last Name</label>
-                  <input
-                    type="text"
-                    value={userInfo.lastName}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      const valid = /^[A-Za-z]{1,10}$/.test(value);
-                      if (valid) {
-                        setUserInfo((prev) => ({ ...prev, lastName: value }));
-                        setErrorMessages((prev) => ({ ...prev, lastName: "" }));
-                      } else {
-                        setErrorMessages((prev) => ({
-                          ...prev,
-                          lastName: "Last name must contain only alphabets and be up to 10 characters long.",
-                        }));
-                      }
-                    }}
-                    className="w-full border border-gray-300 p-2 rounded"
-                  />
-                  {errorMessages.lastName && <p className="text-red-500 mt-2">{errorMessages.lastName}</p>}
-                </div>
-                <div className="mb-4">
-                  <label className="block text-gray-700 mb-2">Email</label>
-                  <input
-                    type="email"
-                    value={userInfo.email}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      const valid = /^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(value);
-                      if (valid && value.length <= 25) {
-                        setUserInfo((prev) => ({ ...prev, email: value }));
-                        setErrorMessages((prev) => ({ ...prev, email: "" }));
-                      } else {
-                        setErrorMessages((prev) => ({
-                          ...prev,
-                          email: "Email must be a valid Gmail address and up to 25 characters long.",
-                        }));
-                      }
-                    }}
-                    className="w-full border border-gray-300 p-2 rounded"
-                  />
-                  {errorMessages.email && <p className="text-red-500 mt-2">{errorMessages.email}</p>}
-                </div>
-                <div className="mb-4">
-                  <label className="block text-gray-700 mb-2">Phone Number</label>
-                  <input
-                    type="number"
-                    value={userInfo.phone}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      const valid = /^\d{10,11}$/.test(value);
-                      if (valid) {
-                        setUserInfo((prev) => ({ ...prev, phone: value }));
-                        setErrorMessages((prev) => ({ ...prev, phone: "" }));
-                      } else {
-                        setErrorMessages((prev) => ({
-                          ...prev,
-                          phone: "Phone number must contain only numbers and be 10-11 digits long.",
-                        }));
-                      }
-                    }}
-                    className="w-full border border-gray-300 p-2 rounded"
-                  />
-                  {errorMessages.phone && <p className="text-red-500 mt-2">{errorMessages.phone}</p>}
-                </div>
-                <div className="mb-4">
-                  <label className="block text-gray-700 mb-2">Username</label>
-                  <input
-                    type="text"
-                    value={userInfo.username}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      const valid = /^[A-Za-z0-9]{1,15}$/.test(value);
-                      if (valid) {
-                        setUserInfo((prev) => ({ ...prev, username: value }));
-                        setErrorMessages((prev) => ({ ...prev, username: "" }));
-                      } else {
-                        setErrorMessages((prev) => ({
-                          ...prev,
-                          username: "Username must be alphanumeric and up to 15 characters long.",
-                        }));
-                      }
-                    }}
-                    className="w-full border border-gray-300 p-2 rounded"
-                  />
-                  {errorMessages.username && <p className="text-red-500 mt-2">{errorMessages.username}</p>}
-                </div>
+<div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+  <div className="mb-4">
+    <label className="block text-gray-700 mb-2">First Name</label>
+    <input
+      type="text"
+      value={userInfo.firstName}
+      onChange={(e) => {
+        const value = e.target.value;
+        setUserInfo((prev) => ({ ...prev, firstName: value }));
+        const valid = /^[A-Za-z\s]{1,20}$/.test(value); // Updated validation
+        if (valid) {
+          setErrorMessages((prev) => ({ ...prev, firstName: "" }));
+        } else {
+          setErrorMessages((prev) => ({
+            ...prev,
+            firstName: "First name must contain only alphabets and spaces, up to 20 characters long.",
+          }));
+        }
+      }}
+      className="w-full border border-gray-300 p-2 rounded"
+    />
+    {errorMessages.firstName && <p className="text-red-500 mt-2">{errorMessages.firstName}</p>}
+  </div>
+
+  <div className="mb-4">
+    <label className="block text-gray-700 mb-2">Last Name</label>
+    <input
+      type="text"
+      value={userInfo.lastName}
+      onChange={(e) => {
+        const value = e.target.value;
+        setUserInfo((prev) => ({ ...prev, lastName: value }));
+        const valid = /^[A-Za-z\s]{1,20}$/.test(value); // Updated validation
+        if (valid) {
+          setErrorMessages((prev) => ({ ...prev, lastName: "" }));
+        } else {
+          setErrorMessages((prev) => ({
+            ...prev,
+            lastName: "Last name must contain only alphabets and spaces, up to 20 characters long.",
+          }));
+        }
+      }}
+      className="w-full border border-gray-300 p-2 rounded"
+    />
+    {errorMessages.lastName && <p className="text-red-500 mt-2">{errorMessages.lastName}</p>}
+  </div>
+
+  <div className="mb-4">
+    <label className="block text-gray-700 mb-2">Email</label>
+    <input
+      type="email"
+      value={userInfo.email}
+      onChange={(e) => {
+        const value = e.target.value;
+        setUserInfo((prev) => ({ ...prev, email: value }));
+        const valid = /^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value); // Updated validation
+        if (valid && value.length <= 25) {
+          setErrorMessages((prev) => ({ ...prev, email: "" }));
+        } else {
+          setErrorMessages((prev) => ({
+            ...prev,
+            email: "Email must be valid and up to 25 characters long.",
+          }));
+        }
+      }}
+      className="w-full border border-gray-300 p-2 rounded"
+    />
+    {errorMessages.email && <p className="text-red-500 mt-2">{errorMessages.email}</p>}
+  </div>
+
+  <div className="mb-4">
+    <label className="block text-gray-700 mb-2">Phone Number</label>
+    <input
+      type="number"
+      value={userInfo.phone}
+      onChange={(e) => {
+        const value = e.target.value;
+        setUserInfo((prev) => ({ ...prev, phone: value }));
+        const valid = /^\d{10,15}$/.test(value); // Updated validation
+        if (valid) {
+          setErrorMessages((prev) => ({ ...prev, phone: "" }));
+        } else {
+          setErrorMessages((prev) => ({
+            ...prev,
+            phone: "Phone number must be 10 to 15 digits long.",
+          }));
+        }
+      }}
+      className="w-full border border-gray-300 p-2 rounded"
+    />
+    {errorMessages.phone && <p className="text-red-500 mt-2">{errorMessages.phone}</p>}
+  </div>
+
+  <div className="mb-4">
+    <label className="block text-gray-700 mb-2">Username</label>
+    <input
+      type="text"
+      value={userInfo.username}
+      onChange={(e) => {
+        const value = e.target.value;
+        setUserInfo((prev) => ({ ...prev, username: value }));
+        const valid = /^[A-Za-z][A-Za-z0-9._-]*$/.test(value) && value.length >= 5 && value.length <= 25; // Updated validation
+        if (valid) {
+          setErrorMessages((prev) => ({ ...prev, username: "" }));
+        } else {
+          setErrorMessages((prev) => ({
+            ...prev,
+            username: "Username must start with a letter, be alphanumeric (with ., _, -), and 5 to 25 characters long.",
+          }));
+        }
+      }}
+      className="w-full border border-gray-300 p-2 rounded"
+    />
+    {errorMessages.username && <p className="text-red-500 mt-2">{errorMessages.username}</p>}
+  </div>
+
                 <div className="mb-4">
                   <label className="block text-gray-700 mb-2">Gender</label>
                   <select

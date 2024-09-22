@@ -153,8 +153,9 @@ export interface Farm {
   farm_location: string;
   total_cows: number;
   total_milk_production: number;
-  farm_image:string | File | null;
+  farm_image?:string | File | null;
   farm_image_url?:string;
+  farmer:number;
 }
 
 export type Shop = {
@@ -167,7 +168,7 @@ export type Shop = {
   shop_name: string;
   shop_location: string;
   shop_status: string;
-  shopOwner: number; // Assuming this is the ID of the shop owner
+  shopOwner?: number; // Assuming this is the ID of the shop owner
   shop_image: string | File | null;
   shop_image_url?:string;
 };

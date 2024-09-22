@@ -1,0 +1,302 @@
+import React, { useState, useEffect, useMemo, useCallback, FormEvent, ChangeEvent } from 'react';
+import { Farm } from '../../types/types';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
+import Image from 'next/image';
+
+interface AddFarmModalProps {
+  isModalOpen: boolean;
+  setIsModalOpen: (isOpen: boolean) => void;
+  addFarm: (Farm: Farm) => void;
+  editFarm: (Farm: Farm) => void;
+  editingFarm: Farm | null;
+  setEditingFarm: React.Dispatch<React.SetStateAction<Farm | null>>;
+}
+
+const AddFarmModal: React.FC<AddFarmModalProps> = ({
+  isModalOpen,
+  setIsModalOpen,
+  addFarm,
+  editFarm,
+  editingFarm,
+  setEditingFarm
+}) => {
+  const initialFarmState: Farm = useMemo(() => ({
+    farmID: 0,
+    farmer_name: '',
+    farm_name: '',
+    farm_location: '',
+    total_cows: 0,
+    farm_image: null,
+    total_milk_production: 0,
+    farm_image_url: '',
+    farmer:0
+  }), []);
+
+  const [Farm, setFarm] = useState<Farm>(initialFarmState);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isModalOpen) {
+      setErrors({});
+
+
+      if (editingFarm) {
+        setImagePreview(editingFarm.farm_image_url || null
+        );
+        setFarm({
+          ...editingFarm,
+          total_cows: editingFarm.total_cows || 0,
+          total_milk_production: editingFarm.total_milk_production || 0,
+        });
+      } else {
+        setFarm(initialFarmState);
+        setImageFile(null);
+        setImagePreview(null);
+      }
+
+      return () => {
+        setFarm(initialFarmState);
+        setErrors({});
+      };
+    }
+  }, [editingFarm, isModalOpen, initialFarmState]);
+
+  const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) { // Check if image is more than 5MB
+        setErrors((prevErrors) => ({ ...prevErrors, farm_image: 'Image must be less than 5MB.' }));
+        return;
+      }
+      setImageFile(file);
+      setErrors((prevErrors) => ({ ...prevErrors, farm_image: '' }));
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setImageFile(null);
+      setImagePreview(null);
+      setErrors((prevErrors) => ({ ...prevErrors, farm_image: 'Image is required.' }));
+    }
+  };
+
+  const handleFarmNameChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+
+    if (/^[a-zA-Z\s]*$/.test(value)) {
+      setFarm({ ...Farm, farm_name: value });
+      setErrors((prevErrors) => ({ ...prevErrors, farm_name: '' }));
+    } else {
+      setErrors((prevErrors) => ({ ...prevErrors, farm_name: 'Farm name can only contain alphabets and spaces.' }));
+    }
+  };
+
+  const handleFarmLocationChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+
+    if (value.length === 0 || /^[a-zA-Z][a-zA-Z0-9\s]*$/.test(value)) {
+      setFarm({ ...Farm, farm_location: value });
+      setErrors((prevErrors) => ({ ...prevErrors, farm_location: '' }));
+    } else {
+      setErrors((prevErrors) => ({ ...prevErrors, farm_location: 'Location must start with an alphabet and can contain alphabets, numbers, and spaces.' }));
+    }
+  };
+
+  const validateForm = (): boolean => {
+    let valid = true;
+    const newErrors: { farm_name?: string; farm_location?: string; farm_image?: string } = {};
+
+    // Farm Name Validation
+    if (!Farm.farm_name) {
+      newErrors.farm_name = 'Farm name is required.';
+      valid = false;
+    } else if (!/^[a-zA-Z][a-zA-Z0-9\s]{0,39}$/.test(Farm.farm_name)) {
+      newErrors.farm_name = 'Farm name must start with an alphabet and can only contain alphabets, numbers, and spaces (max 40 characters).';
+      valid = false;
+    }
+
+    // Farm Location Validation
+    if (!Farm.farm_location) {
+      newErrors.farm_location = 'Farm location is required.';
+      valid = false;
+    } else if (/^[^\w\s]+$/.test(Farm.farm_location)) {
+      newErrors.farm_location = 'Location cannot consist only of special characters.';
+      valid = false;
+    }
+
+    // Image Validation
+    if (!imageFile && !editingFarm) {
+      newErrors.farm_image = 'Image is required.';
+      valid = false;
+    }
+
+    setErrors(newErrors);
+    return valid;
+  };
+
+  const addOrUpdateFarmRecord = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+   if(typeof window !== "undefined"){
+    if (validateForm() && !loading) {
+      setLoading(true);
+      const formData = new FormData();
+      if(!editingFarm){
+        formData.append('farmer', localStorage.getItem("farmer_id") || '');
+      }
+      formData.append("farm_name", Farm.farm_name);
+      formData.append("farm_location", Farm.farm_location);
+
+      if (imageFile) {
+        formData.append("farm_image", imageFile);
+      }
+
+      const url = editingFarm
+        ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-farm/${Farm.farmID}/`
+        : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-farm/`;
+
+      const method = editingFarm ? "PUT" : "POST";
+
+      try {
+        const response = await fetch(url, {
+          method: method,
+          body: formData,
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+
+          if (editingFarm) {
+            toast.success("Farm data is updated");
+            editFarm(data);
+
+          } else {
+            toast.success("Farm data is added");
+            addFarm(data);
+
+          }
+          // Delay closing the modal and resetting state
+          setTimeout(() => {
+            setIsModalOpen(false);
+            setImageFile(null);
+            setImagePreview(null);
+            setErrors({});
+            setLoading(false);
+            window.location.reload();
+          }, 3000); // Delay of 3 seconds
+
+          
+        } else {
+          toast.error("Error submitting data");
+        }
+      } catch (error) {
+        toast.error("Server error");
+      }
+    }
+   }
+  };
+
+  const clearError = (field: string) => {
+    setErrors(prevErrors => ({
+      ...prevErrors,
+      [field]: ''
+    }));
+  };
+
+  if (!isModalOpen) return null;
+
+  return (
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
+        <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
+          <h2 className="text-2xl font-bold text-center mb-4">{editingFarm ? 'Edit Farm Entry' : 'Add Farm Entry'}</h2>
+          <form onSubmit={addOrUpdateFarmRecord} className="space-y-4" encType="multipart/form-data">
+            <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="farm_name">Farm name</label>
+                <input
+                  type="text"
+                  id="farm_name"
+                  name="farm_name"
+                  placeholder='Tehseen Farm'
+                  value={Farm.farm_name}
+                  onChange={handleFarmNameChange}
+                  onFocus={() => clearError('farm_name')}
+                  className="w-full p-2 border rounded"
+                />
+                {errors.farm_name && <p className="text-red-500 text-sm mt-1">{errors.farm_name}</p>}
+              </div>
+
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="farm_location">Farm Location</label>
+                <input
+                  type="text"
+                  id="farm_location"
+                  name="farm_location"
+                  placeholder='e.g., City'
+                  value={Farm.farm_location}
+                  onChange={handleFarmLocationChange}
+                  onFocus={() => clearError('farm_location')}
+                  className="w-full p-2 border rounded"
+                />
+                {errors.farm_location && <p className="text-red-500 text-sm mt-1">{errors.farm_location}</p>}
+              </div>
+
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="farm_image">Farm Image</label>
+                <input
+                  type="file"
+                  id="farm_image"
+                  name="farm_image"
+                  onChange={handleImageUpload}
+                  accept="image/*"
+                  className="w-full p-2 border rounded"
+                />
+                {imagePreview && (
+                  <div className="mt-2">
+                    <Image src={imagePreview} alt="Farm preview" width={100} height={100} />
+                  </div>
+                )}
+                {errors.farm_image && <p className="text-red-500 text-sm mt-1">{errors.farm_image}</p>}
+              </div>
+            </div>
+
+            <div className="flex justify-end mt-4">
+
+             
+              <button
+                type="button"
+                onClick={() => {
+                  setIsModalOpen(false)
+                  setErrors({});
+                }}
+                className=" px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className={`ml-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                disabled={loading}
+              >
+                {editingFarm ? 'Update Farm' : 'Add Farm'}
+              </button>
+            </div>
+          </form>
+          
+        </div>
+        {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+      </div>
+    </>
+  );
+};
+
+export default AddFarmModal;

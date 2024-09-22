@@ -14,6 +14,7 @@ import noImage from "../../assets/no-cow-image.png";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import { useRouter } from 'next/navigation';
+import Image from "next/image";
 
 
 const IOtDiseaseDetails: React.FC = () => {
@@ -35,20 +36,18 @@ const IOtDiseaseDetails: React.FC = () => {
   }, []);
   
   useEffect(() => {
-    if(typeof window !== 'undefined'){
-      const fetchCows = async () => {
-        try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${localStorage.getItem("farm_id")}/`);
-          if (!response.ok) throw new Error('Failed to fetch cows');
-          const data = await response.json();
-          setCows(data);
-        } catch (error) {
-          console.error(error);
-        }
-      };
-      fetchCows();
-    }
-    
+    const fetchCows = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${localStorage.getItem("farm_id")}/`);
+        if (!response.ok) throw new Error('Failed to fetch cows');
+        const data = await response.json();
+        setCows(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchCows();
   }, []);
 
   const handleButtonClick = (cow: any) => {
@@ -220,7 +219,7 @@ const IOtDiseaseDetails: React.FC = () => {
               >
                 <Typography variant="h6">Selected Cow Details</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <img
+                <img
                     src={selectedCow.cow_image_url || noImage.src}
                     alt={`Cow ${selectedCow.cowID}`}
                     style={{
