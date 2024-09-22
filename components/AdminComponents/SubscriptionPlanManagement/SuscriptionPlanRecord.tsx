@@ -123,11 +123,6 @@ const SubscriptionPlanRecord: React.FC = () => {
     }
   };
 
-  // Function to open the add subscription plan modal
-  const handleAddSubscriptionPlan = () => {
-    setEditingSubscriptionPlan(null);
-    setIsAddModalOpen(true);
-  };
 
   // Function to save subscription plan and refresh records
   const handleSaveSubscriptionPlan = (subscriptionPlan: SubscriptionPlan) => {
