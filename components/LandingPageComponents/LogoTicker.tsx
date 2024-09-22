@@ -10,7 +10,6 @@ import vercel from "@/assets/landingPageAssests/vercel.1024x899.png";
 import mongodb from "@/assets/landingPageAssests/mongodb.1024x292.png";
 import figma from "@/assets/landingPageAssests/figma.684x1024.png";
 import firebase from "@/assets/landingPageAssests/file-type-firebase.746x1024.png";
-import Image from "next/image";
 import { motion } from "framer-motion";
 
 const LogoTicker = () => {

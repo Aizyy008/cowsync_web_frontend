@@ -6,7 +6,7 @@ import Image from 'next/image';
 interface CreateFarmModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreateFarm: (name: string, location: string, image: File | null , e: FormEvent) => void;
+  onCreateFarm: (name: string, location: string, image: File | null, e: FormEvent) => void;
 }
 
 const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCreateFarm }) => {
@@ -41,13 +41,15 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
   const handleFarmNameChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
 
-    if (/^[a-zA-Z]*$/.test(value)) {
+    // Updated regex to allow spaces in between alphabets
+    if (/^[a-zA-Z\s]*$/.test(value)) {
       setFarmName(value);
       setErrors((prevErrors) => ({ ...prevErrors, farmName: '' }));
     } else {
-      setErrors((prevErrors) => ({ ...prevErrors, farmName: 'Farm name can only contain alphabets.' }));
+      setErrors((prevErrors) => ({ ...prevErrors, farmName: 'Farm name can only contain alphabets and spaces.' }));
     }
   };
+
 
   const handleFarmLocationChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -68,8 +70,8 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
     if (!farmName) {
       newErrors.farmName = 'Farm name is required.';
       valid = false;
-    } else if (!/^[a-zA-Z][a-zA-Z0-9\s]{0,49}$/.test(farmName)) {
-      newErrors.farmName = 'Farm name must start with an alphabet and can only contain alphabets, numbers, and spaces (max 50 characters).';
+    } else if (!/^[a-zA-Z][a-zA-Z0-9\s]{0,39}$/.test(farmName)) {
+      newErrors.farmName = 'Farm name must start with an alphabet and can only contain alphabets, numbers, and spaces (max 40 characters).';
       valid = false;
     }
 
@@ -77,19 +79,19 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
     if (!farmLocation) {
       newErrors.farmLocation = 'Farm location is required.';
       valid = false;
-    } else if (/^[\d\s]+$/.test(farmLocation) || /^[^\w\s]+$/.test(farmLocation)) {
-      newErrors.farmLocation = 'Location must be valid and cannot contain only numbers or special characters.';
+    } else if (/^[^\w\s]+$/.test(farmLocation)) {
+      newErrors.farmLocation = 'Location cannot consist only of special characters.';
+      valid = false;
+    } else if (/^\d+$/.test(farmLocation)) {
+      newErrors.farmLocation = 'Location cannot consist only of numbers.';
       valid = false;
     } else if (farmLocation.length > 150) {
       newErrors.farmLocation = 'Location must be less than 150 characters.';
       valid = false;
     }
 
-    // Image Validation
-    if (!farmImage) {
-      newErrors.farmImage = 'Image is required.';
-      valid = false;
-    }
+
+
 
     setErrors(newErrors);
     return valid;
@@ -156,9 +158,9 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
                 onChange={handleFarmLocationChange}
                 maxLength={100}
                 minLength={5}
-                
+
               />
-               {errors.farmLocation && <p className="text-red-500 text-xs">{errors.farmLocation}</p>}
+              {errors.farmLocation && <p className="text-red-500 text-xs">{errors.farmLocation}</p>}
             </div>
             <div className="mb-4">
               <label htmlFor="image" className="block text-sm font-medium text-gray-700">Farm Image</label>

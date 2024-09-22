@@ -5,11 +5,13 @@ import "ag-grid-community/styles/ag-theme-alpine.css";
 import { ColDef, GridApi, GridReadyEvent } from "ag-grid-community";
 import { FiDownload } from "react-icons/fi";
 import { MdOutlineEmojiNature } from "react-icons/md";
-import { FaUserPlus, FaUserFriends } from "react-icons/fa";
+import { RiDeleteBin6Line } from "react-icons/ri";
 import Papa from "papaparse";
 import CustomFilterForm from "../components/CustomFilterForm"; // Import the CustomFilterForm component
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { toast } from "react-toastify";
+import Swal from "sweetalert2";
 
 
 interface DynamicGridProps {
@@ -19,8 +21,24 @@ interface DynamicGridProps {
   deleteRow: (id: number) => void;
   viewRow: (id: number) => void;
   addButton?: React.ReactNode;
+  entityType: string;
   heading: string;
+  fileName: string;
 }
+
+type EntityType = "Farm" | "Shop" | "Medicine" | "User" | "Cow" | "CowMilk" | "Subscription" | "Queries";
+
+const entityApiEndpointMap: Record<EntityType, string> = {
+  Farm: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-farms/`,
+  Shop: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-shops/`,
+  Medicine: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-medicines/`,
+  User: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-users/`,
+  Cow: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-cows/`,
+  CowMilk: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-cow-milks/`,
+  Subscription: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-subscriptions/`,
+  Queries: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-queries/`,
+};
+
 
 const DynamicGrid: React.FC<DynamicGridProps> = ({
   columnDefs,
@@ -29,7 +47,9 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   deleteRow,
   viewRow,
   addButton,
-  heading
+  entityType,
+  heading,
+  fileName
 }) => {
   const gridApiRef = useRef<GridApi | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -38,6 +58,7 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   const [quickFilterValue, setQuickFilterValue] = useState("");
   const [filterFormOpen, setFilterFormOpen] = useState(false);
   const [filters, setFilters] = useState<any[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const columnFields: string[] = columnDefs
     .map(col => col.field)
@@ -48,9 +69,11 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
     fetchRows();
   };
 
+
+
   const applyQuickFilter = (filterText: string) => {
     if (gridApiRef.current) {
-      gridApiRef.current.setGridOption('quickFilterText',filterText);
+      gridApiRef.current.setGridOption('quickFilterText', filterText);
     }
   };
 
@@ -58,69 +81,133 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
     setDropdownOpen(!dropdownOpen);
   };
 
+  const formatDateTime = (date: Date) => {
+    const pad = (n: number) => (n < 10 ? `0${n}` : n);
+    const year = date.getFullYear();
+    const month = pad(date.getMonth() + 1);
+    const day = pad(date.getDate());
+    const hours = pad(date.getHours());
+    const minutes = pad(date.getMinutes());
+    const seconds = pad(date.getSeconds());
+
+    return `${year}-${month}-${day}_${hours}-${minutes}-${seconds}`;
+  };
+  const dateTime = formatDateTime(new Date());
   const handleExportToCSV = () => {
     if (gridApiRef.current) {
-      gridApiRef.current.exportDataAsCsv({ fileName: "data.csv" });
-    }
-    setDropdownOpen(false);
-  };
-  const handleExportToPDF = () => {
-    if (gridApiRef.current) {
-      // Get all data as CSV format
-      const csvData = gridApiRef.current.getDataAsCsv({ onlySelected: false });
-      
-      // Parse CSV data with headers
-      const parsedData = Papa.parse(csvData!, { header: true });
-  
-      // Filter out unwanted columns and ensure data is clean
-      const filteredData = parsedData.data!.map((row: any) => {
-        // Remove unwanted fields
-        const { Select, Image, Actions, ...rest } = row;
-        // Ensure no undefined values
-        return Object.fromEntries(
-          Object.entries(rest).map(([key, value]) => [key, value || ''])
-        );
-      });
-  
-      // Get column headers excluding unwanted columns
+      const selectedNodes = gridApiRef.current.getSelectedNodes();
+      const dataToExport = selectedNodes.length > 0
+        ? selectedNodes.map(node => node.data)
+        : rowData;
+
       const columnHeaders = columnDefs
         .filter(col => !['Select', 'Image', 'Actions'].includes(col.headerName!))
-        .map(col => col.headerName ?? ''); // Ensure column header is not undefined
-  
-      const doc = new jsPDF();
-  
-      // Generate PDF table
-      autoTable(doc, {
-        head: [columnHeaders], // Fixed error here
-        body: filteredData.map(row => columnHeaders.map(header => row[header] || ''))
-      });
-  
-      doc.save("data.pdf");
-    }
-    setDropdownOpen(false);
-  };
+        .map(col => col.headerName ?? '');
 
-  const onExportSelectedClick = () => {
-    if (gridApiRef.current) {
-      const selectedNodes = gridApiRef.current.getSelectedNodes();
-      const selectedData = selectedNodes.map((node) => node.data);
-      const csv = Papa.unparse(selectedData);
+      const csvData = [
+        columnHeaders,
+        ...dataToExport.map(row =>
+          columnDefs
+            .filter(col => !['Select', 'Image', 'Actions'].includes(col.headerName!))
+            .map(col => row[col.field as keyof typeof row]) // Use keyof to ensure type safety
+        )
+      ];
+
+      // Convert the CSV data to a string
+      const csv = Papa.unparse(csvData);
+
+      // Create and download the CSV file
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.setAttribute("download", "selected_data.csv");
+      link.setAttribute("download", `${fileName}_${dateTime}.csv`);
       link.click();
     }
     setDropdownOpen(false);
   };
 
-  const onDeleteSelectedClick = () => {
-    if (window.confirm("Are you sure you want to delete selected items?")) {
-      selectedRows.forEach((row) => deleteRow(row.farmID));
-      setSelectedRows([]);
+
+
+
+  const handleExportToPDF = () => {
+
+    if (gridApiRef.current) {
+      const selectedNodes = gridApiRef.current.getSelectedNodes();
+      const csvData = gridApiRef.current.getDataAsCsv({ onlySelected: selectedNodes.length > 0 });
+      const parsedData = Papa.parse(csvData!, { header: true });
+      const dateTime = formatDateTime(new Date());
+
+      const filteredData = parsedData.data!.map((row: any) => {
+        const { Select, Image, Actions, ...rest } = row;
+        return Object.fromEntries(
+          Object.entries(rest).map(([key, value]) => [key, value || ''])
+        );
+      });
+
+      const columnHeaders = columnDefs
+        .filter(col => !['Select', 'Image', 'Actions'].includes(col.headerName!))
+        .map(col => col.headerName ?? '');
+
+      const doc = new jsPDF();
+
+
+      autoTable(doc, {
+        head: [columnHeaders],
+        body: filteredData.map(row => columnHeaders.map(header => row[header] || ''))
+      });
+
+      doc.save(`${fileName}_${dateTime}.pdf`);
     }
     setDropdownOpen(false);
   };
+
+
+  const onDeleteSelectedClick = async () => {
+    const apiUrl = entityApiEndpointMap[entityType as EntityType]; // Use the safe mapping
+
+    const result = await Swal.fire({
+      title: `Are you sure to delete ${entityType.toLowerCase()} record(s)?`,
+      text: 'You won’t be able to revert this!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (result.isConfirmed) {
+      try {
+        const body = { [`${entityType.toLowerCase()}IDs`]: selectedIds };
+        const response = await fetch(apiUrl, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+
+        if (!response.ok) {
+          toast.error("Failed to delete selected records. Please try again later");
+        } else {
+          toast.success("Selected records deleted successfully.");
+          setTimeout(() => {
+            window.location.reload();
+            fetchRows(); // Refresh the table after deletion
+          }, 3000); // Delay of 3 seconds
+
+        }
+      } catch (error) {
+        toast.error("Failed to delete selected records. Check your internet connection");
+        console.error("Error:", error);
+      }
+    }
+  };
+
+  // const onDeleteSelectedClick = () => {
+  //   if (window.confirm("Are you sure you want to delete selected items?")) {
+  //     selectedRows.forEach((row) => deleteRow(row.farmID));
+  //     setSelectedRows([]);
+  //   }
+  //   setDropdownOpen(false);
+  // };
 
   const handleClearFilters = () => {
     if (gridApiRef.current) {
@@ -165,11 +252,8 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   const dropdownOptions = [
     { value: 'exportToCSV', label: 'Export to CSV', onClick: handleExportToCSV },
     { value: 'exportToPDF', label: 'Export to PDF', onClick: handleExportToPDF },
-    ...(selectedRows.length > 0 ? [
-      { value: 'exportSelected', label: 'Export Selected to CSV', onClick: onExportSelectedClick },
-      { value: 'deleteSelected', label: 'Delete Selected', onClick: onDeleteSelectedClick },
-    ] : [])
-  ];
+  ];
+
 
   const pagination = true;
   const paginationPageSize = 10;
@@ -217,6 +301,14 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
     };
   }, [dropdownOpen]);
 
+
+  const handleSelectionChange = (event: { api: { getSelectedNodes: () => any; }; }) => {
+    const selectedNodes = event.api.getSelectedNodes();
+    const selectedIds = selectedNodes.map((node: { data: { [x: string]: any; }; }) => node.data[`${entityType.toLowerCase()}ID`]); // Use dynamic key based on entityType
+    setSelectedIds(selectedIds);
+    setSelectedRows(selectedNodes.map((node: { data: any; }) => node.data));
+  };
+
   return (
     <div className="overflow-x-auto">
       <style jsx>{`
@@ -228,11 +320,19 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
       `}</style>
       <div
         className="flex items-center justify-between p-4 relative"
-        style={{ background: 'linear-gradient(to bottom, #0165b8, #0165b8)' }}
+        style={{
+          background: 'linear-gradient(145deg, #00A3FF, #4B0082, #001F54)', // Gradient from cyan to deep indigo and dark blue
+          border: '1px solid rgba(255, 255, 255, 0.3)',
+          WebkitBackdropFilter: 'blur(12px)',
+          padding: '12px 24px',
+          fontWeight: '600',
+          textShadow: '0 2px 5px rgba(0, 0, 0, 0.3)',
+        }}
+
       >
         <div className="flex items-center space-x-2 liquid-button">
           <h2 className="bg-transparent text-white p-1 rounded text-md flex items-center liquid-button">
-            <FaUserFriends className="mr-1" /> {heading}
+            {addButton}
           </h2>
         </div>
         <div className="flex items-center space-x-2">
@@ -243,7 +343,7 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
             onChange={handleQuickFilterChange}
             className="p-1 border border-gray-300 rounded text-sm"
           />
-          {addButton}
+
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={onExportClick}
@@ -267,6 +367,16 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
             )}
           </div>
 
+          {selectedRows.length > 0 && (
+            <button
+              onClick={() => onDeleteSelectedClick()}
+              className="bg-red-600 hover:bg-red-400 text-white p-1 rounded text-sm flex items-center liquid-button"
+            >
+              <RiDeleteBin6Line className="mr-1" />
+              Delete Selected
+            </button>
+          )}
+
           <button
             onClick={toggleFilterForm}
             className="bg-green-800 hover:bg-green-600 text-white p-1 rounded text-sm flex items-center liquid-button"
@@ -284,7 +394,7 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
             top: '35%',
             left: '60%',
             transform: 'translate(-50%, -50%)',
-            minWidth: '300px',
+
           }}
         >
           <CustomFilterForm
@@ -309,7 +419,7 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
           }}
           rowSelection="multiple"
           onGridReady={onGridReady}
-          onSelectionChanged={(event) => setSelectedRows(event.api.getSelectedRows())}
+          onSelectionChanged={handleSelectionChange} // Use the new function here
           pagination={pagination}
           paginationPageSize={paginationPageSize}
           paginationPageSizeSelector={paginationPageSizeSelector}

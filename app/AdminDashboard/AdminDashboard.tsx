@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useCallback, useState, useEffect } from "react";
 import { FcPieChart } from "react-icons/fc";
@@ -9,6 +10,7 @@ import { MyBarChart } from "../../components/charts/MyBarChart";
 import { MyRadarChart } from "../../components/charts/MyRadarChart";
 import { SystemUsageChart } from "../../components/charts/SystemUsageChart";
 import noImage from "../../assets/no-user-image.png";
+import Image from "next/image";
 const AdminDashboard: React.FC = () => {
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
   const [totalFarms, setTotalFarms] = useState<number | null>(null);
@@ -43,10 +45,6 @@ const AdminDashboard: React.FC = () => {
   const [userFullName, setUserFullName] = useState<string>("");
 
 
-  // // Only render content after data is loaded
-  // if (totalUsers === null || totalFarms === null || totalShops === null) {
-  //   return <div>Loading...</div>;
-  // }
 
 
   useEffect(() => {
@@ -64,10 +62,6 @@ const AdminDashboard: React.FC = () => {
       setUserImage((localStorage.getItem("user_image_url") || noImage.src));
       setUserFullName(localStorage.getItem("user_fullname") || "");
     }
-  }, []);
-
-  const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(e.target.value);
   }, []);
 
 
@@ -229,23 +223,22 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <div className="bg-white font-sans leading-normal tracking-normal">
-      <div className="flex flex-no-wrap">
-        {/* Sidebar */}
+      <div className="flex flex-no-wrap ">
         <div className="sticky top-0 h-screen">
           <AdminSidebar />
         </div>
 
         {/* Main content */}
-        <div className="flex-grow bg-white p-6">
-          <div className="flex justify-between items-center mb-8">
+        <div className="flex-grow bg-gray-100 p-6 pt-3">
+          <div className="flex justify-between items-center mb-5 bg-white border rounded-lg p-4 ">
             <h1 className="text-3xl font-bold text-gray-900">
               Admin Dashboard
             </h1>
-            <div className="flex items-center">
+            <div className="flex items-center ">
           
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
-                  <img
+                <img
                     src={userImage}
                     width={32}
                     height={32}
@@ -260,8 +253,9 @@ const AdminDashboard: React.FC = () => {
               </div>
             </div>
           </div>
-
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+          
+          
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 ">
             {/* Card items */}
             {[
               {
@@ -327,10 +321,10 @@ const AdminDashboard: React.FC = () => {
               <SystemUsageChart />
             </div>
           </div>
-          <div className="mt-8 bg-gray-50 p-6 rounded-lg shadow">
+          <div className="bg-white  mt-8  p-6 rounded-lg shadow">
             <MyBarChart />
           </div>
-          <div className=" w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow">
+          <div className="bg-white  w-auto content-center mt-8  p-6 rounded-lg shadow">
             <MyRadarChart />
           </div>
         </div>

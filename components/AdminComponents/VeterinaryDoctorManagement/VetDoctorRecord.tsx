@@ -110,12 +110,7 @@ const VetDoctorRecord: React.FC = () => {
         <img
           src={params.data.veterinary_image_url != null ?  params.data.veterinary_image_url : noImage.src}
           alt={params.data.first_name}
-          style={{ 
-            width: '40px', 
-            height: '40px', 
-            objectFit: 'cover', 
-            borderRadius: '50%' // This makes the image circular
-          }}  
+          className="w-[40px] h-[40px] object-cover rounded-full"
         />
       ),
     },
@@ -149,7 +144,7 @@ const VetDoctorRecord: React.FC = () => {
         <AdminSidebar />
       </div>
       <div className="flex flex-col w-full">
-      <Header pageName='Records'/>
+      <Header pageName='Veterinary Doctors Records'/>
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <DynamicGrid
             columnDefs={columnDefs}
@@ -158,6 +153,7 @@ const VetDoctorRecord: React.FC = () => {
             deleteRow={deleteVetDoctor}
             viewRow={handleViewVetDoctor}
             heading="Veterinary Doctor Records"
+            fileName= "Veterinary_Doctors_Record"
             addButton={
               <button
                 onClick={handleAddVetDoctor}

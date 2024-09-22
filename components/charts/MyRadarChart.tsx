@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Bar, BarChart, XAxis } from "recharts";
+import { Bar, BarChart, XAxis,YAxis  } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 
@@ -59,12 +59,15 @@ export function MyRadarChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Subscription Metrics</CardTitle>
-        <CardDescription>Metrics of last 6 months</CardDescription>
+        <CardTitle>Subscriptions Growth</CardTitle>
+        <CardDescription> Subscriptions for last 6 months</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig}>
-          <BarChart data={chartData}>
+        <ChartContainer  className=" h-72 w-full" config={chartConfig}>
+          <BarChart data={chartData} margin={{
+              left: 12,
+              right: 12,
+            }}>
             <XAxis
               dataKey="date"
               tickLine={false}
@@ -75,6 +78,7 @@ export function MyRadarChart() {
                 return value; // Value is already formatted
               }}
             />
+            <YAxis  />
             <Bar
               dataKey="totalFarmers"
               stackId="a"

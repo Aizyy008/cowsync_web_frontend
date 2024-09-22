@@ -7,13 +7,12 @@ import AddCowModal from "../cowRecords/AddCowModal";
 import { Cow } from '../../types/types';
 import DynamicGrid from '../DynamicTable';
 import Header from '../Header';
-import Papa from 'papaparse';
-import CustomButton from '../CustomButtons';
+import Papa from 'papaparse';;
 import ViewCow from '../cowRecords/ViewCowDetails'; 
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../assets/no-cow-image.png';
-import page from '../../app/AdminDashboard/page';
-import { error } from 'console';
+import Swal from 'sweetalert2';
+
 
 const CowRecord: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -49,27 +48,41 @@ const CowRecord: React.FC = () => {
 
   // Function to delete a cow record
   const deleteCow = async (cowID: number) => {
-    if (typeof window !== "undefined") {
+    const result = await Swal.fire({
+      title: 'Are you sure to delete cow record?',
+      text: 'You won’t be able to revert this!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!'
+    });
+    if(result.isConfirmed){
+      if (typeof window !== "undefined") {
 
-      if (window.confirm('Are you sure you want to delete this cow?')) {
-        
-        try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-cow-record/${Number(localStorage.getItem("farm_id"))}/cow/${cowID}/`, {
-            method: 'DELETE',
-            headers: {
-              'Content-Type': 'application/json',
+       
+          
+          try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-cow-record/${Number(localStorage.getItem("farm_id"))}/cow/${cowID}/`, {
+              method: 'DELETE',
+              headers: {
+                'Content-Type': 'application/json',
+              }
+            });
+           
+            if (!response.ok) {
+              
+             throw new Error(`HTTP error! status: ${response.status}`);
             }
-          });
-         
-          if (!response.ok) {
-            
-           throw new Error(`HTTP error! status: ${response.status}`);
-          }
-          toast.success("Cow record deleted successfully.");
-          setCows(cows.filter(u => u.cowID !== cowID));
-        } catch (e) {
-          toast.error("Server error: Failed to delete cow record."+e);
-          console.error("Failed to delete cow record:", e);
+            toast.success("Cow record deleted successfully.");
+            setTimeout(()=>{
+              window.location.reload();            
+              setCows(cows.filter(u => u.cowID !== cowID));
+            },3000);
+          } catch (e) {
+            toast.error("Server error: Failed to delete cow record."+e);
+            console.error("Failed to delete cow record:", e);
+        
         }
       }
     }
@@ -123,19 +136,6 @@ const CowRecord: React.FC = () => {
     fetchCowRecords(); // Refresh the cow records after saving
   };
 
-  // Function to handle CSV export
-  const handleExportCsv = () => {
-    const csvData = Papa.unparse(cows);
-    const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'cows.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("CSV exported successfully.");
-  };
 
   // Filter cows based on search term
   const filteredCows = cows.filter((cow) => {
@@ -192,7 +192,7 @@ const CowRecord: React.FC = () => {
         <Sidebar />
       </div>
       <div className="flex flex-col w-full">
-      <Header pageName='Records'/>
+      <Header pageName='Cows Record'/>
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <DynamicGrid
             columnDefs={columnDefs}
@@ -200,14 +200,16 @@ const CowRecord: React.FC = () => {
             fetchRows={fetchCowRecords}
             deleteRow={deleteCow}
             viewRow={handleViewCow}
-            heading="Cow Records"
+            entityType="Cow" 
+            heading="Cows Record"
+            fileName= "CowsRecord"
             addButton={
               <button
                 onClick={() => {
                   setIsModalOpen(true);
                   setEditingCow(null);
                 }}
-                className="bg-sky-800 hover:bg-sky-600 text-white text-xm p-1 rounded text-sm cursor-pointer liquid-button"
+                className="bg-sky-800 hover:bg-sky-600 text-white text-xm p-2 rounded text-sm cursor-pointer liquid-button"
               >
                 <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Cow
               </button>

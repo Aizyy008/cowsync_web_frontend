@@ -66,26 +66,12 @@ const Hero = () => {
       <div className="container">
         <div className="md:flex items-center">
           <div className="md:w-[478px]">
-            <div className="text-sm inline-flex border border[#222]/10 px-3 py-1 rounded-lg tracking-tight">
-              Version 1.0 is here
-            </div>
             <h1 className="text-5xl md:7xl font-bold tracking-tighter bg-gradient-to-b from-black to-[#002E80] text-transparent bg-clip-text mt-6">
               Pathway to productivity
             </h1>
             <p className="text-xl text-[#010D3E] tracking-tight mt-6">
-              Its time to turn your farming into a professional, profitable,
-              secure business using modern technology, sustainable practices,
-              and innovation.
+            Its time to turn your farming into a professional, profitable, secure business using modern technology, sustainable practices, and innovation, while ensuring healthier livestock and providing high-quality products to consumers through advanced technologies.
             </p>
-            <div className="flex gap-1 items-center mt-[30px]">
-              <Link href="../Signup" className="btn btn-primary">
-                Join Now
-              </Link>
-              <button className="btn btn-text gap-1" onClick={handleNextSlide}>
-                <span>Learn more</span>
-                <ArrowIcon className="h-5 w-5 gap-2 inline-flex" />
-              </button>
-            </div>
           </div>
 
           <div className="mt-20 md:mt-0 md:h-[500px] md:flex-1 relative">

@@ -1,9 +1,8 @@
 "use client";
 import React, { useState, useEffect, FormEvent } from "react";
 import { SubscriptionPlan } from "../../../types/types"; // Ensure your types are updated accordingly
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 interface AddSubscriptionPlanModalProps {
   isModalOpen: boolean;
@@ -11,9 +10,10 @@ interface AddSubscriptionPlanModalProps {
   addSubscriptionPlan: (SubscriptionPlan: SubscriptionPlan) => void;
   editSubscriptionPlan: (SubscriptionPlan: SubscriptionPlan) => void;
   editingSubscriptionPlan: SubscriptionPlan | null;
-  setEditingSubscriptionPlan: React.Dispatch<React.SetStateAction<SubscriptionPlan | null>>
+  setEditingSubscriptionPlan: React.Dispatch<
+    React.SetStateAction<SubscriptionPlan | null>
+  >;
 }
-
 
 const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
   isModalOpen,
@@ -21,7 +21,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
   addSubscriptionPlan,
   editSubscriptionPlan,
   editingSubscriptionPlan,
-  setEditingSubscriptionPlan
+  setEditingSubscriptionPlan,
 }) => {
   const initialSubscriptionPlanState: SubscriptionPlan = {
     subscriptionID: "",
@@ -37,6 +37,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
     initialSubscriptionPlanState
   );
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (isModalOpen) {
@@ -45,9 +46,9 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
       } else {
         setSubscriptionPlan(initialSubscriptionPlanState);
       }
-      return ()=>{
+      return () => {
         setSubscriptionPlan(initialSubscriptionPlanState);
-      }
+      };
     }
   }, [isModalOpen, editingSubscriptionPlan]);
 
@@ -60,7 +61,8 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
       isValid = false;
     }
     if (SubscriptionPlan.subscription_plan_price! <= 0) {
-      newErrors.subscription_plan_price = "Plan Price must be greater than zero.";
+      newErrors.subscription_plan_price =
+        "Plan Price must be greater than zero.";
       isValid = false;
     }
     if (!SubscriptionPlan.subscription_plan_duration) {
@@ -80,67 +82,88 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
     return isValid;
   };
 
-  const fetchAllSubscriptionPlans = async ()=>{
-    try{
-      const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/getAllSubscriptionPlans/`);
+  const fetchAllSubscriptionPlans = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/getAllSubscriptionPlans/`
+      );
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const data = await response.json();
       setSubscriptionPlan(data);
-    }catch(e){
-      toast.error("Error fetching subscription plans. Check your internet connection");
+    } catch (e) {
+      toast.error(
+        "Error fetching subscription plans. Check your internet connection"
+      );
     }
   };
 
   const addOrUpdateSubscriptionPlan = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
- 
-    if (validateForm()) {
+
+    if (validateForm() && !loading) {
+      setLoading(true);
       const formData = new FormData();
- 
-      formData.append("iot_device", SubscriptionPlan.iot_device.toString()); 
-      formData.append("subscription_plan_name", SubscriptionPlan.subscription_plan_name.toString());
-      formData.append("subscription_plan_duration", SubscriptionPlan.subscription_plan_duration);
-      formData.append("subscription_plan_price", SubscriptionPlan.subscription_plan_price!.toString());
-      formData.append("subscription_plan_status", SubscriptionPlan.subscription_plan_status);
- 
+
+      formData.append("iot_device", SubscriptionPlan.iot_device.toString());
+      formData.append(
+        "subscription_plan_name",
+        SubscriptionPlan.subscription_plan_name.toString()
+      );
+      formData.append(
+        "subscription_plan_duration",
+        SubscriptionPlan.subscription_plan_duration
+      );
+      formData.append(
+        "subscription_plan_price",
+        SubscriptionPlan.subscription_plan_price!.toString()
+      );
+      formData.append(
+        "subscription_plan_status",
+        SubscriptionPlan.subscription_plan_status
+      );
+
       try {
         const url = editingSubscriptionPlan
           ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/updateSubscriptionPlan/${SubscriptionPlan.subscriptionID}/`
           : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/addSubscriptionPlan/`;
- 
+
         const method = editingSubscriptionPlan ? "PUT" : "POST";
         const response = await fetch(url, {
           method: method,
           body: formData,
         });
- 
-        const responseText = await response.text(); 
+
+        const responseText = await response.text();
         if (response.ok) {
           const data = JSON.parse(responseText);
- 
+
           if (editingSubscriptionPlan) {
             editSubscriptionPlan(data);
           } else {
             addSubscriptionPlan(data);
           }
- 
-         
+
           toast.success(
-            editingSubscriptionPlan ? "Subscription data is updated" : "Subscription data is added",
+            editingSubscriptionPlan
+              ? "Subscription data is updated"
+              : "Subscription data is added",
             { autoClose: 2000, position: "top-center" }
           );
- 
+
           setTimeout(() => {
             setIsModalOpen(false);
-          }, 3000); 
+            setLoading(false);
+          }, 3000);
         } else {
           const errorMessage = await response.text();
           toast.error("Error submitting form. Please try again");
         }
       } catch (error) {
-        toast.error("Error submitting form. Please check your internet connection.");
+        toast.error(
+          "Error submitting form. Please check your internet connection."
+        );
       }
     }
   };
@@ -149,7 +172,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
     const value = event.target.value;
 
     // Validate numeric input and maximum length
-    const numericValue = value.replace(/[^0-9]/g, ''); // Remove non-numeric characters
+    const numericValue = value.replace(/[^0-9]/g, ""); // Remove non-numeric characters
     const maxLength = 5;
     let errorMessage = "";
 
@@ -169,7 +192,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
       });
     }
   };
- 
+
   if (!isModalOpen) {
     return null;
   }
@@ -183,7 +206,11 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
             : "Add New Subscription Plan"}
         </h2>
 
-        <form onSubmit={addOrUpdateSubscriptionPlan} className="space-y-4" encType="multipart/form-data">
+        <form
+          onSubmit={addOrUpdateSubscriptionPlan}
+          className="space-y-4"
+          encType="multipart/form-data"
+        >
           <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
             <div>
               <label
@@ -201,16 +228,23 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                     subscription_plan_name: event.target.value,
                   })
                 }
-                className={`w-full p-2 border rounded ${errors.subscription_plan_name ? "border-red-500" : ""}`}
-
+                className={`w-full p-2 border rounded ${
+                  errors.subscription_plan_name ? "border-red-500" : ""
+                }`}
               >
-                <option value="" disabled>Select Plan</option>
+                <option value="" disabled>
+                  Select Plan
+                </option>
                 <option value="BP">Basic Plan</option>
                 <option value="SP">Standard Plan</option>
                 <option value="GP">Gold Plan</option>
                 <option value="PP">Platinum Plan</option>
               </select>
-              {errors.subscription_plan_name && <p className="text-red-500 text-sm">{errors.subscription_plan_name}</p>}
+              {errors.subscription_plan_name && (
+                <p className="text-red-500 text-sm">
+                  {errors.subscription_plan_name}
+                </p>
+              )}
             </div>
             <div>
               <label
@@ -223,12 +257,16 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                 type="number"
                 id="planPrice"
                 value={SubscriptionPlan.subscription_plan_price!}
-                
-                
                 onChange={handleInputChange}
-                className={`w-full p-2 border rounded ${errors.subscription_plan_price ? "border-red-500" : ""}`}
+                className={`w-full p-2 border rounded ${
+                  errors.subscription_plan_price ? "border-red-500" : ""
+                }`}
               />
-              {errors.subscription_plan_price && <p className="text-red-500 text-sm">{errors.subscription_plan_price}</p>}
+              {errors.subscription_plan_price && (
+                <p className="text-red-500 text-sm">
+                  {errors.subscription_plan_price}
+                </p>
+              )}
             </div>
 
             <div>
@@ -247,13 +285,19 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                     subscription_plan_duration: event.target.value,
                   })
                 }
-                className={`w-full p-2 border rounded ${errors.subscription_plan_duration ? "border-red-500" : ""}`}
+                className={`w-full p-2 border rounded ${
+                  errors.subscription_plan_duration ? "border-red-500" : ""
+                }`}
               >
                 <option value="">Select duration</option>
                 <option value="M">Monthly</option>
                 <option value="Y">Yearly</option>
               </select>
-              {errors.subscription_plan_duration && <p className="text-red-500 text-sm">{errors.subscription_plan_duration}</p>}
+              {errors.subscription_plan_duration && (
+                <p className="text-red-500 text-sm">
+                  {errors.subscription_plan_duration}
+                </p>
+              )}
             </div>
             <div>
               <label
@@ -271,13 +315,19 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                     subscription_plan_status: event.target.value,
                   })
                 }
-                className={`w-full p-2 border rounded ${errors.subscription_plan_status ? "border-red-500" : ""}`}
+                className={`w-full p-2 border rounded ${
+                  errors.subscription_plan_status ? "border-red-500" : ""
+                }`}
               >
                 <option value="">Select Status</option>
                 <option value="A">Active</option>
                 <option value="I">Inactive</option>
               </select>
-              {errors.subscription_plan_status && <p className="text-red-500 text-sm">{errors.subscription_plan_status}</p>}
+              {errors.subscription_plan_status && (
+                <p className="text-red-500 text-sm">
+                  {errors.subscription_plan_status}
+                </p>
+              )}
             </div>
             <div>
               <label
@@ -296,14 +346,24 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                     iot_device: value,
                   });
                 }}
-                className={`w-full p-2 border rounded ${errors.iot_device ? "border-red-500" : ""}`}
+                className={`w-full p-2 border rounded ${
+                  errors.iot_device ? "border-red-500" : ""
+                }`}
               >
-                <option value="" disabled>Select Sensor Working</option>
+                <option value="" disabled>
+                  Select Sensor Working
+                </option>
                 <option value="1">Temperature & Humidity, Gyroscope</option>
-                <option value="2">Temperature & Humidity, Gyroscope, GPS</option>
-                <option value="3">Temperature & Humidity, Gyroscope, Blood Oxygen, GPS</option>
+                <option value="2">
+                  Temperature & Humidity, Gyroscope, GPS
+                </option>
+                <option value="3">
+                  Temperature & Humidity, Gyroscope, Blood Oxygen, GPS
+                </option>
               </select>
-              {errors.iot_device && <p className="text-red-500 text-sm">{errors.iot_device}</p>}
+              {errors.iot_device && (
+                <p className="text-red-500 text-sm">{errors.iot_device}</p>
+              )}
             </div>
           </div>
 
@@ -311,23 +371,27 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                setIsModalOpen(false)
-                setErrors({})
+                setIsModalOpen(false);
+                setErrors({});
               }}
               className="px-4 py-2 bg-gray-500 text-white rounded"
             >
               Cancel
             </button>
+
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-500 text-white rounded"
+              className={`px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${
+                loading ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              disabled={loading}
             >
               {editingSubscriptionPlan ? "Update" : "Add"} Plan
             </button>
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={2000}/>
+      {/* <ToastContainer position="top-center" autoClose={2000} /> */}
     </div>
   );
 };

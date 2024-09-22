@@ -8,6 +8,7 @@ import noFarmImage from "../assets/no-farm.png";
 import noUserImage from "../assets/no-user-image.png";
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import Image from 'next/image';
 
 interface HeaderProps {
   pageName: string; // Add a prop for the page name
@@ -157,7 +158,7 @@ const Header: React.FC<HeaderProps> = ({ pageName }) => {
         {userRole === 'Admin' && (
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
-              <img
+            <img
                 src={userImage}
                 width={32}
                 height={32}
@@ -197,7 +198,7 @@ const Header: React.FC<HeaderProps> = ({ pageName }) => {
                   </>
                 ) : (
                   <>
-                    <img
+                  <img
                       src={noFarmImage.src}
                       style={{ width: 32, height: 32 }}
                       alt="No Farm Selected"
@@ -209,7 +210,7 @@ const Header: React.FC<HeaderProps> = ({ pageName }) => {
                 <IoMdArrowDropdown className="ml-1" />
               </div>
               {showUserMenu && (
-                <div className="absolute left-0 mt-2 w-48 bg-white shadow-lg rounded-lg p-4 z-20">
+                <div className="absolute -left-12 mt-2 w-{60} bg-white shadow-lg rounded-lg p-4 z-20">
                   <select
                     className="mt-3 w-full px-6 py-2 bg-white rounded-md text-gray-800"
                     value={selectedFarmId}

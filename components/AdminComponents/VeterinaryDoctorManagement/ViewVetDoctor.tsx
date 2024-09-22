@@ -3,6 +3,7 @@
 import React from 'react';
 import { VetDoctor } from '../../../types/types';
 import noImage from '../../../assets/no-user-image.png';
+import Image from 'next/image';
 
 
 interface ViewVetDoctorModalProps {
@@ -16,7 +17,7 @@ const ViewVetDoctor: React.FC<ViewVetDoctorModalProps> = ({ VetDoctor, onClose }
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
         <h2 className="text-2xl text-center mb-4">VetDoctor Details</h2>
         <div className="mb-4">
-          <img src={VetDoctor.veterinary_image_url != null ?  VetDoctor.veterinary_image_url : noImage.src} alt={VetDoctor.first_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
+        <img src={VetDoctor.veterinary_image_url != null ?  VetDoctor.veterinary_image_url : noImage.src} alt={VetDoctor.first_name} className="w-16 h-16 object-cover rounded-full mx-auto" />
         </div>
         <div className="mb-4">
           <strong>ID:</strong> {VetDoctor.veterinarianID}

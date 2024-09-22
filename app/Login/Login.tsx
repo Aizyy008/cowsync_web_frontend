@@ -292,7 +292,7 @@ const Login: React.FC = () => {
           </div>
 
           <div className="mt-3 text-xs flex justify-center items-center">
-            <p className="text-gray-800">Don't have an account?</p>
+            <p className="text-gray-800">Dont have an account?</p>
             <Link
               href="../Signup"
               className="text-gray-800 hover:bg-gray-200 hover:text-gray-900 transition duration-500 ease-in-out ml-2"

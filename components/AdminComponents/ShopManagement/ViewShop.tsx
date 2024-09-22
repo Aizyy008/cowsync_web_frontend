@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Shop } from '../../../types/types';
+import React from "react";
+import { Shop } from "../../../types/types";
 import noImage from "../../../assets/no-shop.png";
 
 interface ViewShopProps {
@@ -16,14 +16,16 @@ const ViewShop: React.FC<ViewShopProps> = ({ Shop, onClose }) => {
         <h2 className="text-2xl text-center mb-4">Shop Details</h2>
         <div className="flex flex-col items-center mb-4">
           <img
-            src={Shop.shop_image_url != null ? Shop.shop_image_url : noImage.src}
+            src={
+              Shop.shop_image_url != null ? Shop.shop_image_url : noImage.src
+            }
             alt={Shop.shop_name}
             className="w-16 h-16 object-cover rounded-full"
           />
           <div className="text-sm text-gray-600 mt-2">
-            <strong>Ratings:</strong> {Shop.average_ratings !== null ? Shop.average_ratings : 0}
+            <strong>Ratings:</strong>{" "}
+            {Shop.average_ratings !== null ? Shop.average_ratings : 0}
           </div>
-
         </div>
         <div className="mb-4">
           <strong>ID:</strong> {Shop.shopID}
@@ -38,10 +40,12 @@ const ViewShop: React.FC<ViewShopProps> = ({ Shop, onClose }) => {
           <strong>Owner Name:</strong> {Shop.shop_owner_name}
         </div>
         <div className="mb-4">
-          <strong>Total Sales:</strong> Rs. {Shop.total_sales ? Shop.total_sales : 0}
+          <strong>Total Sales:</strong> Rs.{" "}
+          {Shop.total_sales ? Shop.total_sales : 0}
         </div>
         <div className="mb-4">
-          <strong>Total Purchases:</strong> Rs. {Shop.total_purchases ? Shop.total_purchases : 0}
+          <strong>Total Purchases:</strong> Rs.{" "}
+          {Shop.total_purchases ? Shop.total_purchases : 0}
         </div>
         <div className="mb-4">
           <strong>Product Lists:</strong> {Shop.product_names}

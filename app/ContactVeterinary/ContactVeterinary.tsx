@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 import React, { useState, useRef, useEffect } from 'react';
 import Box from '@mui/material/Box';
@@ -12,6 +13,7 @@ import Sidebar from '@/components/Sidebar';
 import noImage from '../../assets/no-cow-image.png';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
+import Image from 'next/image';
 
 const containerStyle = {
   width: '100%',
@@ -279,7 +281,7 @@ const MapWithVets: React.FC = () => {
                   }}
                   onClick={() => handleVetClick(vet)}
                 >
-                  <img
+                 <img
                     src={vet.image}
                     alt={vet.name}
                     style={{

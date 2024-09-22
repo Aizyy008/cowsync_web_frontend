@@ -16,6 +16,7 @@ import noImage from '../../../assets/no-user-image.png';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import page from '../../../app/AdminDashboard/page';
+import Swal from 'sweetalert2';
 
 
 const UserRecord: React.FC = () => {
@@ -47,7 +48,16 @@ const UserRecord: React.FC = () => {
 
   // Function to delete a user record
   const deleteUser = async (id: number) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
+    const result = await Swal.fire({
+      title: 'Are you sure to delete user record?',
+      text: 'You won’t be able to revert this!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!'
+    });
+    if(result.isConfirmed){
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-user/${id}/`, {
           method: 'DELETE',
@@ -148,12 +158,7 @@ const UserRecord: React.FC = () => {
           <img
             src={imageUrl != null ? imageUrl : noImage.src}
             alt={params.data.first_name}
-            style={{ 
-              width: '40px', 
-              height: '40px', 
-              objectFit: 'cover', 
-              borderRadius: '50%' 
-            }} 
+            className="w-[40px] h-[40px] object-cover rounded-full"
           />
         );
       },
@@ -193,7 +198,7 @@ const UserRecord: React.FC = () => {
         <AdminSidebar />
       </div>
       <div className="flex flex-col w-full">
-      <Header pageName='Records'/>
+      <Header pageName='Users Record'/>
       
         <div className="bg-gray-100 p-6 pt-0 flex-grow">
           <DynamicGrid
@@ -202,7 +207,9 @@ const UserRecord: React.FC = () => {
               fetchRows={fetchUserRecords}
               deleteRow={deleteUser}
               viewRow={handleViewUser}
-              heading="User Records"
+              entityType="User" 
+              heading="Users Record"
+              fileName= "UsersRecord"
               addButton={
                 <button
                   onClick={() => {

@@ -38,17 +38,20 @@ const Signup: React.FC = () => {
 
   const handleFirst_name = (event: ChangeEvent<HTMLInputElement>) => {
     const inputValue = event.target.value;
-  const filteredValue = inputValue.replace(/[^A-Za-z]/g, ''); // Remove non-alphabetic characters
-  setFirst_name(filteredValue);
-  setErrors(prevErrors => ({ ...prevErrors, first_name: '' }));
+    // Allow alphabetic characters and spaces
+    const filteredValue = inputValue.replace(/[^A-Za-z\s]/g, '');
+    setFirst_name(filteredValue);
+    setErrors(prevErrors => ({ ...prevErrors, first_name: '' }));
   };
-
+  
   const handleLast_name = (event: ChangeEvent<HTMLInputElement>) => {
     const inputValue = event.target.value;
-    const filteredValue = inputValue.replace(/[^A-Za-z]/g, ''); // Remove non-alphabetic characters
+    // Allow alphabetic characters and spaces
+    const filteredValue = inputValue.replace(/[^A-Za-z\s]/g, '');
     setLast_name(filteredValue);
     setErrors(prevErrors => ({ ...prevErrors, last_name: '' }));
   };
+  
 
   const handleContactNo = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -198,37 +201,42 @@ const Signup: React.FC = () => {
     const newErrors: { [key: string]: string } = {};
     let isValid = true;
   
-    // Validate first name and last name
-    if (!/^[A-Za-z]+$/.test(first_name)) {
-      newErrors.first_name = "First Name must contain only alphabets.";
+    // Validate first name: allow up to 20 characters with alphabets and spaces
+    if (!/^[A-Za-z\s]+$/.test(first_name) || first_name.length > 20) {
+      newErrors.first_name = "First Name must contain only alphabets";
       isValid = false;
     }
-    if (!/^[A-Za-z]+$/.test(last_name)) {
-      newErrors.last_name = "Last Name must contain only alphabets.";
+  
+    // Validate last name: allow up to 15 characters with alphabets and spaces
+    if (!/^[A-Za-z\s]+$/.test(last_name) || last_name.length > 15) {
+      newErrors.last_name = "Last Name must contain only alphabets";
       isValid = false;
     }
+  
     // Validate contact number
-    if (!/^\d{11}$/.test(contact_no)) {
+    if (!/^\d{10,11}$/.test(contact_no)) {
       newErrors.contact_no = "Contact number must contain exactly 11 digits.";
       isValid = false;
     }
+  
     // Validate username
     if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(username) || username.length < 5 || username.length > 25) {
-      newErrors.username = "Username must start with an alphabet and be between 5 to 25 characters.";
+      newErrors.username = "Username must start with an alphabet and between 5 to 25 characters.";
       isValid = false;
     }
-    
-     // Validate email
-     if (!/^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+  
+    // Validate email
+    if (!/^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
       newErrors.email = "Email must follow standard email format.";
       isValid = false;
     }
-    
+  
     // Validate passwords
     if (!/^(?=.*[A-Za-z]{4,})(?=.*\d{3,})(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/.test(password)) {
       newErrors.password = "Password must have 8 characters: 4 letters, 3 digits, 1 special.";
       isValid = false;
     }
+  
     if (password !== confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match.";
       isValid = false;
@@ -237,6 +245,7 @@ const Signup: React.FC = () => {
     setErrors(newErrors);
     return isValid;
   };
+  
   
 
   const handleFocus = (e: FocusEvent<HTMLInputElement>) => {
@@ -266,7 +275,7 @@ const Signup: React.FC = () => {
         <form onSubmit={submitSignUp} className="flex flex-col gap-4" encType="multipart/form-data">
           <div className="flex flex-row gap-3">
             <div className="w-full">
-              {errors.first_name && <span className="text-red-500 text-xs absolute -mt-5">{errors.first_name}</span>}
+              {errors.first_name && <span className="text-red-500 text-xs absolute -mt-5 tracking-tighter">{errors.first_name}</span>}
               <input
                 className={`p-1.5 w-full rounded-xl border ${errors.first_name ? 'border-red-500' : 'border-gray-300'} text-gray-800`}
                 type="text"
@@ -279,7 +288,7 @@ const Signup: React.FC = () => {
               />
             </div>
             <div className="w-full">
-              {errors.last_name && <span className="text-red-500 text-xs absolute -mt-5">{errors.last_name}</span>}
+              {errors.last_name && <span className="text-red-500 text-xs absolute -mt-5 ml-2 tracking-tighter">{errors.last_name}</span>}
               <input
                 className={`p-1.5 w-full rounded-xl border ${errors.last_name ? 'border-red-500' : 'border-gray-300'} text-gray-800`}
                 type="text"
@@ -321,7 +330,7 @@ const Signup: React.FC = () => {
             />
           </div>
           <div className="w-full relative">
-            {errors.username && <span className="text-red-500 text-xs absolute -mt-4">{errors.username}</span>}
+            {errors.username && <span className="text-red-500 text-xs absolute -mt-4 tracking-tighter">{errors.username}</span>}
             <input
               className={`p-1.5 w-full rounded-xl border ${errors.username ? 'border-red-500' : 'border-gray-300'} text-gray-800`}
               type="text"

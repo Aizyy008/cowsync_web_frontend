@@ -51,7 +51,7 @@ const Header = () => {
                 <a href='#about'>About</a>
                 <a href='#features'>Features</a>
                 <a href='#customers'>Customers</a>
-                <a href='#updates'>Updates</a>
+                <a href='#updates'>Blogs</a>
                 <a href='#help'>Help</a>
                 <Link href="../Login" className='btn btn-primary'>Login</Link>
               </nav>

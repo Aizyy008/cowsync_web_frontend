@@ -57,6 +57,7 @@ const pricingTiers = [
 ];
 
 import React from "react";
+import Link from "next/link";
 
 const Pricing = () => {
   return (
@@ -123,14 +124,19 @@ const Pricing = () => {
                     /month
                   </span>
                 </div>
-                <button
-                  className={twMerge(
-                    "btn btn-primary w-full mt-[30px]",
-                    inverse === true && "bg-white text-black"
-                  )}
-                >
-                  {buttonText}
-                </button>
+                <Link
+        href="../Signup"
+        className="text-gray-800 hover:bg-gray-200 hover:text-gray-900 transition duration-500 ease-in-out ml-2"
+      >
+        <button
+          className={twMerge(
+            "btn btn-primary w-full mt-[30px]",
+            inverse === true && "bg-white text-black"
+          )}
+        >
+          {buttonText}
+        </button>
+      </Link>
                 <ul className="flex flex-col gap-5 mt-8">
                   {features.map((feature) => (
                     <li className="text-sm flex items-center gap-4">

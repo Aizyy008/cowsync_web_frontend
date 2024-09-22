@@ -5,6 +5,7 @@ import { VetDoctor } from "../../../types/types";
 import noUserImage from "../../../assets/no-user-image.png";
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
+import Image from "next/image";
 
 
 interface AddVetDoctorProps {
@@ -47,6 +48,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
   const [startTime, setStartTime] = useState<string>("");
   const [endTime, setEndTime] = useState<string>("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (isModalOpen && !editingVetDoctor) {
@@ -151,11 +153,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
       isValid = false;
     }
 
-     // Validate image field
-     if (!imageFile && !editingVetDoctor) {
-      newErrors.veterinarian_image = "VetDoctor Image is required.";
-      isValid = false;
-    }
+    
     setErrors(newErrors);
     return isValid;
   };
@@ -164,7 +162,9 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
   const addOrUpdateVetDoctorRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (validateForm()) {
+    
+  if (validateForm() && !loading) { 
+    setLoading(true); 
       const formData = new FormData();
 
       // Common fields
@@ -215,7 +215,8 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
           }
           setTimeout(() => {
             setIsModalOpen(false);
-          }, 2000); // Delay of 2 seconds
+            setLoading(false);
+          }, 3000); // Delay of 3 seconds
         } else {
 
           toast.error("Error submitting form: Please try again: "+response.status);
@@ -488,10 +489,12 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              className="bg-blue-500 text-white py-2 px-4 rounded"
-            >
+            
+<button
+        type="submit"
+        className={`px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+        disabled={loading} 
+      >
               {editingVetDoctor ? "Update" : "Add"} VetDoctor
             </button>
           </div>

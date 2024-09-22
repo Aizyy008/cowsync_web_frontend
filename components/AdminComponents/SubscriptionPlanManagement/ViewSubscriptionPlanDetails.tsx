@@ -1,12 +1,15 @@
-import React from 'react';
-import { SubscriptionPlan } from '../../../types/types';
+import React from "react";
+import { SubscriptionPlan } from "../../../types/types";
 
 interface ViewSubscriptionPlanProps {
   SubscriptionPlan: SubscriptionPlan;
   onClose: () => void;
 }
 
-const ViewSubscriptionPlan: React.FC<ViewSubscriptionPlanProps> = ({ SubscriptionPlan, onClose }) => {
+const ViewSubscriptionPlan: React.FC<ViewSubscriptionPlanProps> = ({
+  SubscriptionPlan,
+  onClose,
+}) => {
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
@@ -15,19 +18,43 @@ const ViewSubscriptionPlan: React.FC<ViewSubscriptionPlanProps> = ({ Subscriptio
           <strong>ID:</strong> {SubscriptionPlan.subscriptionID}
         </div>
         <div className="mb-4">
-          <strong>SubscriptionPlan Name:</strong> {SubscriptionPlan.subscription_plan_name == "BP" ? "Basic Plan" : SubscriptionPlan.subscription_plan_name == "SP" ? "Standard Plan" :  SubscriptionPlan.subscription_plan_name == "GP" ? "Gold Plan" : SubscriptionPlan.subscription_plan_name == "PP" ? "Plantinum Plan" : "N/A"}
+          <strong>SubscriptionPlan Name:</strong>{" "}
+          {SubscriptionPlan.subscription_plan_name == "BP"
+            ? "Basic Plan"
+            : SubscriptionPlan.subscription_plan_name == "SP"
+            ? "Standard Plan"
+            : SubscriptionPlan.subscription_plan_name == "GP"
+            ? "Gold Plan"
+            : SubscriptionPlan.subscription_plan_name == "PP"
+            ? "Plantinum Plan"
+            : "N/A"}
         </div>
         <div className="mb-4">
-          <strong>Price:</strong> {SubscriptionPlan.subscription_plan_price ? SubscriptionPlan.subscription_plan_price : 0}
+          <strong>Price:</strong>{" "}
+          {SubscriptionPlan.subscription_plan_price
+            ? SubscriptionPlan.subscription_plan_price
+            : 0}
         </div>
         <div className="mb-4">
-          <strong>Duration:</strong> {SubscriptionPlan.subscription_plan_duration == "M" ? 'Monthly' : SubscriptionPlan.subscription_plan_duration == "Y" ? 'Yearly' : 'N/A'}
+          <strong>Duration:</strong>{" "}
+          {SubscriptionPlan.subscription_plan_duration == "M"
+            ? "Monthly"
+            : SubscriptionPlan.subscription_plan_duration == "Y"
+            ? "Yearly"
+            : "N/A"}
         </div>
         <div className="mb-4">
-          <strong>Features</strong> {SubscriptionPlan.sensor_working }
+          <strong>Features</strong> {SubscriptionPlan.sensor_working}
         </div>
         <div className="mb-4">
-          <strong>Status:</strong> {SubscriptionPlan.subscription_plan_status == 'A' ? 'Active' : SubscriptionPlan.subscription_plan_status == 'I' ? 'Inactive' : SubscriptionPlan.subscription_plan_status == "R" ? 'Expired' : 'N/A'}
+          <strong>Status:</strong>{" "}
+          {SubscriptionPlan.subscription_plan_status == "A"
+            ? "Active"
+            : SubscriptionPlan.subscription_plan_status == "I"
+            ? "Inactive"
+            : SubscriptionPlan.subscription_plan_status == "R"
+            ? "Expired"
+            : "N/A"}
         </div>
         <button
           onClick={onClose}

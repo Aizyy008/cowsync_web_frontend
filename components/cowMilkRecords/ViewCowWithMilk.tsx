@@ -1,7 +1,9 @@
+/* eslint-disable react/no-unescaped-entities */
 'use client';
 import React from 'react';
 import { CowWithMilk } from '../../types/types';
 import noImage from '../../assets/no-cow-image.png';
+import Image from 'next/image';
 
 
 interface ViewCowWithMilkModalProps {
@@ -16,7 +18,7 @@ const ViewCowWithMilk: React.FC<ViewCowWithMilkModalProps> = ({ CowWithMilk, onC
         <h2 className="text-2xl text-center mb-4">Cow's Milk Details</h2>
         <div className="mb-4">
           
-          <img src={CowWithMilk.cow_image_url || noImage.src} alt={CowWithMilk.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
+        <img src={CowWithMilk.cow_image_url || noImage.src} alt={CowWithMilk.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
         </div>
         <div className="mb-4">
           <strong>Cow ID:</strong> {CowWithMilk.cowID}

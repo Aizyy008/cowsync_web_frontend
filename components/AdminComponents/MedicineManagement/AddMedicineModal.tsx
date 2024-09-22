@@ -5,6 +5,7 @@ import { Medicine } from "../../../types/types";
 import noMedicineImage from "../../../assets/no-medicine.jpeg";
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
+import Image from "next/image";
 
 interface AddMedicineModalProps {
   isModalOpen: boolean;
@@ -38,6 +39,8 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [loading, setLoading] = useState(false);
+
 
   useEffect(() => {
     if (isModalOpen && !editingMedicine) {
@@ -118,11 +121,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
       isValid = false;
     }
 
-    // Validate image field
-    if (!imageFile && !editingMedicine) {
-      newErrors.medicine_image = "Medicine Image is required.";
-      isValid = false;
-    }
+    
 
     setErrors(newErrors);
     return isValid;
@@ -130,7 +129,9 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
 
   const addOrUpdateMedicineRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (validateForm()) {
+    if (validateForm() && !loading) { 
+      setLoading(true); 
+  
       const formData = new FormData();
       formData.append("disease", medicine.disease_medicine_for);
       formData.append("medicine_name", medicine.medicine_name);
@@ -167,6 +168,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
           }
           setTimeout(() => {
             setIsModalOpen(false);
+            setLoading(false);
           }, 3000); // Delay of 2 seconds
         } else {
           toast.error('Error submitting form. Please try again');
@@ -183,15 +185,15 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
-      <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
+      <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all w-[950px]  p-6">
         <h2 className="text-2xl text-center font-bold mb-4">
           {editingMedicine ? "Edit Medicine" : "Add New Medicine"}
         </h2>
 
         <form onSubmit={addOrUpdateMedicineRecord} className="space-y-4" encType="multipart/form-data">
-          <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-4 mt-4 ">
             {/* Disease Name Select Field */}
-            <div>
+            <div className="flex-inline ">
               <label className="block text-gray-700 font-bold mb-2" htmlFor="disease">
                 Disease Name
               </label>
@@ -216,7 +218,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
               {errors.disease_medicine_for && <p className="text-red-500 text-sm mt-1">{errors.disease_medicine_for}</p>}
             </div>
 
-            <div>
+            <div className="flex-inline ">
               <label className="block text-gray-700 font-bold mb-2" htmlFor="medicineName">
                 Medicine Name
               </label>
@@ -233,7 +235,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
               />
               {errors.medicine_name && <p className="text-red-500 text-sm mt-1">{errors.medicine_name}</p>}
             </div>
-            <div>
+            <div className="flex-inline ">
               <label className="block text-gray-700 font-bold mb-2" htmlFor="composition">
                 Composition
               </label>
@@ -250,7 +252,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
               />
               {errors.medicine_composition && <p className="text-red-500 text-sm mt-1">{errors.medicine_composition}</p>}
             </div>
-            <div>
+            <div className="flex-inline ">
               <label className="block text-gray-700 font-bold mb-2" htmlFor="instructions">
                 In-Taking Instructions
               </label>
@@ -265,7 +267,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
               />
               {errors.in_taking_instructions && <p className="text-red-500 text-sm mt-1">{errors.in_taking_instructions}</p>}
             </div>
-            <div>
+            <div className="flex-inline ">
               <label className="block text-gray-700 font-bold mb-2" htmlFor="benefits">
                 Benefits
               </label>
@@ -279,7 +281,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
               />
               {errors.medicine_benefits && <p className="text-red-500 text-sm mt-1">{errors.medicine_benefits}</p>}
             </div>
-            <div>
+            <div className="flex-inline ">
               <label className="block text-gray-700 font-bold mb-2" htmlFor="description">
                 Description
               </label>
@@ -294,7 +296,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
               {errors.medicine_description && <p className="text-red-500 text-sm mt-1">{errors.medicine_description}</p>}
             </div>
 
-            <div>
+            <div className="flex-inline ">
               <label className="block text-gray-700 font-bold mb-2" htmlFor="medicineImage">
                 Medicine Image
               </label>
@@ -322,15 +324,16 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
               Cancel
             </button>
             <button
-              type="submit"
-              className="bg-blue-500 text-white px-4 py-2 rounded"
-            >
+                    type="submit"
+                    className={`px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    disabled={loading} 
+                  >
               {editingMedicine ? "Update Medicine" : "Add Medicine"}
             </button>
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={2000} />
+      {/* <ToastContainer position="top-center" autoClose={2000} /> */}
     </div>
   );
 };

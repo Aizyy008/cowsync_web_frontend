@@ -9,6 +9,7 @@ import { MyBarChart } from "../../components/charts/MyBarChart";
 import { MyRadarChart } from "../../components/charts/MyRadarChart";
 import { SystemUsageChart } from "../../components/charts/SystemUsageChart";
 import noImage from "../../assets/no-user-image.png";
+import Image from "next/image";
 const AdminReports: React.FC = () => {
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
   const [totalFarms, setTotalFarms] = useState<number | null>(null);
@@ -244,7 +245,7 @@ const AdminReports: React.FC = () => {
           
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
-                  <img
+                <img
                     src={userImage}
                     width={32}
                     height={32}

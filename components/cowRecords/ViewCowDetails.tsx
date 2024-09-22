@@ -1,6 +1,7 @@
 import React from 'react';
 import { Cow } from '../../types/types';
 import noImage from '../../assets/no-cow-image.png';
+import Image from 'next/image';
 
 
 interface ViewCowModalProps {
@@ -14,7 +15,7 @@ const ViewCow: React.FC<ViewCowModalProps> = ({ Cow, onClose }) => {
       <div className="bg-white rounded-lg p-8 w-full max-w-md">
         <h2 className="text-2xl text-center mb-4">Cow Details</h2>
         <div className="mb-4">
-          <img src={Cow.cow_image_url || noImage.src} alt={Cow.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
+        <img src={Cow.cow_image_url || noImage.src} alt={Cow.breed} className="w-16 h-16 object-cover rounded-full mx-auto" />
         </div>
         <div className="mb-4">
           <strong>ID:</strong> {Cow.cowID}

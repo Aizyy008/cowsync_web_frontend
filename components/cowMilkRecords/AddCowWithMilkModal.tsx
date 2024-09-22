@@ -39,6 +39,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
   const [cowWithMilk, setCowWithMilk] = useState<CowWithMilk>(initialCowWithMilkState);
   const [cowOptions, setCowOptions] = useState<{ id: number; breed: string }[]>([]);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (isModalOpen && !editingCowWithMilk) {
@@ -104,7 +105,9 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
   const addOrUpdateCowWithMilkRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (validateForm()) {
+   
+  if (validateForm() && !loading) { 
+    setLoading(true); 
       const formData = new FormData();
 
       if (!editingCowWithMilk) {
@@ -119,7 +122,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
       formData.append("date_of_collection", formattedDate);
 
       try {
-        const farmId = (typeof window !== "undefined" && localStorage.getItem("farm_id"));
+        const farmId = localStorage.getItem("farm_id");
 
         if (farmId) {
           const url = editingCowWithMilk
@@ -143,8 +146,9 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
               toast.success("Cow Milk Data is added");
             }
             setTimeout(() => {
-              setIsModalOpen(false);
-            }, 3000); // Delay of 2 seconds
+              setIsModalOpen(false);             
+setLoading(false);
+            }, 3000); // Delay of 3 seconds
           } else {
             const errorMessage = await response.text();
             toast.error(`Submit error: ${response.statusText}, ${errorMessage}`);
@@ -241,11 +245,16 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
           </div>
           <div className="flex justify-end mt-4">
             <button type="button" onClick={() => setIsModalOpen(false)} className="bg-gray-500 text-white px-4 py-2 rounded mr-2">Cancel</button>
-            <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded">Submit</button>
+           
+<button
+        type="submit"
+        className={`px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+        disabled={loading} 
+      >Submit</button>
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={2000} />
+      {/* <ToastContainer position="top-center" autoClose={2000} /> */}
     </div>
   );
 };
