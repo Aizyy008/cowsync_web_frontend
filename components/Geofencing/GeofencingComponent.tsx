@@ -548,7 +548,7 @@ const GeofencingMap: React.FC = () => {
             </div>
             <GeofenceList
               geofences={geofences}
-              onEdit={() => handleEdit(geofences[0]?.id)}
+              onEdit={() => handleEdit()}
               onDelete={handleDeleteGeofence}
               onViewGeofence={() => handleViewGeofence(geofences[0]?.id)}
             />
