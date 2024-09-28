@@ -38,7 +38,7 @@ const CowMilkRecord: React.FC = () => {
         setCowsWithMilk(data);
       } catch (error) {
         console.error("Failed to fetch:", error);
-        toast.error('Failed to fetch cow milk records. Please try again.');
+        alert('Failed to fetch cow milk records. Please try again.');
       }
     }
   };
@@ -74,13 +74,16 @@ const CowMilkRecord: React.FC = () => {
             if (!deleteResponse.ok) {
               throw new Error(`HTTP error! status: ${deleteResponse.status}`);
             }
-            toast.success('Cow milk record deleted successfully');
+              toast.success('Cow milk record deleted successfully');
+
             setTimeout(() => {
               fetchFarmMilkRecords();
             }, 3000); // Delay of 2 seconds
           } catch (error) {
             console.error("Failed to delete cow milk record:", error);
-            toast.error('Failed to delete cow milk record. Please try again.');
+           
+              alert('Failed to delete cow milk record. Please try again.');
+           
           }
       
       }
@@ -108,7 +111,7 @@ const CowMilkRecord: React.FC = () => {
         setIsViewModalOpen(true);
       } catch (error) {
         console.error("Failed to fetch cow milk record:", error);
-        toast.error('Failed to fetch cow milk record. Please try again.');
+        alert('Failed to fetch cow milk record. Please try again.');
       }
     }
   };
@@ -134,7 +137,7 @@ const CowMilkRecord: React.FC = () => {
         setIsAddModalOpen(true);
       } catch (error) {
         console.error("Failed to fetch cow milk record:", error);
-        toast.error('Failed to fetch cow milk record for editing. Please try again.');
+        alert('Failed to fetch cow milk record for editing. Please try again.');
       }
     }
   };
@@ -179,6 +182,7 @@ const CowMilkRecord: React.FC = () => {
     { headerName: 'ID', field: 'milkID' },
     { headerName: 'Breed', field: 'breed' },
     { headerName: 'Milk Produced (Liters)', field: 'milk_amount' },
+    { headerName: 'Health Status', field: 'health_status' },
     { headerName: 'Date Of Collection', field: 'date_of_collection' },
     {
       headerName: 'Actions',
@@ -225,7 +229,7 @@ const CowMilkRecord: React.FC = () => {
                   }}
                   className="bg-sky-800 hover:bg-sky-600 text-white   text-xm p-1  rounded text-sm cursor-pointer liquid-button"
                 >
-                  <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add New Cow
+                  <FaPlus className="inline-block mr-1 p-1 rounded text-lg cursor-pointer" /> Add Cow Milk Record
                 </button>
               }
           />
@@ -247,10 +251,11 @@ const CowMilkRecord: React.FC = () => {
             editCowWithMilk={handleSaveCowWithMilk}
             editingCowWithMilk={editingCowWithMilk}
             setEditingCowWithMilk={setEditingCowWithMilk}
+            
           />
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={2000}/>
+      
     </div>
   );
 };

@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useMemo, useCallback, FormEvent, ChangeEvent } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, FormEvent, ChangeEvent, useRef } from 'react';
 import { Shop } from '../../../types/types';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
-import Image from 'next/image';
+import { GoogleMap, LoadScript, Marker, Autocomplete } from '@react-google-maps/api';
+import { FaLocationDot } from "react-icons/fa6";
 
 interface AddShopProps {
   isModalOpen: boolean;
@@ -43,31 +44,69 @@ const AddShop: React.FC<AddShopProps> = ({
   const [loading, setLoading] = useState(false);
   const [shopOwnerOptions, setShopOwnerOptions] = useState<{ id: number; name: string }[]>([]);
   const [selectedShopOwnerId, setSelectedShopOwnerId] = useState<number | null>(null);
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [isMapLoaded, setIsMapLoaded] = useState(false);
+
 
   useEffect(() => {
-    if (isModalOpen) {
-      setErrors({});
+    const loadScript = (url: string) => {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url;
+        script.async = true;
+        script.onload = () => resolve(true);
+        script.onerror = () => reject(new Error('Failed to load script'));
+        document.body.appendChild(script);
+      });
+    };
 
-      if (editingShop) {
-        setImagePreview(editingShop.shop_image_url || null);
-        setShop({
-          ...editingShop,
-          shopID: editingShop.shopID || 0,
-          shopOwner: editingShop.shopOwner || 0,
-        });
+    loadScript(`https://maps.googleapis.com/maps/api/js?key=AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE&libraries=places`)
+    .then(() => {
+      setIsMapLoaded(true);
+    })
+    .catch(error => {
+      console.error(error);
+      toast.error("Failed to load Google Maps API");
+    });
+}, []);
+
+useEffect(() => {
+  if (isModalOpen) {
+    setErrors({});
+
+    if (editingShop) {
+      setImagePreview(editingShop.shop_image_url || null);
+      setShop({
+        ...editingShop,
+        shopID: editingShop.shopID || 0,
+        shopOwner: editingShop.shopOwner || 0,
+      });
+
+      // Check if place_location exists and set latitude and longitude
+      if (editingShop.shop_location) {
+        const [lat, lng] = editingShop.shop_location.split(',').map(coord => parseFloat(coord.trim()));
+        if (!isNaN(lat) && !isNaN(lng)) {
+          setLocation({ lat, lng });
+        } else {
+          console.error("Invalid coordinates in place_location.");
+        }
       } else {
-        setShop(initialShopState);
-        setImageFile(null);
-        setImagePreview(null);
+        // Default to a specific location or handle the case where place_location is not provided
+        setLocation({ lat: 0, lng: 0 }); // Or any default location
       }
 
-      return () => {
-        setShop(initialShopState);
-        setErrors({});
-      };
+    } else {
+      setShop(initialShopState);
+      setImageFile(null);
+      setImagePreview(null);
     }
-  }, [editingShop, isModalOpen, initialShopState]);
 
+    return () => {
+      setShop(initialShopState);
+      setErrors({});
+    };
+  }
+}, [editingShop, isModalOpen, initialShopState]);
   useEffect(() => {
     const fetchShopOwnerRecords = async () => {
       if (isModalOpen) {
@@ -166,6 +205,61 @@ const AddShop: React.FC<AddShopProps> = ({
     return isValid;
   };
 
+
+  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); // Create a ref for the autocomplete instance
+
+  const onLoad = (autocomplete: google.maps.places.Autocomplete) => {
+    autocompleteRef.current = autocomplete; // Store the instance in the ref
+    autocomplete.setFields(['place_id', 'geometry', 'formatted_address']); // Set the fields to retrieve
+  };
+  
+  const onPlaceChanged = () => {
+    const place = autocompleteRef.current?.getPlace(); // Access the instance from the ref
+    if (place && place.geometry) {
+      const newLocation = {
+        lat: place.geometry.location!.lat(),
+        lng: place.geometry.location!.lng(),
+      };
+      setLocation(newLocation);
+      setShop((prevShop) => ({
+        ...prevShop,
+        shop_location: place.formatted_address || '', // Update shop location
+      }));
+    } else {
+      console.warn("Place geometry or location is not defined.");
+    }
+  };
+  
+  
+  const getCurrentLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        const { latitude, longitude } = position.coords;
+        const newLocation = { lat: latitude, lng: longitude };
+        setLocation(newLocation);
+  
+        
+        const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}`;
+  
+        fetch(geocodeUrl)
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.results && data.results.length > 0) {
+              const address = data.results[0].formatted_address; 
+              setShop({ ...Shop, shop_location: address }); 
+            } else {
+              console.error("No address found for this location.");
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching address:", error);
+          });
+      });
+    } else {
+      console.error("Geolocation is not supported by this browser.");
+    }
+  };
+
   const addOrUpdateShopRecord = async (e: FormEvent<HTMLFormElement>) => {
 
     e.preventDefault();
@@ -187,6 +281,10 @@ const AddShop: React.FC<AddShopProps> = ({
       if (imageFile) {
         formData.append("shop_image", imageFile);
       }
+      // if (location) {
+      //   formData.append("lat", location.lat.toString());
+      //   formData.append("lng", location.lng.toString());
+      // }
       
       try {
       
@@ -243,11 +341,22 @@ const AddShop: React.FC<AddShopProps> = ({
   };
 
   if (!isModalOpen) return null;
+  if (!isMapLoaded) return <div>Loading Google Maps...</div>;
 
   return (
     <>
+  
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
         <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
+        <span
+        className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+        onClick={() => {
+          setIsModalOpen(false)
+          setErrors({});
+        }}
+      >
+        &times;
+      </span>
           <h2 className="text-2xl font-bold  text-center mb-4">{editingShop ? 'Edit Shop Entry' : 'Add Shop Entry'}</h2>
           <form onSubmit={addOrUpdateShopRecord} className="space-y-4" encType="multipart/form-data">
             <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
@@ -293,6 +402,15 @@ const AddShop: React.FC<AddShopProps> = ({
               </div>
               <div>
               <label className="block text-gray-700 font-bold mb-2" htmlFor="shop_location">Shop Location</label>
+              <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={getCurrentLocation}
+                      className="text-blue-600 hover:text-blue-800"
+                    >
+                      <FaLocationDot />
+                    </button>
+              <Autocomplete onLoad={onLoad} onPlaceChanged={onPlaceChanged}>
                 <input
                   id="shop_location"
                   name="shop_location"
@@ -304,6 +422,8 @@ const AddShop: React.FC<AddShopProps> = ({
                   onFocus={() => clearError('shop_location')}
                   className="w-full p-2 border rounded"
                 />
+                </Autocomplete>
+                </div>
 
                 {errors.shop_location && <p className="text-red-500 text-sm mt-1">{errors.shop_location}</p>}
               </div>
@@ -355,6 +475,7 @@ const AddShop: React.FC<AddShopProps> = ({
         </div>
       </div>
       {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+      
     </>
   );
 };

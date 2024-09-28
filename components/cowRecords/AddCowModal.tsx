@@ -217,6 +217,15 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
         <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
+        <span
+        className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+        onClick={() => {
+          setIsModalOpen(false)
+          setErrors({});
+        }}
+      >
+        &times;
+      </span>
           <h2 className="text-2xl font-bold  text-center mb-4">{editingCow ? 'Edit Cow Entry' : 'Add Cow Entry'}</h2>
           <form onSubmit={addOrUpdateCowRecord} className="space-y-4" encType="multipart/form-data">
             <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">

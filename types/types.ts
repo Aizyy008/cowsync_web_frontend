@@ -63,7 +63,9 @@ export type User = {
   is_verified?:boolean;
   is_superuser?: boolean;
   last_login?: string;
+  status_active_block?:string;
   user_image_url?:string;
+  is_blocked?:boolean;
 };
 
 
@@ -155,7 +157,9 @@ export interface Farm {
   total_milk_production: number;
   farm_image?:string | File | null;
   farm_image_url?:string;
-  farmer:number;
+  lat?: number; 
+  lng?: number; 
+  farmer?:number;
 }
 
 export type Shop = {

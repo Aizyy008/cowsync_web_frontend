@@ -1,7 +1,6 @@
-import React from 'react';
-import { Farm } from '../../types/types';
-import noImage from '../../assets/no-farm.png';
-
+import React from "react";
+import { Farm } from "../../types/types";
+import noImage from "../../assets/no-farm.png";
 
 interface ViewFarmModalProps {
   Farm: Farm;
@@ -10,50 +9,53 @@ interface ViewFarmModalProps {
 
 const ViewFarm: React.FC<ViewFarmModalProps> = ({ Farm, onClose }) => {
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg p-8 w-full max-w-md">
-        <h2 className="text-2xl text-center mb-4">Farm Details</h2>
-        <div className="mb-4">
+    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-60">
+      <div className="bg-white rounded-lg p-8 w-full max-w-md shadow-lg transform transition-transform duration-300">
+        <span
+          className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+          onClick={onClose}
+        >
+          &times;
+        </span>
+
+        <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
+          Farm Details
+        </h2>
+        
+        <div className="flex justify-center mb-4">
           <img
-            src={
-              Farm.farm_image_url != null ? Farm.farm_image_url : noImage.src
-            }
+            src={Farm.farm_image_url || noImage.src}
             alt={Farm.farm_name}
-            className="w-16 h-16 object-cover rounded-full mx-auto"
+            className="w-32 h-32 object-cover rounded-full border border-gray-300 shadow-md"
           />
         </div>
-        <div className="mb-4">
-          <strong>ID:</strong> {Farm.farmID}
+
+        <div className="space-y-2">
+          <DetailItem label="ID" value={Farm.farmID} />
+          <DetailItem label="Farmer ID" value={Farm.farmer} />
+          <DetailItem label="Farmer Name" value={Farm.farmer_name} />
+          <DetailItem label="Farm Name" value={Farm.farm_name} />
+          <DetailItem label="Farm Location" value={Farm.farm_location} />
+          <DetailItem label="Total Cows" value={Farm.total_cows ? Farm.total_cows.toString() : "0"} />
+          <DetailItem label="Milk Production" value={Farm.total_milk_production ? Farm.total_milk_production.toString() : "N/A"} />
         </div>
-        <div className="mb-4">
-          <strong>Farmer ID:</strong> {Farm.farmer}
-        </div>
-        <div className="mb-4">
-          <strong>Farmer Name:</strong> {Farm.farmer_name}
-        </div>
-        <div className="mb-4">
-          <strong>Farm Name:</strong> {Farm.farm_name}
-        </div>
-        <div className="mb-4">
-          <strong>Owner Name:</strong> {Farm.farmer_name}
-        </div>
-        <div className="mb-4">
-          <strong>Total Cows:</strong>{" "}
-          {Farm.total_cows ? Farm.total_cows.toString() : "0"}
-        </div>
-        <div className="mb-4">
-          <strong>Milk Production:</strong>{" "}
-          {Farm.total_milk_production
-            ? Farm.total_milk_production.toString()
-            : "N/A"}
-        </div>
+
         <button
           onClick={onClose}
-          className="bg-blue-500 text-white px-4 py-2 rounded mt-4"
+          className="w-full bg-blue-600 text-white font-medium px-4 py-2 rounded-lg mt-6 transition duration-200 hover:bg-blue-700 shadow-md"
         >
           Close
         </button>
       </div>
+    </div>
+  );
+};
+
+const DetailItem: React.FC<{ label: string; value: string }> = ({ label, value }) => {
+  return (
+    <div className="flex justify-left gap-2 text-gray-700">
+      <span className="font-semibold">{label}:</span>
+      <span className="text-right">{value}</span>
     </div>
   );
 };

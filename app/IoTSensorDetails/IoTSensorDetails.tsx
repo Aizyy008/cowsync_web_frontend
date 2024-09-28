@@ -14,7 +14,6 @@ import noImage from "../../assets/no-cow-image.png";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import { useRouter } from 'next/navigation';
-import Image from "next/image";
 
 
 const IOtDiseaseDetails: React.FC = () => {
@@ -42,6 +41,14 @@ const IOtDiseaseDetails: React.FC = () => {
         if (!response.ok) throw new Error('Failed to fetch cows');
         const data = await response.json();
         setCows(data);
+        const urlParams = new URLSearchParams(window.location.search);
+        const cowID = urlParams.get('cowID');
+
+        if (cowID) {
+          // Find the cow with the matching ID and set it as selected
+          const cow = data.find(cow => cow.cowID === Number(cowID));
+          setSelectedCow(cow);
+        }
       } catch (error) {
         console.error(error);
       }
@@ -111,19 +118,20 @@ const IOtDiseaseDetails: React.FC = () => {
 
 
   return (
-    <div className="bg-white font-sans leading-normal tracking-normal">
+    <div className="bg-gradient-to-b from-gray-50 to-blue-100 font-sans leading-normal tracking-normal">
       <div className="flex flex-no-wrap">
         <div className="sticky top-0 h-screen">
           <Sidebar />
         </div>
         <div className="flex flex-col w-full">
           <Header pageName="Cows Health Analysis"/>
-          <Typography className="grid-cols-1 ml-10" variant="h5" gutterBottom sx={{ mb: 2, ml: 4 }}>
+          <h1 className="grid-cols-1 text-4xl font-semibold text-center text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-blue-500 to-purple-600 my-2" >
             Select a Cow
-          </Typography>
+          </h1>
           <div className="grid grid-cols-1 ml-7 mr-7">
             <div className="flex justify-center">
               <Box
+              className="bg-white ml-2"
                 sx={{
                   display: 'flex',
                   overflowX: 'auto',
@@ -131,6 +139,7 @@ const IOtDiseaseDetails: React.FC = () => {
                   width: '100%',
                   padding: '10px',
                   borderBottom: '2px solid #ddd',
+                  borderRadius: '12px',
                   boxShadow: '0px 2px 6px rgba(0, 0, 0, 0.1)',
                   '&::-webkit-scrollbar': {
                     display: 'none',
@@ -206,18 +215,10 @@ const IOtDiseaseDetails: React.FC = () => {
             {selectedCow && (
               <Box
                 ref={detailBoxRef}
-                sx={{
-                  backgroundColor: '#fff',
-                  padding: '16px',
-                  borderRadius: '12px',
-                  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-                  marginTop: '16px',
-                  marginLeft: "40px",
-                  display: 'inline-block',
-                  overflow: 'hidden',
-                }}
+                className="bg-white p-4 rounded-xl shadow-lg mt-4 ml-10 inline-block overflow-hidden"
+
               >
-                <Typography variant="h6">Selected Cow Details</Typography>
+                <Typography className="mb-2"variant="h6">Selected Cow Details</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <img
                     src={selectedCow.cow_image_url || noImage.src}
@@ -265,7 +266,7 @@ const IOtDiseaseDetails: React.FC = () => {
             )}
           </div>
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 ">
             <div className="flex justify-center">
               <TemperatureComponent selectedCow={selectedCow}/>
             </div>
@@ -276,11 +277,11 @@ const IOtDiseaseDetails: React.FC = () => {
           <div className="mt-8 p-6 mr-10">
             <CowOrientation selectedCow={selectedCow}/>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="ml-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow mr-10">
               <HeartRateChart selectedCow={selectedCow}/>
             </div>
-            <div className="w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow mr-10">
+            <div className="  w-auto content-center mt-8 bg-gray-50 p-6 rounded-lg shadow mr-10">
               <OxygenChart selectedCow={selectedCow}/>
             </div>
           </div>

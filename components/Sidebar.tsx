@@ -203,7 +203,7 @@ const Sidebar = () => {
   const toggleSubmenu = (index: number) => {
     setSubmenuStates((prevState) => ({
       ...prevState,
-      [index]: !prevState[index],
+      [index]: !prevState[index] || false,
     }));
   };
 
@@ -220,6 +220,7 @@ const Sidebar = () => {
   const Menus = [
     
     { title: "Dashboard", path: "../FarmOwnerDashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
+    { title: "Create a new Farm", onClick: () => setModalOpen(true), icon: <FaPlus className="text-white" /> },
     { title: "Manage Farm Details",path: "../FarmOwnerFarmRecords" , icon: <GiFarmTractor className="text-white" /> },
     { title: "Cow Management", path: "../CowRecords", icon: <MdAddHomeWork className="text-white" /> },
     { title: "Geofencing", path: "../Geofencing", icon: <RiGpsFill className="text-white" /> },

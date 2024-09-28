@@ -1,12 +1,56 @@
+'use client';
+import React, { useEffect, useState } from 'react';
 import MedicineRecord from '../../components/AdminComponents/MedicineManagement/MedicineRecord';
-import React from 'react';
+import { useRouter } from 'next/navigation';
 
-const page = () => {
+const Page = () => {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const checkUserStatus = async () => {
+        try {
+          const token = localStorage.getItem('jwt');
+          const role = localStorage.getItem('user_role');
+          const user_id = localStorage.getItem('login_user_id');
+
+          if (!token || role !== 'Admin') {
+            router.push('/Login');
+            return;
+          }
+
+          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-user-block-status/${user_id}/`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+          });
+
+          const data = await response.json();
+          const { isBlocked } = data["is_blocked"];
+
+          if (isBlocked) {
+            router.push('/BlockedPage');
+          } else {
+            setIsLoading(false);
+          }
+        } catch (error) {
+          console.error('Error checking user status:', error);
+          router.push('/Login');
+        }
+      };
+      checkUserStatus();
+    }
+  }, [router]);
+
+  if (isLoading) {
+    return <div>Loading...</div>; 
+  }
+
   return (
     <>
-      <MedicineRecord/>
+      <MedicineRecord />
     </>
   );
-}
+};
 
-export default page;
+export default Page;

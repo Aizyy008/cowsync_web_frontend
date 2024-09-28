@@ -7,7 +7,7 @@ import typescript from "@/assets/landingPageAssests/file-type-typescript-officia
 import heroku from "@/assets/landingPageAssests/heroku.1024x288.png";
 import tailwindcss from "@/assets/landingPageAssests/tailwindcss.256x32.png";
 import vercel from "@/assets/landingPageAssests/vercel.1024x899.png";
-import mongodb from "@/assets/landingPageAssests/mongodb.1024x292.png";
+import postgresql from "@/assets/landingPageAssests/postgresql.png";
 import figma from "@/assets/landingPageAssests/figma.684x1024.png";
 import firebase from "@/assets/landingPageAssests/file-type-firebase.746x1024.png";
 import { motion } from "framer-motion";
@@ -66,8 +66,8 @@ const LogoTicker = () => {
             />
               
               <motion.img
-              src={mongodb.src}
-              alt="mongodb"
+              src={postgresql.src}
+              alt="postgresql"
               className="logo-ticker-image"
             />
               <motion.img
@@ -119,8 +119,8 @@ const LogoTicker = () => {
             />
               
               <motion.img
-              src={mongodb.src}
-              alt="mongodb"
+              src={postgresql.src}
+              alt="postgresql"
               className="logo-ticker-image"
             />
               <motion.img

@@ -6,17 +6,15 @@ import AddUserModal from "../UserManagement/AddUserModal";
 import { User } from '../../../types/types';
 import DynamicGrid from '../../DynamicTable';
 import Header from '../../Header';
-import ImportCsvButton from '../../ImportCsvButton';
-import ExportCsvButton from '../../ExportCsvButton';
 import Papa from 'papaparse';
-import CustomButton from '../../CustomButtons';
 import ViewUser from './ViewUser'; 
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../../assets/no-user-image.png';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import page from '../../../app/AdminDashboard/page';
 import Swal from 'sweetalert2';
+import { Alert } from '@mui/material';
+
 
 
 const UserRecord: React.FC = () => {
@@ -171,7 +169,79 @@ const UserRecord: React.FC = () => {
     },
     { headerName: 'Role', field: 'role' },
     { headerName: 'Email', field: 'email' },
+    { headerName: 'User Name', field: 'username' },
     { headerName: 'Phone No', field: 'contact_no' },
+    {
+      headerName: 'Status',
+      field: 'is_blocked',
+      cellRenderer: (params: any) => {
+        const userStatus = params.data.is_blocked;
+    
+        const blockUser = async (id: number) => {
+          try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/make-user-block/${id}/`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({}),
+            });
+    
+            if (!response.ok) {
+              throw new Error('Failed to block user. Try again later');
+            }
+            toast('User blocked successfully.');
+          
+            fetchUserRecords(); // Refresh the users list
+          } catch (error) {
+            toast.error('Failed to block user. Check your internet connection');
+          }
+        };
+
+        const UnblockUser = async (id: number) => {
+          try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/make-user-unblock/${id}/`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({}),
+            });
+    
+            if (!response.ok) {
+              throw new Error('Failed to unblock user. Try again later');
+            }
+            toast.success('User unblocked successfully.');
+          
+            fetchUserRecords(); // Refresh the users list
+          } catch (error) {
+            toast.error('Failed to unblock user. Check your internet connection.');
+          }
+        };
+    
+        return (
+          <div className="flex items-center space-x-2 mt-1">
+            {userStatus ? (
+              <button
+                onClick={() => UnblockUser(params.data.id)}
+                className="text-sm px-3 py-1 rounded border border-green-500 text-green-500 hover:bg-green-500 hover:text-white transition"
+              >
+                Active
+              </button>
+            ) : (
+              <button
+                onClick={() => blockUser(params.data.id)}
+                className="text-sm px-3 py-1 rounded border border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition"
+              >
+                Block
+              </button>
+            )}
+          </div>
+        );
+      },
+    },
+    
+    
     { headerName: 'Date Of Registration', field: 'date_of_registration' },
     {
       headerName: 'Actions',

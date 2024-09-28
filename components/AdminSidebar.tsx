@@ -54,7 +54,7 @@ const AdminSidebar = () => {
   const toggleSubmenu = (title: string) => {
     setSubmenuStates((prevState) => ({
       ...prevState,
-      [title]: !prevState[title],
+      [title]: !prevState[title] || false,
     }));
   };
   const Menus = [

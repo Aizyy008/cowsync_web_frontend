@@ -10,50 +10,44 @@ interface ViewMedicineProps {
 
 const ViewMedicine: React.FC<ViewMedicineProps> = ({ Medicine, onClose }) => {
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg p-8 w-full max-w-md">
-        <h2 className="text-2xl text-center mb-4">Medicine Details</h2>
-        <div className="mb-4">
-          <img
-            src={
-              Medicine.medicine_image_url != null
-                ? Medicine.medicine_image_url
-                : noImage.src
-            }
-            alt={Medicine.medicine_name}
-            className="w-16 h-16 object-cover rounded-full mx-auto"
-          />
-        </div>
-        <div className="mb-4">
-          <strong>ID:</strong> {Medicine.medicine_id}
-        </div>
-        <div className="mb-4">
-          <strong>Medicine Name:</strong> {Medicine.medicine_name}
-        </div>
-        <div className="mb-4">
-          <strong>Category:</strong> {Medicine.medicine_composition}
-        </div>
-        <div className="mb-4">
-          <strong>Dosage:</strong>{" "}
-          {Medicine.in_taking_instructions
-            ? Medicine.in_taking_instructions.toString()
-            : ""}
-        </div>
-        <div className="mb-4">
-          <strong>Benefits/Uses:</strong> {Medicine.medicine_benefits}
-        </div>
-        <div className="mb-4">
-          <strong>Description:</strong> {Medicine.medicine_description}
-        </div>
-        <button
-          onClick={onClose}
-          className="bg-blue-500 text-white px-4 py-2 rounded mt-4"
-        >
-          Close
-        </button>
+    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-60">
+    <div className="bg-white rounded-lg p-8 w-full max-w-md shadow-lg transform transition-transform duration-300">
+      <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
+        Medicine Details
+      </h2>
+      <div className="flex justify-center mb-4">
+        <img
+          src={Medicine.medicine_image_url ? Medicine.medicine_image_url : noImage.src}
+          alt={Medicine.medicine_name}
+          className="w-32 h-32 object-cover rounded-full border border-gray-300 shadow-md"
+        />
       </div>
+      <div className="space-y-2">
+        <DetailItem label="Medicine ID" value={Medicine.medicine_id} />
+        <DetailItem label="Medicine Name" value={Medicine.medicine_name} />
+        <DetailItem label="Category" value={Medicine.medicine_composition} />
+        <DetailItem  label="Dosage" value={Medicine.in_taking_instructions ? Medicine.in_taking_instructions.toString() : ""} />
+        <DetailItem label="Benefits/Uses" value={Medicine.medicine_benefits} />
+        <DetailItem label="Description" value={Medicine.medicine_description} />
+      </div>
+      <button
+        onClick={onClose}
+        className="w-full bg-blue-600 text-white font-medium px-4 py-2 rounded-lg mt-6 transition duration-200 hover:bg-blue-700 shadow-md"
+      >
+        Close
+      </button>
     </div>
-  );
+  </div>
+);
+};
+
+const DetailItem: React.FC<{ label: string; value: string }> = ({ label, value }) => {
+return (
+  <div className="flex justify-between gap-1 text-gray-700">
+    <span className="font-semibold">{label}:</span>
+    <span className="text-right">{value}</span>
+  </div>
+);
 };
 
 export default ViewMedicine;

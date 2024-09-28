@@ -107,6 +107,7 @@ const FarmRecord: React.FC = () => {
 
   // Function to handle editing a Farm record
   const handleEditFarm = async (farmID: number) => {
+    
     if (typeof window !== "undefined") {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-record/farm/${farmID}/`, {
@@ -119,6 +120,7 @@ const FarmRecord: React.FC = () => {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
+        
         setEditingFarm(data);
         setIsModalOpen(true);
       } catch (e) {

@@ -58,7 +58,7 @@ const ViewSubscriptionPlan: React.FC<ViewSubscriptionPlanProps> = ({
         </div>
         <button
           onClick={onClose}
-          className="bg-blue-500 text-white px-4 py-2 rounded mt-4"
+          className="w-full bg-blue-500 text-white px-4 py-2 rounded mt-6 transition duration-200 hover:bg-blue-600"
         >
           Close
         </button>
