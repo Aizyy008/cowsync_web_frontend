@@ -34,9 +34,9 @@ const MapWithVets: React.FC = () => {
   const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const { isLoaded } = useJsApiLoader({
-    googleMapsApiKey: 'AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE',
-    libraries: ['places'],
+  const { isLoaded, loadError } = useJsApiLoader({
+    googleMapsApiKey: "AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE",
+    libraries: ["drawing", "places", "geometry"],
   });
 
   useEffect(() => {
@@ -114,13 +114,13 @@ const MapWithVets: React.FC = () => {
   };
 
   const fetchNearbyVets = (lat: number, lng: number) => {
-    if (!map) return; // Exit if map is not loaded
+    if (!map) return; 
   
     const service = new google.maps.places.PlacesService(map);
     const request: google.maps.places.PlaceSearchRequest = {
       location: new google.maps.LatLng(lat, lng),
-      radius: 5000, // Ensure this is a number
-      type: 'veterinary_care', // Type should be an array of strings
+      radius: 5000, 
+      type: 'veterinary_care', 
     };
   
     service.nearbySearch(request, (results, status) => {
@@ -138,7 +138,22 @@ const MapWithVets: React.FC = () => {
           services: ['Surgery', 'Vaccination', 'Emergency Care'],
           image: place.photos?.[0]?.getUrl({ maxWidth: 150, maxHeight: 100 }) || noImage.src,
         }));
-        setVets(formattedVets!);
+        formattedVets.forEach((vet, index) => {
+          service.getDetails({ placeId: vet.id }, (placeDetails, placeDetailsStatus) => {
+            if (placeDetailsStatus === google.maps.places.PlacesServiceStatus.OK && placeDetails) {
+              // Update vet with contact number
+              formattedVets[index].contact = placeDetails.formatted_phone_number || 'No contact available';
+            } else {
+              console.error('Failed to fetch place details:', placeDetailsStatus);
+              formattedVets[index].contact = 'No contact available';
+            }
+  
+            // After fetching details for all places, update the state
+            if (index === formattedVets.length - 1) {
+              setVets([...formattedVets]);
+            }
+          });
+        });
       } else {
         console.error('Failed to fetch nearby vets:', status);
       }
@@ -158,7 +173,7 @@ const MapWithVets: React.FC = () => {
         </div>
         <div className="flex flex-col w-full">
           <Header pageName='Veterinary Doctors'/>
-          <div className="flex flex-col w-full p-4">
+          <div className="flex flex-col w-full p-4 px-9">
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
               <IconButton 
                 onClick={getCurrentLocation}
@@ -252,9 +267,9 @@ const MapWithVets: React.FC = () => {
               </GoogleMap>
             )}
 
-            <Typography variant="h4" sx={{ my: 4, fontWeight: 'bold', color: '#333' }}>
+            <h5  className="text-4xl font-extrabold text-center text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-blue-500 to-purple-600 p-2 m-8">
               Veterinary Doctors Nearby
-            </Typography>
+            </h5>
 
             <Box
               sx={{

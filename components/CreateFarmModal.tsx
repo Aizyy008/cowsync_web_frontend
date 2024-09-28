@@ -1,31 +1,143 @@
-import React, { useState, ChangeEvent, FormEvent } from 'react';
-import ReactDOM from 'react-dom';
-import { FaPlus } from 'react-icons/fa6';
-import Image from 'next/image';
+import React, {
+  useState,
+  ChangeEvent,
+  FormEvent,
+  useRef,
+  useEffect,
+} from "react";
+import ReactDOM from "react-dom";
+import { GoogleMap, Marker, useJsApiLoader } from "@react-google-maps/api";
+import { FaLocationDot } from "react-icons/fa6";
+import Image from "next/image";
 
 interface CreateFarmModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreateFarm: (name: string, location: string, image: File | null, e: FormEvent) => void;
+  onCreateFarm: (
+    name: string,
+    location: string,
+    image: File | null,
+    e: FormEvent
+  ) => void;
 }
+const defaultLocation = { lat: 31.5497, lng: 74.3436 };
 
-const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCreateFarm }) => {
-  const [farmName, setFarmName] = useState('');
-  const [farmLocation, setFarmLocation] = useState('');
+const CreateFarmModal: React.FC<CreateFarmModalProps> = ({
+  isOpen,
+  onClose,
+  onCreateFarm,
+}) => {
+  const [farmName, setFarmName] = useState("");
+  const [farmLocation, setFarmLocation] = useState("");
   const [farmImage, setFarmImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [errors, setErrors] = useState<{
+    farmName?: string;
+    farmLocation?: string;
+    farmImage?: string;
+  }>({});
+  const [map, setMap] = useState<google.maps.Map | null>(null);
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
+    null
+  );
+  const [autocomplete, setAutocomplete] =
+    useState<google.maps.places.Autocomplete | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [locationDetails, setLocationDetails] = useState<string | null>(null);
 
-  const [errors, setErrors] = useState<{ farmName?: string; farmLocation?: string; farmImage?: string }>({});
+  const { isLoaded, loadError } = useJsApiLoader({
+    googleMapsApiKey: `${process.env.NEXT_PUBLIC_MAPS_API_KEY}`,
+    libraries: ["drawing", "places", "geometry"],
+  });
+
+  useEffect(() => {
+    if (isLoaded && inputRef.current) {
+      const autocompleteInstance = new google.maps.places.Autocomplete(inputRef.current, {
+        types: ["geocode"],
+        componentRestrictions: { country: "pk" },
+      });
+  
+      autocompleteInstance.addListener("place_changed", () => {
+        const place = autocompleteInstance.getPlace();
+        if (place.geometry) {
+          const newLocation = {
+            lat: place.geometry.location.lat(),
+            lng: place.geometry.location.lng(),
+          };
+          setLocation(newLocation);
+          setShopLocation(place.formatted_address || "");
+          map?.setCenter(newLocation);
+        }
+      });
+  
+      setAutocomplete(autocompleteInstance);
+    }
+  }, [isLoaded, map]);
+  
+
+  useEffect(() => {
+    if (location) {
+      fetchLocationDetails(location.lat, location.lng);
+    }
+  }, [location]);
+
+  const handleMapLoad = (map: google.maps.Map) => {
+    setMap(map);
+    getCurrentLocation();
+  };
+
+  const getCurrentLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          const newLocation = { lat: latitude, lng: longitude };
+          setLocation(newLocation);
+          map?.setCenter(newLocation);
+          fetchLocationDetails(latitude, longitude);
+        },
+        () => {
+          setLocation(defaultLocation);
+          map?.setCenter(defaultLocation);
+          fetchLocationDetails(defaultLocation.lat, defaultLocation.lng);
+        },
+        { timeout: 10000 }
+      );
+    }
+  };
+  const fetchLocationDetails = async (lat: number, lng: number) => {
+    try {
+      const geocoder = new google.maps.Geocoder();
+      geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+        if (results && status === "OK" && results[0]) {
+          setLocationDetails(results[0].formatted_address); // Set detailed address
+          setFarmLocation(results[0].formatted_address); // Update the farmLocation state
+        } else {
+          console.error(
+            "Geocode was not successful for the following reason:",
+            status
+          );
+          setLocationDetails("Unable to retrieve location details.");
+          setFarmLocation(""); // Clear the farm location in case of error
+        }
+      });
+    } catch (error) {
+      console.error("Failed to fetch location details:", error);
+    }
+  };
+
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
-
     if (file) {
-      if (file.size > 5 * 1024 * 1024) { // Check if image is more than 5MB
-        setErrors((prevErrors) => ({ ...prevErrors, farmImage: 'Image must be less than 5MB.' }));
+      if (file.size > 5 * 1024 * 1024) {
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          farmImage: "Image must be less than 5MB.",
+        }));
         return;
       }
       setFarmImage(file);
-      setErrors((prevErrors) => ({ ...prevErrors, farmImage: '' }));
+      setErrors((prevErrors) => ({ ...prevErrors, farmImage: "" }));
 
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -35,70 +147,41 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
     } else {
       setFarmImage(null);
       setImagePreview(null);
-      setErrors((prevErrors) => ({ ...prevErrors, farmImage: 'Image is required.' }));
+      
     }
   };
+
   const handleFarmNameChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-
-    // Updated regex to allow spaces in between alphabets
-    if (/^[a-zA-Z\s]*$/.test(value)) {
-      setFarmName(value);
-      setErrors((prevErrors) => ({ ...prevErrors, farmName: '' }));
-    } else {
-      setErrors((prevErrors) => ({ ...prevErrors, farmName: 'Farm name can only contain alphabets and spaces.' }));
-    }
+    setFarmName(value);
+    setErrors((prevErrors) => ({ ...prevErrors, farmName: "" })); 
   };
-
-
-  const handleFarmLocationChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-
-    if (value.length === 0 || /^[a-zA-Z][a-zA-Z0-9\s]*$/.test(value)) {
-      setFarmLocation(value);
-      setErrors((prevErrors) => ({ ...prevErrors, farmLocation: '' }));
-    } else {
-      setErrors((prevErrors) => ({ ...prevErrors, farmLocation: 'Location must start with an alphabet and can contain alphabets, numbers, and spaces.' }));
-    }
-  };
+  
 
   const validateForm = (): boolean => {
     let valid = true;
-    const newErrors: { farmName?: string; farmLocation?: string; farmImage?: string } = {};
+    const newErrors: {
+      farmName?: string;
+      farmLocation?: string;
+    } = {};
 
-    // Farm Name Validation
     if (!farmName) {
-      newErrors.farmName = 'Farm name is required.';
-      valid = false;
-    } else if (!/^[a-zA-Z][a-zA-Z0-9\s]{0,39}$/.test(farmName)) {
-      newErrors.farmName = 'Farm name must start with an alphabet and can only contain alphabets, numbers, and spaces (max 40 characters).';
+      newErrors.farmName = "Farm name is required.";
       valid = false;
     }
 
-    // Farm Location Validation
     if (!farmLocation) {
-      newErrors.farmLocation = 'Farm location is required.';
-      valid = false;
-    } else if (/^[^\w\s]+$/.test(farmLocation)) {
-      newErrors.farmLocation = 'Location cannot consist only of special characters.';
-      valid = false;
-    } else if (/^\d+$/.test(farmLocation)) {
-      newErrors.farmLocation = 'Location cannot consist only of numbers.';
-      valid = false;
-    } else if (farmLocation.length > 150) {
-      newErrors.farmLocation = 'Location must be less than 150 characters.';
+      newErrors.farmLocation = "Farm location is required.";
       valid = false;
     }
-
-
-
 
     setErrors(newErrors);
     return valid;
   };
+
   const resetForm = () => {
-    setFarmName('');
-    setFarmLocation('');
+    setFarmName("");
+    setFarmLocation("");
     setFarmImage(null);
     setImagePreview(null);
     setErrors({});
@@ -108,20 +191,21 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
     resetForm();
     onClose();
   };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-
     if (validateForm()) {
       onCreateFarm(farmName, farmLocation, farmImage, e);
     }
   };
+
   if (!isOpen) return null;
 
   return ReactDOM.createPortal(
     <>
       <div
-        className="fixed inset-0 bg-gray-800 bg-opacity-75 z-40"
-        onClick={resetForm}
+        className="fixed inset-0 bg-gray-800 bg-opacity-75 z-40 w-auto"
+        onClick={handleClose}
       />
       <div className="fixed inset-0 flex items-center justify-center z-50">
         <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6 relative">
@@ -131,39 +215,86 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
           >
             &times;
           </button>
-          <h2 className="text-2xl font-bold text-center mb-4">Create New Farm</h2>
+          <h2 className="text-2xl font-bold text-center mb-4">
+            Create New Farm
+          </h2>
           <form onSubmit={handleSubmit} encType="multipart/form-data">
             <div className="mb-4">
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700">Farm Name</label>
+              <label
+                htmlFor="name"
+                className="block text-md font-medium text-gray-700"
+              >
+                Farm Name
+              </label>
               <input
                 id="name"
                 name="name"
                 type="text"
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
+                className="mt-1 block w-full border border-gray-300 rounded-md bg-gray-50 focus:bg-white focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200 transition duration-150 ease-in-out p-2"
                 value={farmName}
                 onChange={handleFarmNameChange}
                 maxLength={40}
                 minLength={5}
               />
-              {errors.farmName && <p className="text-red-500 text-xs">{errors.farmName}</p>}
+              {errors.farmName && (
+                <p className="text-red-500 text-xs">{errors.farmName}</p>
+              )}
             </div>
-            <div className="mb-4">
-              <label htmlFor="location" className="block text-sm font-medium text-gray-700">Location</label>
+            <label
+              htmlFor="location"
+              className="block text-md font-medium text-gray-700"
+            >
+              Location
+            </label>
+            <div className="mb-4 flex gap-1 w-full">
+              <button
+                type="button"
+                onClick={getCurrentLocation}
+                className="text-blue-600 text-lg rounded-full hover:text-blue-800 transition-all"
+              >
+                <FaLocationDot />
+              </button>
               <input
+                ref={inputRef}
                 id="location"
                 name="location"
                 type="text"
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
-                value={farmLocation}
-                onChange={handleFarmLocationChange}
+                className="flex-grow mt-1 block border border-gray-300 rounded-md bg-gray-50 focus:bg-white focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200 transition duration-150 ease-in-out p-2"
+                value={farmLocation || locationDetails || ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFarmLocation(value);
+                  if (value === "") {
+                    setLocationDetails(null); // Clear location details if input is empty
+                  }
+                }}
                 maxLength={100}
                 minLength={5}
-
               />
-              {errors.farmLocation && <p className="text-red-500 text-xs">{errors.farmLocation}</p>}
+              {errors.farmLocation && (
+                <p className="text-red-500 text-xs">{errors.farmLocation}</p>
+              )}
             </div>
+
+            {isLoaded && (
+              <GoogleMap
+                mapContainerClassName="w-full h-[200px] rounded-[15px] shadow-lg mb-5"
+                center={location || defaultLocation}
+                zoom={12}
+                onLoad={handleMapLoad}
+              >
+                {location && (
+                  <Marker position={{ lat: location.lat, lng: location.lng }} />
+                )}
+              </GoogleMap>
+            )}
             <div className="mb-4">
-              <label htmlFor="image" className="block text-sm font-medium text-gray-700">Farm Image</label>
+              <label
+                htmlFor="image"
+                className="block text-md font-medium text-gray-700"
+              >
+                Farm Image
+              </label>
               <input
                 id="image"
                 name="image"
@@ -172,10 +303,18 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({ isOpen, onClose, onCr
                 className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                 onChange={handleImageChange}
               />
-              {errors.farmImage && <p className="text-red-500 text-xs">{errors.farmImage}</p>}
+              {errors.farmImage && (
+                <p className="text-red-500 text-xs">{errors.farmImage}</p>
+              )}
               {imagePreview && (
                 <div className="mt-4">
-                  <Image src={imagePreview} alt="Image Preview" width={100} height={100} className="rounded-md" />
+                  <Image
+                    src={imagePreview}
+                    alt="Image Preview"
+                    width={100}
+                    height={100}
+                    className="rounded-md"
+                  />
                 </div>
               )}
             </div>

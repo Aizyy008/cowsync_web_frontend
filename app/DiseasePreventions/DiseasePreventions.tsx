@@ -1,14 +1,10 @@
 "use client";
 import React, { useState, useEffect, ChangeEvent } from "react";
+import ReactPlayer from 'react-player';
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Grid from "@mui/material/Grid";
-import Select, { SelectChangeEvent } from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import { styled } from "@mui/material/styles";
-import MedicineImage from "../../assets/no-medicine.jpeg"; // Placeholder image
+import { motion } from "framer-motion";
+import MedicineImage from "../../assets/no-medicine.jpeg";
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from "next/image";
 
@@ -18,10 +14,12 @@ type Disease = 'LSD' | 'MS' | 'FMD'; // Define diseases
 
 interface PreventionInfo {
   [key: string]: {
-    [key in Severity]: string[];
+    [key: string]: {
+      tips: string[];
+      videoUrl: string;
+    };
   };
 }
-
 // Define DISEASE_OPTIONS and SEVERITY_OPTIONS
 const DISEASE_OPTIONS = [
   { value: 'LSD', label: 'Lumpy Skin Disease' },
@@ -36,95 +34,69 @@ const SEVERITY_OPTIONS = [
 ];
 
 const PREVENTION_INFO: PreventionInfo = {
-  LSD: { L: ["Vaccination: Regular vaccination with LSD vaccines is crucial to prevent outbreaks.",
-      "Vector Control: Use insect repellents and control fly populations to reduce the risk of transmission."], 
-      M: ["Good Hygiene: Maintain clean and dry living conditions for the cattle. Regularly clean and disinfect animal pens and equipment.",
-      "Quarantine: Isolate new or sick animals from the rest of the herd to prevent the spread of the disease."],
-       H: ["Proper Nutrition: Provide a balanced diet to boost the immune system of the cattle."] },
-  MS: { L: ["Proper Milking Hygiene: Ensure clean and sanitized milking equipment and hands. Use disinfectants and avoid contaminated water."],
-     M: ["Teat Care: Regularly inspect and clean teats. Use teat dips to reduce the risk of infection.",
-      "Healthy Housing: Provide well-ventilated and clean bedding to minimize the risk of infection. Regularly clean and replace bedding."], 
-     H: [ "Good Nutrition: Provide a balanced diet to maintain overall health and immune function.",
-      "Prompt Treatment: Early detection and treatment of mastitis cases help prevent further spread."] },
-  FMD: { L: ["Vaccination: Regular vaccination with FMD vaccines is essential to control the disease."], 
-    M: [ "Biosecurity Measures: Implement strict biosecurity measures, including quarantine and movement restrictions for new or sick animals."], 
-    H: [  "Hygiene Practices: Maintain clean and disinfected housing and equipment. Regularly clean and disinfect footbaths and pens.",
-      "Isolation: Isolate infected animals and avoid contact with other herds to prevent the spread of the disease.",
-      "Monitoring: Regularly monitor for symptoms and implement early intervention measures to control outbreaks."] },
+  LSD: {
+    L: {
+      tips: [
+        "Vaccination: Regular vaccination with LSD vaccines is crucial to prevent outbreaks.",
+        "Vector Control: Use insect repellents and control fly populations to reduce the risk of transmission."
+      ],
+      videoUrl: "https://www.youtube.com/watch?v=by1s8u7EWgQ&t=5s"
+    },
+    M: {
+      tips: [
+        "Good Hygiene: Maintain clean and dry living conditions for the cattle.",
+        "Quarantine: Isolate new or sick animals from the rest of the herd to prevent the spread of the disease."
+      ],
+      videoUrl: "https://www.youtube.com/watch?v=7BoP92zul7U"
+    },
+    H: {
+      tips: ["Proper Nutrition: Provide a balanced diet to boost the immune system of the cattle."],
+      videoUrl: "https://www.youtube.com/watch?v=Bgc7aKWYKKs"
+    }
+  },
+  FMD: {
+    L: {
+      tips: [
+        "Vaccination: Regular vaccination with FMD vaccines is essential to control the disease.",
+      ],
+      videoUrl: "https://www.youtube.com/watch?v=3-1HSHpriG0"
+    },
+    M: {
+      tips: [
+        "Biosecurity Measures: Implement strict biosecurity measures, including quarantine and movement restrictions."
+      ],
+      videoUrl: "https://www.youtube.com/watch?v=Q4wgY0zgMNI"
+    },
+    H: {
+      tips: [
+        "Hygiene Practices: Maintain clean and disinfected housing and equipment.",
+        "Isolation: Isolate infected animals and avoid contact with other herds to prevent the spread of the disease."
+      ],
+      videoUrl: "https://www.youtube.com/watch?v=xnKO_rUnijc"
+    }
+  },
+  MS: {
+    L: {
+      tips: [
+        "Proper Milking Hygiene: Ensure clean and sanitized milking equipment and hands."
+      ],
+      videoUrl: "https://www.youtube.com/watch?v=R_RNJUUHWF4&t=32s"
+    },
+    M: {
+      tips: [
+        "Teat Care: Regularly inspect and clean teats. Use teat dips to reduce the risk of infection."
+      ],
+      videoUrl: "https://www.youtube.com/watch?v=NSG1KKVaeew"
+    },
+    H: {
+      tips: [
+        "Prompt Treatment: Early detection and treatment of mastitis cases helps prevent further spread."
+      ],
+      videoUrl: "https://www.youtube.com/watch?v=EGxJ635zGhY"
+    }
+  }
 };
 
-// Styled components
-const GradientHeader = styled(Typography)(({ theme }) => ({
-  background: "#333",
-  WebkitBackgroundClip: "text",
-  WebkitTextFillColor: "transparent",
-  fontWeight: "bold",
-}));
-
-const Label = styled(Typography)(({ theme }) => ({
-  fontWeight: "bold",
-  color: "#333",
-  transition: "color 0.3s ease",
-}));
-
-const CustomSelect = styled(Select<string>)(() => ({
-  borderRadius: "8px",
-  boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.1)",
-  transition: "box-shadow 0.3s ease, transform 0.3s ease",
-  "&:hover": {
-    boxShadow: "0px 8px 16px rgba(0, 0, 0, 0.2)",
-    transform: "scale(1.02)",
-  },
-}));
-
-const PreventionCard = styled(Box)(({ theme }) => ({
-  padding: "10px",
-  borderRadius: "12px",
-  
-  border: "1px solid #ddd",
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  transition: "background-color 0.3s ease, box-shadow 0.3s ease",
-    background: "linear-gradient(to right, #ff7e5f, #feb47b)",
-    boxShadow: "0px 8px 16px rgba(0, 0, 0, 0.2)",
-    opacity: 0.9,
-    width: "700px",  
-    height: "100%",
-}));
-
-const MedicineHeader = styled(Typography)(({ theme }) => ({
-  fontWeight: "bold",
-  marginBottom: "16px",
-  color: "##333",
-}));
-
-const MedicineCard = styled(Box)(({ theme }) => ({
-  padding: "16px",
-  borderRadius: "12px",
-  border: "1px solid #ddd",
-  boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.1)",
-  background: 'linear-gradient(135deg, #f5f7fa, #c3cfe2)',
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  textAlign: "center",
-  cursor: "pointer",
-  transition: "transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease",
-  margin: "0 8px",
-  overflow: "hidden",
-  '&:hover': {
-    transform: "scale(1.05)",
-    boxShadow: "0px 8px 20px rgba(0, 0, 0, 0.2)",
-  },
-}));
-
-
-const HorizontalScrollContainer = styled(Box)(({ theme }) => ({
-  display: "flex",
-  overflowX: "auto",
-  padding: "16px",
-}));
 
 const DiseasePreventions: React.FC = () => {
   const [diseasePreventions, setDiseasePreventions] = useState<string[]>([]);
@@ -135,6 +107,8 @@ const DiseasePreventions: React.FC = () => {
   const [fmdSeverity, setFmdSeverity] = useState<string>('');
   const [hasMastitis, setHasMastitis] = useState<string>('');
   const [mastitisSeverity, setMastitisSeverity] = useState<string>('');
+  const [preventionTips, setPreventionTips] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState<string>("");
 
   const router = useRouter();
 
@@ -167,19 +141,16 @@ const DiseasePreventions: React.FC = () => {
   }, [hasFMD, fmdSeverity, hasMastitis, mastitisSeverity]);
 
   useEffect(() => {
-    const fetchDiseasePreventions = async () => {
-      if (selectedDisease && selectedSeverity) {
-        try {
-          const diseaseInfo = PREVENTION_INFO[selectedDisease as Disease];
-          const preventionInfo = diseaseInfo ? diseaseInfo[selectedSeverity as Severity] : [];
-          setDiseasePreventions(preventionInfo);
-        } catch (error) {
-          console.error(error);
-        }
+    if (selectedDisease && selectedSeverity) {
+      const preventionInfo = PREVENTION_INFO[selectedDisease]?.[selectedSeverity];
+      if (preventionInfo) {
+        setPreventionTips(preventionInfo.tips);
+        setVideoUrl(preventionInfo.videoUrl);
+      } else {
+        setPreventionTips([]);
+        setVideoUrl("");
       }
-    };
-
-    fetchDiseasePreventions();
+    }
   }, [selectedDisease, selectedSeverity]);
 
   useEffect(() => {
@@ -239,164 +210,163 @@ const DiseasePreventions: React.FC = () => {
   
 
   return (
-    <div className="bg-white font-sans leading-normal tracking-normal">
-      <div className="flex flex-no-wrap">
+    <div className="bg-gradient-to-b from-gray-50 to-blue-100 min-h-screen ">
+
+      <div className="flex">
+        {/* Sidebar */}
         <div className="sticky top-0 h-screen">
           <Sidebar />
         </div>
-        <div className="flex flex-col w-full">
-          <Header pageName="Preventive Health Care"/>
 
+        {/* Main Content */}
+        <div className="flex flex-col w-full">
+          <Header pageName="Preventive Health Care" />
+<div className=" mx-5">
           {/* Disease Prevention Form */}
-          <Box sx={{ p: 3 }}>
-            <GradientHeader variant="h5" gutterBottom>
+          <motion.div
+            className="p-8 bg-white rounded-xl shadow-lg mb-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+          >
+            <h5 className="text-4xl font-extrabold text-center text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-blue-500 to-purple-600">
               Select Disease and Severity
-            </GradientHeader>
-            <Grid container spacing={3}>
-              <Grid item xs={12} md={6}>
-                <Label variant="body1" gutterBottom>
-                  Select Disease:
-                </Label>
-                <CustomSelect
-                  fullWidth
+            </h5>
+
+            {/* Form Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+              <div>
+                <label className="block text-lg font-medium mb-2">Select Disease:</label>
+                <select
+                  className="w-full border border-gray-300 rounded-md p-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   value={selectedDisease}
                   onChange={handleDiseaseChange}
-                  displayEmpty
-                  inputProps={{ "aria-label": "Select Disease" }}
                 >
-                  <MenuItem value="">
-                    <em>--Select Disease--</em>
-                  </MenuItem>
+                  <option value="" disabled>--Select Disease--</option>
                   {DISEASE_OPTIONS.map((disease) => (
-                    <MenuItem key={disease.value} value={disease.value}>
+                    <option key={disease.value} value={disease.value}>
                       {disease.label}
-                    </MenuItem>
+                    </option>
                   ))}
-                </CustomSelect>
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <Label variant="body1" gutterBottom>
-                  Select Severity:
-                </Label>
-                <CustomSelect
-                  fullWidth
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-lg font-medium mb-2">Select Severity:</label>
+                <select
+                  className="w-full border border-gray-300 rounded-md p-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   value={selectedSeverity}
                   onChange={handleSeverityChange}
-                  displayEmpty
-                  inputProps={{ "aria-label": "Select Severity" }}
                 >
-                  <MenuItem value="">
-                    <em>--Select Severity--</em>
-                  </MenuItem>
+                  <option value="" disabled>--Select Severity--</option>
                   {SEVERITY_OPTIONS.map((severity) => (
-                    <MenuItem key={severity.value} value={severity.value}>
+                    <option key={severity.value} value={severity.value}>
                       {severity.label}
-                    </MenuItem>
+                    </option>
                   ))}
-                </CustomSelect>
-              </Grid>
-            </Grid>
+                </select>
+              </div>
+            </div>
+          </motion.div>
 
-            {/* Disease Preventive Measures */}
-            <Box sx={{ mt: 4 }}>
-              <Typography variant="h6" sx={{ fontWeight: "bold" }}>
-                Prevention Measures
-              </Typography>
-              <PreventionCard>
-                {Array.isArray(diseasePreventions) && diseasePreventions.length > 0 ? (
-                  diseasePreventions.map((prevention, index) => (
-                    <Typography
+          {/* Disease Information and Cards */}
+          {selectedDisease && selectedSeverity && (
+            <motion.div
+              className="  flex flex-row items-center space-x-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              {/* First Card - Disease Information */}
+              <motion.div
+                className=" w-[670px] h-[250px] bg-gradient-to-br from-purple-400 to-blue-500 text-white rounded-lg shadow-xl p-6 hover:scale-105 transition-transform flex flex-col items-center space-y-4"
+                whileHover={{ scale: 1.05 }}
+              >
+                <h6 className="text-xl font-semibold">
+                  {DISEASE_OPTIONS.find((d) => d.value === selectedDisease)?.label} - Severity:{" "}
+                  {SEVERITY_OPTIONS.find((s) => s.value === selectedSeverity)?.label}
+                </h6>
+                <ul className="mt-4 space-y-2 text-sm">
+                  {preventionTips.length > 0 ? (
+                    preventionTips.map((prevention, index) => (
+                      <li key={index} className="text-white">
+                        {prevention}
+                      </li>
+                    ))
+                  ) : (
+                    <li>No prevention details available.</li>
+                  )}
+                </ul>
+              </motion.div>
+
+              {/* Video Card */}
+              <motion.div
+                className="bg-white h-auto w-[450px] rounded-lg shadow-xl p-6 hover:scale-105 transition-transform"
+                whileHover={{ scale: 1.05 }}
+              >
+                <ReactPlayer
+                  url={videoUrl}
+                  controls
+                  width="400px"
+                  height="200px"
+                  className="rounded-lg"
+                />
+              </motion.div>
+
+            </motion.div>
+          )}
+
+          {/* Medicines Section - Scrollable */}
+          <div className="mt-8">
+            <h6 className="text-4xl font-semibold mb-4 text-center text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-blue-500 to-purple-600">Medicines</h6>
+            <div className="flex overflow-x-auto gap-4 pb-4">
+              {medicines.length ? (
+                medicines.map((medicine, index) => (
+                  <motion.div
                     key={index}
-                    variant="body2"
-                    sx={{
-                      mb: 1,
-                      fontWeight: 'semibold',       // Makes the text bold
-                      textAlign: 'left',         // Aligns the text to the left
-                      width: '100%',             // Ensures the text container takes full width
-                    }}
+                    className="w-[334px] p-4 bg-white rounded-lg shadow-lg hover:shadow-2xl transform transition duration-300 hover:scale-105"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                   >
-                    {prevention}
-                  </Typography>
-                  
-                  ))
-                ) : (
-                  <Typography variant="body2" color="textSecondary">
-                    No prevention measures available.
-                  </Typography>
-                )}
-              </PreventionCard>
-            </Box>
-
-            {/* Medicines */}
-            <Box sx={{ mt: 4 }}>
-              <MedicineHeader variant="h6">
-                Medicines
-              </MedicineHeader>
-              <HorizontalScrollContainer>
-                {medicines.length ? (
-                  medicines.map((medicine, index) => (
-                    <MedicineCard key={index} onClick={() => console.log("Medicine clicked:", medicine)}>
-                    <Box sx={{ textAlign: "left", marginBottom: "16px" }}>
-                    <img
+                    <div className="mb-4 flex justify-center content-center">
+                      <img
                         src={medicine.medicine_image_url || MedicineImage}
                         alt={medicine.medicine_name}
-                        style={{ width: "200px", height: "100px", objectFit: "cover", borderRadius: "8px", display: "block", margin: "auto" }}
+                        className="w-24 h-24 object-cover rounded-md "
                       />
-                    </Box>
-                    <Box sx={{ textAlign: "left" }}>
-                      <Box sx={{ display: "flex", alignItems: "left", mb: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: "bold", mr: 1 }}>
-                          Medicine Name:
-                        </Typography>
-                        <Typography variant="body2">
-                          {medicine.medicine_name}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: "flex", alignItems: "left", mb: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: "bold", mr: 1 }}>
-                          Composition:
-                        </Typography>
-                        <Typography variant="body2">
-                          {medicine.medicine_composition}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: "flex", alignItems: "left", mb: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: "bold", mr: 1 }}>
-                        Dosage:
-                        </Typography>
-                        <Typography variant="body2" >
-                          {medicine.in_taking_instructions}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: "flex", alignItems: "left", mb: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: "bold", mr: 1 }}>
-                          Benefits:
-                        </Typography>
-                        <Typography variant="body2">
-                          {medicine.medicine_benefits}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: "flex", alignItems: "left", mb: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: "bold", mr: 1 }}>
-                          Description:
-                        </Typography>
-                        <Typography variant="body2">
-                          {medicine.medicine_description}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </MedicineCard>
-                  
-
-                  ))
-                ) : (
-                  <Typography variant="body2" color="textSecondary">
-                    No medicines available.
-                  </Typography>
-                )}
-              </HorizontalScrollContainer>
-            </Box>
-          </Box>
+                    </div>
+                    <div >
+                    <div className="flex items-start mb-2">
+                      <p className="text-sm font-bold mr-1">Medicine Name:</p>
+                      <p className="text-sm">{medicine.medicine_name}</p>
+                    </div>
+                    <div className="flex items-start mb-2">
+                      <p className="text-sm font-bold mr-1">Composition:</p>
+                      <p className="text-sm">{medicine.medicine_composition}</p>
+                    </div>
+                    <div className="flex items-start mb-2">
+                      <p className="text-sm font-bold mr-1">Dosage:</p>
+                      <p className="text-sm">{medicine.in_taking_instructions}</p>
+                    </div>
+                    <div className="flex items-start mb-2">
+                      <p className="text-sm font-bold mr-1">Benefits:</p>
+                      <p className="text-sm">{medicine.medicine_benefits}</p>
+                    </div>
+                    <div className="flex items-start mb-2">
+                      <p className="text-sm font-bold mr-1">Description:</p>
+                      <p className="text-sm">{medicine.medicine_description}</p>
+                    </div>
+                  </div>
+                  </motion.div>
+                ))
+              ) : (
+                <div className="flex justify-center items-center w-full">
+                <p className="text-sm text-gray-500">No medicines available.</p>
+              </div>
+              )}
+            </div>
+          </div>
+        </div>
         </div>
       </div>
     </div>

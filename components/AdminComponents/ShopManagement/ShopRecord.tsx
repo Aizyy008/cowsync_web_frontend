@@ -95,7 +95,7 @@ const ShopRecord: React.FC = () => {
 
    // Function to handle editing a shop record
    const handleEditShop = async (shopID: number) => {
-    alert("ShopID is: "+shopID);
+  
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-shop-record/${shopID}/`);
       if (!response.ok) {

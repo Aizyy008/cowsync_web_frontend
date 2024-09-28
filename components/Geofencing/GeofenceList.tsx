@@ -20,11 +20,11 @@ interface GeofenceListProps {
 const GeofenceList: React.FC<GeofenceListProps> = ({ geofences, onViewGeofence, onEdit, onDelete }) => {
   return (
     <div className="geofence-list p-8 bg-gradient-to-r from-teal-400 to-blue-600 rounded-lg shadow-xl">
-      <h3 className="text-white text-3xl font-extrabold mb-6 text-center">Geofence List</h3>
+      <h3 className="text-white text-3xl font-extrabold mb-6 text-center">Geofenced Area</h3>
       <table className="w-full bg-white rounded-lg shadow-lg border border-gray-300">
         <thead className="bg-gray-900 text-white">
           <tr>
-            <th className="py-4 px-6 text-left">Name</th>
+            <th className="py-4 px-6 text-left">Address</th>
             <th className="py-4 px-6 text-left">Area (sq km)</th>
             <th className="py-4 px-6 text-left">Length (km)</th>
             <th className="py-4 px-6 text-left">Latitude</th>

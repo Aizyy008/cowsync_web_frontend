@@ -7,7 +7,7 @@ import AddCowModal from "../cowRecords/AddCowModal";
 import { Cow } from '../../types/types';
 import DynamicGrid from '../DynamicTable';
 import Header from '../Header';
-import Papa from 'papaparse';;
+import { useRouter } from 'next/navigation';
 import ViewCow from '../cowRecords/ViewCowDetails'; 
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../assets/no-cow-image.png';
@@ -21,7 +21,7 @@ const CowRecord: React.FC = () => {
   const [editingCow, setEditingCow] = useState<Cow | null>(null);
   const [viewingCow, setViewingCow] = useState<Cow | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-
+  const router = useRouter();
   // Fetch cow records when component mounts
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -166,6 +166,28 @@ const CowRecord: React.FC = () => {
     { headerName: 'Breed', field: 'breed' },
     { headerName: 'Age', field: 'age' },
     { headerName: 'Weight', field: 'weight' },
+    {
+    headerName: 'Health Status',
+    field: 'health_status',
+    cellRenderer: (params: any) => {
+      const healthStatus = params.data.health_status; 
+      const isHealthy = healthStatus.toLowerCase() === 'healthy';
+      
+      return (
+        <div 
+        className={`tracking-tighter mt-1 mx-6 cursor-pointer`} 
+        onClick={() => router.push(`/IoTSensorDetails?cowID=${params.data.cowID}`)} // Navigate on click
+      >
+        <div className={`flex items-center justify-center p-0.5 rounded-full  ${isHealthy ? 'bg-green-100 border border-green-500' : 'bg-red-100 border border-red-500'}`}>
+          <span className={`font-semibold text-sm ${isHealthy ? 'bg-clip-text text-transparent bg-gradient-to-r from-green-500 to-green-500' : 'bg-clip-text text-transparent bg-gradient-to-r from-red-400 to-red-600'}`}>
+            {healthStatus}
+          </span>
+        </div>
+      </div>
+      
+      );
+    },
+  },
     { headerName: 'Date Of Entry', field: 'date_of_entry' },
     {
       headerName: 'Actions',

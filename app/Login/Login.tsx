@@ -17,6 +17,9 @@ const Login: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [username, setUserName] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  
   const {
     register,
     handleSubmit,
@@ -86,6 +89,7 @@ const Login: React.FC = () => {
 
   
   const submitLogin: SubmitHandler<FormInputs> = async (data) => {
+    setLoading(true);
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/login/`,
@@ -98,6 +102,7 @@ const Login: React.FC = () => {
           }),
         }
       );
+      setLoading(false);
   
       if (response.ok) {
         const data = await response.json();
@@ -251,8 +256,8 @@ const Login: React.FC = () => {
                 value={password}
                 onChange={handlePasswordChange}
                 placeholder="Password"
-                max={15}
-                min={8}
+                maxLength={25}
+                minLength={8}
               />
               {errors.password && (
                 <p className="text-red-500 text-xs mt-1">
@@ -275,11 +280,13 @@ const Login: React.FC = () => {
             </div>
 
             <button
-              className="bg-[#002D74] text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out text-center"
-              type="submit"
-            >
-              Login
-            </button>
+  className={`bg-[#002D74] text-white rounded-xl py-2 ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-700"} transition duration-500 ease-in-out text-center`}
+  type="submit"
+  disabled={loading} 
+>
+  {loading ? "Loading..." : "Login"}
+</button>
+
           </form>
 
           <div className="mt-5 text-xs flex justify-center items-center">

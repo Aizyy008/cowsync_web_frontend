@@ -1,9 +1,10 @@
-import React, { useState, useEffect, FormEvent, ChangeEvent } from "react";
+import React, { useState, useEffect, FormEvent, ChangeEvent, useRef } from "react";
 import { User } from "../../../types/types";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import noImage from "../../../assets/no-user-image.png";
-import Image from "next/image";
+import { GoogleMap, LoadScript, Marker, Autocomplete } from '@react-google-maps/api';
+import { FaLocationDot } from "react-icons/fa6";
 
 interface AddUserModalProps {
   isModalOpen: boolean;
@@ -36,9 +37,11 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     status: false,
     place_name: "",
     place_location: "",
-    user_image: "",
+    user_image: null,
     id: "",
+    status_active_block:"",
     date_of_registration: new Date().toISOString().split("T")[0],
+    is_blocked:false,
   };
 
   const [user, setUser] = useState<User>(initialUserState);
@@ -46,40 +49,136 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [loading, setLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState('');
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [isMapLoaded, setIsMapLoaded] = useState(false);
 
   useEffect(() => {
-    if (isModalOpen && !editingUser) {
+    const loadScript = (url: string) => {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url;
+        script.async = true;
+        script.onload = () => resolve(true);
+        script.onerror = () => reject(new Error('Failed to load script'));
+        document.body.appendChild(script);
+      });
+    };
+
+    loadScript(`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}&libraries=places`)
+    .then(() => {
+      setIsMapLoaded(true);
+    })
+    .catch(error => {
+      console.error(error);
+      toast.error("Failed to load Google Maps API");
+    });
+}, []);
+
+
+useEffect(() => {
+  if (isModalOpen && !editingUser) {
       setUser(initialUserState);
       setImageFile(null);
       setImagePreview(null);
-    } else if (editingUser) {
+  } else if (editingUser) {
       setImagePreview(editingUser.user_image_url || noImage.src);
       const editedUser: User = {
-        ...editingUser,
-        contact_no:
-          editingUser.contact_no === 0 ? null : editingUser.contact_no,
+          ...editingUser,
+          contact_no:
+              editingUser.contact_no === 0 ? null : editingUser.contact_no,
       };
       setUser(editedUser);
-    }
-    return () => {
+      
+      // Check if place_location exists and set latitude and longitude
+      if (editingUser.place_location) {
+          const [lat, lng] = editingUser.place_location.split(',').map(coord => parseFloat(coord.trim()));
+          if (!isNaN(lat) && !isNaN(lng)) {
+              setLocation({ lat, lng });
+          } else {
+              console.error("Invalid coordinates in place_location.");
+          }
+      }
+
+  }
+  return () => {
       setUser(initialUserState);
-    };
-  }, [isModalOpen, editingUser]);
+  };
+}, [isModalOpen, editingUser]);
+
+
+
+const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); // Create a ref for the autocomplete instance
+
+  const onLoad = (autocomplete: google.maps.places.Autocomplete) => {
+    autocompleteRef.current = autocomplete; // Store the instance in the ref
+  };
+
+  const onPlaceChanged = () => {
+    const place = autocompleteRef.current?.getPlace(); // Access the instance from the ref
+    if (place && place.geometry && place.geometry.location) {
+      const newLocation = {
+        lat: place.geometry.location.lat(),
+        lng: place.geometry.location.lng(),
+      };
+      setLocation(newLocation);
+      setUser((prevUser) => ({
+        ...prevUser,
+        place_location: place.formatted_address || '',
+      }));
+    } else {
+      console.warn("Place geometry or location is not defined.");
+    }
+  };
+
+  
+  const getCurrentLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        const { latitude, longitude } = position.coords;
+        const newLocation = { lat: latitude, lng: longitude };
+        setLocation(newLocation);
+  
+        const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}`;
+  
+        fetch(geocodeUrl)
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.results && data.results.length > 0) {
+              const address = data.results[0].formatted_address; 
+              setUser({ ...user, place_location: address }); 
+            } else {
+              console.error("No address found for this location.");
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching address:", error);
+          });
+      });
+    } else {
+      console.error("Geolocation is not supported by this browser.");
+    }
+  };
 
   const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
-    setImageFile(file);
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+        setImageFile(file); 
+        setErrors((prevErrors) => ({ ...prevErrors, user_image: '' }));
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setImagePreview(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+        
+        // Set the image file in the user state if needed
+        setUser((prevUser) => ({ ...prevUser, user_image: file }));
     } else {
-      setImagePreview(null);
+        setImagePreview(null);
+        setUser((prevUser) => ({ ...prevUser, user_image: null })); // Reset if no file is selected
     }
-    setUser((prevUser) => ({ ...prevUser, user_image: file }));
-  };
+};
+
 
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
@@ -215,114 +314,130 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   const addOrUpdateUserRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (validateForm() && !loading) {
-      setLoading(true);
-      const formData = new FormData();
+        setLoading(true);
+        const formData = new FormData();
 
-      // Common fields
-      formData.append("first_name", user.first_name);
-      formData.append("last_name", user.last_name);
-      formData.append("email", user.email);
-      formData.append("username", user.username);
-      formData.append(
-        "contact_no",
-        user.contact_no ? user.contact_no.toString() : ""
-      );
-      formData.append("password", user.password || "");
-      formData.append("confirm_password", user.confirm_password || "");
-      formData.append("is_superuser", user.is_superuser ? "true" : "false");
-      formData.append("date_joined", user.date_of_registration);
+        // Common fields
+        formData.append("first_name", user.first_name);
+        formData.append("last_name", user.last_name);
+        formData.append("email", user.email);
+        formData.append("username", user.username);
+        formData.append("contact_no", user.contact_no ? user.contact_no.toString() : "");
+        formData.append("password", user.password || "");
+        formData.append("confirm_password", user.confirm_password || "");
+        formData.append("role", user.role || "");
+        // (user.role === "Farmer" || user.role === "Shop Owner" || user.role === "Customer")
+        //     ? formData.append("is_superuser", "false")
+        //     : formData.append("is_superuser", "true");
 
-      // Append user image if present
-      if (imageFile) {
-        formData.append("user_image", imageFile);
-      }
-
-      // Append fields conditionally for editing user
-      if (editingUser) {
-        // Append additional fields based on role
-        if (user.role === "Farmer" || user.role === "Shop Owner") {
-          formData.append("place_name", user.place_name || "");
-          formData.append("place_location", user.place_location || "");
+        // Append user image if present
+        if (imageFile) {
+            formData.append("user_image", imageFile);  // This should work correctly now
         }
-        if (user.role === "Shop Owner") {
-          formData.append(
-            "deliveryService",
-            user.deliveryService ? "true" : "false"
-          );
+
+        // Append fields conditionally for editing user
+        if (editingUser) {
+            // Append additional fields based on role
+            if (user.role === "Farmer" || user.role === "Shop Owner") {
+                formData.append("place_name", user.place_name || "");
+                formData.append("place_location", user.place_location || "");
+            }
+            if (user.role === "Shop Owner") {
+                formData.append("deliveryService", user.deliveryService ? "true" : "false");
+            }
+            if(user.role === "Admin"){
+              formData.append("is_superuser", user.status ? "true" : "false");
+              formData.append("is_staff", user.status ? "true" : "false");
+              
+            }
         }
-      }
 
-      try {
-        const url = editingUser
-          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${user.id}/`
-          : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/make-user-as-superuser/`;
-        const method = editingUser ? "PUT" : "POST";
+        try {
+            const url = editingUser
+                ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/edit-profile/user/${user.id}/`
+                : user.role === "Farmer" || user.role === "Shop Owner" || user.role === "Customer"
+                    ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/signup/`
+                    : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/make-user-as-superuser/`;
 
-        const response = await fetch(url, {
-          method: method,
-          body: formData,
-        });
+            const method = editingUser ? "PUT" : "POST";
+            const response = await fetch(url, {
+                method: method,
+                body: formData,
+            });
 
-        if (response.ok) {
-          const data = await response.json();
-          if (editingUser) {
-            toast.success("User data is updated");
-            editUser(data);
-            try {
-              const response = await fetch(
-                `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-all-users-records/`
-              );
-              if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-              }
-              const data = await response.json();
-              setUser(data);
-              setTimeout(() => {
-                setIsModalOpen(false);
-                setLoading(false);
+            if (response.ok) {
+                const data = await response.json();
+                if (editingUser) {
+                    toast.success("User data is updated");
+                    editUser(data);
+                    try {
+                        const response = await fetch(
+                            `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-all-users-records/`
+                        );
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        const data = await response.json();
+                        setUser(data);
+                        setTimeout(() => {
+                            setIsModalOpen(false);
+                            setLoading(false);
+                        }, 3000); // Delay of 3 seconds
+                    } catch (error) {
+                        toast.error("Failed to fetch user records. Please check your internet connection");
+                    }
+                } else {
+                    toast.success("User data is added as " + user.role);
+                    addUser(data);
+                    try {
+                        const response = await fetch(
+                            `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-all-users-records/`
+                        );
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        const data = await response.json();
+                        setUser(data);
+                        setIsModalOpen(false);
+                    } catch (error) {
+                        toast.error("Failed to fetch user records. Please check your internet connection");
+                    }
+                }
+            } else {
+                toast.error(`Form submission error. Please try again later`);
+                setTimeout(() => {
+                  setIsModalOpen(false);
+                  setLoading(false);
               }, 3000); // Delay of 3 seconds
-            } catch (error) {
-              toast.error(
-                "Failed to fetch user records. Please check your internet connection"
-              );
             }
-          } else {
-            toast.success("User data is added as admin");
-            addUser(data);
-            try {
-              const response = await fetch(
-                `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-all-users-records/`
-              );
-              if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-              }
-              const data = await response.json();
-              setUser(data);
+        } catch (error) {
+            toast.error("Error submitting form. Please check your internet connection");
+            setTimeout(() => {
               setIsModalOpen(false);
-            } catch (error) {
-              toast.error(
-                "Failed to fetch user records. Please check your internet connection"
-              );
-            }
-          }
-        } else {
-          toast.error("Form submission error. Please try again later");
+              setLoading(false);
+          }, 3000); // Delay of 3 seconds
         }
-      } catch (error) {
-        toast.error(
-          "Error submitting form. . Please check your internet connection"
-        );
-      }
     }
-  };
+};
+
 
   if (!isModalOpen) {
     return null;
   }
+  if (!isMapLoaded) return <div>Loading Google Maps...</div>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
       <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w  p-6 mt-2 mb-2">
+      <span
+        className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+        onClick={() => {
+          setIsModalOpen(false)
+          setErrors({});
+        }}
+      >
+        &times;
+      </span>
         <h2 className="text-2xl text-center font-bold mb-4">
           {editingUser ? "Edit User" : "Add New User"}
         </h2>
@@ -333,6 +448,27 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           encType="multipart/form-data"
         >
           <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-4 sm:gap-x-4 ">
+          <div>
+              <label className="block text-gray-700 font-bold mb-2" htmlFor="role">
+                Select Role
+              </label>
+              <select
+                id="role"
+                name="role"
+                value={selectedRole}
+                onChange={(event) => {
+                  setSelectedRole(event.target.value);
+                  setUser({ ...user, role: event.target.value });
+                }}
+                className="w-full p-2 border rounded"
+              >
+                <option value="" disabled>Select Role</option>
+                <option value="Admin">Admin</option>
+                <option value="Farmer">Farmer</option>
+                <option value="Shop Owner">Shop Owner</option>
+                <option value="Customer">Customer</option>
+              </select>
+            </div>
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
@@ -409,6 +545,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 <p className="text-red-500 text-sm">{errors.last_name}</p>
               )}
             </div>
+            
             <div>
               <label
                 className="block text-gray-700 font-bold mb-2"
@@ -488,6 +625,140 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 </p>
               )}
             </div>
+            
+            <div>
+              <label
+                className="block text-gray-700 font-bold mb-2"
+                htmlFor="contact_no"
+              >
+                Contact No.
+              </label>
+              <input
+                type="tel"
+                id="contact_no"
+                name="contact_no"
+                placeholder="3120777989"
+                value={user.contact_no !== null ? user.contact_no : ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+
+                  // Only allow digits and ensure length is <= 15
+                  if (/^\d*$/.test(value) && value.length <= 15) {
+                    const contactNoValue =
+                      value === "" ? null : parseInt(value, 10);
+                    setUser({ ...user, contact_no: contactNoValue });
+                    setErrors({ ...errors, contact_no: "" });
+                  } else if (value.length > 15) {
+                    setErrors({
+                      ...errors,
+                      contact_no: "Contact number cannot exceed 15 digits.",
+                    });
+                  } else {
+                    setErrors({
+                      ...errors,
+                      contact_no: "Contact number must contain only digits.",
+                    });
+                  }
+                }}
+                onFocus={handleFocus}
+                className="w-full p-2 border rounded"
+              />
+              {errors.contact_no && (
+                <p className="text-red-500 text-sm">{errors.contact_no}</p>
+              )}
+            </div>
+
+            {selectedRole === "Shop Owner" &&
+              (user.role === "Shop Owner") && (
+                <div>
+                  <label
+                    className="block text-gray-700 font-bold mb-2"
+                    htmlFor="place_name"
+                  >
+                     Shop Name
+                  </label>
+                  <input
+                    type="text"
+                    id="place_name"
+                    name="place_name"
+                    value={user.place_name}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      if (value.length <= 30) {
+                        // Handle max length manually
+                        setUser({ ...user, place_name: value });
+
+                        // Validation: Allow any character, 5 to 30 characters
+                        if (value.length >= 5) {
+                          setErrors({ ...errors, place_name: "" });
+                        } else {
+                          setErrors({
+                            ...errors,
+                            place_name:
+                              "Shop name must be between 5 and 30 characters long.",
+                          });
+                        }
+                      }
+                    }}
+                    className="w-full p-2 border rounded"
+                  />
+                  {errors.place_name && (
+                    <p className="text-red-500 text-sm">{errors.place_name}</p>
+                  )}
+                </div>
+              )}
+            {selectedRole === "Shop Owner"  &&
+              (user.role === "Shop Owner") && (
+                <div>
+                  <label
+                    className="block text-gray-700 font-bold mb-2"
+                    htmlFor="place name"
+                  >
+                    Shop Location
+                  </label>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={getCurrentLocation}
+                      className="text-blue-600 hover:text-blue-800"
+                    >
+                      <FaLocationDot />
+                    </button>
+              <Autocomplete onLoad={onLoad} onPlaceChanged={onPlaceChanged}>
+                  <input
+                    type="text"
+                    id="place_location"
+                    name="place_location"
+                    value={user.place_location}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      if (value.length <= 40) {
+                        // Handle max length manually
+                        setUser({ ...user, place_location: value });
+
+                        // Validation: Allow any character, 8 to 40 characters
+                        if (value.length >= 8) {
+                          setErrors({ ...errors, place_location: "" });
+                        } else {
+                          setErrors({
+                            ...errors,
+                            place_location:
+                              "Location must be between 8 and 40 characters long.",
+                          });
+                        }
+                      }
+                    }}
+                    className="w-full p-2 border rounded"
+                  />
+                  </Autocomplete>
+                  </div>
+                  {errors.place_location && (
+                    <p className="text-red-500 text-sm">
+                      {errors.place_location}
+                    </p>
+                  )}
+                </div>
+              )}
 
             <div>
               <label
@@ -567,49 +838,9 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 </p>
               )}
             </div>
-            <div>
-              <label
-                className="block text-gray-700 font-bold mb-2"
-                htmlFor="contact_no"
-              >
-                Contact No.
-              </label>
-              <input
-                type="tel"
-                id="contact_no"
-                name="contact_no"
-                placeholder="3120777989"
-                value={user.contact_no !== null ? user.contact_no : ""}
-                onChange={(event) => {
-                  const value = event.target.value;
+            
 
-                  // Only allow digits and ensure length is <= 15
-                  if (/^\d*$/.test(value) && value.length <= 15) {
-                    const contactNoValue =
-                      value === "" ? null : parseInt(value, 10);
-                    setUser({ ...user, contact_no: contactNoValue });
-                    setErrors({ ...errors, contact_no: "" });
-                  } else if (value.length > 15) {
-                    setErrors({
-                      ...errors,
-                      contact_no: "Contact number cannot exceed 15 digits.",
-                    });
-                  } else {
-                    setErrors({
-                      ...errors,
-                      contact_no: "Contact number must contain only digits.",
-                    });
-                  }
-                }}
-                onFocus={handleFocus}
-                className="w-full p-2 border rounded"
-              />
-              {errors.contact_no && (
-                <p className="text-red-500 text-sm">{errors.contact_no}</p>
-              )}
-            </div>
-
-            {editingUser && (
+            {selectedRole === "Admin" || user.role === "Admin"  && (
               <div>
                 <label
                   className="block text-gray-700 font-bold mb-2"
@@ -620,7 +851,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 <select
                   id="status"
                   name="status"
-                  value={user.status ? "true" : "false"}
+                  value={user.is_staff ? "true" : "false"}
                   onChange={(event) =>
                     setUser({ ...user, status: event.target.value === "true" })
                   }
@@ -631,7 +862,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 </select>
               </div>
             )}
-            {editingUser &&
+            
+            {selectedRole === "Shop Owner" || selectedRole === "Farmer"   &&
               (user.role === "Farmer" || user.role === "Shop Owner") && (
                 <div>
                   <label
@@ -670,7 +902,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   )}
                 </div>
               )}
-            {editingUser &&
+              
+            {selectedRole === "Shop Owner" || selectedRole === "Farmer" &&
               (user.role === "Farmer" || user.role === "Shop Owner") && (
                 <div>
                   <label
@@ -679,6 +912,15 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   >
                     {user.role === "Farmer" ? "Farm Location" : "Shop Location"}
                   </label>
+                  <div className="flex gap-2">
+                  <button
+                      type="button"
+                      onClick={getCurrentLocation}
+                      className="text-blue-600 hover:text-blue-800"
+                    >
+                      <FaLocationDot />
+                    </button>
+              <Autocomplete onLoad={onLoad} onPlaceChanged={onPlaceChanged}>
                   <input
                     type="text"
                     id="place_location"
@@ -704,6 +946,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                     }}
                     className="w-full p-2 border rounded"
                   />
+                   </Autocomplete>
+                   </div>
                   {errors.place_location && (
                     <p className="text-red-500 text-sm">
                       {errors.place_location}
@@ -711,7 +955,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   )}
                 </div>
               )}
-            {editingUser && user.role === "Shop Owner" && (
+            {selectedRole === "Shop Owner" && (
               <div className="flex items-center space-x-3">
                 <input
                   type="checkbox"
@@ -759,8 +1003,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
               </label>
               <input
                 type="file"
-                id="imageFile"
-                name="imageFile"
+                id="user_image"
+                  name="user_image"
                 accept="image/*"
                 onChange={handleImageUpload}
                 className="w-full p-2 border rounded"
@@ -783,25 +1027,26 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
             </div>
           </div>
           <div className="flex justify-end space-x-4">
-            <button
-              type="submit"
-              className={`px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${
-                loading ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-              disabled={loading}
-            >
-              {editingUser ? "Update" : "Add"}
-            </button>
-
-            <button
+          <button
               type="button"
               onClick={() => {
                 setIsModalOpen(false);
                 setErrors({});
+                setSelectedRole("");
+                user.password = "";
+                user.username = "";
               }}
               className="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded"
             >
               Cancel
+            </button>
+
+            <button
+              type="submit"
+              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              
+            >
+              {editingUser ? "Update" : "Add"}
             </button>
           </div>
         </form>

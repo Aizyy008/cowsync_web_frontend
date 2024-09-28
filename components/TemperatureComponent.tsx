@@ -66,7 +66,7 @@ const StaticTemperatureComponent = ({ selectedCow }: { selectedCow: Cow }) => {
   return (
     <Box
       sx={{
-        backgroundColor: "#eef2f3",
+        backgroundColor: "#FFFFFF",
         padding: "38px",
         borderRadius: "20px",
         color: "black",

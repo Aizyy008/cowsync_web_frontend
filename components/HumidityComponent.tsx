@@ -69,7 +69,7 @@ const HumidityComponent = ({ selectedCow }: { selectedCow: Cow | null }) => {
   return (
     <Box
       sx={{
-        backgroundColor: "#eef2f3",
+        backgroundColor: "#FFFFFF",
         padding: "15px",
         borderRadius: "20px",
         color: "black",

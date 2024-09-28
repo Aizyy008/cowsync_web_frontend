@@ -200,6 +200,15 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
       <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
+      <span
+        className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+        onClick={() => {
+          setIsModalOpen(false)
+          setErrors({});
+        }}
+      >
+        &times;
+      </span>
         <h2 className="text-2xl text-center font-bold mb-4">
           {editingSubscriptionPlan
             ? "Edit Subscription Plan"

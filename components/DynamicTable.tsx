@@ -355,7 +355,8 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
     <div className="overflow-x-auto">
       <style jsx>{`
         .ag-theme-alpine {
-          '--ag-background-color': 'rgba(0, 0, 0, 0.5)',
+          '--ag-background-color': 'rgba(0, 0, 0, 0.5)
+',
           '--ag-header-background-color': 'rgba(0, 0, 0, 0.03)',
           '--ag-odd-row-background-color': 'rgba(0, 0, 0, 0.03)',
         }

@@ -70,7 +70,7 @@ const Container = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: #eef2f3;
+  background: #FFFFFF;
   padding: 20px;
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -148,9 +148,10 @@ const CowOrientation: React.FC<{ selectedCow: Cow }> = ({ selectedCow }) => {
   const isValueZero = (value: number) => value === 0;
 
   return (
-    <Container>
+    <Container >
       <Header>Cow Orientation</Header>
-      <SensorContainer>
+      
+      <SensorContainer >
         <SensorBox>
           <SensorRow>
             <SensorLabel>Accel X:</SensorLabel>

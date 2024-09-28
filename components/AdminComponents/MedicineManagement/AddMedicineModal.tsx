@@ -186,6 +186,15 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
       <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all w-[950px]  p-6">
+      <span
+        className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+        onClick={() => {
+          setIsModalOpen(false)
+          setErrors({});
+        }}
+      >
+        &times;
+      </span>
         <h2 className="text-2xl text-center font-bold mb-4">
           {editingMedicine ? "Edit Medicine" : "Add New Medicine"}
         </h2>

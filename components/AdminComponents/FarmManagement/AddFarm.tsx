@@ -3,6 +3,8 @@ import { Farm } from '../../../types/types';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
 import Image from 'next/image';
+import { GoogleMap, LoadScript, Marker, Autocomplete } from '@react-google-maps/api';
+import { FaLocationDot } from "react-icons/fa6";
 
 interface AddFarmModalProps {
   isModalOpen: boolean;
@@ -40,25 +42,62 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [farmerOptions, setFarmerOptions] = useState<{ id: number; full_name: string }[]>([]);
   const [selectedFarmerId, setSelectedFarmerId] = useState<number | null>(null);
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [isMapLoaded, setIsMapLoaded] = useState(false);
+
+
+  useEffect(() => {
+    const loadScript = (url: string) => {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url;
+        script.async = true;
+        script.onload = () => resolve(true);
+        script.onerror = () => reject(new Error('Failed to load script'));
+        document.body.appendChild(script);
+      });
+    };
+
+    loadScript(`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}&libraries=places`)
+      .then(() => {
+        setIsMapLoaded(true);
+      })
+      .catch(error => {
+        console.error(error);
+        toast.error("Failed to load Google Maps API");
+      });
+  }, []);
 
   useEffect(() => {
     if (isModalOpen) {
       setErrors({});
 
       if (editingFarm) {
-        setImagePreview(editingFarm.farm_image_url || null
-        );
+        // Set the image preview if it exists
+        setImagePreview(editingFarm.farm_image_url || null);
+
+        // Extract lat and lng from farm_location string if available
+        if (editingFarm.farm_location) {
+          const [lat, lng] = editingFarm.farm_location
+            .split(',')
+            .map((coord) => parseFloat(coord.trim()));
+          setLocation({ lat, lng });
+        }
+
+        // Set farm details including total cows and milk production
         setFarm({
           ...editingFarm,
           total_cows: editingFarm.total_cows || 0,
           total_milk_production: editingFarm.total_milk_production || 0,
         });
       } else {
+        // Reset to initial state when adding a new farm
         setFarm(initialFarmState);
         setImageFile(null);
         setImagePreview(null);
       }
 
+      // Clean up on modal close or component unmount
       return () => {
         setFarm(initialFarmState);
         setErrors({});
@@ -91,6 +130,61 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
     fetchFarmerRecords();
   }, [isModalOpen]);
 
+  let autocompleteInstance: google.maps.places.Autocomplete | null = null; // To store the instance
+
+  // Store the instance of autocomplete when it's loaded
+  const onLoad = (autocomplete: google.maps.places.Autocomplete) => {
+    autocompleteInstance = autocomplete;
+    autocomplete.setFields(['place_id', 'geometry', 'formatted_address']);
+  };
+
+  // Handle place change when user selects a location
+  const onPlaceChanged = () => {
+    if (autocompleteInstance) {
+      const place = autocompleteInstance.getPlace();
+      if (place.geometry) {
+        const newLocation = {
+          lat: place.geometry.location!.lat(),
+          lng: place.geometry.location!.lng(),
+        };
+        setLocation(newLocation);
+        setFarm((prevFarm) => ({
+          ...prevFarm,
+          farm_location: place.formatted_address || '',
+        }));
+      }
+    }
+  };
+
+  const getCurrentLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        const { latitude, longitude } = position.coords;
+        const newLocation = { lat: latitude, lng: longitude };
+        setLocation(newLocation);
+
+        // Call Google Geocoding API
+        const apiKey = 'AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE'; // Replace with your actual API key
+        const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`;
+
+        fetch(geocodeUrl)
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.results && data.results.length > 0) {
+              const address = data.results[0].formatted_address; // Get the formatted address
+              setFarm({ ...Farm, farm_location: address }); // Set the address as the farm location
+            } else {
+              console.error("No address found for this location.");
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching address:", error);
+          });
+      });
+    } else {
+      console.error("Geolocation is not supported by this browser.");
+    }
+  };
 
 
 
@@ -182,7 +276,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
       if (validateForm() && !loading) {
         setLoading(true);
         const formData = new FormData();
-    
+
         formData.append("farm_name", Farm.farm_name);
         formData.append("farm_location", Farm.farm_location);
         if (selectedFarmerId && !editingFarm) {
@@ -194,6 +288,11 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
         if (imageFile) {
           formData.append("farm_image", imageFile);
         }
+        // if (location) {
+        //   formData.append("lat", location.lat.toString());
+        //   formData.append("lng", location.lng.toString());
+        // }
+
 
         const url = editingFarm
           ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-farm/${Farm.farmID}/`
@@ -248,39 +347,49 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
   };
 
   if (!isModalOpen) return null;
+  if (!isMapLoaded) return <div>Loading Google Maps...</div>;
 
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
-      <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
-        <h2 className="text-2xl font-bold text-center mb-4">{editingFarm ? 'Edit Farm Entry' : 'Add Farm Entry'}</h2>
-        <form onSubmit={addOrUpdateFarmRecord} className="space-y-4" encType="multipart/form-data">
-          <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
-            <div>
-              <label className="block text-gray-700 font-bold mb-2" htmlFor="farmerID">Farmer ID</label>
-              <div className="select-container">
-                <select
-                  id="farmerID"
-                  name="farmerID"
-                  value={selectedFarmerId || ''}
-                  onChange={(e) => setSelectedFarmerId(Number(e.target.value))}
-                  className="w-full p-2 border rounded"
-                  disabled={editingFarm !== null}
-                >
-                  <option value="" disabled>Select Farmer</option>
-                  {farmerOptions.length > 0 ? (
-                    farmerOptions.map(farmer => (
-                      <option key={farmer.id} value={farmer.id}>
-                        {farmer.full_name} (ID: {farmer.id})
-                      </option>
-                    ))
-                  ) : (
-                    <option value="">No farmers available</option>
-                  )}
-                </select>
+        <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
+          <span
+            className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+            onClick={() => {
+              setIsModalOpen(false)
+              setErrors({});
+            }}
+          >
+            &times;
+          </span>
+          <h2 className="text-2xl font-bold text-center mb-4">{editingFarm ? 'Edit Farm Entry' : 'Add Farm Entry'}</h2>
+          <form onSubmit={addOrUpdateFarmRecord} className="space-y-4" encType="multipart/form-data">
+            <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
+              <div>
+                <label className="block text-gray-700 font-bold mb-2" htmlFor="farmerID">Farmer ID</label>
+                <div className="select-container">
+                  <select
+                    id="farmerID"
+                    name="farmerID"
+                    value={selectedFarmerId || ''}
+                    onChange={(e) => setSelectedFarmerId(Number(e.target.value))}
+                    className="w-full p-2 border rounded"
+                    disabled={editingFarm !== null}
+                  >
+                    <option value="" disabled>Select Farmer</option>
+                    {farmerOptions.length > 0 ? (
+                      farmerOptions.map(farmer => (
+                        <option key={farmer.id} value={farmer.id}>
+                          {farmer.full_name} (ID: {farmer.id})
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">No farmers available</option>
+                    )}
+                  </select>
+                </div>
+                {errors.farmer && <p className="text-red-500 text-xs mt-1">{errors.farmer}</p>}
               </div>
-              {errors.farmer && <p className="text-red-500 text-xs mt-1">{errors.farmer}</p>}
-            </div>
               <div>
                 <label className="block text-gray-700 font-bold mb-2" htmlFor="farm_name">Farm name</label>
                 <input
@@ -298,16 +407,28 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
 
               <div>
                 <label className="block text-gray-700 font-bold mb-2" htmlFor="farm_location">Farm Location</label>
-                <input
-                  type="text"
-                  id="farm_location"
-                  name="farm_location"
-                  placeholder='e.g., City'
-                  value={Farm.farm_location}
-                  onChange={handleFarmLocationChange}
-                  onFocus={() => clearError('farm_location')}
-                  className="w-full p-2 border rounded"
-                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={getCurrentLocation} // Add this function
+                    className="text-blue-600 hover:text-blue-800"
+                  >
+                    <FaLocationDot /> {/* Import FaLocationDot from react-icons */}
+                  </button>
+                  <Autocomplete onLoad={onLoad} onPlaceChanged={onPlaceChanged}>
+                    <input
+                      type="text"
+                      id="farm_location"
+                      name="farm_location"
+                      placeholder='e.g., City'
+                      value={Farm.farm_location}
+                      onChange={handleFarmLocationChange}
+                      onFocus={() => clearError('farm_location')}
+                      className="w-full p-2 border rounded"
+                    />
+                  </Autocomplete>
+                </div>
+
                 {errors.farm_location && <p className="text-red-500 text-sm mt-1">{errors.farm_location}</p>}
               </div>
 

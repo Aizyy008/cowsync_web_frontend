@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useCallback, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   GoogleMap,
   Polygon,
@@ -12,7 +12,6 @@ import { FaMapMarkerAlt } from "react-icons/fa";
 import GeofenceList from "./GeofenceList";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
-import { MdWindPower } from "react-icons/md";
 
 const containerStyle = {
   width: "100%",
@@ -53,10 +52,11 @@ const GeofencingMap: React.FC = () => {
   const [geofenceLength, setGeofenceLength] = useState<string>("");
   const [selectedGeofence, setSelectedGeofence] = useState<Geofence | null>(null);
   const [geofenceCircle, setGeofenceCircle] = React.useState<google.maps.Circle | null>(null);
+  const [isPolygonVisible, setIsPolygonVisible] = useState(true);
 
 
   const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: `${process.env.NEXT_PUBLIC_MAPS_API_KEY}`,
+    googleMapsApiKey: "AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE",
     libraries: ["drawing", "places", "geometry"],
   });
 
@@ -78,26 +78,25 @@ const GeofencingMap: React.FC = () => {
           throw new Error('Failed to fetch geofences');
         }
         const data = await response.json();
-
-        if (Array.isArray(data)) {
-          setGeofences(data.map((geofence: any) => ({
+  
+        if (Array.isArray(data) && data.length > 0) {
+          const geofence = data[0]; // Take only the first geofence
+          setGeofences([{
             id: geofence.geofenceID,
             name: geofence.geofence_name,
-            latitude: geofence.geofence_latitude,  // Adjust according to your data
-            longitude: geofence.geofence_longitude, // Adjust according to your data
-            area: geofence.geofence_area, // Ensure this is the area in the required format
-            length: geofence.geofence_length, // Ensure this is the length in the required format
+            latitude: geofence.geofence_latitude,
+            longitude: geofence.geofence_longitude,
+            area: geofence.geofence_area,
+            length: geofence.geofence_length,
             created_at: geofence.created_at,
             updated_at: geofence.updated_at,
-            coordinates: [], // Populate with actual coordinates if available
-          })));
-
+            coordinates: geofence.coordinates || [],
+          }]);
         } else {
-          console.error("Geofences data is not an array", data);
+          setGeofences([]);
         }
       } catch (error) {
         toast.error(`An error occurred while fetching geofences: ${error}`);
-
       }
     }
   };
@@ -127,22 +126,27 @@ const GeofencingMap: React.FC = () => {
       }
     }
   }, [isLoaded, mapRef]);
-  const handleEdit = (id: number) => {
-    const geofence = geofences.find(geofence => geofence.id === id);
-    if (geofence) {
-      setSelectedGeofenceId(id); // Set selectedGeofenceId for update
+  const handleEdit = async () => {
+    if (geofences.length > 0) {
+      const geofence = geofences[0];
+      setSelectedGeofenceId(geofence.id);
       setSelectedGeofence(geofence);
       if (mapRef) {
         mapRef.setCenter({
           lat: geofence.latitude,
           lng: geofence.longitude,
         });
-        mapRef.setZoom(16); // Optional: Adjust zoom level
+        mapRef.setZoom(16);
       }
       setPolygonPath(geofence.coordinates);
-      setNewGeofenceMode(true); // Allow editing
+      setNewGeofenceMode(true);
+      if (geofence.coordinates && geofence.coordinates.length > 0) {
+        const geofenceAddress = await fetchAddress(geofence.coordinates[0]);
+        setAddress(geofenceAddress);
+      }
     }
   };
+
   const handleViewGeofence = (id: number) => {
     const geofence = geofences.find((g) => g.id === id);
     if (geofence) {
@@ -189,16 +193,18 @@ const GeofencingMap: React.FC = () => {
   const fetchAddress = async (location: google.maps.LatLngLiteral) => {
     try {
       const response = await fetch(
-        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${location.lat},${location.lng}&key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}`
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${location.lat},${location.lng}&key=AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE`
       );
       const data = await response.json();
       if (data.results && data.results.length > 0) {
         setAddress(data.results[0].formatted_address);
+        return data.results[0].formatted_address;
       } else {
         setAddress("Address not found");
       }
     } catch (error) {
       toast.error("An error occurred while fetching the address");
+      setAddress("Error fetching address");
     }
   };
 
@@ -249,7 +255,7 @@ const GeofencingMap: React.FC = () => {
   const handleSearch = async (query: string) => {
     try {
       const response = await fetch(
-        `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${query}&key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}`);
+        "        https://maps.googleapis.com/maps/api/place/textsearch/json?query=${query}&key=AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE&region=pk");
       const data = await response.json();
       if (data.results && data.results.length > 0) {
         const location = data.results[0].geometry.location;
@@ -275,10 +281,14 @@ const GeofencingMap: React.FC = () => {
             lng: position.coords.longitude,
           };
           setUserLocation(location);
+          fetchAddress(location);
           if (mapRef) {
             mapRef.setCenter(location);
             toast.success("Centered map to your location");
           }
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          fetchAddress({ lat, lng });
         },
         (error) => {
           toast.error("Error getting location: ${error.message}");
@@ -290,15 +300,22 @@ const GeofencingMap: React.FC = () => {
   };
 
   const handleAddNewGeofence = () => {
-    setNewGeofenceMode(true);
-    setPolygonPath([]);
-    setSelectedGeofenceId(null);
-    setCancelMode(false); // Hide cancel button when starting new geofence
+    if (geofences.length === 0) {
+      setNewGeofenceMode(true);
+      setPolygonPath([]);
+      setSelectedGeofenceId(null);
+      setCancelMode(false);
+      setIsPolygonVisible(true);
+    } else {
+      toast.error("You can only have one geofence. Please edit or delete the existing one.");
+    }
   };
 
   const handleCancel = () => {
     setPolygonPath([]);
-    setCancelMode(false); // Hide cancel button and clear polygon
+    setCancelMode(false);
+    setSelectedGeofenceId(null);
+    setSelectedGeofence(null);
   };
 
   const saveGeofenceToApi = async (geofence: {
@@ -339,72 +356,60 @@ const GeofencingMap: React.FC = () => {
 
   const handleSaveGeofence = async () => {
     if (polygonPath.length > 0) {
-      const geofence = {
-        name: selectedGeofenceId ? selectedGeofence?.name || "Existing Geofence" : "New Geofence",
-        area: polygonPath, // Use the polygonPath as the area
-        length: geofenceLength, // Ensure length is correctly set
-        lat: polygonPath[0].lat, // Use the first point of the polygonPath for latitude
-        lng: polygonPath[0].lng, // Use the first point of the polygonPath for longitude
-      };
-
-      // Calculate area and length of the polygon
+      const geofenceAddress = await fetchAddress(polygonPath[0]);
+      
       const path = polygonPath.map(coord => new google.maps.LatLng(coord.lat, coord.lng));
       const area = (google.maps.geometry.spherical.computeArea(path) / 1e6).toFixed(2);
       const length = (google.maps.geometry.spherical.computeLength(path) / 1e3).toFixed(2);
-
+  
       const formattedGeofence = {
-        geofence_name: geofence.name,
-        geofence_latitude: geofence.lat,
-        geofence_longitude: geofence.lng,
-        geofence_area: area, // Area in square meters
-        geofence_length: length, // Length in meters
+        geofence_name: geofenceAddress || "New Geofence",
+        geofence_latitude: polygonPath[0].lat,
+        geofence_longitude: polygonPath[0].lng,
+        geofence_area: area,
+        geofence_length: length,
+        coordinates: polygonPath,
       };
-
-      setGeofenceLength(length); // Format length as a string with 2 decimal places
-      setGeofenceArea(area); // Format area as a string with 2 decimal places
-
-      if (selectedGeofenceId) {
-        await updateGeofenceApi(selectedGeofenceId, formattedGeofence);
+  
+      setGeofenceLength(length);
+      setGeofenceArea(area);
+  
+      if (geofences.length > 0) {
+        await updateGeofenceApi(geofences[0].id, formattedGeofence);
       } else {
         await saveGeofenceToApi(formattedGeofence);
       }
+      setIsPolygonVisible(true);
     } else {
       toast.error("No geofence data to save");
     }
   };
 
 
-  const handleDeleteGeofence = async (id: number) => {
-    const geofence = geofences.find(geofence => geofence.id === id);
-    if (geofence) {
-      setSelectedGeofenceId(id); // Set selectedGeofenceId for update
-      setSelectedGeofence(geofence);
-      if (selectedGeofenceId !== null) {
-        try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-geofence/${selectedGeofenceId}/`, {
-            method: "DELETE",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
-          if (response.ok) {
-            toast.success("Geofence deleted successfully");
-            setSelectedGeofenceId(null);
-            setPolygonPath([]);
-            setGeofenceArea("");
-            setGeofenceLength("");
-            fetchGeofences(); // Refresh the list of geofences
-          } else {
-            toast.error("Failed to delete geofence");
-          }
-        } catch (error) {
-          toast.error(`An error occurred while deleting geofence: ${error}`);
+  const handleDeleteGeofence = async () => {
+    if (geofences.length > 0) {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-geofence/${geofences[0].id}/`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+        if (response.ok) {
+          toast.success("Geofence deleted successfully");
+          setPolygonPath([]);
+          setGeofenceArea("");
+          setGeofenceLength("");
+          setGeofences([]);
+        } else {
+          toast.error("Failed to delete geofence");
         }
-      } else {
-        toast.error("No geofence selected for deletion");
+      } catch (error) {
+        toast.error(`An error occurred while deleting geofence: ${error}`);
       }
+    } else {
+      toast.error("No geofence to delete");
     }
-
   };
 
 
@@ -445,19 +450,7 @@ const GeofencingMap: React.FC = () => {
     }
   };
 
-  const handleCancelGeofence = () => {
-    setPolygonPath([]);
-    setCancelMode(false);
-  };
-
-  const handleNewGeofenceMode = () => {
-    setNewGeofenceMode(true);
-  };
-
-  const handleCancelMode = () => {
-    setNewGeofenceMode(false);
-    setCancelMode(false);
-  };
+ 
 
 
 
@@ -482,6 +475,12 @@ const GeofencingMap: React.FC = () => {
                   }
                 }}
               />
+           {userLocation && address && (
+  <div className="mt-2 text-gray-700">
+    <strong>Your Location:</strong> {address}
+  </div>
+)}
+
               <div className="flex space-x-2 justify-center my-4">
                 <button
                   className="btn btn-primary flex items-center space-x-2 px-4 py-2 rounded-lg shadow-md bg-blue-500 text-white hover:bg-blue-600 transition-all"
@@ -490,6 +489,7 @@ const GeofencingMap: React.FC = () => {
                   <FaMapMarkerAlt />
                   <span>My Location</span>
                 </button>
+                
                 <button
                   className="btn btn-success flex items-center space-x-2 px-4 py-2 rounded-lg shadow-md bg-green-500 text-white hover:bg-green-600 transition-all"
                   onClick={handleAddNewGeofence}
@@ -519,39 +519,38 @@ const GeofencingMap: React.FC = () => {
                 <div>Loading...</div>
               ) : (
                 <GoogleMap
-                  mapContainerStyle={containerStyle}
-                  center={center}
-                  zoom={15}
-                  onLoad={onMapLoad}
-                  options={{
-                    streetViewControl: false,
-                    mapTypeControl: false,
-                    fullscreenControl: false,
-                    zoomControl: true,
-                  }}
-                >
-                  {userLocation && <Marker position={userLocation} />}
-                  {geofences.map((geofence) => (
-                    <Polygon
-                      key={geofence.id}
-                      paths={geofence.coordinates}
-                      options={{
-                        fillColor: "#FF0000",
-                        fillOpacity: 0.3,
-                        strokeColor: "#FF0000",
-                        strokeOpacity: 1.0,
-                        strokeWeight: 2,
-                      }}
-                    />
-                  ))}
-                </GoogleMap>
+  mapContainerStyle={containerStyle}
+  center={center}
+  zoom={15}
+  onLoad={onMapLoad}
+  options={{
+    streetViewControl: true,
+    mapTypeControl: true,
+    fullscreenControl: true,
+    zoomControl: true,
+  }}
+>
+  {userLocation && <Marker position={userLocation} />}
+  {polygonPath.length > 0 && (
+    <Polygon
+      paths={polygonPath}
+      options={{
+        fillColor: "#FF0000",
+        fillOpacity: 0.3,
+        strokeColor: "#FF0000",
+        strokeOpacity: 1.0,
+        strokeWeight: 2,
+      }}
+    />
+  )}
+</GoogleMap>
               )}
             </div>
             <GeofenceList
               geofences={geofences}
-              onEdit={(id) => handleEdit(id)}
-              onDelete={(id) => handleDeleteGeofence(id)}
-              onViewGeofence={handleViewGeofence}
+              onEdit={() => handleEdit(geofences[0]?.id)}
+              onDelete={handleDeleteGeofence}
+              onViewGeofence={() => handleViewGeofence(geofences[0]?.id)}
             />
           </div>
         </div>
