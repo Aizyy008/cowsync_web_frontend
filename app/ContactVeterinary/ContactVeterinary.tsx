@@ -138,22 +138,27 @@ const MapWithVets: React.FC = () => {
           services: ['Surgery', 'Vaccination', 'Emergency Care'],
           image: place.photos?.[0]?.getUrl({ maxWidth: 150, maxHeight: 100 }) || noImage.src,
         }));
-        formattedVets.forEach((vet, index) => {
-          service.getDetails({ placeId: vet.id }, (placeDetails, placeDetailsStatus) => {
-            if (placeDetailsStatus === google.maps.places.PlacesServiceStatus.OK && placeDetails) {
-              // Update vet with contact number
-              formattedVets[index].contact = placeDetails.formatted_phone_number || 'No contact available';
-            } else {
-              console.error('Failed to fetch place details:', placeDetailsStatus);
-              formattedVets[index].contact = 'No contact available';
+        (formattedVets || []).forEach((vet, index) => {
+          service.getDetails(
+            { placeId: vet.id || "" }, // Use logical OR (||) instead of bitwise OR (|)
+            (placeDetails, placeDetailsStatus) => {
+              if (placeDetailsStatus === google.maps.places.PlacesServiceStatus.OK && placeDetails) {
+                // Update vet with contact number
+                formattedVets![index].contact = placeDetails.formatted_phone_number || 'No contact available';
+              } else {
+                console.error('Failed to fetch place details:', placeDetailsStatus);
+                formattedVets![index].contact = 'No contact available';
+              }
+        
+              // After fetching details for all places, update the state
+              if (index === formattedVets!.length - 1) {
+                setVets([...formattedVets!]);
+              }
             }
-  
-            // After fetching details for all places, update the state
-            if (index === formattedVets.length - 1) {
-              setVets([...formattedVets]);
-            }
-          });
+          );
         });
+        
+        
       } else {
         console.error('Failed to fetch nearby vets:', status);
       }
