@@ -28,7 +28,7 @@ const ViewShop: React.FC<ViewShopProps> = ({ Shop, onClose }) => {
           </div>
         </div>
         <div className="space-y-2">
-          <DetailItem label="ID" value={Shop.shopID} />
+          <DetailItem label="ID" value={Shop.shopID.toString()} />
           <DetailItem label="Shop Name" value={Shop.shop_name} />
           <DetailItem label="Shop Location" value={Shop.shop_location} />
           <DetailItem label="Owner Name" value={Shop.shop_owner_name} />

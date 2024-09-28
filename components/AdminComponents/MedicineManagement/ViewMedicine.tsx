@@ -27,8 +27,8 @@ const ViewMedicine: React.FC<ViewMedicineProps> = ({ Medicine, onClose }) => {
         <DetailItem label="Medicine Name" value={Medicine.medicine_name} />
         <DetailItem label="Category" value={Medicine.medicine_composition} />
         <DetailItem  label="Dosage" value={Medicine.in_taking_instructions ? Medicine.in_taking_instructions.toString() : ""} />
-        <DetailItem label="Benefits/Uses" value={Medicine.medicine_benefits} />
-        <DetailItem label="Description" value={Medicine.medicine_description} />
+        <DetailItem label="Benefits/Uses" value={Medicine.medicine_benefits ? Medicine.medicine_benefits?.toString() : "N/A"} />
+        <DetailItem label="Description" value={Medicine.medicine_description ? Medicine.medicine_description?.toString() : "N/A"} />
       </div>
       <button
         onClick={onClose}
