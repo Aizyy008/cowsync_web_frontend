@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import MedicineImage from "../../assets/no-medicine.jpeg";
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from "next/image";
+import { SelectChangeEvent } from "@mui/material";
 
 
 type Severity = 'L' | 'M' | 'H'; // Define severities
@@ -180,14 +181,13 @@ const DiseasePreventions: React.FC = () => {
     }
   }, [selectedDisease, selectedSeverity]);
 
-  const handleDiseaseChange = (event: SelectChangeEvent<string>) => {
+  const handleDiseaseChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const selected = event.target.value;
     setSelectedDisease(selected);
     setDiseasePreventions([]);
     setMedicines([]);
   };
-
-  const handleSeverityChange = (event: SelectChangeEvent<string>) => {
+  const handleSeverityChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const selected = event.target.value;
     setSelectedSeverity(selected);
     setDiseasePreventions([]);
