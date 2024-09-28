@@ -32,7 +32,8 @@ const ViewFarm: React.FC<ViewFarmProps> = ({ Farm, onClose }) => {
          </div>
         <div className="space-y-2">
           <DetailItem label="Farm ID" value={Farm.farmID.toString()} />
-          <DetailItem label="Owner ID" value={Farm.farmer} />
+          <DetailItem label="Owner ID" value={Farm.farmer ? Farm.farmer.toString() : "No owner"} />
+
           <DetailItem label="Owner Name" value={Farm.farmer_name} />
           <DetailItem label="Farm Title" value={Farm.farm_name} />
           <DetailItem label="Location" value={Farm.farm_location} />

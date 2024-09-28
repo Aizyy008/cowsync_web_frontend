@@ -31,8 +31,9 @@ const ViewFarm: React.FC<ViewFarmModalProps> = ({ Farm, onClose }) => {
         </div>
 
         <div className="space-y-2">
-          <DetailItem label="ID" value={Farm.farmID} />
-          <DetailItem label="Farmer ID" value={Farm.farmer} />
+        <DetailItem label="Farm ID" value={Farm.farmID.toString()} />
+          <DetailItem label="Owner ID" value={Farm.farmer ? Farm.farmer.toString() : "No owner"} />
+
           <DetailItem label="Farmer Name" value={Farm.farmer_name} />
           <DetailItem label="Farm Name" value={Farm.farm_name} />
           <DetailItem label="Farm Location" value={Farm.farm_location} />
