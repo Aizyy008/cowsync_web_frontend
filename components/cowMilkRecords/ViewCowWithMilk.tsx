@@ -35,7 +35,7 @@ const ViewCowWithMilk: React.FC<ViewCowWithMilkModalProps> = ({ CowWithMilk, onC
       </div>
 
       <div className="space-y-2">
-        <DetailItem label="Cow ID" value={CowWithMilk.cowID} />
+        <DetailItem label="Cow ID" value={CowWithMilk.cowID.toString()} />
         <DetailItem label="Cow Breed" value={CowWithMilk.breed} />
         <DetailItem label="Milk Production" value={`${CowWithMilk.milk_amount} ${CowWithMilk.milk_amount_unit}`} />
         <DetailItem label="Date Of Collection" value={CowWithMilk.date_of_collection} />

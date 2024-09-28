@@ -33,7 +33,7 @@ const ViewCow: React.FC<ViewCowModalProps> = ({ Cow, onClose }) => {
       </div>
 
       <div className="space-y-2">
-        <DetailItem label="ID" value={Cow.cowID} />
+        <DetailItem label="ID" value={Cow.cowID.toString()} />
         <DetailItem label="Cow Breed" value={Cow.breed} />
         <DetailItem label="Age" value={Cow.age.toString()} />
         <DetailItem label="Weight" value={Cow.weight.toString()} />
