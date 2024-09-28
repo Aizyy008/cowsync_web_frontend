@@ -61,11 +61,11 @@ const CreateFarmModal: React.FC<CreateFarmModalProps> = ({
         const place = autocompleteInstance.getPlace();
         if (place.geometry) {
           const newLocation = {
-            lat: place.geometry.location.lat(),
-            lng: place.geometry.location.lng(),
+            lat: place.geometry.location!.lat(),
+            lng: place.geometry.location!.lng(),
           };
           setLocation(newLocation);
-          setShopLocation(place.formatted_address || "");
+          // setShopLocation(place.formatted_address || "");
           map?.setCenter(newLocation);
         }
       });
