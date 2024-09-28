@@ -46,7 +46,7 @@ const IOtDiseaseDetails: React.FC = () => {
 
         if (cowID) {
           // Find the cow with the matching ID and set it as selected
-          const cow = data.find(cow => cow.cowID === Number(cowID));
+          const cow = data.find((cow: { cowID: number; }) => cow.cowID === Number(cowID));
           setSelectedCow(cow);
         }
       } catch (error) {
