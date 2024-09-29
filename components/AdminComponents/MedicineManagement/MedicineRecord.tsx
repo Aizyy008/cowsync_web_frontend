@@ -71,6 +71,7 @@ const MedicineRecord: React.FC = () => {
       toast.success("Medicine record deleted successfully.");
 
       setTimeout(() => {
+        window.location.reload();
         fetchMedicineRecords(); // Refresh records after deletion
       }, 3000); // Delay of 2 seconds
     } catch (e) {

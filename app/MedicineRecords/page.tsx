@@ -2,6 +2,9 @@
 import React, { useEffect, useState } from 'react';
 import MedicineRecord from '../../components/AdminComponents/MedicineManagement/MedicineRecord';
 import { useRouter } from 'next/navigation';
+import Lottie from 'lottie-react';
+import loadingAnimationData from '../../assets/loading-animation.json';
+
 
 const Page = () => {
   const router = useRouter();
@@ -43,7 +46,16 @@ const Page = () => {
   }, [router]);
 
   if (isLoading) {
-    return <div>Loading...</div>; 
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-100">
+        <Lottie
+          animationData={loadingAnimationData}
+          loop={true}
+          autoplay={true}
+          style={{ width: '400px', height: '400px' }} // Customize size as needed
+        />
+      </div>
+    ) 
   }
 
   return (

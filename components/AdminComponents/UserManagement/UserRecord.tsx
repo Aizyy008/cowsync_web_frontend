@@ -68,6 +68,7 @@ const UserRecord: React.FC = () => {
         }
         setUsers(users.filter(u => u.id !== id.toString()));
         setTimeout(() => {
+          window.location.reload();
           fetchUserRecords(); // Refresh records after deletion
         }, 3000); // Delay of 2 seconds
 

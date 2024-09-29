@@ -74,6 +74,7 @@ const FarmRecord: React.FC = () => {
         
         // Update farms state directly
         setFarms(prevFarms => prevFarms.filter(u => u.farmID !== farmID));
+        window.location.reload();    
   
       } catch (e) {
         toast.error("Failed to delete farm record.");

@@ -50,6 +50,7 @@ const VetDoctorRecord: React.FC = () => {
         }
         toast.success("VetDoctor deleted successfully.");
         setTimeout(() => {
+          window.location.reload();
           fetchVetDoctorRecords(); // Refresh records after deletion
         }, 3000); // Delay of 2 seconds
 

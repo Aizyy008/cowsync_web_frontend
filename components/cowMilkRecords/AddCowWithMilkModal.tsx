@@ -259,7 +259,7 @@ setLoading(false);
         type="submit"
         className={`px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
         disabled={loading} 
-      >Submit</button>
+      >{editingCowWithMilk ? 'Update Record' : 'Add Record'}</button>
           </div>
         </form>
       </div>
