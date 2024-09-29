@@ -65,6 +65,7 @@ const QueriesRecord: React.FC = () => {
           position: "top-center",
           autoClose: 3000,
         });
+        window.location.reload();
         fetchAllQueries(); // Refresh records after deletion
       } catch (e) {
         toast.error(

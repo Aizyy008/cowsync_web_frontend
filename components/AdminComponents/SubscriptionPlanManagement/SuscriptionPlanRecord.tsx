@@ -74,6 +74,7 @@ const SubscriptionPlanRecord: React.FC = () => {
         }
         toast.success("Subscription plan record deleted successfully");
         setTimeout(() => {
+          window.location.reload();
           fetchSubscriptionPlanRecords(); // Refresh records after deletion
         }, 3000); // Delay of 2 seconds
       } catch (e) {

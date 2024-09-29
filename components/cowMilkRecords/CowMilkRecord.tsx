@@ -77,6 +77,7 @@ const CowMilkRecord: React.FC = () => {
               toast.success('Cow milk record deleted successfully');
 
             setTimeout(() => {
+              window.location.reload();
               fetchFarmMilkRecords();
             }, 3000); // Delay of 2 seconds
           } catch (error) {

@@ -383,6 +383,7 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
                             setIsModalOpen(false);
                             setLoading(false);
                         }, 3000); // Delay of 3 seconds
+                        window.location.reload();
                     } catch (error) {
                         toast.error("Failed to fetch user records. Please check your internet connection");
                     }
@@ -399,6 +400,7 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
                         const data = await response.json();
                         setUser(data);
                         setIsModalOpen(false);
+                        window.location.reload();
                     } catch (error) {
                         toast.error("Failed to fetch user records. Please check your internet connection");
                     }

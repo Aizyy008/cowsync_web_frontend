@@ -68,6 +68,7 @@ const ShopRecord: React.FC = () => {
         }
         toast.success("Shop record deleted successfully!");
         setTimeout(() => {
+          window.location.reload();
           fetchAllShops();
         }, 3000); // Delay of 2 seconds
       } catch (e) {
