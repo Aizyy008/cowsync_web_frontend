@@ -215,7 +215,9 @@ const UserRecord: React.FC = () => {
               throw new Error('Failed to unblock user. Try again later');
             }
             toast.success('User unblocked successfully.');
-          
+            setTimeout(() => {
+              window.location.reload();
+            }, 2000);
             fetchUserRecords(); // Refresh the users list
           } catch (error) {
             toast.error('Failed to unblock user. Check your internet connection.');
