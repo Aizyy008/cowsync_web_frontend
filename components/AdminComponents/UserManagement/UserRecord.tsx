@@ -192,7 +192,9 @@ const UserRecord: React.FC = () => {
               throw new Error('Failed to block user. Try again later');
             }
             toast('User blocked successfully.');
-          
+            setTimeout(() => {
+              window.location.reload();
+            }, 2000);
             fetchUserRecords(); // Refresh the users list
           } catch (error) {
             toast.error('Failed to block user. Check your internet connection');
