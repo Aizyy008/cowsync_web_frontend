@@ -195,11 +195,11 @@ useEffect(() => {
     isValid = false;
   }
 
-  // Image Validation
-  if (!imageFile && !editingShop) {
-    newErrors.shop_image = 'Image is required.';
-    isValid = false;
-  }
+  // // Image Validation
+  // if (!imageFile && !editingShop) {
+  //   newErrors.shop_image = 'Image is required.';
+  //   isValid = false;
+  // }
 
     setErrors(newErrors);
     return isValid;
