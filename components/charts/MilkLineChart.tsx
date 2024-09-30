@@ -135,9 +135,9 @@ export function MilkLineChart() {
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         <ChartContainer
           config={chartConfig}
-          className="aspect-auto h-[250px] w-full"
+          className="aspect-auto h-[320px] w-full"
         >
-          <AreaChart data={filteredData}>
+          <AreaChart  data={filteredData}>
             <defs>
               <linearGradient id="fillDesktop" x1="0" y1="0" x2="0" y2="1">
                 <stop
@@ -191,7 +191,7 @@ export function MilkLineChart() {
               stroke="var(--color-desktop)"
               stackId="a"
             />
-            {/* <ChartLegend content={<ChartLegendContent />} /> */}
+            <ChartLegend content={<ChartLegendContent />} />
           </AreaChart>
         </ChartContainer>
       </CardContent>
