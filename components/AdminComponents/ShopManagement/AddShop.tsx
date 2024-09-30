@@ -195,11 +195,11 @@ useEffect(() => {
     isValid = false;
   }
 
-  // // Image Validation
-  // if (!imageFile && !editingShop) {
-  //   newErrors.shop_image = 'Image is required.';
-  //   isValid = false;
-  // }
+  // Image Validation
+  if (!imageFile && !editingShop) {
+    newErrors.shop_image = 'Image is required.';
+    isValid = false;
+  }
 
     setErrors(newErrors);
     return isValid;
@@ -280,8 +280,6 @@ useEffect(() => {
 
       if (imageFile) {
         formData.append("shop_image", imageFile);
-      }else{
-        formData.append("shop_image", "");
       }
       // if (location) {
       //   formData.append("lat", location.lat.toString());
@@ -332,6 +330,8 @@ useEffect(() => {
         
         
       }
+    }else{
+      setLoading(false);
     }
   };
 
