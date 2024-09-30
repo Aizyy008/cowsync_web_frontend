@@ -280,6 +280,8 @@ useEffect(() => {
 
       if (imageFile) {
         formData.append("shop_image", imageFile);
+      }else{
+        formData.append("shop_image", "");
       }
       // if (location) {
       //   formData.append("lat", location.lat.toString());
