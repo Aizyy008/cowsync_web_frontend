@@ -1,45 +1,141 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, FormEvent } from "react";
+import { Blog } from "../../../types/types";
+import noImage from '../../../assets/no-blog.jpg';
+import { toast, Toaster } from 'react-hot-toast';
+
 
 type BlogFormProps = {
-  blog?: {
-    srNo: number;
-    title: string;
-    description: string;
-    sections: { heading: string; content: string }[];
-    coverImage: File | null;
-    date: string;
-    isActive: boolean;
-  };
-  onSave: (blog: any) => void;
-  onCancel: () => void;
+  // blog?: Blog | null; // Allow null
+  isModalOpen: boolean;
+  setIsModalOpen: (isOpen: boolean) => void;
+  addBlog: (blog: Blog) => void;
+  editBlog: (blog: Blog) => void;
+  editingBlog: Blog | null;
+  setEditingBlog: React.Dispatch<React.SetStateAction<Blog | null>>;
 };
-
-const BlogForm: React.FC<BlogFormProps> = ({ blog, onSave, onCancel }) => {
-  const [srNo, setSrNo] = useState(blog?.srNo || Date.now()); // System-generated srNo based on timestamp
+const BlogForm: React.FC<BlogFormProps> = ({ isModalOpen, setIsModalOpen, addBlog, editBlog, editingBlog, setEditingBlog }) => {
+  const initialBlogState: Blog = useMemo(
+    () => ({
+      sr_no: 121,
+      title: "",
+      description: "",
+      sections: [{ heading: "", content: "" }],
+      cover_image: null,
+      cover_image_url: "",
+      date: new Date().toISOString().slice(0, 16),
+      is_active: true,
+    }),
+    []
+  );
+  const [blog, setBlog] = useState<Blog>(initialBlogState);
+  const [srNo, setSrNo] = useState(blog?.sr_no || Date.now()); // System-generated srNo based on timestamp
   const [title, setTitle] = useState(blog?.title || "");
   const [description, setDescription] = useState(blog?.description || "");
   const [sections, setSections] = useState(
     blog?.sections || [{ heading: "", content: "" }]
   );
   const [coverImage, setCoverImage] = useState<File | null>(
-    blog?.coverImage || null
+    blog?.cover_image instanceof File ? blog.cover_image : null
   );
-  const [date, setDate] = useState(blog?.date || new Date().toISOString().slice(0, 16)); 
- 
+  const [date, setDate] = useState(blog?.date || new Date().toISOString().slice(0, 16));
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [loading, setLoading] = useState(false);
+
+
+  const formatDate = (dateString: string) => {
+    const options: Intl.DateTimeFormatOptions = {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+  };
+  useEffect(() => {
+    if (isModalOpen) {
+      setErrors({});
+
+      if (editingBlog) {
+        setBlog({
+          ...editingBlog,
+          sr_no: editingBlog.sr_no || 100,
+          title: editingBlog.title || "",
+          description: editingBlog.description || "",
+          sections: editingBlog.sections || [{ heading: "", content: "" }],
+          cover_image: editingBlog.cover_image || noImage.src,
+          date: formatDate(editingBlog.date) || formatDate(new Date().toISOString().slice(0, 16)),
+          is_active: editingBlog.is_active || true,
+
+        });
+      } else {
+        setBlog(initialBlogState);
+        setCoverImage(null);
+      }
+
+      return () => {
+        setBlog(initialBlogState);
+        setErrors({});
+      };
+    }
+  }, [editingBlog, isModalOpen, initialBlogState]);
+
 
   useEffect(() => {
     const now = new Date();
     const formattedDate = now.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
-    setDate(formattedDate); 
+    setDate(formattedDate);
   }, []);
 
-  const addSection = () => {
-    setSections([...sections, { heading: "", content: "" }]);
+
+  const validateForm = (blog: Blog) => {
+    const newErrors: { [key: string]: string } = {};
+    let isValid = true;
+
+    if (!blog.title.trim()) {
+      newErrors.title = "Title is required.";
+      isValid = false;
+    }
+    if (!blog.description.trim()) {
+      newErrors.description = "Description is required.";
+      isValid = false;
+    }
+    if (blog.sections.length === 0) {
+      newErrors.sections = "At least one section is required.";
+      isValid = false;
+    } else {
+      blog.sections.forEach((section, index) => {
+        if (!section.heading.trim()) {
+          newErrors[`sections_heading_${index}`] = `Heading for section ${index + 1} is required.`;
+          isValid = false;
+        }
+        if (!section.content.trim()) {
+          newErrors[`sections_content_${index}`] = `Content for section ${index + 1} is required.`;
+          isValid = false;
+        }
+      });
+    }
+    if (!coverImage && !editingBlog) {
+      newErrors.coverImage = "Cover image is required.";
+      isValid = false;
+    }
+
+    setErrors(newErrors);
+    return isValid;
   };
 
-  const removeSection = (index: number) => {
-    setSections(sections.filter((_, i) => i !== index));
+
+
+  const addSection = () => {
+    setBlog((prevBlog) => ({
+      ...prevBlog,
+      sections: [
+        ...prevBlog.sections,
+        { heading: "", content: "" }, // Default values for the new section
+      ],
+    }));
   };
+
+
+
 
   const updateSection = (index: number, field: string, value: string) => {
     const updatedSections = sections.map((section, i) =>
@@ -54,137 +150,297 @@ const BlogForm: React.FC<BlogFormProps> = ({ blog, onSave, onCancel }) => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const addOrUpdateBlog = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    onSave({
-        srNo: Math.floor(Math.random() * 10),
-      title,
-      description,
-      sections,
-      coverImage,
-      date,
-      isActive: blog?.isActive || false,
-    });
+    if (validateForm(blog) && !loading) {
+      setLoading(true);
+      const formData = new FormData();
+
+      // Format the date to YYYY-MM-DD
+      const formattedDate = blog.date ? new Date(blog.date).toISOString().split('T')[0] : null;
+
+      // Append title, description, and other fields
+      formData.append("description", blog.description.trim());
+      formData.append("title", blog.title.trim());
+      
+
+      // Create an array to hold the sections data in the desired format
+      const sectionsArray = blog.sections.map(section => ({
+        heading: section.heading,
+        content: section.content
+      }));
+
+      // Convert the sections array to a JSON string
+      const sectionsJson = JSON.stringify(sectionsArray);
+
+      // Append the sections JSON string to the FormData
+      formData.append("sections", sectionsJson);
+
+      // Append the date and is_active fields
+      formData.append("date", formattedDate || "");
+      formData.append("is_active", "true");
+
+      // Append the cover image (if it exists)
+      if (coverImage) {
+        formData.append("cover_image", coverImage);
+      }
+
+
+
+      try {
+        const url = editingBlog
+          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-blog/${blog.sr_no}/`
+          : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-blog/`;
+        const method = editingBlog ? "PUT" : "POST";
+
+        // Make the request
+        const response = await fetch(url, {
+          method: method,
+          body: formData,
+        });
+      
+        if (response.ok) {
+          const data = await response.json();
+          toast.dismiss();
+          if (editingBlog) {
+            toast.success("Blog updated successfully!");
+            editBlog(data);  // Update state with the new data
+          } else {
+            toast.success("Blog added successfully!");
+            addBlog(data);  // Add new blog data
+          }
+
+          // Reset the form and close modal
+          setTimeout(() => {
+            setIsModalOpen(false); // Ensure modal closes
+            setBlog(initialBlogState); // Reset form data
+            setCoverImage(null); // Clear cover image state
+            setErrors({}); // Reset form errors
+            setLoading(false); // Reset loading state
+            window.location.reload(); // Reload page if necessary
+          }, 3000);
+        } else {
+          toast.dismiss();
+          toast.error("Error submitting blog data.");
+        }
+      } catch (error) {
+        console.error(error);
+        toast.dismiss();
+        toast.error("Server error. Please try again later.");
+      }
+    } else {
+      toast.dismiss();
+      toast.error("Error submitting blog. Please enter correct information.");
+    }
   };
 
+
+
+  const clearError = (field: string) => {
+    setErrors(prevErrors => ({
+      ...prevErrors,
+      [field]: ''
+    }));
+  };
+
+  if (!isModalOpen) return null;
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 p-4 border mr-5 ml-5 rounded-lg mt-2 mb-5 bg-white">
-      
-      <div className="flex items-center">
-        <label className="mr-5 font-medium">Serial No:</label>
-        <span className="w-auto bg-gray-100 border p-2 rounded">{srNo}</span>
-      </div>
+    <div>
+      {/* Form Heading */}
+      <h2 className="text-2xl font-bold text-center mb-4">
+        {editingBlog ? 'Edit Blog' : 'Add Blog'}
+      </h2>
 
-      {/* Blog Title Input */}
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Blog Title"
-        className="w-full p-2 border rounded"
-        required
-      />
-
-      {/* Blog Description Input */}
-      <textarea
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="Short Description"
-        className="w-full p-2 border rounded"
-        rows={3}
-        required
-      />
-
-      
-
-      
-
-      {/* Blog Sections */}
-      {sections.map((section, index) => (
-        <div key={index} className="space-y-2 border p-4 rounded bg-gray-50">
-          <input
-            type="text"
-            value={section.heading}
-            onChange={(e) => updateSection(index, "heading", e.target.value)}
-            placeholder={`Section Heading ${index + 1}`}
-            className="w-full p-2 border rounded"
-            required
-          />
-          <textarea
-            value={section.content}
-            onChange={(e) => updateSection(index, "content", e.target.value)}
-            placeholder={`Section Content ${index + 1}`}
-            className="w-full p-2 border rounded"
-            rows={4}
-            required
-          />
-          <button
-            type="button"
-            onClick={() => removeSection(index)}
-            className="bg-red-500 text-white px-3 py-1 rounded mt-2"
-          >
-            Remove Section
-          </button>
-        </div>
-        
-      ))}
-
-       {/* Add Section Button */}
-       <button
-        type="button"
-        onClick={addSection}
-        className="bg-blue-500 text-white px-4 py-2 rounded"
+      <form
+        onSubmit={addOrUpdateBlog}
+        className="space-y-6 p-4 border mr-5 ml-5 rounded-lg mt-2 mb-5 bg-white"
+        encType="multipart/form-data"
       >
-        Add Section
-      </button>
+        <div className="flex items-center">
+          <label className="mr-5 font-medium">Serial No:</label>
+          <span className="w-auto bg-gray-100 border p-2 rounded">{blog.sr_no}</span>
+        </div>
 
-      {/* Cover Image Upload */}
-      <div>
-        <label className="block font-medium mb-2">Cover Image</label>
+        {/* Blog Title Input */}
         <input
-          type="file"
-          accept="image/*"
-          onChange={handleImageChange}
-          className="block w-full p-2 border rounded"
+          type="text"
+          value={blog.title}
+          onChange={(e) => setBlog({ ...blog, title: e.target.value })}
+          placeholder="Blog Title"
+          className="w-full p-2 border rounded"
+          required
         />
-        {coverImage && (
-          <p className="text-sm text-green-500 mt-2">
-            {coverImage.name} selected
-          </p>
-        )}
-      </div>
-      
- {/* Date and Time */}
- <div>
-        <label className="block font-medium mb-2">Date and Time</label>
-        <input
-         type="text"
-         value={date}
-         readOnly
-         className="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-100"
+
+        {/* Blog Description Input */}
+        <textarea
+          value={blog.description}
+          onChange={(e) => setBlog({ ...blog, description: e.target.value })}
+          placeholder="Short Description"
+          className="w-full p-2 border rounded"
+          rows={3}
+          required
         />
-      </div>
+
+        {/* Blog Sections */}
+        {blog.sections.map((section, index) => (
+          <div key={index} className="space-y-2 border p-4 rounded bg-gray-50">
+            <input
+              type="text"
+              value={section.heading}
+              onChange={(e) =>
+                setBlog((prevBlog) => {
+                  const updatedSections = [...prevBlog.sections];
+                  updatedSections[index] = {
+                    ...updatedSections[index],
+                    heading: e.target.value,
+                  };
+                  return { ...prevBlog, sections: updatedSections };
+                })
+              }
+              placeholder={`Section Heading ${index + 1}`}
+              className="w-full p-2 border rounded"
+              required
+            />
+            <textarea
+              value={section.content}
+              onChange={(e) =>
+                setBlog((prevBlog) => {
+                  const updatedSections = [...prevBlog.sections];
+                  updatedSections[index] = {
+                    ...updatedSections[index],
+                    content: e.target.value,
+                  };
+                  return { ...prevBlog, sections: updatedSections };
+                })
+              }
+              placeholder={`Section Content ${index + 1}`}
+              className="w-full p-2 border rounded"
+              rows={4}
+              required
+            />
+            <button
+              type="button"
+              onClick={() =>
+                setBlog((prevBlog) => ({
+                  ...prevBlog,
+                  sections: prevBlog.sections.filter((_, i) => i !== index), // Use index to remove the specific section
+                }))
+              }
+              className="bg-red-500 text-white px-3 py-1 rounded mt-2"
+            >
+              Remove Section
+            </button>
+          </div>
+        ))}
 
 
-     
 
-      {/* Save and Cancel Buttons */}
-      <div className="flex space-x-4 mt-4">
-        <button
-          type="submit"
-          className="bg-green-500 text-white px-4 py-2 rounded"
-        >
-          Save Blog
-        </button>
+        {/* Add Section Button */}
         <button
           type="button"
-          onClick={onCancel}
-          className="bg-gray-500 text-white px-4 py-2 rounded"
+          onClick={addSection}
+          className="bg-blue-500 text-white px-4 py-2 rounded"
         >
-          Cancel
+          Add Section
         </button>
-      </div>
-    </form>
+
+        {/* Cover Image Upload */}
+        {/* Cover Image Upload */}
+        <div>
+          <label className="block font-medium mb-2">Cover Image</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="block w-full p-2 border rounded"
+          />
+
+          {/* Show the image preview */}
+          {coverImage && (
+            <div className="mt-2">
+              {typeof coverImage === "string" ? (
+                // If it's a URL, display the image
+                <img
+                  src={coverImage}
+                  alt="Cover Image"
+                  className="w-32 h-32 object-cover rounded"
+                  style={{ maxWidth: "100%", height: "auto" }}
+                />
+              ) : coverImage instanceof File ? (
+                // If it's a File, display the file as an image preview
+                <img
+                  src={URL.createObjectURL(coverImage)} // Create a temporary URL for the file
+                  alt="Cover Image Preview"
+                  className="w-32 h-32 object-cover rounded"
+                  style={{ maxWidth: "100%", height: "auto" }}
+                />
+              ) : (
+                <p>No cover image selected</p>
+              )}
+            </div>
+          )}
+
+
+          {/* If there’s an existing blog cover image URL */}
+          {blog.cover_image_url && !coverImage && (
+            <div className="mt-2">
+              <p className="text-sm text-green-500">Current Cover Image:</p>
+              <img
+                src={
+                  blog.cover_image_url != null ? blog.cover_image_url : noImage.src
+                }
+                alt="Current Cover Image"
+                className="w-full h-auto rounded"
+              />
+            </div>
+          )}
+
+          {/* Display the file name or fallback text */}
+          {coverImage && typeof coverImage !== "string" && (
+            <p className="text-sm text-green-500 mt-2">
+              {coverImage instanceof File ? coverImage.name : "No cover image"} selected
+            </p>
+          )}
+        </div>
+
+
+        {/* Date and Time */}
+        <div>
+          <label className="block font-medium mb-2">Date and Time</label>
+          <input
+            type="text"
+            value={formatDate(blog.date)}
+            readOnly
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-100"
+          />
+        </div>
+
+        {/* Save and Cancel Buttons */}
+        <div className="flex justify-end space-x-4 mt-4 mr-3">
+          <button
+            type="button"
+            onClick={() => {
+              setIsModalOpen(false)
+              setErrors({});
+            }}
+            className="bg-gray-500 text-white px-4 py-2 rounded"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-green-500 text-white px-4 py-2 rounded"
+          >
+            {editingBlog ? 'Update Blog' : 'Add Blog'}
+          </button>
+        </div>
+      </form>
+
+      {/* Positioned Toaster */}
+      <Toaster position="top-center" />
+    </div>
   );
 };
 

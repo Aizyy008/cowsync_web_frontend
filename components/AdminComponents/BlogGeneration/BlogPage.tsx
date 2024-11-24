@@ -1,18 +1,10 @@
 import React from "react";
+import { Blog } from "../../../types/types";
+import noImage from '../../../assets/no-blog.jpg';
 
 interface Section {
   heading: string;
   content: string;
-}
-
-interface Blog {
-  srNo: number;
-  title: string;
-  description: string;
-  sections: Section[];
-  coverImage: string | null; 
-  date: string;
-  isActive: boolean;
 }
 
 interface ActiveBlogsPageProps {
@@ -21,7 +13,7 @@ interface ActiveBlogsPageProps {
 
 const ActiveBlogsPage: React.FC<ActiveBlogsPageProps> = ({ blogs }) => {
   // Filter active blogs
-  const activeBlogs = blogs.filter((blog) => blog.isActive);
+  const activeBlogs = blogs.filter((blog) => blog.is_active);
 
   return (
     <div className="bg-gray-100 min-h-screen p-8">
@@ -31,13 +23,17 @@ const ActiveBlogsPage: React.FC<ActiveBlogsPageProps> = ({ blogs }) => {
       ) : (
         activeBlogs.map((blog) => (
           <div
-            key={blog.srNo}
+            key={blog.sr_no}
             className="bg-white rounded-lg shadow-md mb-8 overflow-hidden"
           >
             {/* Cover Image */}
-            {blog.coverImage && (
+            {blog.cover_image && (
               <img
-                src={blog.coverImage}
+              src={
+                typeof blog.cover_image === "string" && blog.cover_image.trim()
+                  ? blog.cover_image
+                  : noImage.src // Fallback image
+              }
                 alt={blog.title}
                 className="w-full h-64 object-cover"
               />

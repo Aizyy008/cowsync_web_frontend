@@ -26,7 +26,7 @@ interface DynamicGridProps {
   fileName: string;
 }
 
-type EntityType = "Farm" | "Shop" | "Medicine" | "User" | "Cow" | "CowMilk" | "Subscription" | "Queries";
+type EntityType = "Farm" | "Shop" | "Medicine" | "User" | "Cow" | "CowMilk" | "Subscription" | "Queries" | "Blog";
 
 const entityApiEndpointMap: Record<EntityType, string> = {
   Farm: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-farms/`,
@@ -37,6 +37,7 @@ const entityApiEndpointMap: Record<EntityType, string> = {
   CowMilk: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-cow-milks/`,
   Subscription: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-subscriptions/`,
   Queries: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-queries/`,
+  Blog: `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/delete-multiple-blogs/`,
 };
 
 
@@ -59,6 +60,8 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   const [filterFormOpen, setFilterFormOpen] = useState(false);
   const [filters, setFilters] = useState<any[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [selectedBlogIds, setSelectedBlogIds] = useState<number[]>([]);
+
 
   const columnFields: string[] = columnDefs
     .map(col => col.field)
@@ -224,9 +227,13 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
         case "Queries":
           body = { queryIDs: selectedIds };
           break;
+        case "Blog":
+          body = { sr_no_list: selectedBlogIds };
+          break;
         default:
           body = {};
       }
+    
         const response = await fetch(apiUrl, {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
@@ -249,14 +256,6 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
       }
     }
   };
-
-  // const onDeleteSelectedClick = () => {
-  //   if (window.confirm("Are you sure you want to delete selected items?")) {
-  //     selectedRows.forEach((row) => deleteRow(row.farmID));
-  //     setSelectedRows([]);
-  //   }
-  //   setDropdownOpen(false);
-  // };
 
   const handleClearFilters = () => {
     if (gridApiRef.current) {
@@ -364,12 +363,31 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
   
   const handleSelectionChange = (event: { api: { getSelectedNodes: () => any; }; }) => {
     const selectedNodes = event.api.getSelectedNodes();
+  
     const key = idMapping[entityType.toLowerCase()]; // Get the dynamic key based on entityType
   
+    // Extract selected IDs based on the dynamic key
     const selectedIds = selectedNodes.map((node: { data: { [key: string]: any; }; }) => node.data[key]);
+    // Extract `sr_no` values specifically for blogs
+    const selectedBlogSrNos = selectedNodes
+      .filter((node: { data: any; }) => node.data?.sr_no) // Check if `sr_no` exists
+      .map((node: { data: { sr_no: any; }; }) => node.data.sr_no);
+  
+    
+      setSelectedBlogIds((prevBlogIds) => {
+        const updatedBlogIds = new Set(prevBlogIds); // Start with the previous state
+        selectedBlogSrNos.forEach((sr_no:number) => updatedBlogIds.add(sr_no)); // Add new IDs
+        return Array.from(updatedBlogIds); // Convert the set back to an array
+    });
+  
+
+     // Debugging: Log the extracted `sr_no` values
+    // Update state or perform actions
     setSelectedIds(selectedIds);
     setSelectedRows(selectedNodes.map((node: { data: any; }) => node.data));
+    // Maintain a set of selected blog IDs to ensure uniqueness
   };
+  
   
 
   return (
