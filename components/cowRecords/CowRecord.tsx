@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import Sidebar from '../Sidebar';
 import AddCowModal from "../cowRecords/AddCowModal";
@@ -40,6 +40,7 @@ const CowRecord: React.FC = () => {
         const data = await response.json();
         setCows(data);
       } catch (error) {
+        toast.dismiss();
         toast.error("Server error: Failed to fetch cow records.");
         console.error("Failed to fetch:", error);
       }
@@ -74,12 +75,14 @@ const CowRecord: React.FC = () => {
               
              throw new Error(`HTTP error! status: ${response.status}`);
             }
+            toast.dismiss();
             toast.success("Cow record deleted successfully.");
             setTimeout(()=>{
               window.location.reload();            
               setCows(cows.filter(u => u.cowID !== cowID));
             },3000);
           } catch (e) {
+            toast.dismiss();
             toast.error("Server error: Failed to delete cow record."+e);
             console.error("Failed to delete cow record:", e);
         
@@ -105,6 +108,7 @@ const CowRecord: React.FC = () => {
         setViewingCow(data);
         setIsViewModalOpen(true);
       } catch (e) {
+        toast.dismiss();
         toast.error("Server error: Failed to fetch cow record");
         console.error("Failed to fetch cow record:", e);
       }
@@ -123,6 +127,7 @@ const CowRecord: React.FC = () => {
         setEditingCow(data);
         setIsModalOpen(true);
       } catch (e) {
+        toast.dismiss();
         toast.error("Server error: Failed to fetch cow record");
         console.error("Failed to fetch cow record:", e);
       }
@@ -253,7 +258,7 @@ const CowRecord: React.FC = () => {
           />
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={2000}/>
+      <Toaster position="top-center"/>
     </div>
   );
 };

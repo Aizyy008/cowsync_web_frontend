@@ -3,7 +3,7 @@
 import React, { useState, useEffect, ChangeEvent, FormEvent } from "react";
 import { Medicine } from "../../../types/types";
 import noMedicineImage from "../../../assets/no-medicine.jpeg";
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
 import Image from "next/image";
 
@@ -158,10 +158,12 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
         if (response.ok) {
           const data = await response.json();
           if (editingMedicine) {
+            toast.dismiss();
             toast.success("Medicine data record is updated successfully");
             editMedicine(data);
             
           } else {
+            toast.dismiss();
             toast.success("Medicine data is added successfully");
             addMedicine(data);
             
@@ -171,9 +173,11 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
             setLoading(false);
           }, 3000); // Delay of 2 seconds
         } else {
+          toast.dismiss();
           toast.error('Error submitting form. Please try again');
         }
       } catch (error) {
+        toast.dismiss();
         toast.error('Error submitting form. Please check your internet connection');
       }
     }
@@ -342,7 +346,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
           </div>
         </form>
       </div>
-      {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+      <Toaster position="top-center" /> 
     </div>
   );
 };

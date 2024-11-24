@@ -1,9 +1,8 @@
-import Image from "next/image";
+
 import Head from 'next/head';
-import { AgGridReact } from 'ag-grid-react';
-import "ag-grid-community/styles/ag-grid.css"; // Mandatory CSS required by the Data Grid
-import "ag-grid-community/styles/ag-theme-quartz.css"; // Optional Theme applied to the Data Grid
-import Login from "./Login/Login";
+import "ag-grid-community/styles/ag-grid.css"; 
+import "ag-grid-community/styles/ag-theme-quartz.css"; 
+
 import Header from "@/components/LandingPageComponents/Header";
 import Hero from "@/components/LandingPageComponents/Hero";
 import LogoTicker from "@/components/LandingPageComponents/LogoTicker";
@@ -13,6 +12,11 @@ import Testimonials from "@/components/LandingPageComponents/Testimonials"
 import CallToAction from "@/components/LandingPageComponents/CallToAction";
 import Footer from "@/components/LandingPageComponents/Footer";
 import BlogSlider from "@/components/LandingPageComponents/BlogSlider";
+import AboutUs from "@/components/LandingPageComponents/AboutUs";
+import OurTeam from "@/components/LandingPageComponents/OurTeam";
+import BlogsPage from '@/components/AdminComponents/BlogGeneration/BlogPage';
+
+
 
 const Home: React.FC = () => {
   return (
@@ -26,12 +30,15 @@ const Home: React.FC = () => {
       <Header />
       <Hero/>
       <LogoTicker />
+      <AboutUs/>
       <ProductShowcase  />
       <Pricing/>
       <Testimonials/>
-      <BlogSlider/>
       <CallToAction/>
+      <BlogSlider/>
+      <OurTeam/>      
       <Footer/>
+     {/* <BlogsPage/> */}
       </div>
     </>
     

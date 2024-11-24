@@ -35,7 +35,7 @@ const Hero = () => {
     target: heroRef,
     offset: ["start end", "end start"],
   });
-  const translateY = useTransform(scrollYProgress, [0, 1], [150, -150]);
+  
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -60,6 +60,7 @@ const Hero = () => {
 
   return (
     <section
+    id="hero"
       ref={heroRef}
       className="pt-8 pb-20 md:pt-5 md:pb-10 bg-[radial-gradient(ellipse_200%_100%_at_bottom_left,#183EC2,#EAEEFE_100%)] overflow-x-clip"
     >
@@ -72,6 +73,14 @@ const Hero = () => {
             <p className="text-xl text-[#010D3E] tracking-tight mt-6">
             Its time to turn your farming into a professional, profitable, secure business using modern technology, sustainable practices, and innovation, while ensuring healthier livestock and providing high-quality products to consumers through advanced technologies.
             </p>
+            <div className="flex mt-12 gap-5">
+            <div >
+            <Link href="../" className='btn text-white btn-primary hover:bg-[#002E80]'>Demo</Link>
+            </div>
+            <div >
+            <Link href="../Appointment" className='btn  btn-text  bg-white text-black  hover:bg-[#002E80] hover:text-white '>Schedule an Appointment </Link>
+            </div>
+            </div>
           </div>
 
           <div className="mt-20 md:mt-0 md:h-[500px] md:flex-1 relative">

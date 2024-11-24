@@ -7,7 +7,7 @@ import { SubscriptionPlan } from "../../../types/types";
 import ViewSubscriptionPlan from "../SubscriptionPlanManagement/ViewSubscriptionPlanDetails";
 import AddSubscriptionPlanModal from "./AddSubscriptionPlan"; // Import the AddSubscriptionPlanModal
 import { FaEye, FaTrash, FaEdit, FaPlus } from "react-icons/fa";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, Toaster } from 'react-hot-toast';
 import "react-toastify/dist/ReactToastify.css";
 import Swal from "sweetalert2";
 
@@ -40,6 +40,7 @@ const SubscriptionPlanRecord: React.FC = () => {
       const data = await response.json();
       setSubscriptionPlans(data);
     } catch (error) {
+      toast.dismiss();
       toast.error(
         "Failed to fetch subscription records. Please check your internet connection"
       );
@@ -72,12 +73,14 @@ const SubscriptionPlanRecord: React.FC = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
+        toast.dismiss();
         toast.success("Subscription plan record deleted successfully");
         setTimeout(() => {
           window.location.reload();
           fetchSubscriptionPlanRecords(); // Refresh records after deletion
         }, 3000); // Delay of 2 seconds
       } catch (e) {
+        toast.dismiss();
         toast.error(
           "Failed to delete subscription plan record. Please check your internet connection"
         );
@@ -99,6 +102,7 @@ const SubscriptionPlanRecord: React.FC = () => {
       setViewingSubscriptionPlan(data);
       setIsViewModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error(
         "Failed to fetch subscription plan record. Please check your internet connection"
       );
@@ -118,6 +122,7 @@ const SubscriptionPlanRecord: React.FC = () => {
       setEditingSubscriptionPlan(data);
       setIsAddModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error(
         "Failed to fetch subscription plan record. Please check your internet connection"
       );
@@ -278,7 +283,7 @@ const SubscriptionPlanRecord: React.FC = () => {
           />
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={2000} />
+      <Toaster position="top-center"  />
     </div>
   );
 };

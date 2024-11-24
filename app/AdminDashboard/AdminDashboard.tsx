@@ -2,8 +2,9 @@
 "use client";
 import React, { useCallback, useState, useEffect } from "react";
 import { FcPieChart } from "react-icons/fc";
-import { MdPeople, MdAttachMoney, MdSensors, MdStore } from "react-icons/md";
+import { MdPeople, MdSensors, MdStore } from "react-icons/md";
 import { FaArrowUp, FaArrowDown } from "react-icons/fa";
+import { GiMoneyStack } from "react-icons/gi";
 import AdminSidebar from "@/components/AdminSidebar";
 import { MyPieChart } from "../../components/charts/MyPieChart";
 import { MyBarChart } from "../../components/charts/MyBarChart";
@@ -271,18 +272,6 @@ const AdminDashboard: React.FC = () => {
                 label: "Total Users",
               },
               {
-                icon: <MdAttachMoney className="text-green-500 mb-2" size={32} />,
-                value: overallRevenue !== null ? overallRevenue.toString() + " Pkr" : "Loading...",
-                change: revenueChangeText, // Placeholder, you can update this if needed
-                label: "Total Revenue",
-              },
-              {
-                icon: <MdSensors className="text-red-500 mb-2" size={32} />,
-                value: totalDevicesSold !== null ? totalDevicesSold.toString() : "Loading...",
-                change: devicesChangeText, // Placeholder, you can update this if needed
-                label: "Active IOT Devices",
-              },
-              {
                 icon: <FcPieChart className="text-yellow-500 mb-2" size={32} />,
                 value: totalFarms !== null ? totalFarms.toString() : "Loading...",
                 change: farmChangeText,
@@ -294,6 +283,21 @@ const AdminDashboard: React.FC = () => {
                 change: shopChangeText,
                 label: "Total Shops",
               },
+              {
+                icon: <MdSensors className="text-red-500 mb-2" size={32} />,
+                value: totalDevicesSold !== null ? totalDevicesSold.toString() : "Loading...",
+                change: devicesChangeText, 
+                label: "Active IOT Devices",
+              },
+              {
+                icon: <GiMoneyStack  className="text-green-500 mb-2" size={32} />,
+                value: overallRevenue !== null ? overallRevenue.toString() + " Pkr" : "Loading...",
+                change: revenueChangeText, 
+                label: "Total Revenue",
+              },
+              
+              
+             
             ].map((card, index) => (
               <div
                 key={index}
@@ -313,7 +317,7 @@ const AdminDashboard: React.FC = () => {
                     {card.change}
                   </span>
                 </div>
-                <p className="text-gray-500">{card.label}</p>
+                <p className="text-gray-500 font-bold">{card.label}</p>
               </div>
             ))}
           </div>

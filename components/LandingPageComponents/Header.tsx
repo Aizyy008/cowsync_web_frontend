@@ -30,12 +30,14 @@ const Header = () => {
       <div>
         <div className="py-5">
           <div className="container">
-            <div className='flex items-center justify-between'>
+            <div className='flex items-center justify-between '>
               {/* Logo */}
+              <a href='#hero'>
               <div className='inline-flex'>
                 <Image src={Logo} alt="COWSYNC" height={40} width={40} />
-                <h2 className='ml-4 flex flex-col justify-center font-extrabold'>COWSYNC</h2>
+                <h2  className='ml-4 flex flex-col justify-center font-extrabold'>COWSYNC</h2>
               </div>
+              </a>
 
               {/* Mobile Menu Icon */}
               <div className='md:hidden' onClick={toggleMenu}>
@@ -48,11 +50,12 @@ const Header = () => {
 
               {/* Desktop Nav Links */}
               <nav className='hidden md:flex gap-6 text-black/60 items-center'>
-                <a href='#about'>About</a>
+                <a href='#about'>About us</a>
                 <a href='#features'>Features</a>
-                <a href='#customers'>Customers</a>
-                <a href='#updates'>Blogs</a>
-                <a href='#help'>Help</a>
+                <a href='#pricing'>Pricing</a>
+                <a href='#blogs'>Blogs</a>
+                <a href='#ourteam'>Our Team</a>
+                <a href="#help">Contact us</a>
                 <Link href="../Login" className='btn btn-primary'>Login</Link>
               </nav>
             </div>
@@ -64,11 +67,12 @@ const Header = () => {
       {isMenuOpen && (
         <div className='md:hidden  sticky top-0 backdrop-blur-sm  text-black'>
           <nav className='flex flex-col items-center   p-4 gap-4'>
-            <a href='#about' className='text-sm'>About</a>
+            <a href='#about' className='text-sm'>About us</a>
             <a href='#features' className='text-sm'>Features</a>
-            <a href='#customers' className='text-sm'>Customers</a>
-            <a href='#updates' className='text-sm'>Updates</a>
-            <a href='#help' className='text-sm'>Help</a>
+            <a href='#customers' className='text-sm'>Pricing</a>
+            <a href='#' className='text-sm'>Blogs</a>
+            <a href='#' className='text-sm'>Our Team</a>
+            <a href='#help' className='text-sm'>Contact Us</a>
             <Link href="../Login" className='text-sm text-blue-600'>Login</Link>
           </nav>
         </div>

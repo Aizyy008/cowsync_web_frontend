@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ToastContainer, toast } from 'react-toastify'; // Import ToastContainer and toast
+import { toast, Toaster } from 'react-hot-toast';
 import AdminSidebar from '../../AdminSidebar';
 import Header from '../../Header';
 import DynamicGrid from '../../DynamicTable';
@@ -32,6 +32,7 @@ const VetDoctorRecord: React.FC = () => {
       const data = await response.json();
       setVetDoctors(data);
     } catch (error) {
+      toast.dismiss();
       toast.error("Failed to fetch VetDoctor records. Please try again later.");
     }
   };
@@ -48,6 +49,7 @@ const VetDoctorRecord: React.FC = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
+        toast.dismiss();
         toast.success("VetDoctor deleted successfully.");
         setTimeout(() => {
           window.location.reload();
@@ -56,6 +58,7 @@ const VetDoctorRecord: React.FC = () => {
 
         
       } catch (e) {
+        toast.dismiss();
         toast.error("Failed to delete VetDoctor record. Please try again later.");
       }
     }
@@ -71,6 +74,7 @@ const VetDoctorRecord: React.FC = () => {
       setViewingVetDoctor(data);
       setIsViewModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error("Failed to fetch VetDoctor record. Please try again later.");
     }
   };
@@ -85,6 +89,7 @@ const VetDoctorRecord: React.FC = () => {
       setEditingVetDoctor(data);
       setIsAddModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error("Failed to fetch VetDoctor record. Please try again later.");
     }
   };
@@ -185,7 +190,7 @@ const VetDoctorRecord: React.FC = () => {
           />
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={2000}/>
+      <Toaster position="top-center"/>
     </div>
   );
 };

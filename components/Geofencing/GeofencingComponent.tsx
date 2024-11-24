@@ -7,7 +7,7 @@ import {
   useJsApiLoader,
   DrawingManager,
 } from "@react-google-maps/api";
-import { toast } from "react-toastify";
+import { toast, Toaster } from 'react-hot-toast';
 import { FaMapMarkerAlt } from "react-icons/fa";
 import GeofenceList from "./GeofenceList";
 import Sidebar from "@/components/Sidebar";
@@ -70,6 +70,7 @@ const GeofencingMap: React.FC = () => {
       try {
         const farmID = localStorage.getItem("farm_id");
         if (!farmID) {
+          toast.dismiss();
           toast.error("Farm ID not found");
           return;
         }
@@ -96,6 +97,7 @@ const GeofencingMap: React.FC = () => {
           setGeofences([]);
         }
       } catch (error) {
+        toast.dismiss();
         toast.error(`An error occurred while fetching geofences: ${error}`);
       }
     }
@@ -203,6 +205,7 @@ const GeofencingMap: React.FC = () => {
         setAddress("Address not found");
       }
     } catch (error) {
+      toast.dismiss();
       toast.error("An error occurred while fetching the address");
       setAddress("Error fetching address");
     }
@@ -264,9 +267,11 @@ const GeofencingMap: React.FC = () => {
           mapRef.setCenter({ lat: location.lat, lng: location.lng });
         }
       } else {
+        toast.dismiss();
         toast.error("No results found.");
       }
     } catch (error) {
+      toast.dismiss();
       toast.error("An error occurred while searching for the location");
     }
   };
@@ -283,6 +288,7 @@ const GeofencingMap: React.FC = () => {
           fetchAddress(location);
           if (mapRef) {
             mapRef.setCenter(location);
+            toast.dismiss();
             toast.success("Centered map to your location");
           }
           const lat = position.coords.latitude;
@@ -290,10 +296,12 @@ const GeofencingMap: React.FC = () => {
           fetchAddress({ lat, lng });
         },
         (error) => {
+          toast.dismiss();
           toast.error("Error getting location: ${error.message}");
         }
       );
     } else {
+      toast.dismiss();
       toast.error("Geolocation is not supported by this browser.");
     }
   };
@@ -306,6 +314,7 @@ const GeofencingMap: React.FC = () => {
       setCancelMode(false);
       setIsPolygonVisible(true);
     } else {
+      toast.dismiss();
       toast.error("You can only have one geofence. Please edit or delete the existing one.");
     }
   };
@@ -336,6 +345,7 @@ const GeofencingMap: React.FC = () => {
           body: JSON.stringify(geofence),
         });
         if (response.ok) {
+          toast.dismiss();
           toast.success("Geofence saved successfully");
           setPolygonPath([]);
           setGeofenceArea("");
@@ -345,9 +355,11 @@ const GeofencingMap: React.FC = () => {
             fetchGeofences();
           }, 1000); 
         } else {
+          toast.dismiss();
           toast.error("Failed to save geofence");
         }
       } catch (error) {
+        toast.dismiss();
         toast.error("An error occurred while saving geofence: ${error}");
       }
     }
@@ -380,6 +392,7 @@ const GeofencingMap: React.FC = () => {
       }
       setIsPolygonVisible(true);
     } else {
+      toast.dismiss();
       toast.error("No geofence data to save");
     }
   };
@@ -395,18 +408,22 @@ const GeofencingMap: React.FC = () => {
           },
         });
         if (response.ok) {
+          toast.dismiss();
           toast.success("Geofence deleted successfully");
           setPolygonPath([]);
           setGeofenceArea("");
           setGeofenceLength("");
           setGeofences([]);
         } else {
+          toast.dismiss();
           toast.error("Failed to delete geofence");
         }
       } catch (error) {
+        toast.dismiss();
         toast.error(`An error occurred while deleting geofence: ${error}`);
       }
     } else {
+      toast.dismiss();
       toast.error("No geofence to delete");
     }
   };
@@ -431,6 +448,7 @@ const GeofencingMap: React.FC = () => {
           body: JSON.stringify(geofence),
         });
         if (response.ok) {
+          toast.dismiss();
           toast.success("Geofence updated successfully");
           setPolygonPath([]);
           setGeofenceArea("");
@@ -441,9 +459,11 @@ const GeofencingMap: React.FC = () => {
             fetchGeofences();
           }, 1000); 
         } else {
+          toast.dismiss();
           toast.error("Failed to update geofence");
         }
       } catch (error) {
+        toast.dismiss();
         toast.error(`An error occurred while updating geofence: ${error}`);
       }
     }
@@ -554,6 +574,7 @@ const GeofencingMap: React.FC = () => {
           </div>
         </div>
       </div>
+      <Toaster position="top-center" />
     </div>
   );
 };

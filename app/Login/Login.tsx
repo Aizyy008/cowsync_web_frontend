@@ -9,7 +9,7 @@ import Link from "next/link";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { ToastContainer, toast } from "react-toastify";
+import { Toaster, toast } from 'react-hot-toast'
 import "react-toastify/dist/ReactToastify.css";
 
 const Login: React.FC = () => {
@@ -51,6 +51,7 @@ const Login: React.FC = () => {
     const handlePopState = (event: PopStateEvent) => {
       const token = Cookies.get("jwt");
       if (token) {
+        toast.dismiss();
         toast.error("You can't go back to the login page until you log out.");
         event.preventDefault();
         if (
@@ -109,6 +110,7 @@ const Login: React.FC = () => {
         console.log("Login successful:", data);
   
         // Show success message
+        toast.dismiss();
         toast.success("Login successful!");
   
         const token = data.jwt;
@@ -133,9 +135,11 @@ const Login: React.FC = () => {
                 setIsAuthenticated(true);
                 window.location.replace("../AdminDashboard");
               } else {
+                toast.dismiss();
                 toast.error("Error: Please check your internet connection.");
               }
             } catch (error) {
+              toast.dismiss();
               toast.error((error as Error).message);
             }
           } else if (data.user_role == "Farmer") {
@@ -157,9 +161,11 @@ const Login: React.FC = () => {
                 setIsAuthenticated(true);
                 window.location.replace("../FarmOwnerDashboard");
               } else {
+                toast.dismiss();
                 toast.error("Error getting role");
               }
             } catch (error) {
+              toast.dismiss();
               toast.error((error as Error).message);
             }
           }
@@ -180,9 +186,11 @@ const Login: React.FC = () => {
           setIsAuthenticated(true);
         }
       } else {
+        toast.dismiss();
         toast.error("Login error: Please check your username and password.");
       }
     } catch (error) {
+      toast.dismiss();
       toast.error((error as Error).message);
     }
   
@@ -198,6 +206,8 @@ const Login: React.FC = () => {
 
   return (
     <>
+  <Toaster position="top-center"    />
+
       <div className="flex items-center justify-center h-screen relative">
         <div className="absolute top-0 left-0 w-full h-full">
           <Image
@@ -222,7 +232,7 @@ const Login: React.FC = () => {
               If you are already a member, easily log in
             </p>
           </div>
-          <ToastContainer position="top-center" autoClose={3000} />
+          
           <form
             onSubmit={handleSubmit(submitLogin)}
             className="flex flex-col gap-4"
@@ -317,7 +327,7 @@ const Login: React.FC = () => {
             </Link>
           </div>
         </div>
-        <ToastContainer position="top-center" autoClose={3000}/>
+       
       </div>
     </>
   );

@@ -14,9 +14,14 @@ import { motion } from "framer-motion";
 
 const LogoTicker = () => {
   return (
-    <div className="py-8 md:py-12 bg-white">
+    <div className="py-8 pb-0 md:py-12 bg-white">
       <div className="container">
-        <div className="flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black,transparent)]">
+      <h1 className="text-center pb-4 text-5xl md:7xl font-bold tracking-tighter leading-none bg-gradient-to-b from-black to-[#002E80] text-transparent bg-clip-text mt-14 ">
+              Technology Stack
+            </h1>
+            
+        <div className="mt-20 flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black,transparent)]">
+          
           <motion.div
             className="flex gap-14 flex-none pr-14"
             animate={{

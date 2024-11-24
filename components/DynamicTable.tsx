@@ -148,13 +148,34 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
         .filter(col => !['Select', 'Image', 'Actions'].includes(col.headerName!))
         .map(col => col.headerName ?? '');
 
-      const doc = new jsPDF();
+     const doc = new jsPDF();
 
+   // Calculate the table position for alignment with the file name
+    const tableTopPosition = 20; // You can adjust this value if needed
+    const tableHeight = 180; // Assuming the table takes up a height of 180, adjust as necessary
+    
+    // Set font size for title (file name) and date time
+    const fontSize = 10;
+    const smallerFontSize = fontSize - 2;
+
+    
+
+    // Set date-time with a smaller font size
+    doc.setFontSize(smallerFontSize);
+  doc.text(`${dateTime} `, 173, tableTopPosition + 15);
+
+
+    // Add the dynamic file name as the bold and centered title
+    doc.setFontSize(fontSize);
+    doc.setFont("helvetica", "bold");
+    doc.text(fileName, doc.internal.pageSize.width / 2, tableTopPosition + 10, { align: 'center' });
 
       autoTable(doc, {
         head: [columnHeaders],
-        body: filteredData.map(row => columnHeaders.map(header => row[header] || ''))
-      });
+        body: filteredData.map(row => columnHeaders.map(header => row[header] || '')),
+       startY: tableTopPosition + 20, // Table starts below the dynamic file name
+      margin: { top: 10, left: 10, right: 10 },
+    });
 
       doc.save(`${fileName}_${dateTime}.pdf`);
     }
@@ -473,6 +494,5 @@ const DynamicGrid: React.FC<DynamicGridProps> = ({
 };
 
 export default DynamicGrid;
-
 
 

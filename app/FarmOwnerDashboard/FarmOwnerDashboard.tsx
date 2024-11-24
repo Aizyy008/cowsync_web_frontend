@@ -16,7 +16,7 @@ import { CowEntryBarChart } from "@/components/charts/CowEntryBarChart";
 import noUserImage from "../../assets/no-user-image.png";
 import Header from './../../components/Header';
 import { Check } from 'lucide-react';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 
 const FarmOwnerDashboard = () => {
@@ -49,17 +49,15 @@ const FarmOwnerDashboard = () => {
 
         if (!hasFarm) {
           // If the farmer has no farms, show the registration error message
+          toast.dismiss();
           toast.error("Please register your farm", {
-            position: "top-center",
-            autoClose: 5000,
           });
         } else if (hasFarm) {
           const farmId = Number(localStorage.getItem("farm_id"));
           if (farmId === 0) {
             // If the farmer has farms but no farm is selected, show the selection error message
+            toast.dismiss();
             toast.error("First select a farm to get statistics", {
-              position: "top-center",
-              autoClose: 5000,
             });
           } else {
             // Fetch statistics if a farm is selected

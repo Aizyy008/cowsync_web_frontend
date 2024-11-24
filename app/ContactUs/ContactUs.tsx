@@ -3,7 +3,7 @@ import React, { useState, ChangeEvent, FormEvent } from "react";
 import contactUs from "../../assets/contactuss.jpg";
 import Image from "next/image";
 import Logo from "../../assets/cowsyncLogo.png";
-import { ToastContainer, toast } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import Link from "next/link";
 
@@ -86,13 +86,11 @@ const ContactUs: React.FC = () => {
                 setFullName("");
                 setEmail("");
                 setMessage("");
+                toast.dismiss();
                 toast.success('Query sent successfully.', {
-                    position: "top-center",
-                    autoClose: 3000,
                 });
+                toast.dismiss();
                 toast.success('Do check your email for a response', {
-                    position: "top-center",
-                    autoClose: 3000,
                 });
 
                 // Navigate to login screen and prevent going back
@@ -101,15 +99,13 @@ const ContactUs: React.FC = () => {
                 }, 3000); // Adjust the timeout to match your toast duration
 
             } else {
+              toast.dismiss();
                 toast.error('Failed to send query. Please try again later', {
-                    position: "top-center",
-                    autoClose: 3000,
                 });
             }
         } catch (e) {
+          toast.dismiss();
             toast.error('Failed to send query. Please check your internet connection', {
-                position: "top-center",
-                autoClose: 3000,
             });
         }
     }
@@ -192,7 +188,7 @@ const ContactUs: React.FC = () => {
        
       </div>
 
-      <ToastContainer position="top-center" autoClose={5000} />
+      <Toaster position="top-center" />
     </>
   );
 };

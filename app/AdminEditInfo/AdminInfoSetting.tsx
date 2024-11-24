@@ -3,7 +3,7 @@ import AdminSideBar from '../../components/AdminSidebar';
 import Header from '../../components/Header';
 import React, { useState, useEffect, useCallback, FormEvent, ChangeEvent } from 'react';
 import { AdminInfo } from '../../types/types';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import noImage from '../../assets/no-user-image.png';
 import { FaCamera } from 'react-icons/fa';
@@ -90,8 +90,8 @@ const AdminInfoSetting: React.FC = () => {
 
     if (image) {
       // Check if the new image exceeds the size limit
-      if (image.size > 5 * 1024 * 1024) {
-        newErrors.image = 'Image size must be less than 5MB.';
+      if (image.size > 10 * 1024 * 1024) {
+        newErrors.image = 'Image size must be less than 10MB.';
         isValid = false;
 
       }
@@ -163,7 +163,7 @@ const AdminInfoSetting: React.FC = () => {
 
       // Handle image file if it exists
       if (image) {
-        formData.append('user_image', userInfo.image || "");
+        formData.append('user_image', image || "");
       }
 
       if (typeof window !== "undefined") {
@@ -186,34 +186,25 @@ const AdminInfoSetting: React.FC = () => {
             localStorage.setItem("user_address", userInfo.address || "");
             localStorage.setItem("user_gender", userInfo.gender || "");
             localStorage.setItem("user_image_url", userInfo.image || "");
+            toast.dismiss();
             toast.success("Profile updated successfully", {
-              position: "top-center",
-              autoClose: 5000,
             });
             window.location.reload();
           } else {
+            toast.dismiss();
             toast.error("Error updating profile. Please try again later", {
-              position: "top-center",
-              autoClose: 5000,
             });
           }
         } catch (error) {
+          toast.dismiss();
           toast.error("Error updating profile. Please check your internet connection", {
-            position: "top-center",
-            autoClose: 5000,
           });
         }
       }
     } else {
-      alert("form is not validated");
-      alert(
-        `First Name: ${userInfo.firstName || "N/A"}\n` +
-        `Last Name: ${userInfo.lastName || "N/A"}\n` +
-        `Email: ${userInfo.email || "N/A"}\n` +
-        `Contact No: ${userInfo.phone.toString() || "N/A"}\n` +
-        `Username: ${userInfo.username || "N/A"}\n` +
-        `User Image: ${userInfo.image || "N/A"}`
-      );
+      toast.dismiss();
+      toast.error("Error updating profile. Form is not validated. Enter the correct information", {
+      });
     }
 
 
@@ -288,22 +279,25 @@ const AdminInfoSetting: React.FC = () => {
         if (response.ok) {
           const data = await response.json();
           localStorage.setItem('registered_user_password', data.password);
+          toast.dismiss();
           toast.success("Password updated successfully", {
-            position: "top-center",
-            autoClose: 5000,
           });
           closeModal();
         } else {
+          setTimeout(() => {
+          toast.dismiss();
           toast.error("Error updating password. Please try again later", {
-            position: "top-center",
-            autoClose: 5000,
           });
+          window.location.reload();
+          }, 1000);
         }
       } catch (error) {
+        setTimeout(() => {
+        toast.dismiss();
         toast.success("Error reseting password. Please check your internet connection", {
-          position: "top-center",
-          autoClose: 5000,
         });
+        window.location.reload();
+          }, 1000);
       }
     }
   }, [passwords, closeModal]);
@@ -316,7 +310,7 @@ const AdminInfoSetting: React.FC = () => {
   const handleImageChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      if (file.size <= 5 * 1024 * 1024) {  // Check file size
+      if (file.size <= 10 * 1024 * 1024) {  // Check file size
         setImage(file);
 
         // Create a preview of the image
@@ -328,7 +322,7 @@ const AdminInfoSetting: React.FC = () => {
 
         setErrors(prev => ({ ...prev, image: '' })); // Clear previous image errors
       } else {
-        setErrors(prev => ({ ...prev, image: 'Image size must be less than 5MB.' }));
+        setErrors(prev => ({ ...prev, image: 'Image size must be less than 10MB.' }));
       }
     }
   }, []);
@@ -431,21 +425,21 @@ const AdminInfoSetting: React.FC = () => {
   <div className="mb-4">
     <label className="block text-gray-700 mb-2">Email</label>
     <input
-      type="email"
-      value={userInfo.email}
-      onChange={(e) => {
-        const value = e.target.value;
-        setUserInfo((prev) => ({ ...prev, email: value }));
-        const valid = /^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value); // Updated validation
-        if (valid && value.length <= 25) {
-          setErrorMessages((prev) => ({ ...prev, email: "" }));
-        } else {
-          setErrorMessages((prev) => ({
-            ...prev,
-            email: "Email must be valid and up to 25 characters long.",
-          }));
-        }
-      }}
+                    type="email"
+                    value={userInfo.email}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setUserInfo((prev) => ({ ...prev, email: value }));
+                      const valid = /^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value); // Updated validation
+                      if (valid && value.length <= 25) {
+                        setErrorMessages((prev) => ({ ...prev, email: "" }));
+                      } else {
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          email: "Email must be valid and up to 25 characters long.",
+                        }));
+                      }
+                    }}
       className="w-full border border-gray-300 p-2 rounded"
     />
     {errorMessages.email && <p className="text-red-500 mt-2">{errorMessages.email}</p>}
@@ -455,7 +449,7 @@ const AdminInfoSetting: React.FC = () => {
     <label className="block text-gray-700 mb-2">Phone Number</label>
     <input
       type="number"
-      value={userInfo.phone}
+      value={userInfo.phone.toString()}
       onChange={(e) => {
         const value = e.target.value;
         setUserInfo((prev) => ({ ...prev, phone: value }));
@@ -592,7 +586,7 @@ const AdminInfoSetting: React.FC = () => {
           </div>
         </div>
       </div>
-      <ToastContainer position="top-center" autoClose={5000} />
+      <Toaster position="top-center"  />
     </div>
   );
 };

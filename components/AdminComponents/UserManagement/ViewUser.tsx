@@ -23,7 +23,13 @@ const formatDateTime = (dateString: string) => {
 const ViewUser: React.FC<ViewUserModalProps> = ({ user, onClose }) => {
   return (
     <div className="fixed inset-0 flex  items-center justify-center z-50 bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg p-8 w-[950px]">
+      <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all w-[950px]  p-6 mt-2 mb-2">
+      <span
+        className=" absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+        onClick={onClose} 
+      >
+        &times;
+      </span>
         <h2 className="text-2xl text-center mb-4">User Details</h2>
         <div className="mb-4">
         <img 
@@ -80,12 +86,14 @@ const ViewUser: React.FC<ViewUserModalProps> = ({ user, onClose }) => {
             <span>{formatDateTime(user.last_login!)}</span>
           </div>
         </div>
-        <button
-          onClick={onClose}
-          className="bg-blue-500 text-white px-4 py-2 rounded mt-4"
-        >
-          Close
-        </button>
+        <div className="flex justify-center">
+      <button
+        onClick={onClose}
+        className="bg-blue-600 text-white font-medium px-4 py-2 rounded-lg mt-6 transition duration-200 hover:bg-blue-700 shadow-md"
+      >
+        Close
+      </button>
+    </div>
       </div>
     </div>
   );

@@ -18,55 +18,55 @@ const testimonials = [
   {
     text: "COWSYNC has completely transformed how I manage my dairy farm—super easy to track cow health and milk production!",
     imageSrc: avatar1.src,
-    name: "Hafiza Sundus Farooq",
-    username: "@SundusFarooq",
+    name: "Hafiz Saleem ",
+    username: "@HafizSaleem",
   },
   {
     text: "The disease detection feature saved us time and money no more guesswork in diagnosing cow illnesses.",
     imageSrc: avatar2.src,
-    name: "Dr. Iftikhar Azim Niaz",
-    username: "@IftikharAzim",
+    name: "Iftikhar Niaz",
+    username: "@Iftikhar",
   },
   {
     text: "Thanks to COWSYNC’s geofencing, I always know where my cows are. It’s like having extra eyes on the farm!",
     imageSrc: avatar3.src,
-    name: "Dr Javed Iqbal",
+    name: "Muhammad Javed Iqbal",
     username: "@javedIqbal",
   },
   {
     text: "The app’s user-friendly interface makes managing my cows a breeze. Couldn’t ask for a better system!",
     imageSrc: avatar4.src,
-    name: "Muzzafar Iqbal",
-    username: "@IqbalMuzzafar",
+    name: "Munawar Iqbal",
+    username: "@IqbalM",
   },
   {
     text: "With COWSYNC, tracking milk production is effortless, and it’s boosted our efficiency tremendously.",
     imageSrc: avatar5.src,
-    name: "Mr. Muhammad Rashid Mukhtar",
-    username: "@Rashid",
+    name: "Muhammad Maqsood",
+    username: "@maqsood",
   },
   {
     text: "The advanced analytics are a lifesaver! I can make informed decisions for my farm with detailed data at my fingertips.",
     imageSrc: avatar6.src,
-    name: "Dr Tehseen Riaz Abbasi",
-    username: "@tehseenAbbasi",
+    name: "Tehseen Ali ",
+    username: "@tehseenali",
   },
   {
     text: "Since using COWSYNC, I’ve been able to manage my livestock with more precision and care, which my farm truly needed.",
     imageSrc: avatar7.src,
-    name: "Miss Lailma Javed",
-    username: "@Lailmajaved",
+    name: " kulsoom Niaz",
+    username: "@niazkulsoom",
   },
   {
     text: "I love how COWSYNC integrates cow health records and daily reports seamlessly. My workflow is much smoother now",
     imageSrc: avatar8.src,
-    name: "Dr. Nusrat Shaheen",
-    username: "@Nusrat",
+    name: "Shaheena Ahmed",
+    username: "@shaheena",
   },
   {
     text: "COWSYNC’s customer support is fantastic—whenever I need help, they’re quick to respond and guide me.",
     imageSrc: avatar9.src,
-    name: "Dr. Majid Iqbal Khan",
+    name: "Majid  Khan",
     username: "@MajidKhan",
   },
 ];
@@ -128,8 +128,8 @@ const Testimonials = () => {
           <div className=" flex justify-center">
             
           </div>
-          <h2 className=" text-center text-3xl font-bold tracking-tighter bg-gradient-to-b from-black to-[#002E80] text-transparent bg-clip-text mt-5   md:text-[50px] md:leading-[60px]">
-            What our customers say about their experience 
+          <h2 className=" text-center text-3xl font-bold tracking-tighter bg-gradient-to-r from-black to-[#002E80] text-transparent bg-clip-text mt-5   md:text-[50px] md:leading-[60px]">
+          Customer Testimonials
           </h2>
           <p className="text-center text-[22px] leading-[30px] tracking-tighter text-[#010D3E] mt-5">
             From intutive design to powerful features,our app has become an

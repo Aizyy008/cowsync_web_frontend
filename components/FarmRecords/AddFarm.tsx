@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, FormEvent, ChangeEvent, useRef } from 'react';
 import { Farm } from '../../types/types';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
 import Image from 'next/image';
 import { GoogleMap, LoadScript, Marker, Autocomplete } from '@react-google-maps/api';
@@ -79,22 +79,18 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
     }
   }, [editingFarm, isModalOpen, initialFarmState]);
 
-
-  
-
-  let autocompleteInstance: google.maps.places.Autocomplete | null = null; // To store the instance
-
+  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); // Create a ref for the autocomplete instance
 
   const onLoad = (autocomplete: google.maps.places.Autocomplete) => {
-    autocompleteInstance = autocomplete;
-    autocomplete.setFields(['place_id', 'geometry', 'formatted_address']);
+    autocompleteRef.current = autocomplete; // Store the instance in the ref
+    autocomplete.setFields(['place_id', 'geometry', 'formatted_address']); // Set the fields to retrieve
   };
 
-
+  // Handle place change when user selects a location
   const onPlaceChanged = () => {
-    if (autocompleteInstance) {
-      const place = autocompleteInstance.getPlace();
-      if (place.geometry) {
+    if (autocompleteRef) {
+      const place = autocompleteRef.current?.getPlace();
+      if (place && place.geometry) {
         const newLocation = {
           lat: place.geometry.location!.lat(),
           lng: place.geometry.location!.lng(),
@@ -104,6 +100,9 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
           ...prevFarm,
           farm_location: place.formatted_address || '',
         }));
+      }
+      else {
+        console.warn("Place geometry or location is not defined.");
       }
     }
   };
@@ -245,9 +244,11 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
   
           if (response.ok) {
             if (editingFarm) {
+              toast.dismiss();
               toast.success("Farm data is updated");
               editFarm(responseData);
             } else {
+              toast.dismiss();
               toast.success("Farm data is added");
               addFarm(responseData);
             }
@@ -262,10 +263,12 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
             }, 3000); // Delay of 3 seconds
           } else {
             console.error("Error submitting data: ", responseData);
+            toast.dismiss();
             toast.error("Error submitting data");
           }
         } catch (error) {
           console.error("Server error:", error);
+          toast.dismiss();
           toast.error("Server error");
         }
       }
@@ -385,7 +388,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
           </form>
           
         </div>
-        {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+        <Toaster position="top-center"  /> 
       </div>
     </>
   );

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import noFarmImage from "../assets/no-farm.png";
 import noUserImage from "../assets/no-user-image.png";
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import Image from 'next/image';
 
@@ -15,7 +15,7 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ pageName }) => {
-  const [showNotifications, setShowNotifications] = useState(false);
+ 
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [farms, setFarms] = useState<Farm[]>([]);
   const [selectedFarmId, setSelectedFarmId] = useState<string>("");
@@ -70,8 +70,9 @@ const Header: React.FC<HeaderProps> = ({ pageName }) => {
         if (response.ok) {
           Cookies.remove('jwt');
           localStorage.clear();
+          toast.dismiss();
           toast.success("Logout successful! Redirecting to login page...", {
-            autoClose: 3000,
+            
             onClose: () => window.location.replace('../Login'),
           });
         } else {
@@ -173,17 +174,7 @@ const Header: React.FC<HeaderProps> = ({ pageName }) => {
         )}
         {userRole === 'Farmer' && (
           <div className="flex items-center space-x-4">
-            <div className="relative">
-              <FaBell
-                className="text-gray-800 cursor-pointer"
-                onClick={() => setShowNotifications(!showNotifications)}
-              />
-              {showNotifications && (
-                <div className="absolute right-0 mt-2 w-64 bg-white shadow-lg rounded-lg p-4 z-20">
-                  <p className="text-gray-800">You have 6 new notifications</p>
-                </div>
-              )}
-            </div>
+            
             <div className="relative"ref={userMenuRef}>
               <div className="flex items-center cursor-pointer" onClick={() => setShowUserMenu(!showUserMenu)}>
                 {selectedFarm ? (
@@ -236,7 +227,7 @@ const Header: React.FC<HeaderProps> = ({ pageName }) => {
           </div>
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={5000} />
+      <Toaster position="top-center" />
     </div>
   );
 };

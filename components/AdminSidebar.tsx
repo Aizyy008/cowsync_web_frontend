@@ -8,7 +8,7 @@ import { TbReportAnalytics } from "react-icons/tb";
 import { CgProfile } from "react-icons/cg";
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import { MdQuestionAnswer } from 'react-icons/md'; // Import the question circle icon
 
@@ -20,7 +20,7 @@ const AdminSidebar = () => {
 
   const handleLogout = async (e: FormEvent) => {
     e.preventDefault();
-
+  
     if (typeof window !== "undefined") {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/logout/`, {
@@ -30,21 +30,30 @@ const AdminSidebar = () => {
           },
           credentials: 'include',
         });
+  
         if (response.status === 200) {
- 
+          // Remove cookies and clear local storage
           Cookies.remove('jwt');
           localStorage.clear();
-          
+  
+          // Show a success toast
+          toast.dismiss();
           toast.success("Logout successful! Redirecting to login page...", {
-            autoClose: 3000, // 3 seconds
-            onClose: () => window.location.replace('../Login') // Redirect after the toast closes
+            duration: 3000, // 3 seconds
           });
+  
+          // Use a timeout for redirection
+          setTimeout(() => {
+            window.location.replace('../Login');
+          }, 3000); // Redirect after 3 seconds
         } else {
           console.error('Logout error:', response.statusText);
+          toast.dismiss();
           toast.error('Logout failed. Please try again.');
         }
       } catch (error) {
         console.error('Logout error: Please check your internet connection.', error);
+        toast.dismiss();
         toast.error('Logout failed. Please check your internet connection.');
       }
     }
@@ -59,7 +68,7 @@ const AdminSidebar = () => {
   };
   const Menus = [
     { title: "Dashboard", path: "../AdminDashboard", icon: <RiDashboardFill className="text-indigo-400" />, spacing: true },
-    { title: "User Oversight", path: "/UserRecords", icon: <MdAddHomeWork className="text-purple-400" />, spacing: true },
+    { title: "User Insight", path: "/UserRecords", icon: <MdAddHomeWork className="text-purple-400" />, spacing: true },
     {
       title: "Farm Records", 
       path: "/FarmRecords", 
@@ -67,7 +76,7 @@ const AdminSidebar = () => {
       spacing: true
     },
     {
-      title: "Shop Oversight", 
+      title: "Shop Insight", 
       path: "../ShopRecords", 
       icon: <BsShop className="text-yellow-500" />,  
       spacing: true
@@ -79,7 +88,7 @@ const AdminSidebar = () => {
       spacing: true
     },
     {
-      title: "Queries", 
+      title: "Support", 
       path: "/Queries", 
       icon: <MdQuestionAnswer className="text-orange-500" />,  
       spacing: true
@@ -87,7 +96,7 @@ const AdminSidebar = () => {
     
     { title: "Subscription Plans", path: "/SubscriptionPlanRecords", icon: <RiHealthBookFill className="text-rose-400" /> },
     { title: "Report & Analysis", path: "../AdminReports", icon: <RiGpsFill className="text-pink-400" />, spacing: true },
-    { title: "Alert Generation", path: "", icon: <TbReportAnalytics className="text-red-400" /> },
+    { title: "Blog Generation", path: "../Blogs", icon: <TbReportAnalytics className="text-red-400" /> },
     {
       title: "Setting", path: "", icon: <MdOutlineSettings className="text-cyan-400" />,
       submenu: true,
@@ -190,8 +199,9 @@ const AdminSidebar = () => {
           ))}
         </ul>
       </div>
-      <ToastContainer position="top-center" autoClose={5000} />
+      <Toaster position="top-center"  />
     </div>
+    
   );
 };
 

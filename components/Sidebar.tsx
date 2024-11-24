@@ -18,7 +18,7 @@ import { CgProfile } from "react-icons/cg";
 import Image from "next/image";
 import bgPic from "../assets/bgPic.jpg";
 import CreateFarmModal from "../components/CreateFarmModal";
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import EditFarmModal from "./EditFarmModal";
 
@@ -50,12 +50,14 @@ const Sidebar = () => {
   const handleFarmUpdated = (updatedFarm: { id: number; name: string; location: string; imageUrl: string | null }) => {
     // Update the farm list or state accordingly
     setEditModalOpen(false);
+    toast.dismiss();
     toast.success("Farm updated successfully!");
   };
   
   const handleFarmDeleted = () => {
     // Handle farm deletion logic, such as removing the farm from the list or state
     setEditModalOpen(false);
+    toast.dismiss();
     toast.success("Farm deleted successfully!");
   };
 
@@ -72,18 +74,28 @@ const Sidebar = () => {
         });
 
         if (response.status === 200) {
+          // Remove cookies and clear local storage
           Cookies.remove('jwt');
           localStorage.clear();
+  
+          // Show a success toast
+          toast.dismiss();
           toast.success("Logout successful! Redirecting to login page...", {
-            autoClose: 3000, // 3 seconds
-            onClose: () => window.location.replace('../Login') // Redirect after the toast closes
+            duration: 3000, // 3 seconds
           });
+  
+          // Use a timeout for redirection
+          setTimeout(() => {
+            window.location.replace('../Login');
+          }, 3000); // Redirect after 3 seconds
         } else {
           console.error('Logout error:', response.statusText);
+          toast.dismiss();
           toast.error('Logout failed. Please try again.');
         }
       } catch (error) {
         console.error('Logout error: Please check your internet connection.', error);
+        toast.dismiss();
         toast.error('Logout failed. Please check your internet connection.');
       }
     }
@@ -159,10 +171,12 @@ const Sidebar = () => {
             window.location.reload();
           }, 2000);  // 2000 milliseconds = 2 seconds
         } else {
+          toast.dismiss();
           toast.error("Farm updating error. Please try again later.");
           console.error('Farm updating error:', response.statusText);
         }
       } catch (error) {
+        toast.dismiss();
         toast.error("Farm updating error: Please check your internet connection.");
         console.error('Farm creation error: Please check your internet connection.', error);
       }
@@ -182,6 +196,7 @@ const Sidebar = () => {
           if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
           }
+          toast.dismiss();
           toast.success("Farm record deleted successfully.");
           // Set a delay to close the modal and reload the page
           setTimeout(() => {
@@ -191,6 +206,7 @@ const Sidebar = () => {
           }, 2000);  // 2000 milliseconds = 2 seconds
         
         } catch (e) {
+          toast.dismiss();
           toast.error(`Server error: Failed to delete farm record.${e}`);
           console.error("Failed to delete cow record:", e);
         }

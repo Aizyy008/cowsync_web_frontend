@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, FormEvent } from 'react';
 import { CowWithMilk } from '../../types/types';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 
 interface AddCowWithMilkModalProps {
@@ -140,9 +140,11 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
             const data = JSON.parse(responseText);
             if (editingCowWithMilk) {
               editCowWithMilk(data);
+              toast.dismiss();
               toast.success("Cow Milk Data is updated");
             } else {
               addCowWithMilk(data);
+              toast.dismiss();
               toast.success("Cow Milk Data is added");
             }
             setTimeout(() => {
@@ -151,13 +153,16 @@ setLoading(false);
             }, 3000); // Delay of 3 seconds
           } else {
             const errorMessage = await response.text();
+            toast.dismiss();
             toast.error(`Submit error: ${response.statusText}, ${errorMessage}`);
           }
         } else {
+          toast.dismiss();
           toast.error("Please again submit the form");
         }
       } catch (error) {
         console.error("Error submitting form:", error);
+        toast.dismiss();
         toast.error("Sever Error: Failed in submitting form");
       }
     }
@@ -263,7 +268,7 @@ setLoading(false);
           </div>
         </form>
       </div>
-      {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+      <Toaster position="top-center" /> 
     </div>
   );
 };
