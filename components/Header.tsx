@@ -66,15 +66,20 @@ const Header: React.FC<HeaderProps> = ({ pageName }) => {
           },
           credentials: 'include',
         });
-
+  
         if (response.ok) {
+          // Clear cookies and local storage
           Cookies.remove('jwt');
           localStorage.clear();
+  
+          // Show success toast
           toast.dismiss();
-          toast.success("Logout successful! Redirecting to login page...", {
-            
-            onClose: () => window.location.replace('../Login'),
-          });
+          toast.success("Logout successful! Redirecting to login page...");
+  
+          // Redirect to login page after toast is closed
+          setTimeout(() => {
+            window.location.replace('../Login');
+          }, 1500); // Delay for the toast to be displayed
         } else {
           console.error('Logout error:', response.statusText);
         }
