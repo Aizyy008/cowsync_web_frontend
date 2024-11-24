@@ -267,3 +267,15 @@ export interface FormInputs {
   username: string;
   password: string;
 };
+
+
+export type Blog = {
+  sr_no: number;
+  title: string;
+  description: string;
+  sections: { heading: string; content: string }[];
+  cover_image: File | string | null;
+  cover_image_url:string | null;
+  date: string;
+  is_active: boolean;
+};
