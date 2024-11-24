@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo, useCallback, FormEvent, ChangeEvent } from 'react';
+import React, { useState, useEffect, useMemo, useRef, FormEvent, ChangeEvent } from 'react';
 import { Farm } from '../../../types/types';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
+import { toast, Toaster } from 'react-hot-toast';
+import 'react-toastify/dist/ReactToastify.css'; 
 import Image from 'next/image';
 import { GoogleMap, LoadScript, Marker, Autocomplete } from '@react-google-maps/api';
 import { FaLocationDot } from "react-icons/fa6";
@@ -64,6 +64,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
       })
       .catch(error => {
         console.error(error);
+        toast.dismiss();
         toast.error("Failed to load Google Maps API");
       });
   }, []);
@@ -75,21 +76,26 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
       if (editingFarm) {
         // Set the image preview if it exists
         setImagePreview(editingFarm.farm_image_url || null);
-
-        // Extract lat and lng from farm_location string if available
-        if (editingFarm.farm_location) {
-          const [lat, lng] = editingFarm.farm_location
-            .split(',')
-            .map((coord) => parseFloat(coord.trim()));
-          setLocation({ lat, lng });
-        }
-
-        // Set farm details including total cows and milk production
         setFarm({
           ...editingFarm,
           total_cows: editingFarm.total_cows || 0,
           total_milk_production: editingFarm.total_milk_production || 0,
         });
+        // Extract lat and lng from farm_location string if available
+        if (editingFarm.farm_location) {
+          const [lat, lng] = editingFarm.farm_location
+            .split(',')
+            .map((coord) => parseFloat(coord.trim()));
+            if (!isNaN(lat) && !isNaN(lng)) {
+              setLocation({ lat, lng });
+            }
+        else {
+          console.error("Invalid coordinates in farm_location.");
+        }
+      }else {
+          // Default to a specific location or handle the case where place_location is not provided
+          setLocation({ lat: 0, lng: 0 }); // Or any default location
+        }
       } else {
         // Reset to initial state when adding a new farm
         setFarm(initialFarmState);
@@ -130,19 +136,18 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
     fetchFarmerRecords();
   }, [isModalOpen]);
 
-  let autocompleteInstance: google.maps.places.Autocomplete | null = null; // To store the instance
+  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); // Create a ref for the autocomplete instance
 
-  // Store the instance of autocomplete when it's loaded
   const onLoad = (autocomplete: google.maps.places.Autocomplete) => {
-    autocompleteInstance = autocomplete;
-    autocomplete.setFields(['place_id', 'geometry', 'formatted_address']);
+    autocompleteRef.current = autocomplete; // Store the instance in the ref
+    autocomplete.setFields(['place_id', 'geometry', 'formatted_address']); // Set the fields to retrieve
   };
 
   // Handle place change when user selects a location
   const onPlaceChanged = () => {
-    if (autocompleteInstance) {
-      const place = autocompleteInstance.getPlace();
-      if (place.geometry) {
+    if (autocompleteRef) {
+      const place = autocompleteRef.current?.getPlace();
+      if (place && place.geometry) {
         const newLocation = {
           lat: place.geometry.location!.lat(),
           lng: place.geometry.location!.lng(),
@@ -152,6 +157,9 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
           ...prevFarm,
           farm_location: place.formatted_address || '',
         }));
+      }
+      else {
+        console.warn("Place geometry or location is not defined.");
       }
     }
   };
@@ -163,16 +171,15 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
         const newLocation = { lat: latitude, lng: longitude };
         setLocation(newLocation);
 
-        // Call Google Geocoding API
-        const apiKey = 'AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE'; // Replace with your actual API key
-        const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`;
+        
+        const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}`;
 
         fetch(geocodeUrl)
           .then((response) => response.json())
           .then((data) => {
             if (data.results && data.results.length > 0) {
-              const address = data.results[0].formatted_address; // Get the formatted address
-              setFarm({ ...Farm, farm_location: address }); // Set the address as the farm location
+              const address = data.results[0].formatted_address; 
+              setFarm({ ...Farm, farm_location: address }); 
             } else {
               console.error("No address found for this location.");
             }
@@ -192,8 +199,8 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
     const file = e.target.files?.[0] || null;
 
     if (file) {
-      if (file.size > 5 * 1024 * 1024) { // Check if image is more than 5MB
-        setErrors((prevErrors) => ({ ...prevErrors, farm_image: 'Image must be less than 5MB.' }));
+      if (file.size > 10 * 1024 * 1024) { // Check if image is more than 10MB
+        setErrors((prevErrors) => ({ ...prevErrors, farm_image: 'Image must be less than 10MB.' }));
         return;
       }
       setImageFile(file);
@@ -225,7 +232,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
   const handleFarmLocationChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
 
-    if (value.length === 0 || /^[a-zA-Z][a-zA-Z0-9\s]*$/.test(value)) {
+    if ((value.length === 0 || /^[a-zA-Z][a-zA-Z0-9\s]*$/.test(value)) && value.length <= 250) {
       setFarm({ ...Farm, farm_location: value });
       setErrors((prevErrors) => ({ ...prevErrors, farm_location: '' }));
     } else {
@@ -259,12 +266,6 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
       valid = false;
     }
 
-    // Image Validation
-    if (!imageFile && !editingFarm) {
-      newErrors.farm_image = 'Image is required.';
-      valid = false;
-    }
-
     setErrors(newErrors);
     return valid;
   };
@@ -278,7 +279,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
         const formData = new FormData();
 
         formData.append("farm_name", Farm.farm_name);
-        formData.append("farm_location", Farm.farm_location);
+        formData.append("farm_location", Farm.farm_location.toString());
         if (selectedFarmerId && !editingFarm) {
           formData.append("farmer", selectedFarmerId.toString()); // Use selected farm ID
           Farm.farmer = selectedFarmerId; // Update cow object with selected farm ID
@@ -310,10 +311,12 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
             const data = await response.json();
 
             if (editingFarm) {
+              toast.dismiss();
               toast.success("Farm data is updated");
               editFarm(data);
 
             } else {
+              toast.dismiss();
               toast.success("Farm data is added");
               addFarm(data);
 
@@ -330,9 +333,11 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
 
 
           } else {
+            toast.dismiss();
             toast.error("Error submitting data");
           }
         } catch (error) {
+          toast.dismiss();
           toast.error("Server error");
         }
       }
@@ -410,10 +415,10 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={getCurrentLocation} // Add this function
+                    onClick={getCurrentLocation} 
                     className="text-blue-600 hover:text-blue-800"
                   >
-                    <FaLocationDot /> {/* Import FaLocationDot from react-icons */}
+                    <FaLocationDot /> 
                   </button>
                   <Autocomplete onLoad={onLoad} onPlaceChanged={onPlaceChanged}>
                     <input
@@ -450,6 +455,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
                 {errors.farm_image && <p className="text-red-500 text-sm mt-1">{errors.farm_image}</p>}
               </div>
             </div>
+            
 
             <div className="flex justify-end mt-4">
 
@@ -475,7 +481,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
           </form>
 
         </div>
-        {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+        <Toaster position="top-center"  /> 
       </div>
     </>
   );

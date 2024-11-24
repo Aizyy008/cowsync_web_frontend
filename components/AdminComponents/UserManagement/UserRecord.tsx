@@ -10,7 +10,7 @@ import Papa from 'papaparse';
 import ViewUser from './ViewUser'; 
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../../assets/no-user-image.png';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import Swal from 'sweetalert2';
 import { Alert } from '@mui/material';
@@ -40,6 +40,7 @@ const UserRecord: React.FC = () => {
       const data = await response.json();
       setUsers(data);
     } catch (error) {
+      toast.dismiss();
       toast.error("Failed to fetch users record. Please check your internet connection.");
     }
   };
@@ -73,6 +74,7 @@ const UserRecord: React.FC = () => {
         }, 3000); // Delay of 2 seconds
 
       } catch (e) {
+        toast.dismiss();
         toast.error("Failed to delete user record. Please check your internet connection.");
       }
     }
@@ -89,6 +91,7 @@ const UserRecord: React.FC = () => {
       setViewingUser(data);
       setIsViewModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error("Failed to fetch user record. Please check your internet connection.")
     }
   };
@@ -104,6 +107,7 @@ const UserRecord: React.FC = () => {
       setEditingUser(data);
       setIsModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error("Failed to fetch user record. Please check your internet connection.");
     }
   };
@@ -191,12 +195,14 @@ const UserRecord: React.FC = () => {
             if (!response.ok) {
               throw new Error('Failed to block user. Try again later');
             }
+            toast.dismiss();
             toast('User blocked successfully.');
-            setTimeout(() => {
-              window.location.reload();
-            }, 2000);
+            // setTimeout(() => {
+            //   window.location.reload();
+            // }, 2000);
             fetchUserRecords(); // Refresh the users list
           } catch (error) {
+            toast.dismiss();
             toast.error('Failed to block user. Check your internet connection');
           }
         };
@@ -215,11 +221,10 @@ const UserRecord: React.FC = () => {
               throw new Error('Failed to unblock user. Try again later');
             }
             toast.success('User unblocked successfully.');
-            setTimeout(() => {
-              window.location.reload();
-            }, 2000);
+            
             fetchUserRecords(); // Refresh the users list
           } catch (error) {
+            toast.dismiss();
             toast.error('Failed to unblock user. Check your internet connection.');
           }
         };
@@ -314,7 +319,7 @@ const UserRecord: React.FC = () => {
           />
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={2000}/>
+      <Toaster position="top-center" />
     </div>
   );
 };

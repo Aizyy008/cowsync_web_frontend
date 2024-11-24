@@ -56,12 +56,18 @@ const pricingTiers = [
   },
 ];
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 
 const Pricing = () => {
+  const sectionRef = useRef(null);
+    const { scrollYProgress } = useScroll({
+      target: sectionRef,
+      offset: ["start end", "end start"],
+    });
+    
   return (
-    <section id="features" className="py-24 bg-white">
+    <section id="pricing" ref={sectionRef} className="py-24 bg-white">
       <div className="container ">
         <div className="max-w-[540px] mx-auto">
           <h2 className="text-center text-3xl font-bold tracking-tighter bg-gradient-to-b from-black to-[#002E80] text-transparent bg-clip-text    md:text-[54px] md:leading-[60px]">

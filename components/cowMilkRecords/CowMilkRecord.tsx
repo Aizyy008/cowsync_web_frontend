@@ -9,7 +9,7 @@ import AddCowWithMilkModal from './AddCowWithMilkModal';
 import { FaEye, FaTrash, FaEdit, FaPlus } from 'react-icons/fa';
 import noImage from '../../assets/no-cow-image.png';
 import { TbWashDryP } from 'react-icons/tb';
-import { toast, ToastContainer } from 'react-toastify'; // Import toast
+import { toast, Toaster } from 'react-hot-toast';
 import Image from 'next/image';
 import Swal from 'sweetalert2';
 
@@ -74,6 +74,7 @@ const CowMilkRecord: React.FC = () => {
             if (!deleteResponse.ok) {
               throw new Error(`HTTP error! status: ${deleteResponse.status}`);
             }
+            toast.dismiss();
               toast.success('Cow milk record deleted successfully');
 
             setTimeout(() => {

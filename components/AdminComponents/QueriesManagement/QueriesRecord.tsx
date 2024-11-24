@@ -8,7 +8,7 @@ import { Query } from "../../../types/types"; // Adjust import based on your typ
 import CustomButton from "../../CustomButtons";
 import { FaEye, FaTrash, FaEdit, FaPlus } from "react-icons/fa";
 import noImage from "../../../assets/no-shop.png"; // Adjust if needed for queries
-import { ToastContainer, toast } from "react-toastify";
+import { toast, Toaster } from 'react-hot-toast';
 import "react-toastify/dist/ReactToastify.css";
 import AdminSidebar from "../../AdminSidebar";
 
@@ -36,12 +36,9 @@ const QueriesRecord: React.FC = () => {
 
       setQueries(data);
     } catch (error) {
+      toast.dismiss();
       toast.error(
         "Error fetching records. Please check your internet connection",
-        {
-          position: "top-center",
-          autoClose: 3000,
-        }
       );
     }
   };
@@ -61,19 +58,14 @@ const QueriesRecord: React.FC = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        toast.success("Query record deleted successfully", {
-          position: "top-center",
-          autoClose: 3000,
-        });
+        toast.dismiss();
+        toast.success("Query record deleted successfully");
         window.location.reload();
         fetchAllQueries(); // Refresh records after deletion
       } catch (e) {
+        toast.dismiss();
         toast.error(
-          "Error deleting record. Please check your internet connection",
-          {
-            position: "top-center",
-            autoClose: 3000,
-          }
+          "Error deleting record. Please check your internet connection"
         );
       }
     }
@@ -91,12 +83,9 @@ const QueriesRecord: React.FC = () => {
       setViewingQuery(data);
       setIsViewModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error(
-        "Error fetching record. Please check your internet connection",
-        {
-          position: "top-center",
-          autoClose: 3000,
-        }
+        "Error fetching record. Please check your internet connection"
       );
     }
   };
@@ -176,7 +165,7 @@ const QueriesRecord: React.FC = () => {
           />
         )}
       </div>
-      {/* <ToastContainer position="top-center" autoClose={5000} /> */}
+      <Toaster position="top-center"  /> 
     </div>
   );
 };

@@ -162,6 +162,8 @@ export interface Farm {
   farmer?:number;
 }
 
+
+
 export type Shop = {
   shopID: number;
   average_ratings: number;

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { VetDoctor } from "../../../types/types";
 import noUserImage from "../../../assets/no-user-image.png";
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
 import Image from "next/image";
 
@@ -205,10 +205,12 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
         if (response.ok) {
           const data = await response.json();
           if (editingVetDoctor) {
+            toast.dismiss();
             toast.success("VetDoctor data is updated");
             editVetDoctor(data);
             
           } else {
+            toast.dismiss();
             toast.success("VetDoctor data is added");
             addVetDoctor(data);
             
@@ -218,10 +220,12 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
             setLoading(false);
           }, 3000); // Delay of 3 seconds
         } else {
+          toast.dismiss();
 
           toast.error("Error submitting form: Please try again: "+response.status);
         }
       } catch (error) {
+        toast.dismiss();
         toast.error("Error submitting form: Check your internet connection");
       }
     }
@@ -509,7 +513,7 @@ const AddVetDoctorModal: React.FC<AddVetDoctorProps> = ({
           </div>
         </form>
       </div>
-      <ToastContainer position="top-center" autoClose={2000} />
+      <Toaster position="top-center"  />
     </div>
   );
 };

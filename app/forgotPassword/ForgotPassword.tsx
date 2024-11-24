@@ -4,7 +4,7 @@ import Image from "next/image";
 import forgotPassword from "../../assets/forgot3.jpg";
 import Link from "next/link";
 import Logo from '../../assets/cowsyncLogo.png';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import loginpic2 from '../../assets/loginpic2.jpg';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -34,9 +34,8 @@ const ForgotPassword: React.FC = () => {
   }, [timer]);
   
   const notify = () => {
+    toast.dismiss();
     toast.success("Continue to login", {
-      position: "top-center",
-      autoClose: 3000,
     });
   };
 
@@ -146,15 +145,14 @@ const ForgotPassword: React.FC = () => {
     // Step 5: If all validations pass, proceed to reset the password
     try {
       await resetPassword(username, newPassword);
+      toast.dismiss();
       toast.success("Password reset successfully!", {
-        position: "top-center",
-        autoClose: 3000,
+       
       });
     } catch (error) {
       console.error("Error resetting password:", error);
+      toast.dismiss();
       toast.error("Failed to reset password. Please try again.", {
-        position: "top-center",
-        autoClose: 3000,
       });
     }
   };
@@ -170,9 +168,9 @@ const ForgotPassword: React.FC = () => {
       });
 
       if (!response.ok) {
+        toast.dismiss();
         toast.error(`Username is not registered. Please provide valid username`,{
-          position: "top-center",
-          autoClose: 3000,
+         
         });
       } else {
         const data = await response.json();
@@ -182,9 +180,8 @@ const ForgotPassword: React.FC = () => {
       }
     } catch (error) {
       console.error("Error fetching user by username:", error);
+      toast.dismiss();
       toast.error("Error fetching user by username. Please try again.", {
-        position: "top-center",
-        autoClose: 3000,
       });
     }
   };
@@ -200,16 +197,14 @@ const ForgotPassword: React.FC = () => {
       });
 
       if (!response.ok) {
+        toast.dismiss();
         toast.error(`Failed to send OTP. Please try again`, {
-          position: "top-center",
-          autoClose: 3000,
         });
       } else {
         const data = await response.json();
         localStorage.setItem("Generated OTP", data.otp);
+        toast.dismiss();
         toast.success(`OTP is sent to your registered email.`, {
-          position: "top-center",
-          autoClose: 3000,
         });
         setTimeout(() => {
           setStep(2);
@@ -217,9 +212,8 @@ const ForgotPassword: React.FC = () => {
       }
     } catch (error) {
       console.error("Error sending OTP:", error);
+      toast.dismiss();
       toast.error(`Error sending OTP. Please check your internet connection`, {
-        position: "top-center",
-        autoClose: 3000,
       });
     }
    }
@@ -235,14 +229,12 @@ const ForgotPassword: React.FC = () => {
       });
 
       if (!response.ok) {
+        toast.dismiss();
         toast.error("OTP is not valid. Please enter valid OTP", {
-          position: "top-center",
-          autoClose: 3000,
         });
       } else {
+        toast.dismiss();
         toast.success("OTP verified successfully", {
-          position: "top-center",
-          autoClose: 3000,
         });
 
         setTimeout(() => {
@@ -251,9 +243,8 @@ const ForgotPassword: React.FC = () => {
       }
     } catch (error) {
       console.error("Error verifying OTP:", error);
+      toast.dismiss();
       toast.error(`OTP verification failed. Check your internet connection: ${error}`, {
-        position: "top-center",
-        autoClose: 3000,
       });
     }
   };
@@ -268,22 +259,19 @@ const ForgotPassword: React.FC = () => {
       });
 
       if (!response.ok) {
+        toast.dismiss();
         toast.error("Error reseting password. Please try again", {
-          position: "top-center",
-          autoClose: 3000,
         });
       }else{
+        toast.dismiss();
         toast.success("Password updated successfully", {
-          position: "top-center",
-          autoClose: 3000,
         });
         setStep(4);
       }
     } catch (error) {
       console.error("Error resetting password:", error);
+      toast.dismiss();
       toast.error("Error resetting password. Please check your internet connection", {
-        position: "top-center",
-        autoClose: 3000,
       });
     }
   };
@@ -466,7 +454,7 @@ const ForgotPassword: React.FC = () => {
             </div>
           )}
         </form>
-        <ToastContainer position="top-center" autoClose={5000} />
+        <Toaster position="top-center" />
       </div>
     </div>
   );

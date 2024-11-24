@@ -12,7 +12,13 @@ const ViewSubscriptionPlan: React.FC<ViewSubscriptionPlanProps> = ({
 }) => {
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg p-8 w-full max-w-md">
+     <div className="bg-white rounded-lg p-8 w-full max-w-md shadow-lg transform transition-transform duration-300">
+    <span
+        className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+        onClick={onClose} 
+      >
+        &times;
+      </span>
         <h2 className="text-2xl text-center mb-4">SubscriptionPlan Details</h2>
         <div className="mb-4">
           <strong>ID:</strong> {SubscriptionPlan.subscriptionID}

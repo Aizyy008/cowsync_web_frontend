@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import Sidebar from '../Sidebar';
 import AddFarm from "../FarmRecords/AddFarm";
@@ -41,6 +41,7 @@ const FarmRecord: React.FC = () => {
         const data = await response.json();
         setFarms(data);
       } catch (error) {
+        toast.dismiss();
         toast.error("Server error: Failed to fetch Farm records.");
         console.error("Failed to fetch:", error);
       }
@@ -70,6 +71,7 @@ const FarmRecord: React.FC = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
+        toast.dismiss();
         toast.success("Farm record deleted successfully.");
         
         // Update farms state directly
@@ -77,6 +79,7 @@ const FarmRecord: React.FC = () => {
         window.location.reload();    
   
       } catch (e) {
+        toast.dismiss();
         toast.error("Failed to delete farm record.");
         console.error("Failed to delete farm record:", e);
       }
@@ -101,6 +104,7 @@ const FarmRecord: React.FC = () => {
         setViewingFarm(data);
         setIsViewModalOpen(true);
       } catch (e) {
+        toast.dismiss();
         toast.error("Server error: Failed to fetch Farm record");
         console.error("Failed to fetch Farm record:", e);
       }
@@ -124,6 +128,7 @@ const FarmRecord: React.FC = () => {
         setEditingFarm(data);
         setIsModalOpen(true);
       } catch (e) {
+        toast.dismiss();
         toast.error("Server error: Failed to fetch Farm record");
         console.error("Failed to fetch Farm record:", e);
       }
@@ -232,7 +237,7 @@ const FarmRecord: React.FC = () => {
           />
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={2000}/>
+      <Toaster position="top-center" />
     </div>
   );
 };

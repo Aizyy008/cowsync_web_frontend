@@ -5,10 +5,10 @@ import Header from "../../Header";
 import DynamicGrid from "../../DynamicTable";
 import { Medicine } from "../../../types/types";
 import ViewMedicine from "./ViewMedicine";
-import AddMedicineModal from "./AddMedicineModal"; // Import the AddMedicineModal
+import AddMedicineModal from "./AddMedicineModal"; 
 import { FaEye, FaTrash, FaEdit, FaPlus } from "react-icons/fa";
 import noImage from "../../../assets/no-medicine.jpeg";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, Toaster } from 'react-hot-toast';
 import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
 import Swal from "sweetalert2";
@@ -38,6 +38,7 @@ const MedicineRecord: React.FC = () => {
       const data = await response.json();
       setMedicines(data);
     } catch (error) {
+      toast.dismiss();
       toast.error("Failed to fetch medicine records. Please try again later.");
     }
   };
@@ -67,7 +68,7 @@ const MedicineRecord: React.FC = () => {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-
+      toast.dismiss();
       toast.success("Medicine record deleted successfully.");
 
       setTimeout(() => {
@@ -75,6 +76,7 @@ const MedicineRecord: React.FC = () => {
         fetchMedicineRecords(); // Refresh records after deletion
       }, 3000); // Delay of 2 seconds
     } catch (e) {
+      toast.dismiss();
       toast.error("Failed to delete medicine record. Please try again later.");
     }
    }
@@ -93,6 +95,7 @@ const MedicineRecord: React.FC = () => {
       setViewingMedicine(data);
       setIsViewModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error("Failed to fetch medicine record. Please try again later.");
     }
   };
@@ -110,6 +113,7 @@ const MedicineRecord: React.FC = () => {
       setEditingMedicine(data);
       setIsAddModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error("Failed to fetch medicine record. Please try again later.");
     }
   };
@@ -236,7 +240,7 @@ const MedicineRecord: React.FC = () => {
           />
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={2000} />
+      <Toaster position="top-center" />
     </div>
   );
 };

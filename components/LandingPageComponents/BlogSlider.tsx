@@ -1,7 +1,8 @@
 "use client";
-import React from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { motion, useScroll } from "framer-motion";
 import ArrowRight from "@/assets/landingPageAssests/arrow-right.svg";
 import pic1 from "@/assets/landingPageAssests/Picture1.png";
 import pic2 from "@/assets/landingPageAssests/Picture2.png";
@@ -9,26 +10,50 @@ import pic3 from "@/assets/landingPageAssests/Picture3.png";
 
 const blogPosts = [
   {
+    srNo: 1,
     title: "Creating Streamlined Safeguarding Processes with COWSYNC",
+    description: "A streamlined approach to safeguarding responsibilities using COWSYNC.",
     imageSrc: pic1.src,
     link: "#",
+    date: "2024-11-15",
+    isActive: true,
   },
   {
+    srNo: 2,
     title: "What are your safeguarding responsibilities?",
+    description: "Understand your safeguarding responsibilities in depth.",
     imageSrc: pic2.src,
     link: "#",
+    date: "2024-10-25",
+    isActive: true,
   },
   {
+    srNo: 3,
     title: "Revamping the Membership Model with Abdul Rehman Khan",
+    description: "Exploring innovative membership models for modern businesses.",
     imageSrc: pic3.src,
     link: "#",
+    date: "2024-09-10",
+    isActive: false,
   },
 ];
 
 const BlogSlider = () => {
+  const router = useRouter();
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  const handleReadMore = () => {
+    // Navigate to the ActiveBlogsPage
+    router.push("/active-blogs");
+  };
+
   return (
-    <section id="updates" className="py-24 bg-white">
-      <div className="container mx-auto max-w-[1040px] text-center">
+    <section id="blogs" ref={sectionRef} className="py-24 bg-white">
+       <div className="container mx-auto max-w-[1040px] text-center">
         <h2 className="text-center text-3xl font-bold tracking-tighter bg-gradient-to-b from-black to-[#002E80] text-transparent bg-clip-text mt-5 md:text-[54px] md:leading-[60px]">
           Caring is the new marketing
         </h2>

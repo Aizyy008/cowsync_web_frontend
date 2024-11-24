@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, FormEvent } from "react";
-import { SubscriptionPlan } from "../../../types/types"; // Ensure your types are updated accordingly
-import { toast, ToastContainer } from "react-toastify";
+import { SubscriptionPlan } from "../../../types/types"; 
+import { toast, Toaster } from 'react-hot-toast';
 import "react-toastify/dist/ReactToastify.css";
 
 interface AddSubscriptionPlanModalProps {
@@ -93,6 +93,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
       const data = await response.json();
       setSubscriptionPlan(data);
     } catch (e) {
+      toast.dismiss();
       toast.error(
         "Error fetching subscription plans. Check your internet connection"
       );
@@ -144,12 +145,12 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
           } else {
             addSubscriptionPlan(data);
           }
-
+          toast.dismiss();
           toast.success(
             editingSubscriptionPlan
               ? "Subscription data is updated"
               : "Subscription data is added",
-            { autoClose: 2000, position: "top-center" }
+            
           );
 
           setTimeout(() => {
@@ -158,9 +159,11 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
           }, 3000);
         } else {
           const errorMessage = await response.text();
+          toast.dismiss();
           toast.error("Error submitting form. Please try again");
         }
       } catch (error) {
+        toast.dismiss();
         toast.error(
           "Error submitting form. Please check your internet connection."
         );
@@ -400,7 +403,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
           </div>
         </form>
       </div>
-      {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+       <Toaster position="top-center"  /> 
     </div>
   );
 };

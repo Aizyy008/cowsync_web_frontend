@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, FormEvent, ChangeEvent, useRef } from 'react';
 import { Shop } from '../../../types/types';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
 import { GoogleMap, LoadScript, Marker, Autocomplete } from '@react-google-maps/api';
 import { FaLocationDot } from "react-icons/fa6";
@@ -66,6 +66,7 @@ const AddShop: React.FC<AddShopProps> = ({
     })
     .catch(error => {
       console.error(error);
+      toast.dismiss();
       toast.error("Failed to load Google Maps API");
     });
 }, []);
@@ -195,12 +196,6 @@ useEffect(() => {
     isValid = false;
   }
 
-  // Image Validation
-  if (!imageFile && !editingShop) {
-    newErrors.shop_image = 'Image is required.';
-    isValid = false;
-  }
-
     setErrors(newErrors);
     return isValid;
   };
@@ -261,79 +256,80 @@ useEffect(() => {
   };
 
   const addOrUpdateShopRecord = async (e: FormEvent<HTMLFormElement>) => {
-
     e.preventDefault();
-    if (validateForm() && !loading) { 
-      setLoading(true); 
+    if (validateForm() && !loading) {
+      setLoading(true);
       const formData = new FormData();
-
+  
+      // Add form fields to FormData
       formData.append("shop_location", Shop.shop_location.toString());
       formData.append("shop_name", Shop.shop_name);
-
+  
       if (selectedShopOwnerId && !editingShop) {
-        formData.append("shopOwner", selectedShopOwnerId.toString()); // Use selected farm ID
-        Shop.shopOwner = selectedShopOwnerId; // Update cow object with selected farm ID
-      } else {
-        console.error("Shop Owner ID not selected");
+        formData.append("shopOwner", selectedShopOwnerId.toString());
+        Shop.shopOwner = selectedShopOwnerId;
       }
-
-
+  
+      // Handle image field conditionally
       if (imageFile) {
         formData.append("shop_image", imageFile);
+      } else if (editingShop?.shop_image_url) {
+        formData.append("shop_image_url", editingShop.shop_image_url); // Retain the existing image if editing
       }
-      // if (location) {
-      //   formData.append("lat", location.lat.toString());
-      //   formData.append("lng", location.lng.toString());
-      // }
-      
+  
       try {
-      
         const url = editingShop
           ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-shop-record/${Shop.shopID}/`
           : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-shop-record/`;
         const method = editingShop ? "PUT" : "POST";
-
+  
         const response = await fetch(url, {
           method: method,
           body: formData,
         });
-
+  
         if (response.ok) {
           const data = await response.json();
           if (editingShop) {
+            toast.dismiss();
             toast.success("Shop data is updated");
             editShop(data);
-
           } else {
+            toast.dismiss();
             toast.success("Shop data is added");
             addShop(data);
-
           }
-          // Delay closing the modal and resetting state
+  
+          // Reset state after success
           setTimeout(() => {
             setIsModalOpen(false);
-            setShop(initialShopState); // Reset state after delay
+            setShop(initialShopState);
             setImageFile(null);
             setImagePreview(null);
             setErrors({});
             setLoading(false);
             window.location.reload();
-          }, 3000); // Delay of 3 seconds
-
-
+          }, 3000);
         } else {
-          toast.error("Error submitting data");
-          
+          const errorText = await response.text();
+          console.error("Error Response:", errorText); // Log the server error
+          toast.dismiss();
+          toast.error("Error submitting data: " + errorText);
         }
       } catch (error) {
-        toast.error("Server error");
-        
-        
+        console.error("Server Error:", error); // Log any network/server issues
+        toast.dismiss();
+        toast.error("Server error occurred.");
+      } finally {
+        setLoading(false);
       }
-    }else{
+    } else {
       setLoading(false);
+      toast.dismiss();
+          toast.error("Error submitting data. Please enter correct information.");
     }
   };
+  
 
   const clearError = (field: string) => {
     setErrors(prevErrors => ({
@@ -476,7 +472,7 @@ useEffect(() => {
           </form>
         </div>
       </div>
-      {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+       <Toaster position="top-center" /> 
       
     </>
   );

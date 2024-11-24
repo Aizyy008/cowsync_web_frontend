@@ -1,6 +1,6 @@
 import React, { useState, useEffect, FormEvent, ChangeEvent, useRef } from "react";
 import { User } from "../../../types/types";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, Toaster } from 'react-hot-toast';
 import "react-toastify/dist/ReactToastify.css";
 import noImage from "../../../assets/no-user-image.png";
 import { GoogleMap, LoadScript, Marker, Autocomplete } from '@react-google-maps/api';
@@ -71,6 +71,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     })
     .catch(error => {
       console.error(error);
+      toast.dismiss();
       toast.error("Failed to load Google Maps API");
     });
 }, []);
@@ -368,6 +369,7 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
             if (response.ok) {
                 const data = await response.json();
                 if (editingUser) {
+                  toast.dismiss();
                     toast.success("User data is updated");
                     editUser(data);
                     try {
@@ -385,9 +387,11 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
                         }, 3000); // Delay of 3 seconds
                         window.location.reload();
                     } catch (error) {
+                      toast.dismiss();
                         toast.error("Failed to fetch user records. Please check your internet connection");
                     }
                 } else {
+                  toast.dismiss();
                     toast.success("User data is added as " + user.role);
                     addUser(data);
                     try {
@@ -402,10 +406,12 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
                         setIsModalOpen(false);
                         window.location.reload();
                     } catch (error) {
+                      toast.dismiss();
                         toast.error("Failed to fetch user records. Please check your internet connection");
                     }
                 }
             } else {
+              toast.dismiss();
                 toast.error(`Form submission error. Please try again later`);
                 setTimeout(() => {
                   setIsModalOpen(false);
@@ -413,6 +419,7 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
               }, 3000); // Delay of 3 seconds
             }
         } catch (error) {
+          toast.dismiss();
             toast.error("Error submitting form. Please check your internet connection");
             setTimeout(() => {
               setIsModalOpen(false);
@@ -1053,7 +1060,7 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
           </div>
         </form>
       </div>
-      {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+       <Toaster position="top-center"  />
     </div>
   );
 };

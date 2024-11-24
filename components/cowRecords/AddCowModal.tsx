@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, FormEvent } from 'react';
 import { Cow } from '../../types/types';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
 import Image from 'next/image';
 
@@ -125,6 +125,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
         const data = await response.json();
         setFarmOptions(data.map((farm: any) => ({ id: farm.farmID, name: farm.farm_name })));
       } catch (error) {
+        toast.dismiss();
         toast.error("Server error: Failed to fetch Farm records.");
         console.error("Failed to fetch:", error);
       }
@@ -177,10 +178,12 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
         if (response.ok) {
           const data = await response.json();
           if (editingCow) {
+            toast.dismiss();
             toast.success("Cow data is updated");
             editCow(data);
 
           } else {
+            toast.dismiss();
             toast.success("Cow data is added");
             addCow(data);
 
@@ -196,11 +199,16 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
             window.location.reload();
           }, 3000); // Delay of 3 seconds
         } else {
+          toast.dismiss();
           toast.error("Error submitting data");
         }
       } catch (error) {
+        toast.dismiss();
         toast.error("Server error");
       }
+    }else {
+      toast.dismiss();
+      toast.error("Error submitting data. Please enter correct information.");
     }
   };
 
@@ -381,7 +389,7 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
           </form>
         </div>
       </div>
-      {/* <ToastContainer position="top-center" autoClose={2000} /> */}
+       <Toaster position="top-center" /> 
     </>
   );
 };

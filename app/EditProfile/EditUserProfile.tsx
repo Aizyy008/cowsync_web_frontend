@@ -4,7 +4,7 @@ import Sidebar from '../../components/Sidebar';
 import Header from '../../components/Header';
 import { FarmOwner } from '../../types/types';
 import noImage from '../../assets/no-user-image.png';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import { FaCamera } from 'react-icons/fa';
 import Image from 'next/image';
@@ -20,7 +20,7 @@ const EditProfile: React.FC = () => {
   });
 
   const [isMounted, setIsMounted] = useState(false); // Added state to track mounting
-
+  const [errorMessages, setErrorMessages] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
     setIsMounted(true); // Set the mounted state to true once the component mounts
@@ -55,7 +55,7 @@ const EditProfile: React.FC = () => {
     else if (!/\S+@\S+\.\S+/.test(userInfo.email)) newErrors.email = 'Email is invalid.';
     if (!userInfo.phone) newErrors.phone = 'Phone number is required.';
     if (!userInfo.username) newErrors.username = 'Username is required.';
-    if (image && image.size > 5 * 1024 * 1024) newErrors.image = 'Image size must be less than 5MB.';
+    if (image && image.size > 10 * 1024 * 1024) newErrors.image = 'Image size must be less than 10MB.';
     if (!userInfo.gender) newErrors.gender = 'Gender is required.';
 
     setErrors(newErrors);
@@ -138,10 +138,8 @@ const EditProfile: React.FC = () => {
             localStorage.setItem("user_lastName", userInfo.lastName || "");
             localStorage.setItem("user_image", result.image_url || "");
             localStorage.setItem("user_image_url", result.image_url || ""); // Store the new image URL in localStorage
-
+            toast.dismiss();
             toast.success("Profile updated successfully", {
-              position: "top-center",
-              autoClose: 5000,
             });
             window.location.reload();
 
@@ -149,16 +147,15 @@ const EditProfile: React.FC = () => {
           } else {
             const errorText = await response.text();
             alert("response is not ok: " + response.status);
+            toast.dismiss();
             toast.error("Error updating profile", {
-              position: "top-center",
-              autoClose: 5000,
             });
           }
         } catch (error) {
           console.error('Fetch error:', error);
+          toast.dismiss();
           toast.error("Error updating profile", {
-            position: "top-center",
-            autoClose: 5000,
+
           });
         }
       }
@@ -244,9 +241,8 @@ const EditProfile: React.FC = () => {
 
         if (response.ok) {
           const data = JSON.parse(responseText);
+          toast.dismiss();
           toast.success('Password Changed successfully', {
-            position: "top-center",
-            autoClose: 3000,
           });
 
           localStorage.setItem('registered_user_password', data.password);
@@ -254,13 +250,24 @@ const EditProfile: React.FC = () => {
           // Close the modal after successful password change
           closeModal();
         } else {
-          setErrorMessage(`Error ${response.status}: ${response.statusText}`);
+          setTimeout(() => {
+          toast.dismiss();
+          toast.error("Error updating password. Please try again later", {
+          });
+          window.location.reload();
+          }, 1000);
         }
       } catch (error) {
-        setErrorMessage('Fetch error: ' + (error as Error).message);
+        setTimeout(() => {
+        toast.dismiss();
+        toast.success("Error reseting password. Please check your internet connection", {
+        });
+        window.location.reload();
+          }, 1000);
       }
     }
   }, [passwords, closeModal]);
+
 
   const handlePasswordSave = useCallback(() => {
     if (!validatePasswordFields()) return;
@@ -272,7 +279,7 @@ const EditProfile: React.FC = () => {
   const handleImageChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      if (file.size <= 5 * 1024 * 1024) {  // Check file size
+      if (file.size <= 10 * 1024 * 1024) {  // Check file size
         setImage(file);
 
         // Create a preview of the image
@@ -284,7 +291,7 @@ const EditProfile: React.FC = () => {
 
         setErrors(prev => ({ ...prev, image: '' })); // Clear previous image errors
       } else {
-        setErrors(prev => ({ ...prev, image: 'Image size must be less than 5MB.' }));
+        setErrors(prev => ({ ...prev, image: 'Image size must be less than 10MB.' }));
       }
     }
   }, []);
@@ -387,11 +394,15 @@ const EditProfile: React.FC = () => {
                     value={userInfo.email}
                     onChange={(e) => {
                       const value = e.target.value;
-                      if (/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(value) && value.length <= 25) {
-                        setUserInfo((prev) => ({ ...prev, email: value }));
-                        setErrors((prev) => ({ ...prev, email: '' }));
+                      setUserInfo((prev) => ({ ...prev, email: value }));
+                      const valid = /^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value); // Updated validation
+                      if (valid && value.length <= 25) {
+                        setErrorMessages((prev) => ({ ...prev, email: "" }));
                       } else {
-                        setErrors((prev) => ({ ...prev, email: 'Email must be a valid Gmail address and up to 25 characters.' }));
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          email: "Email must be valid and up to 25 characters long.",
+                        }));
                       }
                     }}
                     className="w-full border border-gray-300 p-2 rounded"
@@ -403,15 +414,19 @@ const EditProfile: React.FC = () => {
                 <div className="mb-4">
                   <label className="block text-gray-700 mb-2">Phone Number</label>
                   <input
-                    type="text"
+                    type="Number"
                     value={userInfo.phone.toString()}
                     onChange={(e) => {
                       const value = e.target.value;
-                      if (/^\d{10,11}$/.test(value)) {
-                        setUserInfo((prev) => ({ ...prev, phone: Number(value) }));
-                        setErrors((prev) => ({ ...prev, phone: '' }));
+                      setUserInfo((prev) => ({ ...prev, phone: Number(value) }));
+                      const valid = /^\d{10,15}$/.test(value); // Updated validation
+                      if (valid) {
+                        setErrorMessages((prev) => ({ ...prev, phone: "" }));
                       } else {
-                        setErrors((prev) => ({ ...prev, phone: 'Phone number must be a valid number with 10 or 11 digits.' }));
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          phone: "Phone number must be 10 to 15 digits long.",
+                        }));
                       }
                     }}
                     className="w-full border border-gray-300 p-2 rounded"
@@ -476,7 +491,7 @@ const EditProfile: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setShowPasswordModal(true)}
-                  className="text-blue-500 hover:underline"
+                   className="bg-green-500 text-white py-2 px-4 rounded mt-6 ml-4"
                 >
                   Change Password
                 </button>
@@ -550,7 +565,7 @@ const EditProfile: React.FC = () => {
         </div>
       )}
 
-      <ToastContainer position="top-center" autoClose={5000} />
+      <Toaster position="top-center"  />
     </div>
   );
 };

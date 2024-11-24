@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Query } from "../../../types/types"; // Adjust import based on your types
-import { ToastContainer, toast } from "react-toastify";
+import { toast, Toaster } from 'react-hot-toast';
 import "react-toastify/dist/ReactToastify.css";
 
 interface ViewQueryProps {
@@ -52,16 +52,12 @@ const ViewQuery: React.FC<ViewQueryProps> = ({
         }
       );
       if (!response.ok) {
-        toast.error("Server Error", {
-          position: "top-center",
-          autoClose: 1000,
-        });
+        toast.dismiss();
+        toast.error("Server Error");
       } else {
         // Handle success (e.g., show a message or refresh data)
-        toast.success("Query sent successfully.", {
-          position: "top-center",
-          autoClose: 1000,
-        });
+        toast.dismiss();
+        toast.success("Query sent successfully.");
         // Delay closing the modal to ensure the toast message is visible
         setTimeout(() => {
           onClose();
@@ -70,12 +66,9 @@ const ViewQuery: React.FC<ViewQueryProps> = ({
         query.query_status = "S";
       }
     } catch (error) {
+      toast.dismiss();
       toast.error(
-        "Error sending response. Please check your internet connection",
-        {
-          position: "top-center",
-          autoClose: 1000,
-        }
+        "Error sending response. Please check your internet connection"
       );
     }
   };
@@ -123,7 +116,7 @@ const ViewQuery: React.FC<ViewQueryProps> = ({
           </button>
         </div>
       </div>
-      <ToastContainer />
+      <Toaster position="top-center"  /> 
     </div>
   );
 };

@@ -9,7 +9,7 @@ import CustomButton from "../../CustomButtons";
 import { FaEye, FaTrash, FaEdit, FaPlus } from "react-icons/fa";
 import noImage from "../../../assets/no-shop.png";
 import AdminSidebar from "../../AdminSidebar";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, Toaster } from 'react-hot-toast';
 import AddShop from "./AddShop";
 import Swal from "sweetalert2";
 
@@ -66,12 +66,14 @@ const ShopRecord: React.FC = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
+        toast.dismiss();
         toast.success("Shop record deleted successfully!");
         setTimeout(() => {
           window.location.reload();
           fetchAllShops();
         }, 3000); // Delay of 2 seconds
       } catch (e) {
+        toast.dismiss();
         toast.error("Failed to delete shop record. Check your internet connection");
       }
      
@@ -106,6 +108,7 @@ const ShopRecord: React.FC = () => {
       setEditingShop(data);
       setIsAddModalOpen(true);
     } catch (e) {
+      toast.dismiss();
       toast.error("Server error: Failed to fetch shop record");
       console.error("Failed to fetch shop record:", e);
     }
@@ -235,7 +238,7 @@ const ShopRecord: React.FC = () => {
           />
         )}
       </div>
-      <ToastContainer position="top-center" autoClose={2000} />
+      <Toaster position="top-center"  />
     </div>
   );
 };

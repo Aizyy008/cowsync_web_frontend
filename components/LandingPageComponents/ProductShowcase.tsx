@@ -5,6 +5,7 @@ import PyramidImage from "@/assets/landingPageAssests/pyramid.png";
 import TubeImage from "@/assets/landingPageAssests/tube.png";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
+import Features from "./Features";
 
 const ProductShowcase = () => {
   const sectionRef = useRef(null);
@@ -16,23 +17,23 @@ const ProductShowcase = () => {
 
   return (
     <section
-    id="about"
+    id="features"
       ref={sectionRef}
       className=" bg-gradient-to-b from-[#FFFFFF] to-[#D2DCFF] py-24 overflow-x-clip"
     >
-      <div className="container ">
+
+       <div className="relative flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-purple-800 via-indigo-700 to-blue-600 px-4 container">
         <div className="max-w-[540px] mx-auto">
           <div className="flex justify-center">
           </div>
-          <h2 className="  text-center text-3xl font-bold tracking-tighter bg-gradient-to-b from-black to-[#002E80] text-transparent bg-clip-text mt-5   md:text-[54px] md:leading-[60px]">
-            A more effective way to track progress
-          </h2>
-          <p className="text-center text-[22px] leading-[30px] tracking-tighter text-[#010D3E] mt-5">
-          Revolutionize progress tracking with COWSYNC: real-time data, disease prevention, and location monitoring to boost farm efficiency and ensure premium milk quality.
-          </p>
+          
         </div>
         <div className="relative">
-          <Image src={ProductImage} alt="ProductImage" className="mt-10 " />
+        <h2 className="mt-16  text-center text-3xl font-bold tracking-tighter bg-white text-transparent bg-clip-text    md:text-[54px] md:leading-[60px]">
+            Features
+          </h2>
+          <Features/>
+          
           <motion.img
             src={PyramidImage.src}
             alt="PyramidImage"
@@ -48,7 +49,7 @@ const ProductShowcase = () => {
             alt="TubeImage"
             height={248}
             width={248}
-            className="hidden md:block  absolute bottom-24 -left-36"
+            className="hidden md:block  absolute bottom-34 -left-36"
             style={{
               translateY: translateY,
             }}

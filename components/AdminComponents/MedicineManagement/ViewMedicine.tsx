@@ -12,6 +12,12 @@ const ViewMedicine: React.FC<ViewMedicineProps> = ({ Medicine, onClose }) => {
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-60">
     <div className="bg-white rounded-lg p-8 w-full max-w-md shadow-lg transform transition-transform duration-300">
+    <span
+        className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+        onClick={onClose} 
+      >
+        &times;
+      </span>
       <h2 className="text-2xl font-semibold text-center mb-6 text-gray-800">
         Medicine Details
       </h2>

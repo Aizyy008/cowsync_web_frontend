@@ -7,7 +7,7 @@ import signUpPic from "../../assets/signuppic2.jpg";
 import Logo from "../../assets/cowsyncLogo.png";
 import { useRouter } from 'next/navigation';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { toast, ToastContainer } from 'react-toastify';
+import { toast, Toaster } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 
 
@@ -109,10 +109,12 @@ const Signup: React.FC = () => {
           window.location.replace("../Login");
         } else {
           // Handle signup error
+          toast.dismiss();
           toast.error("Signup failed. Please try again")
         }
       } catch (error) {
         // Handle fetch error
+        toast.dismiss();
         toast.error("Signup failed. Please check your internet connection");
 
       }
@@ -165,6 +167,7 @@ const Signup: React.FC = () => {
 
 
            // Show success toast message
+           toast.dismiss();
            toast.success("Signup successful! Welcome aboard.");
 
            // Clear all fields
@@ -181,10 +184,12 @@ const Signup: React.FC = () => {
           // submitFarmer(e);
         } else {
           // Handle signup error
+          toast.dismiss();
           toast.error("Signup failed. Username already taken")
         }
       } catch (error) {
         // Handle fetch error
+        toast.dismiss();
         toast.error("Signup failed. Please check your internet connection");
 
       }
@@ -400,7 +405,7 @@ const Signup: React.FC = () => {
           </Link>
         </div>
       </div>
-      <ToastContainer position="top-center" autoClose={3000} />
+      <Toaster position="top-center"  />
     </div>
 
   );
