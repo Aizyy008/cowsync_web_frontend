@@ -332,7 +332,7 @@ const Blogs: React.FC = () => {
           {/* Conditionally render Blog Form or DynamicGrid */}
           {showForm ? (
             <BlogForm
-              // blog={selectedBlog}
+            
               isModalOpen={showForm}
               setIsModalOpen={setShowForm}
               addBlog={handleSaveBlog}
