@@ -163,7 +163,7 @@ const AdminInfoSetting: React.FC = () => {
 
       // Handle image file if it exists
       if (image) {
-        formData.append('user_image', image || "");
+        formData.append('user_image', image || null);
       }
 
       if (typeof window !== "undefined") {

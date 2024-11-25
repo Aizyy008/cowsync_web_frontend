@@ -110,7 +110,7 @@ const EditProfile: React.FC = () => {
 
       // Handle image file if it exists
       if (image) {
-        formData.append('user_image', image);
+        formData.append('user_image', image || null);
       }
 
 
@@ -146,7 +146,7 @@ const EditProfile: React.FC = () => {
 
           } else {
             const errorText = await response.text();
-            alert("response is not ok: " + response.status);
+        
             toast.dismiss();
             toast.error("Error updating profile", {
             });
