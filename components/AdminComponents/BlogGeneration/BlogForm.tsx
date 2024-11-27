@@ -111,9 +111,14 @@ const BlogForm: React.FC<BlogFormProps> = ({ isModalOpen, setIsModalOpen, addBlo
           newErrors[`sections_content_${index}`] = `Content for section ${index + 1} is required.`;
           isValid = false;
         }
+        if (!section.heading.trim() || !section.content.trim()) {
+          newErrors.sections = `Section contents (heading, content) are required.`;
+          isValid = false;
+        }
       });
     }
-    if (!coverImage && !editingBlog) {
+    // Validate cover image for adding new blogs
+    if (!coverImage && !blog.cover_image_url && !editingBlog) {
       newErrors.coverImage = "Cover image is required.";
       isValid = false;
     }
@@ -152,97 +157,86 @@ const BlogForm: React.FC<BlogFormProps> = ({ isModalOpen, setIsModalOpen, addBlo
 
   const addOrUpdateBlog = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (validateForm(blog) && !loading) {
-      setLoading(true);
-      const formData = new FormData();
-
-      // Format the date to YYYY-MM-DD
-      const formattedDate = blog.date ? new Date(blog.date).toISOString().split('T')[0] : null;
-
-      // Append title, description, and other fields
-      formData.append("description", blog.description.trim());
-      formData.append("title", blog.title.trim());
-      
-
-      // Create an array to hold the sections data in the desired format
-      const sectionsArray = blog.sections.map(section => ({
-        heading: section.heading,
-        content: section.content
-      }));
-
-      // Convert the sections array to a JSON string
-      const sectionsJson = JSON.stringify(sectionsArray);
-
-      // Append the sections JSON string to the FormData
-      formData.append("sections", sectionsJson);
-
-      // Append the date and is_active fields
-      formData.append("date", formattedDate || "");
-      formData.append("is_active", "true");
-
-      // Append the cover image (if it exists)
-      if (coverImage) {
-        formData.append("cover_image", coverImage);
-      }
-
-
-
-      try {
-        const url = editingBlog
-          ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-blog/${blog.sr_no}/`
-          : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-blog/`;
-        const method = editingBlog ? "PUT" : "POST";
-
-        // Make the request
-        const response = await fetch(url, {
-          method: method,
-          body: formData,
-        });
-      
-        if (response.ok) {
-          const data = await response.json();
-          toast.dismiss();
-          if (editingBlog) {
-            toast.success("Blog updated successfully!");
-            editBlog(data);  // Update state with the new data
-          } else {
-            toast.success("Blog added successfully!");
-            addBlog(data);  // Add new blog data
-          }
-
-          // Reset the form and close modal
-          setTimeout(() => {
-            setIsModalOpen(false); // Ensure modal closes
-            setBlog(initialBlogState); // Reset form data
-            setCoverImage(null); // Clear cover image state
-            setErrors({}); // Reset form errors
-            setLoading(false); // Reset loading state
-            window.location.reload(); // Reload page if necessary
-          }, 3000);
-        } else {
-          toast.dismiss();
-          toast.error("Error submitting blog data.");
-        }
-      } catch (error) {
-        console.error(error);
+  
+    // First, validate the form and only proceed if there are no errors
+    if (!validateForm(blog) || loading) {
+      return; // Stop further execution if validation fails or if form is already being submitted
+    }
+  
+    setLoading(true); // Start loading state
+  
+    const formData = new FormData();
+    const formattedDate = editingBlog
+      ? (blog.date ? new Date(blog.date).toISOString().split('T')[0] : null)
+      : new Date().toISOString().split('T')[0];
+  
+    // Initialize FormData
+    formData.append("description", blog.description.trim());
+    formData.append("title", blog.title.trim());
+  
+    // Append sections as a JSON string
+    const sectionsArray = blog.sections.map((section) => ({
+      heading: section.heading,
+      content: section.content,
+    }));
+    formData.append("sections", JSON.stringify(sectionsArray));
+  
+    // Append the date and is_active fields
+    formData.append("date", formattedDate || "");
+    formData.append("is_active", "true");
+  
+    // Append the cover image (if it exists)
+    if (coverImage) {
+      formData.append("cover_image", coverImage);
+    }
+  
+    try {
+      const url = editingBlog
+        ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-blog/${blog.sr_no}/`
+        : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-blog/`;
+  
+      const method = editingBlog ? "PUT" : "POST";
+  
+      // Make the request
+      const response = await fetch(url, {
+        method: method,
+        body: formData,
+      });
+  
+      if (response.ok) {
+        const data = await response.json();
         toast.dismiss();
-        toast.error("Server error. Please try again later.");
+        if (editingBlog) {
+          toast.success("Blog updated successfully!");
+          editBlog(data); // Update state with the new data
+        } else {
+          toast.success("Blog added successfully!");
+          addBlog(data); // Add new blog data
+        }
+  
+        // Reset the form and close modal
+        setTimeout(() => {
+          setIsModalOpen(false); // Ensure modal closes
+          setBlog(initialBlogState); // Reset form data
+          setCoverImage(null); // Clear cover image state
+          setErrors({}); // Reset form errors
+          setLoading(false); // Reset loading state
+          window.location.reload(); // Reload page if necessary
+        }, 3000);
+      } else {
+        const data = await response.json();
+        toast.dismiss();
+        toast.error("Error submitting blog data.");
+        setLoading(false);
       }
-    } else {
+    } catch (error) {
+      console.error(error);
       toast.dismiss();
-      toast.error("Error submitting blog. Please enter correct information.");
+      toast.error("Server error. Please try again later.");
+      setLoading(false);
     }
   };
-
-
-
-  const clearError = (field: string) => {
-    setErrors(prevErrors => ({
-      ...prevErrors,
-      [field]: ''
-    }));
-  };
-
+  
   if (!isModalOpen) return null;
 
   return (
@@ -263,62 +257,68 @@ const BlogForm: React.FC<BlogFormProps> = ({ isModalOpen, setIsModalOpen, addBlo
         </div>
 
         {/* Blog Title Input */}
-        <input
-          type="text"
-          value={blog.title}
-          onChange={(e) => setBlog({ ...blog, title: e.target.value })}
-          placeholder="Blog Title"
-          className="w-full p-2 border rounded"
-          required
-        />
+        <div>
+          <input
+            type="text"
+            value={blog.title}
+            onChange={(e) => setBlog({ ...blog, title: e.target.value })}
+            placeholder="Blog Title"
+            className={`w-full p-2 border rounded ${errors.title ? 'border-red-300' : ''}`}
+          />
+          {errors.title && <p className="text-red-500 text-xs mt-1">{errors.title}</p>}
+        </div>
 
         {/* Blog Description Input */}
-        <textarea
-          value={blog.description}
-          onChange={(e) => setBlog({ ...blog, description: e.target.value })}
-          placeholder="Short Description"
-          className="w-full p-2 border rounded"
-          rows={3}
-          required
-        />
+        <div>
+          <textarea
+            value={blog.description}
+            onChange={(e) => setBlog({ ...blog, description: e.target.value })}
+            placeholder="Short Description"
+            className={`w-full p-2 border rounded ${errors.description ? 'border-red-300' : ''}`}
+            rows={3}
+          />
+          {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
+        </div>
 
         {/* Blog Sections */}
         {blog.sections.map((section, index) => (
           <div key={index} className="space-y-2 border p-4 rounded bg-gray-50">
-            <input
-              type="text"
-              value={section.heading}
-              onChange={(e) =>
-                setBlog((prevBlog) => {
-                  const updatedSections = [...prevBlog.sections];
-                  updatedSections[index] = {
-                    ...updatedSections[index],
-                    heading: e.target.value,
-                  };
-                  return { ...prevBlog, sections: updatedSections };
-                })
-              }
-              placeholder={`Section Heading ${index + 1}`}
-              className="w-full p-2 border rounded"
-              required
-            />
-            <textarea
-              value={section.content}
-              onChange={(e) =>
-                setBlog((prevBlog) => {
-                  const updatedSections = [...prevBlog.sections];
-                  updatedSections[index] = {
-                    ...updatedSections[index],
-                    content: e.target.value,
-                  };
-                  return { ...prevBlog, sections: updatedSections };
-                })
-              }
-              placeholder={`Section Content ${index + 1}`}
-              className="w-full p-2 border rounded"
-              rows={4}
-              required
-            />
+            <div>
+              <input
+                type="text"
+                value={section.heading}
+                onChange={(e) =>
+                  setBlog((prevBlog) => {
+                    const updatedSections = [...prevBlog.sections];
+                    updatedSections[index] = {
+                      ...updatedSections[index],
+                      heading: e.target.value,
+                    };
+                    return { ...prevBlog, sections: updatedSections };
+                  })
+                }
+                placeholder={`Section Heading ${index + 1}`}
+                className={`w-full p-2 mb-4 border rounded ${errors.sections ? 'border-red-300' : ''}`}
+              />
+              <textarea
+                value={section.content}
+                onChange={(e) =>
+                  setBlog((prevBlog) => {
+                    const updatedSections = [...prevBlog.sections];
+                    updatedSections[index] = {
+                      ...updatedSections[index],
+                      content: e.target.value,
+                    };
+                    return { ...prevBlog, sections: updatedSections };
+                  })
+                }
+                placeholder={`Section Content ${index + 1}`}
+                className={`w-full p-2 border rounded ${errors.sections ? 'border-red-300' : ''}`}
+                rows={4}
+
+              />
+              {errors.sections && <p className="text-red-500 text-xs mt-1">{errors.sections}</p>}
+            </div>
             <button
               type="button"
               onClick={() =>
@@ -345,7 +345,7 @@ const BlogForm: React.FC<BlogFormProps> = ({ isModalOpen, setIsModalOpen, addBlo
           Add Section
         </button>
 
-        {/* Cover Image Upload */}
+
         {/* Cover Image Upload */}
         <div>
           <label className="block font-medium mb-2">Cover Image</label>
@@ -381,17 +381,14 @@ const BlogForm: React.FC<BlogFormProps> = ({ isModalOpen, setIsModalOpen, addBlo
             </div>
           )}
 
-
           {/* If there’s an existing blog cover image URL */}
           {blog.cover_image_url && !coverImage && (
             <div className="mt-2">
               <p className="text-sm text-green-500">Current Cover Image:</p>
               <img
-                src={
-                  blog.cover_image_url != null ? blog.cover_image_url : noImage.src
-                }
+                src={blog.cover_image_url != null ? blog.cover_image_url : noImage.src}
                 alt="Current Cover Image"
-                className="w-full h-auto rounded"
+                className="w-32 h-32 object-cover rounded"
               />
             </div>
           )}
@@ -402,7 +399,13 @@ const BlogForm: React.FC<BlogFormProps> = ({ isModalOpen, setIsModalOpen, addBlo
               {coverImage instanceof File ? coverImage.name : "No cover image"} selected
             </p>
           )}
+
+          {/* Show the error if no cover image is selected and it's not an editing case */}
+          {errors.coverImage && (
+            <p className="text-sm text-red-500 mt-2">Cover image is required.</p>
+          )}
         </div>
+
 
 
         {/* Date and Time */}
