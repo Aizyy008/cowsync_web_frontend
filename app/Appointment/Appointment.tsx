@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Form,FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@radix-ui/react-popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -25,7 +25,9 @@ const FormSchema = z.object({
 });
 
 // Calendar Form Component
-const CalendarForm: React.FC = () => {
+const CalendarForm: React.FC<{ setSelectedDate: (date: Date) => void }> = ({
+  setSelectedDate,
+}) => {
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
   });
@@ -37,53 +39,44 @@ const CalendarForm: React.FC = () => {
 
   return (
     <Form {...form}>
-      
-        <FormField
-          control={form.control}
-          name="dob"
-          render={({ field }) => (
-            <FormItem>
-              {/* <FormLabel>Select a Date</FormLabel> */}
-              <Popover>
-                <PopoverTrigger asChild>
-                  <FormControl>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-full pl-3 text-left font-normal",
-                        !field.value && "text-muted-foreground"
-                      )}
-                    >
-                      {field.value ? (
-                        format(field.value, "PPP")
-                      ) : (
-                        <span>Pick a date</span>
-                      )}
-                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                    </Button>
-                  </FormControl>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={field.value}
-                    onSelect={field.onChange}
-                    disabled={(date) =>
-                      date > new Date() || date < new Date("1900-01-01")
-                    }
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-              {/* <FormDescription>
-                Select a date for your appointment.
-              </FormDescription> */}
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-       
-      
+      <FormField
+        control={form.control}
+        name="dob"
+        render={({ field }) => (
+          <FormItem>
+            <Popover>
+              <PopoverTrigger asChild>
+                <FormControl>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full pl-3 text-left font-normal",
+                      !field.value && "text-muted-foreground"
+                    )}
+                    onClick={() => setSelectedDate(field.value || new Date())}
+                  >
+                    {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                  </Button>
+                </FormControl>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={field.value}
+                  onSelect={(date) => {
+                    field.onChange(date);
+                    setSelectedDate(date || new Date());
+                  }}
+                  disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
     </Form>
   );
 };
@@ -92,10 +85,11 @@ const Appointment: React.FC = () => {
   const [email, setEmail] = useState<string>("");
   const [fullName, setFullName] = useState<string>("");
   const [message, setMessage] = useState<string>("");
-
+  const [loading, setLoading] = useState(false); // Loading state
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
- 
+
 
   const handleEmailChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const value = event.target.value;
@@ -153,6 +147,9 @@ const Appointment: React.FC = () => {
     if (!message) {
       newErrors.message = "Message is required.";
     }
+    if (!selectedDate) {
+      newErrors.date = "Please select a date for your appointment.";
+    }
 
     setErrors(newErrors);
 
@@ -161,13 +158,21 @@ const Appointment: React.FC = () => {
 
   const [date, setDate] = React.useState<Date | undefined>(new Date());
 
-  
+
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-
+    setLoading(true);
     if (validateForm()) {
       try {
+        alert("Data is: "+JSON.stringify({
+          full_name: fullName,
+          email: email,
+          message: `${message} I want an appointment on ${format(
+            selectedDate!,
+            "PPP"
+          )}.`,
+        }),);
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/send-query/`,
           {
@@ -176,7 +181,10 @@ const Appointment: React.FC = () => {
             body: JSON.stringify({
               full_name: fullName,
               email: email,
-              message: message,
+              message: `${message} I want an appointment on ${format(
+                selectedDate!,
+                "PPP"
+              )}.`,
             }),
           }
         );
@@ -197,6 +205,7 @@ const Appointment: React.FC = () => {
         } else {
           toast.dismiss();
           toast.error("Failed to send query. Please try again later", {});
+          setLoading(false);
         }
       } catch (e) {
         toast.dismiss();
@@ -204,6 +213,7 @@ const Appointment: React.FC = () => {
           "Failed to send query. Please check your internet connection",
           {}
         );
+        setLoading(false);
       }
     }
   };
@@ -224,6 +234,15 @@ const Appointment: React.FC = () => {
         {/* Form */}
         <div className="z-10 bg-gray-200 bg-opacity-50 rounded-xl p-8 transition duration-500 ease-in-out hover:bg-gray-100">
           <div className="text-center mb-8">
+          <div className="flex justify-center mb-4">
+              <Image
+                src={Logo.src} // Replace with the path to your image
+                alt="Profile"
+                width={100} // Set the size you want for the circle image
+                height={100}
+                className="rounded-full border-4 border-[#002D74]" // Circle and border styling
+              />
+            </div>
             <h2 className="font-bold text-2xl text-[#002D74] mb-4">
               Book An Appointment
             </h2>
@@ -261,9 +280,10 @@ const Appointment: React.FC = () => {
               {errors.email && (
                 <p className="text-red-500 text-xs">{errors.email}</p>
               )}
-   
-   <CalendarForm />
 
+<CalendarForm setSelectedDate={setSelectedDate} />
+
+{errors.date && <p className="text-red-500 text-xs">{errors.date}</p>}
               <textarea
                 className="p-2 rounded-xl border w-full text-gray-800"
                 name="Message"
@@ -280,8 +300,9 @@ const Appointment: React.FC = () => {
               <button
                 className="bg-[#002D74] text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out"
                 type="submit"
+                disabled={loading}
               >
-                Send
+                {loading ? "Sending..." : "Send"}
               </button>
             </form>
             <div className="mt-3 text-xs flex justify-center items-center">
@@ -305,5 +326,5 @@ const Appointment: React.FC = () => {
 export default Appointment;
 
 
- 
+
 
