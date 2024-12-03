@@ -60,7 +60,7 @@ const AddShop: React.FC<AddShopProps> = ({
       });
     };
 
-    loadScript(`https://maps.googleapis.com/maps/api/js?key=AIzaSyCTe2mRS9kE_xsZSuNp79zOUAw2PvutQuE&libraries=places`)
+    loadScript(`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}&libraries=places`)
     .then(() => {
       setIsMapLoaded(true);
     })
