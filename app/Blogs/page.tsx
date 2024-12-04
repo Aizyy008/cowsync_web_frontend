@@ -17,7 +17,7 @@ const Page = () => {
           const role = localStorage.getItem('user_role');
           const user_id = localStorage.getItem('login_user_id');
 
-          if (!token || role !== 'Farmer') {
+          if (!token || role !== 'Admin') {
             router.push('/Login');
             return;
           }
