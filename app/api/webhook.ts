@@ -1,16 +1,13 @@
-
-
 import { NextApiRequest, NextApiResponse } from 'next';
 import Stripe from 'stripe';
-import getRawBody from 'raw-body';
 
 const stripe = new Stripe(`${process.env.STRIPE_SECRET_KEY}`, {
-  apiVersion: '2024-11-20.acacia',
+  apiVersion: '2020-08-27',
 });
 
 export const config = {
   api: {
-    bodyParser: false, // Stripe requires the raw body for webhook signature verification
+    bodyParser: false, // Keep bodyParser as false to manually handle the raw body
   },
 };
 
@@ -20,8 +17,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   let event: Stripe.Event;
 
   try {
-    const rawBody = await getRawBody(req);
-    event = stripe.webhooks.constructEvent(rawBody, sig, "***REMOVED***");
+    // Read raw body from req
+    const rawBody = await new Promise((resolve, reject) => {
+      let data = '';
+      req.on('data', (chunk) => {
+        data += chunk;
+      });
+      req.on('end', () => {
+        resolve(data);
+      });
+      req.on('error', (err) => {
+        reject(err);
+      });
+    });
+
+    // Now use the raw body to verify the Stripe event
+    event = stripe.webhooks.constructEvent(rawBody as string | Buffer, sig, "***REMOVED***");
 
     switch (event.type) {
       case 'checkout.session.completed':
@@ -35,7 +46,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     res.json({ received: true });
-  } catch (err:any) {
+  } catch (err: any) {
     console.error(`Webhook Error: ${err.message}`);
     res.status(400).send(`Webhook Error: ${err.message}`);
   }
