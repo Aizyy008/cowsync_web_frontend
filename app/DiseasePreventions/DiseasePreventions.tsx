@@ -406,7 +406,7 @@ const DiseasePreventions: React.FC = () => {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      
+
       const hasFMDParam = localStorage.getItem('hasFMD') || '';
       const fmdSeverityParam = localStorage.getItem('fmdSeverity') || '';
       const hasMastitisParam = localStorage.getItem('hasMastitis') || '';
@@ -434,9 +434,9 @@ const DiseasePreventions: React.FC = () => {
 
   useEffect(() => {
     if (selectedDisease && selectedSeverity) {
-      const preventionInfo = PREVENTION_INFO[selectedDisease]?.[selectedSeverity];
+      const preventionInfo = PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO]?.[selectedSeverity as Severity];
       if (preventionInfo) {
-        setPreventionTips(preventionInfo.tips);
+        setPreventionTips(preventionInfo.preventionMeasures);
         setVideoUrl(preventionInfo.videoUrl);
       } else {
         setPreventionTips([]);
@@ -497,8 +497,8 @@ const DiseasePreventions: React.FC = () => {
       setSelectedSeverity('');
     }
   }, [hasFMD, fmdSeverity, hasMastitis, mastitisSeverity]);
-  
-  
+
+
 
   return (
     <div className="bg-gradient-to-b from-gray-50 to-blue-100 min-h-screen ">
@@ -512,140 +512,141 @@ const DiseasePreventions: React.FC = () => {
         {/* Main Content */}
         <div className="flex flex-col w-full">
           <Header pageName="Preventive Health Care" />
-<div className=" mx-5">
-          {/* Disease Prevention Form */}
-          <motion.div
-            className="p-8 bg-white rounded-xl shadow-lg mb-8"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h5 className="text-4xl font-extrabold text-center text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-blue-500 to-purple-600">
-              Select Disease and Severity
-            </h5>
+          <div className=" mx-5">
+            {/* Disease Prevention Form */}
+            <motion.div
+              className="p-8 bg-white rounded-xl shadow-lg mb-8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8 }}
+            >
+              <h5 className="text-4xl font-extrabold text-center text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-blue-500 to-purple-600">
+                Select Disease and Severity
+              </h5>
 
-            {/* Form Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
-              <div>
-                <label className="block text-lg font-medium mb-2">Select Disease:</label>
-                <select
-                  className="w-full border border-gray-300 rounded-md p-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={selectedDisease}
-                  onChange={handleDiseaseChange}
-                >
-                  <option value="" disabled>--Select Disease--</option>
-                  {DISEASE_OPTIONS.map((disease) => (
-                    <option key={disease.value} value={disease.value}>
-                      {disease.label}
-                    </option>
-                  ))}
-                </select>
+              {/* Form Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                <div>
+                  <label className="block text-lg font-medium mb-2">Select Disease:</label>
+                  <select
+                    className="w-full border border-gray-300 rounded-md p-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    value={selectedDisease}
+                    onChange={handleDiseaseChange}
+                  >
+                    <option value="" disabled>--Select Disease--</option>
+                    {DISEASE_OPTIONS.map((disease) => (
+                      <option key={disease.value} value={disease.value}>
+                        {disease.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-lg font-medium mb-2">Select Severity:</label>
+                  <select
+                    className="w-full border border-gray-300 rounded-md p-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    value={selectedSeverity}
+                    onChange={handleSeverityChange}
+                  >
+                    <option value="" disabled>--Select Severity--</option>
+                    {SEVERITY_OPTIONS.map((severity) => (
+                      <option key={severity.value} value={severity.value}>
+                        {severity.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
+            </motion.div>
 
-              <div>
-                <label className="block text-lg font-medium mb-2">Select Severity:</label>
-                <select
-                  className="w-full border border-gray-300 rounded-md p-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={selectedSeverity}
-                  onChange={handleSeverityChange}
+            {/* Disease Information and Cards */}
+            {selectedDisease && selectedSeverity && (
+              <motion.div
+                className="flex flex-row items-center space-x-6"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5 }}
+              >
+                {/* First Card - Disease Information */}
+                <motion.div
+                  className="w-full h-[auto] mx-6 bg-gradient-to-br from-purple-400 to-blue-500 text-white rounded-lg shadow-xl p-6 hover:scale-105 transition-transform flex flex-col space-y-4"
+                  whileHover={{ scale: 1.05 }}
                 >
-                  <option value="" disabled>--Select Severity--</option>
-                  {SEVERITY_OPTIONS.map((severity) => (
-                    <option key={severity.value} value={severity.value}>
-                      {severity.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </motion.div>
+                  <h6 className="text-xl font-semibold">
+                    {DISEASE_OPTIONS.find((d) => d.value === selectedDisease)?.label} - Severity:{" "}
+                    {SEVERITY_OPTIONS.find((s) => s.value === selectedSeverity)?.label}
+                  </h6>
 
-    {/* Disease Information and Cards */}
-{selectedDisease && selectedSeverity && (
-  <motion.div
-    className="flex flex-row items-center space-x-6"
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    transition={{ duration: 0.5 }}
-  >
-    {/* First Card - Disease Information */}
-    <motion.div
-      className="w-full h-[auto] mx-6 bg-gradient-to-br from-purple-400 to-blue-500 text-white rounded-lg shadow-xl p-6 hover:scale-105 transition-transform flex flex-col space-y-4"
-      whileHover={{ scale: 1.05 }}
-    >
-      <h6 className="text-xl font-semibold">
-        {DISEASE_OPTIONS.find((d) => d.value === selectedDisease)?.label} - Severity:{" "}
-        {SEVERITY_OPTIONS.find((s) => s.value === selectedSeverity)?.label}
-      </h6>
+                  {/* Display Prevention Information */}
+                  <div>
+                    <h6 className="text-xl font-semibold mt-4 mb-2 ">Why It Happens:</h6>
+                    <ul className="space-y-2 text-sm">
+                      {PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO]?.[selectedSeverity as Severity]?.whyItHappens.length > 0
+                        ? PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO][selectedSeverity as Severity].whyItHappens.map((reason, index) => (
+                          <li key={index} className="text-white">
+                            {reason}
+                          </li>
+                        ))
+                        : <li>No causes available.</li>}
+                    </ul>
+                  </div>
 
-      {/* Display Prevention Information */}
-      <div>
-        <h6 className="text-lg font-semibold mt-4">Why It Happens:</h6>
-        <ul className="space-y-2 text-sm">
-          {PREVENTION_INFO[selectedDisease]?.[selectedSeverity]?.whyItHappens.length > 0
-            ? PREVENTION_INFO[selectedDisease][selectedSeverity].whyItHappens.map((reason, index) => (
-                <li key={index} className="text-white">
-                  {reason}
-                </li>
-              ))
-            : <li>No data available.</li>}
-        </ul>
-      </div>
+                  <div>
+                    <h6 className="text-xl font-semibold mt-4 mb-2">Symptoms:</h6>
+                    <ul className="space-y-2 text-sm list-disc pl-4">
+  {PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO]?.[selectedSeverity as Severity]?.symptoms.length > 0
+    ? PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO][selectedSeverity as Severity].symptoms.map((reason, index) => (
+      <li key={index} className="text-white">
+        {reason}
+      </li>
+    ))
+    : <li>No symptoms available.</li>}
+</ul>
 
-      <div>
-        <h6 className="text-lg font-semibold mt-4">Symptoms:</h6>
-        <ul className="space-y-2 text-sm">
-          {PREVENTION_INFO[selectedDisease]?.[selectedSeverity]?.symptoms.length > 0
-            ? PREVENTION_INFO[selectedDisease][selectedSeverity].symptoms.map((symptom, index) => (
-                <li key={index} className="text-white">
-                  {symptom}
-                </li>
-              ))
-            : <li>No symptoms data available.</li>}
-        </ul>
-      </div>
+                  </div>
 
-      <div>
-        <h6 className="text-lg font-semibold mt-4">How to Overcome:</h6>
-        <ul className="space-y-2 text-sm">
-          {PREVENTION_INFO[selectedDisease]?.[selectedSeverity]?.howToOvercome.length > 0
-            ? PREVENTION_INFO[selectedDisease][selectedSeverity].howToOvercome.map((overcome, index) => (
-                <li key={index} className="text-white">
-                  {overcome}
-                </li>
-              ))
-            : <li>No data available.</li>}
-        </ul>
-      </div>
+                  <div>
+                    <h6 className="text-xl font-semibold mt-4 mb-2">How to Overcome:</h6>
+                    <ul className="space-y-2 text-sm">
+                      {PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO]?.[selectedSeverity as Severity]?.howToOvercome.length > 0
+                        ? PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO][selectedSeverity as Severity].howToOvercome.map((reason, index) => (
+                          <li key={index} className="text-white">
+                            {reason}
+                          </li>
+                        ))
+                        : <li>No medicated measures available.</li>}
+                    </ul>
+                  </div>
 
-      <div>
-        <h6 className="text-lg font-semibold mt-4">Prevention Measures:</h6>
-        <ul className="space-y-2 text-sm">
-          {PREVENTION_INFO[selectedDisease]?.[selectedSeverity]?.preventionMeasures.length > 0
-            ? PREVENTION_INFO[selectedDisease][selectedSeverity].preventionMeasures.map((measure, index) => (
-                <li key={index} className="text-white">
-                  {measure}
-                </li>
-              ))
-            : <li>No data available.</li>}
-        </ul>
-      </div>
+                  <div>
+                    <h6 className="text-xl font-semibold mt-4 mb-2">Prevention Measures:</h6>
+                    <ul className="space-y-2 text-sm list-disc pl-4">
+                      {PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO]?.[selectedSeverity as Severity]?.preventionMeasures.length > 0
+                        ? PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO][selectedSeverity as Severity].preventionMeasures.map((reason, index) => (
+                          <li key={index} className="text-white">
+                            {reason}
+                          </li>
+                        ))
+                        : <li>No prevention measures available.</li>}
+                    </ul>
+                  </div>
 
-      <div>
-        <h6 className="text-lg font-semibold mt-4">Why It Spreads:</h6>
-        <ul className="space-y-2 text-sm">
-          {PREVENTION_INFO[selectedDisease]?.[selectedSeverity]?.whyItSpreads.length > 0
-            ? PREVENTION_INFO[selectedDisease][selectedSeverity].whyItSpreads.map((spread, index) => (
-                <li key={index} className="text-white">
-                  {spread}
-                </li>
-              ))
-            : <li>No data available.</li>}
-        </ul>
-      </div>
+                  <div>
+                    <h6 className="text-xl font-semibold mt-4 mb-2">Why It Spreads:</h6>
+                    <ul className="space-y-2 text-sm">
+                      {PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO]?.[selectedSeverity as Severity]?.whyItSpreads.length > 0
+                        ? PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO][selectedSeverity as Severity].whyItSpreads.map((reason, index) => (
+                          <li key={index} className="text-white">
+                            {reason}
+                          </li>
+                        ))
+                        : <li>No spread causes available.</li>}
+                    </ul>
+                  </div>
 
-      {/* Video Section */}
-      <div className="mt-4">
+                  {/* Video Section */}
+                  {/* <div className="mt-4">
         <a
           href={PREVENTION_INFO[selectedDisease]?.[selectedSeverity]?.videoUrl}
           className="text-white underline"
@@ -654,87 +655,88 @@ const DiseasePreventions: React.FC = () => {
         >
           Watch video for more details
         </a>
-      </div>
+      </div> */}
 
-      {/* Video Card */}
-    <motion.div
-                className="bg-white h-auto w-[450px] rounded-lg shadow-xl p-6 hover:scale-105 transition-transform"
-                whileHover={{ scale: 1.05 }}
-              >
-                <ReactPlayer
-                  url={PREVENTION_INFO[selectedDisease]?.[selectedSeverity]?.videoUrl}
-                  controls
-                  width="400px"
-                  height="200px"
-                  className="rounded-lg"
-                />
+                  {/* Video Card */}
+                  <motion.div
+                    className="bg-white h-auto w-[450px] rounded-lg shadow-xl p-6 hover:scale-105 transition-transform flex justify-center items-center"
+                    whileHover={{ scale: 1.05 }}
+                  >
+                    <ReactPlayer
+                      url={PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO]?.[selectedSeverity as Severity]?.videoUrl}
+                      controls
+                      width="400px"
+                      height="200px"
+                      className="rounded-lg"
+                    />
+                  </motion.div>
+
+                </motion.div>
+
               </motion.div>
-    </motion.div>
-    
-  </motion.div>
-)}
+            )}
 
 
-    
 
-          {/* Medicines Section  */}
-<div className="mt-8 mb-8">
-  <h6 className="text-4xl font-semibold mb-4 text-center text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-blue-500 to-purple-600">
-    Medicines
-  </h6>
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    {medicines.length ? (
-      medicines.map((medicine, index) => (
-        <motion.div
-          key={index}
-          className="p-4 bg-white rounded-lg shadow-lg hover:shadow-2xl transform transition duration-300 hover:scale-105"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <div className="mb-4 flex justify-center">
-            <img
-              src={medicine.medicine_image_url || MedicineImage}
-              alt={medicine.medicine_name}
-              className="w-24 h-24 object-cover rounded-md"
-            />
+
+            {/* Medicines Section  */}
+            <div className="mt-8 mb-8">
+              <h6 className="text-4xl font-semibold mb-4 text-center text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-blue-500 to-purple-600">
+                Medicines
+              </h6>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {medicines.length ? (
+                  medicines.map((medicine, index) => (
+                    <motion.div
+                      key={index}
+                      className="p-4 bg-white rounded-lg shadow-lg hover:shadow-2xl transform transition duration-300 hover:scale-105"
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <div className="mb-4 flex justify-center">
+                        <img
+                          src={medicine.medicine_image_url || MedicineImage}
+                          alt={medicine.medicine_name}
+                          className="w-24 h-24 object-cover rounded-md"
+                        />
+                      </div>
+                      <div>
+                        <div className="flex items-start mb-2">
+                          <p className="text-sm font-bold mr-1">Medicine Name:</p>
+                          <p className="text-sm">{medicine.medicine_name}</p>
+                        </div>
+                        <div className="flex items-start mb-2">
+                          <p className="text-sm font-bold mr-1">Composition:</p>
+                          <p className="text-sm">{medicine.medicine_composition}</p>
+                        </div>
+                        <div className="flex items-start mb-2">
+                          <p className="text-sm font-bold mr-1">Dosage:</p>
+                          <p className="text-sm">{medicine.in_taking_instructions}</p>
+                        </div>
+                        <div className="flex items-start mb-2">
+                          <p className="text-sm font-bold mr-1">Benefits:</p>
+                          <p className="text-sm">{medicine.medicine_benefits}</p>
+                        </div>
+                        <div className="flex items-start mb-2">
+                          <p className="text-sm font-bold mr-1">Description:</p>
+                          <p className="text-sm">{medicine.medicine_description}</p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))
+                ) : (
+                  <div className="flex justify-center items-center w-full col-span-full">
+                    <p className="text-lg font-bold text-gray-600">No medicines available.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+
           </div>
-          <div>
-            <div className="flex items-start mb-2">
-              <p className="text-sm font-bold mr-1">Medicine Name:</p>
-              <p className="text-sm">{medicine.medicine_name}</p>
-            </div>
-            <div className="flex items-start mb-2">
-              <p className="text-sm font-bold mr-1">Composition:</p>
-              <p className="text-sm">{medicine.medicine_composition}</p>
-            </div>
-            <div className="flex items-start mb-2">
-              <p className="text-sm font-bold mr-1">Dosage:</p>
-              <p className="text-sm">{medicine.in_taking_instructions}</p>
-            </div>
-            <div className="flex items-start mb-2">
-              <p className="text-sm font-bold mr-1">Benefits:</p>
-              <p className="text-sm">{medicine.medicine_benefits}</p>
-            </div>
-            <div className="flex items-start mb-2">
-              <p className="text-sm font-bold mr-1">Description:</p>
-              <p className="text-sm">{medicine.medicine_description}</p>
-            </div>
-          </div>
-        </motion.div>
-      ))
-    ) : (
-      <div className="flex justify-center items-center w-full col-span-full">
-        <p className="text-lg font-bold text-gray-600">No medicines available.</p>
-      </div>
-    )}
-  </div>
-</div>
-
-
-        </div>
         </div>
       </div>
-    
+
     </div>
   );
 };
