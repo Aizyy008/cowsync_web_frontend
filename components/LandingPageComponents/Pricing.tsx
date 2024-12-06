@@ -12,7 +12,10 @@ import { motion, useScroll } from "framer-motion";
 //   : Promise.reject(new Error("Stripe publishable key is not defined"));
 
 
-const stripePromise = loadStripe("pk_test_51NfMq9ETcs6o0I1ya7eoqi8daTTKIVH4Nmzfwfm3oPPn91QJtFkHlmeHdy0e3LgekktajmeYKxlRxMf01swIbZo600B3c3CpgG");
+// Initialize Stripe
+const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+  ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
+  : Promise.reject(new Error("Stripe publishable key is not defined"));
 
 // Pricing tiers
 const pricingTiers = [
@@ -77,56 +80,41 @@ const Pricing = () => {
 
   // Handle Stripe Checkout
   const handleCheckout = async (priceId: string) => {
-    console.log(`Check: ${priceId}`);
     try {
       const stripe = await stripePromise;
-
+  
       if (!stripe) {
-        console.log("stripe")
         throw new Error("Stripe.js failed to load.");
       }
-      // Disable the button during the request
-      setLoadingState((prevState) => ({
-        ...prevState,
-        [priceId]: true,
-      }));
-
-      // Send request to the backend to create a checkout session`  
+  
+      // Send request to the backend to create a checkout session
       const response = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-        //   "Authorization": `Bearer ***REMOVED***`
-        // },
         },
         body: JSON.stringify({ priceId }),
       });
-      console.log("res", response);
+  
       if (!response.ok) {
         throw new Error("Failed to create Stripe checkout session.");
       }
-
+  
       const { id: sessionId } = await response.json();
-
+  
       // Redirect to Stripe Checkout
       const { error } = await stripe.redirectToCheckout({
         sessionId,
       });
-
+  
       if (error) {
         console.error("Stripe Checkout Error:", error.message);
       }
     } catch (error) {
       console.error("Error during checkout:", error);
     }
-    finally {
-      // Re-enable the button after request completes (success or failure)
-      setLoadingState((prevState) => ({
-        ...prevState,
-        [priceId]: false,
-      }));
-    }
   };
+  
 
   return (
     <section id="pricing" ref={sectionRef} className="py-24 bg-white">
