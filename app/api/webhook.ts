@@ -1,7 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import Stripe from 'stripe';
 
-const stripe = new Stripe(`${process.env.STRIPE_SECRET_KEY}`);
+const stripe = new Stripe("***REMOVED***");
 
 export const config = {
   api: {
@@ -10,8 +10,10 @@ export const config = {
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const sig = req.headers['stripe-signature'] as string;
+  // Log the request headers
+  console.log('Request Headers:', req.headers);
 
+  const sig = req.headers['stripe-signature'] as string;
   let event: Stripe.Event;
 
   try {
@@ -28,6 +30,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         reject(err);
       });
     });
+
+    console.log('Raw Body:', rawBody);  // Log raw body for debugging
 
     // Now use the raw body to verify the Stripe event
     event = stripe.webhooks.constructEvent(rawBody as string | Buffer, sig, "***REMOVED***");
