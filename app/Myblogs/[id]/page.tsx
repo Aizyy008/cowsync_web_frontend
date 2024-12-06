@@ -67,7 +67,7 @@ const BlogPage: React.FC = () => {
 
   useEffect(() => {
     const fetchBlogDetails = async () => {
-      const blogId = params.id;
+      const blogId = params!.id;
 
       if (typeof window !== "undefined" && blogId) {
         try {
@@ -113,7 +113,7 @@ const BlogPage: React.FC = () => {
     };
 
     fetchBlogDetails();
-  }, [params.id]);
+  }, [params!.id]);
 
   if (loading) {
     return (
