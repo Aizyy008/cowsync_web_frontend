@@ -37,7 +37,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
     initialSubscriptionPlanState
   );
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     if (isModalOpen) {
@@ -103,7 +103,7 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
   const addOrUpdateSubscriptionPlan = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (validateForm() && !loading) {
+    if (validateForm()) {
       setLoading(true);
       const formData = new FormData();
 
@@ -153,20 +153,26 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
             
           );
 
-          setTimeout(() => {
+          setSubscriptionPlan(initialSubscriptionPlanState);
             setIsModalOpen(false);
             setLoading(false);
-          }, 3000);
+         
         } else {
           const errorMessage = await response.text();
           toast.dismiss();
           toast.error("Error submitting form. Please try again");
+          setSubscriptionPlan(initialSubscriptionPlanState);
+          setIsModalOpen(false);
+          setLoading(false);
         }
       } catch (error) {
         toast.dismiss();
         toast.error(
           "Error submitting form. Please check your internet connection."
         );
+        setSubscriptionPlan(initialSubscriptionPlanState);
+        setIsModalOpen(false);
+        setLoading(false);
       }
     }
   };
@@ -386,20 +392,49 @@ const AddSubscriptionPlanModal: React.FC<AddSubscriptionPlanModalProps> = ({
                 setIsModalOpen(false);
                 setErrors({});
               }}
-              className="px-4 py-2 bg-gray-500 text-white rounded"
+              className="px-4 py-2 bg-gray-500 text-white rounded mr-2"
             >
               Cancel
             </button>
 
             <button
-              type="submit"
-              className={`px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${
-                loading ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-              disabled={loading}
-            >
-              {editingSubscriptionPlan ? "Update" : "Add"} Plan
-            </button>
+  type="submit"
+  className={`px-4 py-2 flex items-center justify-center gap-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${
+    loading ? 'opacity-50 cursor-not-allowed' : ''
+  }`}
+  disabled={loading}
+>
+  {loading ? (
+    <>
+      <svg
+        className="animate-spin h-5 w-5 text-white"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+      >
+        <circle
+          className="opacity-25"
+          cx="12"
+          cy="12"
+          r="10"
+          stroke="currentColor"
+          strokeWidth="4"
+        ></circle>
+        <path
+          className="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8v4a4 4 0 100 8V4z"
+        ></path>
+      </svg>
+      <span>{editingSubscriptionPlan ? 'Updating Subscription Plan' : 'Adding Subscription Plan'}</span>
+    </>
+  ) : (
+    <span>{editingSubscriptionPlan ? 'Update Subscription Plan' : 'Add Subscription Plan'}</span>
+  )}
+</button>
+
+
+
           </div>
         </form>
       </div>

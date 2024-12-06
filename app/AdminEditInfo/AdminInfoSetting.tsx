@@ -394,6 +394,8 @@ const AdminInfoSetting: React.FC = () => {
           }));
         }
       }}
+      maxLength={25}
+              minLength={3}
       className="w-full border border-gray-300 p-2 rounded"
     />
     {errorMessages.firstName && <p className="text-red-500 mt-2">{errorMessages.firstName}</p>}
@@ -417,6 +419,8 @@ const AdminInfoSetting: React.FC = () => {
           }));
         }
       }}
+      maxLength={25}
+              minLength={3}
       className="w-full border border-gray-300 p-2 rounded"
     />
     {errorMessages.lastName && <p className="text-red-500 mt-2">{errorMessages.lastName}</p>}
@@ -440,6 +444,8 @@ const AdminInfoSetting: React.FC = () => {
                         }));
                       }
                     }}
+                    maxLength={25}
+             
       className="w-full border border-gray-300 p-2 rounded"
     />
     {errorMessages.email && <p className="text-red-500 mt-2">{errorMessages.email}</p>}
@@ -463,6 +469,8 @@ const AdminInfoSetting: React.FC = () => {
           }));
         }
       }}
+      maxLength={15}
+              minLength={10}
       className="w-full border border-gray-300 p-2 rounded"
     />
     {errorMessages.phone && <p className="text-red-500 mt-2">{errorMessages.phone}</p>}
@@ -486,6 +494,8 @@ const AdminInfoSetting: React.FC = () => {
           }));
         }
       }}
+      maxLength={25}
+              minLength={5}
       className="w-full border border-gray-300 p-2 rounded"
     />
     {errorMessages.username && <p className="text-red-500 mt-2">{errorMessages.username}</p>}

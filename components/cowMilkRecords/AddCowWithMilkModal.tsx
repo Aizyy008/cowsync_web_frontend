@@ -39,7 +39,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
   const [cowWithMilk, setCowWithMilk] = useState<CowWithMilk>(initialCowWithMilkState);
   const [cowOptions, setCowOptions] = useState<{ id: number; breed: string }[]>([]);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     if (isModalOpen && !editingCowWithMilk) {
@@ -106,7 +106,7 @@ const AddCowWithMilkModal: React.FC<AddCowWithMilkModalProps> = ({
     e.preventDefault();
 
    
-  if (validateForm() && !loading) { 
+  if (validateForm()) { 
     setLoading(true); 
       const formData = new FormData();
 
@@ -159,11 +159,13 @@ setLoading(false);
         } else {
           toast.dismiss();
           toast.error("Please again submit the form");
+          setLoading(false);
         }
       } catch (error) {
         console.error("Error submitting form:", error);
         toast.dismiss();
         toast.error("Sever Error: Failed in submitting form");
+        setLoading(false);
       }
     }
   };

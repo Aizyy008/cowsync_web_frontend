@@ -14,7 +14,7 @@ import Footer from "@/components/LandingPageComponents/Footer";
 import BlogSlider from "@/components/LandingPageComponents/BlogSlider";
 import AboutUs from "@/components/LandingPageComponents/AboutUs";
 import OurTeam from "@/components/LandingPageComponents/OurTeam";
-import BlogsPage from '@/components/AdminComponents/BlogGeneration/BlogPage';
+
 
 
 

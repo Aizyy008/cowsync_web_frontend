@@ -43,16 +43,16 @@ const ViewBlog: React.FC<ViewBlogModalProps> = ({ blog, onClose }) => {
         <div className="w-3/4">
           <h2 className="text-3xl font-bold mb-4">{blog.title}</h2>
           <p className="text-lg text-gray-700 mb-4">{blog.description}</p>
-          <div className="space-y-6">
+          {/* <div className="space-y-6">
             {blog.sections.map((section, index) => (
-              <div key={index}>
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">
-                  {section.heading}
-                </h3>
-                <p className="text-gray-700">{section.content}</p>
-              </div>
+              // <div key={index}>
+              //   <h3 className="text-xl font-semibold text-gray-800 mb-2">
+              //     {section.heading}
+              //   </h3>
+              //   <p className="text-gray-700">{section.content}</p>
+              // </div>
             ))}
-          </div>
+          </div> */}
           <div className="mt-6 grid grid-cols-2 gap-4">
             <div>
               <strong>Date:</strong> <span>{formatDate(blog.date)}</span>

@@ -1,8 +1,14 @@
-import React, { useState, useEffect, useMemo, useCallback, FormEvent } from 'react';
-import { Cow } from '../../types/types';
-import { toast, Toaster } from 'react-hot-toast';
-import 'react-toastify/dist/ReactToastify.css'; // Import the CSS for react-toastify
-import Image from 'next/image';
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  FormEvent,
+} from "react";
+import { Cow } from "../../types/types";
+import { toast, Toaster } from "react-hot-toast";
+import "react-toastify/dist/ReactToastify.css"; // Import the CSS for react-toastify
+import Image from "next/image";
 
 interface AddCowModalProps {
   isModalOpen: boolean;
@@ -19,27 +25,32 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
   addCow,
   editCow,
   editingCow,
-  setEditingCow
+  setEditingCow,
 }) => {
-  const initialCowState: Cow = useMemo(() => ({
-    cowID: 0,
-    breed: '',
-    age: 0,
-    weight: 0,
-    date_of_entry: new Date().toISOString().split('T')[0],
-    image: null,
-    health_status: "Healthy",
-    cow_image_url: "",
-    farm: 0
-  }), []);
+  const initialCowState: Cow = useMemo(
+    () => ({
+      cowID: 0,
+      breed: "",
+      age: 0,
+      weight: 0,
+      date_of_entry: new Date().toISOString().split("T")[0],
+      image: null,
+      health_status: "Healthy",
+      cow_image_url: "",
+      farm: 0,
+    }),
+    []
+  );
 
   const [cow, setCow] = useState<Cow>(initialCowState);
-  const [farmOptions, setFarmOptions] = useState<{ id: number, name: string }[]>([]);
+  const [farmOptions, setFarmOptions] = useState<
+    { id: number; name: string }[]
+  >([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [selectedFarmId, setSelectedFarmId] = useState<number | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     if (isModalOpen) {
@@ -66,25 +77,27 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     }
   }, [editingCow, isModalOpen, initialCowState]);
 
-
   useEffect(() => {
     if (isModalOpen) {
       fetchFarmRecords(); // Replace with the actual farm ID
     }
   }, [isModalOpen]);
-  const handleImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] || null;
-    setImageFile(file);
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    } else {
-      setImagePreview(null);
-    }
-  }, []);
+  const handleImageUpload = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0] || null;
+      setImageFile(file);
+      if (file) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImagePreview(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setImagePreview(null);
+      }
+    },
+    []
+  );
 
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
@@ -107,23 +120,25 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
       isValid = false;
     }
 
-
     setErrors(newErrors);
     return isValid;
   };
 
-
   const fetchFarmRecords = async () => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       const farmerID = localStorage.getItem("farmer_id");
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmer-all-farms/${farmerID}/`);
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farmer-all-farms/${farmerID}/`
+        );
 
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
-        setFarmOptions(data.map((farm: any) => ({ id: farm.farmID, name: farm.farm_name })));
+        setFarmOptions(
+          data.map((farm: any) => ({ id: farm.farmID, name: farm.farm_name }))
+        );
       } catch (error) {
         toast.dismiss();
         toast.error("Server error: Failed to fetch Farm records.");
@@ -132,9 +147,8 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     }
   };
   const addOrUpdateCowRecord = async (e: FormEvent<HTMLFormElement>) => {
-
     e.preventDefault();
-    if (validateForm() && !loading) {
+    if (validateForm()) {
       setLoading(true);
       const formData = new FormData();
 
@@ -164,7 +178,6 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
       }
 
       try {
-
         const url = editingCow
           ? `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/update-cow-record/${selectedFarmId}/cow/${cow.cowID}/`
           : `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-cow-record/`;
@@ -181,12 +194,10 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
             toast.dismiss();
             toast.success("Cow data is updated");
             editCow(data);
-
           } else {
             toast.dismiss();
             toast.success("Cow data is added");
             addCow(data);
-
           }
           // Delay closing the modal and resetting state
           setTimeout(() => {
@@ -201,21 +212,34 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
         } else {
           toast.dismiss();
           toast.error("Error submitting data");
+          setIsModalOpen(false);
+          setCow(initialCowState); // Reset state after delay
+          setImageFile(null);
+          setImagePreview(null);
+          setErrors({});
+          setLoading(false);
         }
       } catch (error) {
         toast.dismiss();
         toast.error("Server error");
+        setIsModalOpen(false);
+        setCow(initialCowState); // Reset state after delay
+        setImageFile(null);
+        setImagePreview(null);
+        setErrors({});
+        setLoading(false);
       }
-    }else {
+    } else {
       toast.dismiss();
       toast.error("Error submitting data. Please enter correct information.");
+      setLoading(false);
     }
   };
 
   const clearError = (field: string) => {
-    setErrors(prevErrors => ({
+    setErrors((prevErrors) => ({
       ...prevErrors,
-      [field]: ''
+      [field]: "",
     }));
   };
 
@@ -225,106 +249,159 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-75 transition-opacity">
         <div className="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all max-w-lg w-full p-6">
-        <span
-        className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
-        onClick={() => {
-          setIsModalOpen(false)
-          setErrors({});
-        }}
-      >
-        &times;
-      </span>
-          <h2 className="text-2xl font-bold  text-center mb-4">{editingCow ? 'Edit Cow Entry' : 'Add Cow Entry'}</h2>
-          <form onSubmit={addOrUpdateCowRecord} className="space-y-4" encType="multipart/form-data">
+          <span
+            className="absolute top-2 right-2 cursor-pointer text-gray-600 text-2xl"
+            onClick={() => {
+              setIsModalOpen(false);
+              setErrors({});
+            }}
+          >
+            &times;
+          </span>
+          <h2 className="text-2xl font-bold  text-center mb-4">
+            {editingCow ? "Edit Cow Entry" : "Add Cow Entry"}
+          </h2>
+          <form
+            onSubmit={addOrUpdateCowRecord}
+            className="space-y-4"
+            encType="multipart/form-data"
+          >
             <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-4">
               <div>
-                <label className="block text-gray-700 font-bold mb-2" htmlFor="cowID">Farm ID</label>
+                <label
+                  className="block text-gray-700 font-bold mb-2"
+                  htmlFor="cowID"
+                >
+                  Farm ID
+                </label>
                 <select
                   id="farmID"
                   name="farmID"
-                  value={selectedFarmId || ''}
+                  value={selectedFarmId || ""}
                   onChange={(e) => setSelectedFarmId(Number(e.target.value))}
                   className="w-full p-2 border rounded"
                   disabled={editingCow !== null} // Disable if editingCow is not null
                 >
-                  <option value="" disabled>Select Farm</option>
-                  {farmOptions.map(farm => (
-                    <option key={farm.id} value={farm.id}>{farm.name} (ID: {farm.id})</option>
+                  <option value="" disabled>
+                    Select Farm
+                  </option>
+                  {farmOptions.map((farm) => (
+                    <option key={farm.id} value={farm.id}>
+                      {farm.name} (ID: {farm.id})
+                    </option>
                   ))}
                 </select>
 
-
-                {errors.farm && <p className="text-red-500 text-xs mt-1">{errors.farm}</p>}
+                {errors.farm && (
+                  <p className="text-red-500 text-xs mt-1">{errors.farm}</p>
+                )}
               </div>
               <div>
-                <label className="block text-gray-700 font-bold mb-2" htmlFor="breed">Breed</label>
+                <label
+                  className="block text-gray-700 font-bold mb-2"
+                  htmlFor="breed"
+                >
+                  Breed
+                </label>
                 <input
                   type="text"
                   id="breed"
                   name="breed"
-                  placeholder='e.g., Australian'
+                  placeholder="e.g., Australian"
                   value={cow.breed}
                   onChange={(e) => {
                     const inputValue = e.target.value;
-                    if (inputValue.length <= 15) { // Allow only up to 15 characters
+                    if (inputValue.length <= 15) {
+                      // Allow only up to 15 characters
                       setCow({ ...cow, breed: inputValue });
                     }
                   }}
-                  onFocus={() => clearError('breed')}
+                  onFocus={() => clearError("breed")}
                   pattern="[A-Za-z\s]*" // Pattern to only allow alphabets and spaces
                   title="Breed should only contain letters and spaces."
                   className="w-full p-2 border rounded"
                 />
 
-                {errors.breed && <p className="text-red-500 text-sm mt-1">{errors.breed}</p>}
+                {errors.breed && (
+                  <p className="text-red-500 text-sm mt-1">{errors.breed}</p>
+                )}
               </div>
               <div>
-                <label className="block text-gray-700 font-bold mb-2" htmlFor="age">Age</label>
+                <label
+                  className="block text-gray-700 font-bold mb-2"
+                  htmlFor="age"
+                >
+                  Age
+                </label>
                 <input
                   type="text" // Use type "text" to handle length restrictions
                   id="age"
                   name="age"
-                  placeholder='e.g., 3'
-                  value={cow.age > 0 ? cow.age.toString() : ''}
+                  placeholder="e.g., 3"
+                  value={cow.age > 0 ? cow.age.toString() : ""}
                   onChange={(e) => {
                     const inputValue = e.target.value;
-                    if (/^\d{0,3}$/.test(inputValue)) { // Allow only up to 3 digits
-                      setCow({ ...cow, age: inputValue !== '' ? Number(inputValue) : 0 });
+                    if (/^\d{0,3}$/.test(inputValue)) {
+                      // Allow only up to 3 digits
+                      setCow({
+                        ...cow,
+                        age: inputValue !== "" ? Number(inputValue) : 0,
+                      });
                     }
                   }}
-                  onFocus={() => clearError('age')}
+                  onFocus={() => clearError("age")}
                   className="w-full p-2 border rounded"
                 />
 
-                {errors.age && <p className="text-red-500 text-sm mt-1">{errors.age}</p>}
+                {errors.age && (
+                  <p className="text-red-500 text-sm mt-1">{errors.age}</p>
+                )}
               </div>
               <div>
-                <label className="block text-gray-700 font-bold mb-2" htmlFor="weight">Weight (kg)</label>
+                <label
+                  className="block text-gray-700 font-bold mb-2"
+                  htmlFor="weight"
+                >
+                  Weight (kg)
+                </label>
                 <input
                   type="text" // Use type "text" to handle length restrictions
                   id="weight"
                   name="weight"
-                  placeholder='e.g., 200'
-                  value={cow.weight > 0 ? cow.weight.toString() : ''}
+                  placeholder="e.g., 200"
+                  value={cow.weight > 0 ? cow.weight.toString() : ""}
                   onChange={(e) => {
                     const inputValue = e.target.value;
-                    if (/^\d{0,3}$/.test(inputValue)) { // Allow only up to 3 digits
-                      setCow({ ...cow, weight: inputValue !== '' ? Number(inputValue) : 0 });
+                    if (/^\d{0,3}$/.test(inputValue)) {
+                      // Allow only up to 3 digits
+                      setCow({
+                        ...cow,
+                        weight: inputValue !== "" ? Number(inputValue) : 0,
+                      });
                     }
                   }}
-                  onFocus={() => clearError('weight')}
+                  onFocus={() => clearError("weight")}
                   className="w-full p-2 border rounded"
                 />
 
-                {errors.weight && <p className="text-red-500 text-sm mt-1">{errors.weight}</p>}
+                {errors.weight && (
+                  <p className="text-red-500 text-sm mt-1">{errors.weight}</p>
+                )}
               </div>
               <div>
-                <label className="block text-gray-700 font-bold mb-2" htmlFor="health_status">Health Status</label>
+                <label
+                  className="block text-gray-700 font-bold mb-2"
+                  htmlFor="health_status"
+                >
+                  Health Status
+                </label>
                 <select
                   id="health_status"
                   name="health_status"
                   value={cow.health_status}
-                  onChange={(e) => setCow({ ...cow, health_status: e.target.value })}
+                  onChange={(e) =>
+                    setCow({ ...cow, health_status: e.target.value })
+                  }
                   className="w-full p-2 border rounded"
                 >
                   <option value="Healthy">Healthy</option>
@@ -332,18 +409,30 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-gray-700 font-bold mb-2" htmlFor="date_of_entry">Date of Entry</label>
+                <label
+                  className="block text-gray-700 font-bold mb-2"
+                  htmlFor="date_of_entry"
+                >
+                  Date of Entry
+                </label>
                 <input
                   type="date"
                   id="date_of_entry"
                   name="date_of_entry"
                   value={cow.date_of_entry}
-                  onChange={(e) => setCow({ ...cow, date_of_entry: e.target.value })}
+                  onChange={(e) =>
+                    setCow({ ...cow, date_of_entry: e.target.value })
+                  }
                   className="w-full p-2 border rounded"
                 />
               </div>
               <div className="col-span-2">
-                <label className="block text-gray-700 font-bold mb-2" htmlFor="image">Cow Image</label>
+                <label
+                  className="block text-gray-700 font-bold mb-2"
+                  htmlFor="image"
+                >
+                  Cow Image
+                </label>
                 <input
                   type="file"
                   id="image"
@@ -352,14 +441,16 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
                   onChange={handleImageUpload}
                   className="w-full p-2 border rounded"
                 />
-                {errors.image && <p className="text-red-500 text-sm mt-1">{errors.image}</p>}
+                {errors.image && (
+                  <p className="text-red-500 text-sm mt-1">{errors.image}</p>
+                )}
                 {imagePreview && (
                   <div className="mt-2">
                     <img
                       src={imagePreview}
                       alt="Cow"
                       className="w-32 h-32 object-cover rounded"
-                      style={{ maxWidth: '100%', height: 'auto' }}
+                      style={{ maxWidth: "100%", height: "auto" }}
                     />
                   </div>
                 )}
@@ -367,11 +458,10 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
             </div>
 
             <div className="flex justify-end mt-4">
-
               <button
                 type="button"
                 onClick={() => {
-                  setIsModalOpen(false)
+                  setIsModalOpen(false);
                   setErrors({});
                 }}
                 className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
@@ -380,16 +470,44 @@ const AddCowModal: React.FC<AddCowModalProps> = ({
               </button>
               <button
                 type="submit"
-                className={`ml-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`px-4 py-2 flex items-center justify-center gap-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${
+                  loading ? "opacity-50 cursor-not-allowed" : ""
+                }`}
                 disabled={loading}
               >
-                {editingCow ? 'Update Cow' : 'Add Cow'}
+                {loading ? (
+                  <>
+                    <svg
+                      className="animate-spin h-5 w-5 text-white"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8v4a4 4 0 100 8V4z"
+                      ></path>
+                    </svg>
+                    <span>{editingCow ? "Updating Cow" : "Adding Cow"}</span>
+                  </>
+                ) : (
+                  <span>{editingCow ? "Update Cow" : "Add Cow"}</span>
+                )}
               </button>
             </div>
           </form>
         </div>
       </div>
-       <Toaster position="top-center" /> 
+      <Toaster position="top-center" />
     </>
   );
 };

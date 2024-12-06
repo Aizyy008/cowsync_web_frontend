@@ -210,16 +210,19 @@ const Login: React.FC = () => {
 
       <div className="flex items-center justify-center h-screen relative">
         <div className="absolute top-0 left-0 w-full h-full">
+        
           <Image
             src={loginpic2}
             alt="login banner"
             layout="fill"
             objectFit="cover"
           />
+        
         </div>
 
         <div className="z-10 bg-gray-200 bg-opacity-50 rounded-xl p-8 transition duration-500 ease-in-out hover:bg-gray-100">
           <div className="text-center mb-8">
+          <Link href='../'>
             <Image
               src={Logo}
               alt="logo"
@@ -227,6 +230,7 @@ const Login: React.FC = () => {
               height={50}
               className="mx-auto"
             />
+            </Link>
             <h2 className="font-bold text-2xl text-[#002D74] mt-4">Login</h2>
             <p className="text-sm mt-4 text-[#002D74]">
               If you are already a member, easily log in

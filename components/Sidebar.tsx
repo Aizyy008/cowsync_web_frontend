@@ -35,7 +35,7 @@ const Sidebar = () => {
     location: string;
     imageUrl: string | null;
   } | null>(null);
-  
+
   // const handleEditFarm = (farm: { id: number; name: string; location: string; imageUrl: string | null }) => {
   //   console.log("Edit Farm Clicked:", farm);
   //   setSelectedFarm({
@@ -53,7 +53,7 @@ const Sidebar = () => {
     toast.dismiss();
     toast.success("Farm updated successfully!");
   };
-  
+
   const handleFarmDeleted = () => {
     // Handle farm deletion logic, such as removing the farm from the list or state
     setEditModalOpen(false);
@@ -77,13 +77,13 @@ const Sidebar = () => {
           // Remove cookies and clear local storage
           Cookies.remove('jwt');
           localStorage.clear();
-  
+
           // Show a success toast
           toast.dismiss();
           toast.success("Logout successful! Redirecting to login page...", {
             duration: 3000, // 3 seconds
           });
-  
+
           // Use a timeout for redirection
           setTimeout(() => {
             window.location.replace('../Login');
@@ -136,8 +136,8 @@ const Sidebar = () => {
 
   const handleEditFarm = async (name: string, location: string, image: File | null, e: FormEvent) => {
     e.preventDefault();
-    
-    
+
+
     if (typeof window !== "undefined") {
       try {
         const formData = new FormData();
@@ -157,12 +157,12 @@ const Sidebar = () => {
 
           const data = await response.json();
           toast.success('Farm updated successfully!');
-      
+
           localStorage.setItem("selected_farm_name", data.farm_name);
           localStorage.setItem("selected_farm_location", data.farm_location);
           localStorage.setItem("selected_farm_image_url", data.farm_image);
 
-        
+
           // Set a delay to close the modal and reload the page
           setTimeout(() => {
             setEditModalOpen(false);  // Close the modal
@@ -204,7 +204,7 @@ const Sidebar = () => {
             window.location.replace('../FarmOwnerDashboard');
             window.location.reload();
           }, 2000);  // 2000 milliseconds = 2 seconds
-        
+
         } catch (e) {
           toast.dismiss();
           toast.error(`Server error: Failed to delete farm record.${e}`);
@@ -214,7 +214,7 @@ const Sidebar = () => {
     }
   };
 
-  
+
 
   const toggleSubmenu = (index: number) => {
     setSubmenuStates((prevState) => ({
@@ -223,40 +223,35 @@ const Sidebar = () => {
     }));
   };
 
-  const handleClose = ()=>{
+  const handleClose = () => {
     setModalOpen(false);
     setErrorMessage('');
   }
 
-  const handleEditClose = ()=>{
+  const handleEditClose = () => {
     setEditModalOpen(false);
     setErrorMessage('');
   }
 
   const Menus = [
-    
+
     { title: "Dashboard", path: "../FarmOwnerDashboard", icon: <RiDashboardFill className="text-white" />, spacing: true },
     { title: "Create a new Farm", onClick: () => setModalOpen(true), icon: <FaPlus className="text-white" /> },
-    { title: "Manage Farm Details",path: "../FarmOwnerFarmRecords" , icon: <GiFarmTractor className="text-white" /> },
+    { title: "Manage Farm Details", path: "../FarmOwnerFarmRecords", icon: <GiFarmTractor className="text-white" /> },
     { title: "Cow Management", path: "../CowRecords", icon: <MdAddHomeWork className="text-white" /> },
     { title: "Geofencing", path: "../Geofencing", icon: <RiGpsFill className="text-white" /> },
     { title: "Manage Milk Record", path: "../CowMilkRecords", icon: <GiMilkCarton className="text-white" /> },
-    {
-      title: "Health Monitoring", icon: <RiHealthBookFill className="text-white" />, submenu: true,
-      submenuItems: [
-        { title: "Health Measures", path: "../IoTSensorDetails", icon: <TbPhotoSensor3 className="text-white" /> },
-        { title: "Disease Prevention", path: "../DiseasePreventions", icon: <AiOutlineExperiment className="text-white" /> },
-        { title: "Contact veterinarian", path: "../ContactVeterinary", icon: <FaUserDoctor className="text-white" /> },
-      ],
-    },
-    { title: "Report Analysis", path: "../FarmerReports", icon: <TbReportAnalytics className="text-white" /> },
+    { title: "Health Measures", path: "../IoTSensorDetails", icon: <TbPhotoSensor3 className="text-white" /> },
+    { title: "Disease Prevention", path: "../DiseasePreventions", icon: <AiOutlineExperiment className="text-white" /> },
+    { title: "Contact veterinarian", path: "../ContactVeterinary", icon: <FaUserDoctor className="text-white" /> },
+    // { title: "Report Analysis", path: "../FarmerReports", icon: <TbReportAnalytics className="text-white" /> },
     {
       title: "Setting", icon: <MdOutlineSettings className="text-white" />,
       submenu: true,
       submenuItems: [
         // { title: "Edit Farm", onClick: () => setEditModalOpen(true),path:"", icon: <GiFarmTractor className="text-white" /> },
         { title: "Edit Profile", path: "../EditProfile", icon: <ImProfile className="text-white" /> },
-        
+
       ],
     },
     { title: "Logout", onClick: handleLogout, icon: <MdLogout className="text-white" /> },
@@ -264,12 +259,12 @@ const Sidebar = () => {
 
   return (
     <div className="flex min-h-screen relative "
-    style={{
-      background: 'linear-gradient(145deg, #00A3FF, #4B0082, #001F54)', // Gradient from cyan to deep indigo and dark blue
-      boxShadow: '0 8px 16px rgba(0, 0, 0, 0.3), inset 0 1px 5px rgba(255, 255, 255, 0.2)',
-      
-    }}>
-      
+      style={{
+        background: 'linear-gradient(145deg, #00A3FF, #4B0082, #001F54)', // Gradient from cyan to deep indigo and dark blue
+        boxShadow: '0 8px 16px rgba(0, 0, 0, 0.3), inset 0 1px 5px rgba(255, 255, 255, 0.2)',
+
+      }}>
+
       <div
         className={`min-h-screen p-5 pt-8 ${open ? "w-72" : "w-20"} relative duration-300 bg-transparent`}
       >
@@ -337,10 +332,10 @@ const Sidebar = () => {
         onCreateFarm={handleCreateFarm}
       />
       <EditFarmModal
-      isOpen = {editModalOpen}
-      onClose={handleEditClose}
-      onEditFarm={handleEditFarm}
-      onDeleteFarm={deleteFarm}
+        isOpen={editModalOpen}
+        onClose={handleEditClose}
+        onEditFarm={handleEditFarm}
+        onDeleteFarm={deleteFarm}
       />
     </div>
   );

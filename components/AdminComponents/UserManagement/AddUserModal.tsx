@@ -48,7 +48,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const [selectedRole, setSelectedRole] = useState('');
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
@@ -314,7 +314,7 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
 
   const addOrUpdateUserRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (validateForm() && !loading) {
+    if (validateForm()) {
         setLoading(true);
         const formData = new FormData();
 
@@ -389,6 +389,10 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
                     } catch (error) {
                       toast.dismiss();
                         toast.error("Failed to fetch user records. Please check your internet connection");
+                        setTimeout(() => {
+                          setIsModalOpen(false);
+                          setLoading(false);
+                      }, 3000);
                     }
                 } else {
                   toast.dismiss();
@@ -408,6 +412,10 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
                     } catch (error) {
                       toast.dismiss();
                         toast.error("Failed to fetch user records. Please check your internet connection");
+                        setTimeout(() => {
+                          setIsModalOpen(false);
+                          setLoading(false);
+                      }, 3000);
                     }
                 }
             } else {
@@ -1051,12 +1059,43 @@ const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null); //
             </button>
 
             <button
-              type="submit"
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-              
-            >
-              {editingUser ? "Update" : "Add"}
-            </button>
+  type="submit"
+  className={`px-4 py-2 flex items-center justify-center gap-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${
+    loading ? 'opacity-50 cursor-not-allowed' : ''
+  }`}
+  disabled={loading}
+>
+  {loading ? (
+    <>
+      <svg
+        className="animate-spin h-5 w-5 text-white"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+      >
+        <circle
+          className="opacity-25"
+          cx="12"
+          cy="12"
+          r="10"
+          stroke="currentColor"
+          strokeWidth="4"
+        ></circle>
+        <path
+          className="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8v4a4 4 0 100 8V4z"
+        ></path>
+      </svg>
+      <span>{editingUser ? 'Updating User ' : 'Adding User'}</span>
+    </>
+  ) : (
+    <span>{editingUser ? 'Update User' : 'Add User '}</span>
+  )}
+</button>
+
+
+
           </div>
         </form>
       </div>

@@ -1,15 +1,76 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
+import pic1 from "@/assets/landingPageAssests/poster.png";
 
 const AboutUs = () => {
   
     const sectionRef = useRef(null);
+    const [totalFarms, setTotalFarms] = useState<number | null>(null);
+    const [totalFarmers, setTotalFarmers] = useState<number | null>(null);
+    const [totalCows, setTotalCows] = useState<number | null>(null);
     const { scrollYProgress } = useScroll({
       target: sectionRef,
       offset: ["start end", "end start"],
     });
+
+    const getTotalFarms = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-total-farms/`);
+        if (!response.ok) {
+          setTotalFarms(100);
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        setTotalFarms(data.total_farms);
+      } catch (error) {
+        setTotalFarms(100);
+        console.error("Error:", error);
+      }
+    };
+  
+    const getTotalUsersByRoles = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get_total_users_by_role/`);
+        if (response.ok) {
+          setTotalFarmers(100);
+          const data = await response.json();
+          setTotalFarmers(data.Farmers);
+        } else {
+          throw new Error("Failed to fetch data");
+        }
+      } catch (error) {
+        setTotalFarmers(100);
+        console.error("Error fetching user data:", error);
+      }
+    }
+
+
+    const fetchTotalCows = async ()=>{
+      if(typeof window !== "undefined"){
+        try{
+          const response = await fetch(` ${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-total-cows/`);
+          if (!response.ok){
+            setTotalCows(2000);
+            throw new Error(`HTTP error! status: ${response.status}`);
+            
+          }
+          const data = await response.json();
+          setTotalCows(data.totalCows);
+        }catch(e){
+          setTotalCows(2000);
+          console.error("Error fetching farm total cows", e);
+        }
+      }
+    };
+
+    useEffect(() => {
+      getTotalFarms();
+      getTotalUsersByRoles();
+      fetchTotalCows();
+    }, []); // Empty dependency array ensures this runs once when the component mounts
+    
   
   return (
     <div className="bg-white">
@@ -24,24 +85,13 @@ const AboutUs = () => {
         
         {/* Image and Thought Bubble Section */}
         <div className="relative w-full md:w-1/2 flex justify-center">
-          <div className="rounded-lg bg-pink-100 p-6 flex items-center justify-center w-[300px] h-[300px] md:w-[600px] md:h-[600px]">
+          <div className="rounded-lg  p-6 flex items-center justify-center w-[300px] h-[300px] md:w-[600px] md:h-[600px]">
             <Image
-              src=""
+              src={pic1}
               alt="COWSYNC POSTER"
-              width={300}
-              height={300}
+              
               className="rounded-lg object-cover"
             />
-            
-            {/* Thought Bubble */}
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="absolute top-4 left-[50%] translate-x-[-50%] bg-white p-2 rounded-full shadow-md"
-            >
-              <p className="text-black text-sm">❤️</p>
-            </motion.div>
           </div>
         </div>
 
@@ -61,7 +111,7 @@ const AboutUs = () => {
               whileHover={{ scale: 1.05 }}
               className="bg-gray-100 font-bold rounded-lg p-4 flex justify-between items-center shadow-sm"
             >
-              <span className="text-2xl font-bold">1250</span>
+              <span className="text-2xl font-bold">{totalFarms}</span>
               <span className="text-gray-500 font-bold">Farms Registered</span>
             </motion.div>
 
@@ -69,7 +119,7 @@ const AboutUs = () => {
               whileHover={{ scale: 1.05 }}
               className="bg-gray-100 rounded-lg p-4 flex justify-between items-center shadow-sm"
             >
-              <span className="text-2xl font-bold">+350</span>
+              <span className="text-2xl font-bold">{totalFarmers}</span>
               <span className="text-gray-500 font-bold">Active Farmers</span>
             </motion.div>
 
@@ -77,7 +127,7 @@ const AboutUs = () => {
               whileHover={{ scale: 1.05 }}
               className="bg-gray-100 rounded-lg p-4 flex justify-between items-center shadow-sm"
             >
-              <span className="text-2xl font-bold">20,000</span>
+              <span className="text-2xl font-bold">{totalCows}</span>
               <span className="text-gray-500 font-bold">Monitored cows</span>
             </motion.div>
           </div>

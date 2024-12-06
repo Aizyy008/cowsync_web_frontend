@@ -42,6 +42,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
   useEffect(() => {
     if (isModalOpen) {
       setErrors({});
@@ -211,7 +212,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
   
     if (typeof window !== "undefined") {
       if (validateForm()) {
-        
+        setLoading(true);
         const formData = new FormData();
         
         if (!editingFarm) {
@@ -255,6 +256,7 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
   
             setTimeout(() => {
               setIsModalOpen(false);
+              setLoading(false);
               setImageFile(null);
               setImagePreview(null);
               setErrors({});
@@ -265,11 +267,23 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
             console.error("Error submitting data: ", responseData);
             toast.dismiss();
             toast.error("Error submitting data");
+            setLoading(false);
+            setFarm(initialFarmState);
+            setImageFile(null);
+            setImagePreview(null);
+            setIsModalOpen(false);
+            setErrors({});
           }
         } catch (error) {
           console.error("Server error:", error);
           toast.dismiss();
           toast.error("Server error");
+          setLoading(false);
+            setFarm(initialFarmState);
+            setImageFile(null);
+            setImagePreview(null);
+            setIsModalOpen(false);
+            setErrors({});
         }
       }
     }
@@ -367,23 +381,44 @@ const AddFarmModal: React.FC<AddFarmModalProps> = ({
             <div className="flex justify-end mt-4">
 
              
-              <button
-                type="button"
-                onClick={() => {
-                  setIsModalOpen(false)
-                  setErrors({});
-                }}
-                className=" px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className= "ml-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                
-              >
-                {editingFarm ? 'Update Farm' : 'Add Farm'}
-              </button>
+            <button
+  type="submit"
+  className={`px-4 py-2 flex items-center justify-center gap-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${
+    loading ? 'opacity-50 cursor-not-allowed' : ''
+  }`}
+  disabled={loading}
+>
+  {loading ? (
+    <>
+      <svg
+        className="animate-spin h-5 w-5 text-white"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+      >
+        <circle
+          className="opacity-25"
+          cx="12"
+          cy="12"
+          r="10"
+          stroke="currentColor"
+          strokeWidth="4"
+        ></circle>
+        <path
+          className="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8v4a4 4 0 100 8V4z"
+        ></path>
+      </svg>
+      <span>{editingFarm ? 'Updating Farm' : 'Adding Farm'}</span>
+    </>
+  ) : (
+    <span>{editingFarm ? 'Update Farm' : 'Add Farm'}</span>
+  )}
+</button>
+
+
+
             </div>
           </form>
           
