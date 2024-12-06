@@ -12,7 +12,7 @@ import { motion, useScroll } from "framer-motion";
 //   : Promise.reject(new Error("Stripe publishable key is not defined"));
 
 
-const stripePromise = loadStripe("pk_test_51PmD89FJPePU6el9NATuKNbdFTXw65hKtU1678Uwub9LK1aQqAoc38DicKVUEw091mTPMuk3j778EsPZqYig6NiT00hJggVccG");
+const stripePromise = loadStripe("pk_test_51NfMq9ETcs6o0I1ya7eoqi8daTTKIVH4Nmzfwfm3oPPn91QJtFkHlmeHdy0e3LgekktajmeYKxlRxMf01swIbZo600B3c3CpgG");
 
 // Pricing tiers
 const pricingTiers = [
@@ -96,7 +96,8 @@ const Pricing = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ***REMOVED***`
+        //   "Authorization": `Bearer ***REMOVED***`
+        // },
         },
         body: JSON.stringify({ priceId }),
       });
