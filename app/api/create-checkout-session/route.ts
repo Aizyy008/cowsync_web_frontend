@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 
-const stripe = new Stripe("***REMOVED***");
+const stripe = new Stripe("***REMOVED***",{
+  apiVersion: "2024-11-20.acacia",
+});
 
 export async function POST(req: NextRequest, res: NextResponse) {
   // Log the request headers and body to debug the incoming request
