@@ -2,7 +2,7 @@
 "use client";
 import CheckIcon from "@/assets/landingPageAssests/check.svg";
 import { twMerge } from "tailwind-merge";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import { motion, useScroll } from "framer-motion";
 
@@ -13,6 +13,7 @@ import { motion, useScroll } from "framer-motion";
 
 
 const stripePromise = loadStripe("pk_test_51PmD89FJPePU6el9NATuKNbdFTXw65hKtU1678Uwub9LK1aQqAoc38DicKVUEw091mTPMuk3j778EsPZqYig6NiT00hJggVccG");
+
 // Pricing tiers
 const pricingTiers = [
   {
@@ -68,6 +69,7 @@ const pricingTiers = [
 
 const Pricing = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const [loadingState, setLoadingState] = useState<{ [key: string]: boolean }>({});
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
@@ -83,6 +85,11 @@ const Pricing = () => {
         console.log("stripe")
         throw new Error("Stripe.js failed to load.");
       }
+      // Disable the button during the request
+      setLoadingState((prevState) => ({
+        ...prevState,
+        [priceId]: true,
+      }));
 
       // Send request to the backend to create a checkout session`  
       const response = await fetch("/api/create-checkout-session", {
@@ -109,6 +116,13 @@ const Pricing = () => {
       }
     } catch (error) {
       console.error("Error during checkout:", error);
+    }
+    finally {
+      // Re-enable the button after request completes (success or failure)
+      setLoadingState((prevState) => ({
+        ...prevState,
+        [priceId]: false,
+      }));
     }
   };
 
@@ -194,8 +208,9 @@ const Pricing = () => {
                     "btn btn-primary w-full mt-[30px]",
                     inverse && "bg-white text-black"
                   )}
+                  disabled={loadingState[title]} // Disable button while loading
                 >
-                  {buttonText}
+                    {loadingState[title] ? "Processing..." : buttonText}
                 </button>
 
                 <ul className="flex flex-col gap-5 mt-8">
