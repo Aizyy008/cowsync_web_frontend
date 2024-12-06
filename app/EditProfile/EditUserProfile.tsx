@@ -15,7 +15,7 @@ const EditProfile: React.FC = () => {
     username: '',
     firstName: '',
     lastName: '',
-    phone: 0,
+    phone: '',
     image: '',
   });
 
@@ -432,6 +432,7 @@ const EditProfile: React.FC = () => {
                     value={userInfo.phone.toString()}
                     onChange={(e) => {
                       const value = e.target.value;
+
                       setUserInfo((prev) => ({ ...prev, phone: value }));
                       const valid = /^\d{10,15}$/.test(value); // Updated validation
                       if (valid) {

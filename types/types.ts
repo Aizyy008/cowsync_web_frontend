@@ -113,7 +113,7 @@ export interface FarmOwner {
   username?:string;
   lastName?: string;
   email: string;
-  phone: number;
+  phone: string | number;
   gender?:string;
   address?: string;
   currentPassword?:string;

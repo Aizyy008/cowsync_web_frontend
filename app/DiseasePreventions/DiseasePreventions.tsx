@@ -595,14 +595,14 @@ const DiseasePreventions: React.FC = () => {
                   <div>
                     <h6 className="text-xl font-semibold mt-4 mb-2">Symptoms:</h6>
                     <ul className="space-y-2 text-sm list-disc pl-4">
-  {PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO]?.[selectedSeverity as Severity]?.symptoms.length > 0
-    ? PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO][selectedSeverity as Severity].symptoms.map((reason, index) => (
-      <li key={index} className="text-white">
-        {reason}
-      </li>
-    ))
-    : <li>No symptoms available.</li>}
-</ul>
+                      {PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO]?.[selectedSeverity as Severity]?.symptoms.length > 0
+                        ? PREVENTION_INFO[selectedDisease as keyof typeof PREVENTION_INFO][selectedSeverity as Severity].symptoms.map((reason, index) => (
+                          <li key={index} className="text-white">
+                            {reason}
+                          </li>
+                        ))
+                        : <li>No symptoms available.</li>}
+                    </ul>
 
                   </div>
 
