@@ -110,7 +110,7 @@ const EditProfile: React.FC = () => {
 
       // Handle image file if it exists
       if (image) {
-        formData.append('user_image', image || null);
+        formData.append('user_image', image);
       }
 
 
@@ -146,7 +146,7 @@ const EditProfile: React.FC = () => {
 
           } else {
             const errorText = await response.text();
-        
+            alert("response is not ok: " + response.status);
             toast.dismiss();
             toast.error("Error updating profile", {
             });
@@ -354,13 +354,19 @@ const EditProfile: React.FC = () => {
                     value={userInfo.firstName}
                     onChange={(e) => {
                       const value = e.target.value;
-                      if (/^[A-Za-z]{0,10}$/.test(value)) {
-                        setUserInfo((prev) => ({ ...prev, firstName: value }));
-                        setErrors((prev) => ({ ...prev, firstName: '' }));
+                      setUserInfo((prev) => ({ ...prev, firstName: value }));
+                      const valid = /^[A-Za-z\s]{1,20}$/.test(value); // Updated validation
+                      if (valid) {
+                        setErrorMessages((prev) => ({ ...prev, firstName: "" }));
                       } else {
-                        setErrors((prev) => ({ ...prev, firstName: 'First name must be up to 10 alphabetic characters.' }));
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          firstName: "First name must contain only alphabets and spaces, up to 20 characters long.",
+                        }));
                       }
                     }}
+                    maxLength={25}
+              minLength={3}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errors.firstName && (
@@ -374,13 +380,19 @@ const EditProfile: React.FC = () => {
                     value={userInfo.lastName}
                     onChange={(e) => {
                       const value = e.target.value;
-                      if (/^[A-Za-z]{0,10}$/.test(value)) {
-                        setUserInfo((prev) => ({ ...prev, lastName: value }));
-                        setErrors((prev) => ({ ...prev, lastName: '' }));
+                      setUserInfo((prev) => ({ ...prev, lastName: value }));
+                      const valid = /^[A-Za-z\s]{1,20}$/.test(value); // Updated validation
+                      if (valid) {
+                        setErrorMessages((prev) => ({ ...prev, lastName: "" }));
                       } else {
-                        setErrors((prev) => ({ ...prev, lastName: 'Last name must be up to 10 alphabetic characters.' }));
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          lastName: "Last name must contain only alphabets and spaces, up to 20 characters long.",
+                        }));
                       }
                     }}
+                    maxLength={25}
+              minLength={3}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errors.lastName && (
@@ -405,6 +417,8 @@ const EditProfile: React.FC = () => {
                         }));
                       }
                     }}
+                    maxLength={25}
+             
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errors.email && (
@@ -418,7 +432,7 @@ const EditProfile: React.FC = () => {
                     value={userInfo.phone.toString()}
                     onChange={(e) => {
                       const value = e.target.value;
-                      setUserInfo((prev) => ({ ...prev, phone: Number(value) }));
+                      setUserInfo((prev) => ({ ...prev, phone: value }));
                       const valid = /^\d{10,15}$/.test(value); // Updated validation
                       if (valid) {
                         setErrorMessages((prev) => ({ ...prev, phone: "" }));
@@ -429,8 +443,11 @@ const EditProfile: React.FC = () => {
                         }));
                       }
                     }}
+                    maxLength={15}
+              minLength={10}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
+
                   {errors.phone && (
                     <div className="text-red-500 text-sm mt-1">{errors.phone}</div>
                   )}
@@ -443,13 +460,19 @@ const EditProfile: React.FC = () => {
                     value={userInfo.username}
                     onChange={(e) => {
                       const value = e.target.value;
-                      if (value.length <= 15) {
-                        setUserInfo((prev) => ({ ...prev, username: value }));
-                        setErrors((prev) => ({ ...prev, username: '' }));
+                      setUserInfo((prev) => ({ ...prev, username: value }));
+                      const valid = /^[A-Za-z][A-Za-z0-9._-]*$/.test(value) && value.length >= 5 && value.length <= 25; // Updated validation
+                      if (valid) {
+                        setErrorMessages((prev) => ({ ...prev, username: "" }));
                       } else {
-                        setErrors((prev) => ({ ...prev, username: 'Username must be up to 15 characters.' }));
+                        setErrorMessages((prev) => ({
+                          ...prev,
+                          username: "Username must start with a letter, be alphanumeric (with ., _, -), and 5 to 25 characters long.",
+                        }));
                       }
                     }}
+                    maxLength={25}
+              minLength={5}
                     className="w-full border border-gray-300 p-2 rounded"
                   />
                   {errors.username && (

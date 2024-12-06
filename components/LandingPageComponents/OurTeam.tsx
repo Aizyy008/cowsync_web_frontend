@@ -23,7 +23,7 @@ const teamData = [
   },
   {
     imgSrc: tehseen.src,
-    name: "Tehseen Raza",
+    name: "Tehseen Riaz Abbasi",
     heading: "Supervisor & Project Manager",
     content: "Experienced in overseeing complex projects, ensuring timely delivery, and managing cross-functional teams effectively.",
   },
@@ -81,21 +81,21 @@ const OurTeam: React.FC = () => {
                   alt={member.heading}
                   height={250}
                   width={250}
-                  className="w-full h-full object-cover rounded-full"
+                  className="w-full h-full object-cover rounded-full "
                 />
                 <motion.div
-                  className="absolute inset-0 flex flex-col justify-center items-center bg-black bg-opacity-70 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute inset-0 flex flex-col justify-center items-center bg-black bg-opacity-70 opacity-0 group-hover:opacity-100 transition-opacity "
                 >
                   {/* Heading and Content */}
                   <div>
-                    <h3 className="text-md mx-3 text-center font-semibold text-white mb-2">
+                    <h3 className=" mx-6 text-md mx-3 text-center font-semibold text-white mb-2">
                       {member.heading}
                     </h3>
-                    <p className="text-sm text-gray-300 text-center">
+                    <p className=" mx-2 text-sm text-gray-300 text-center">
                       {member.content}
                     </p>
                   </div>
-                  {/* Name and Registration Number with Delay */}
+                  
                   <motion.div
                     className="mt-4 text-center"
                     initial={{ opacity: 0, y: 10 }}

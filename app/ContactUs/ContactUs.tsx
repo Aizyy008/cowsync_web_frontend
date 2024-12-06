@@ -11,7 +11,7 @@ const ContactUs: React.FC = () => {
   const [email, setEmail] = useState<string>("");
   const [fullName, setFullName] = useState<string>("");
   const [message, setMessage] = useState<string>("");
-  const [loading, setLoading] = useState(false); // Loading state
+
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const handleEmailChange = (event: ChangeEvent<HTMLInputElement>): void => {
@@ -69,13 +69,8 @@ const ContactUs: React.FC = () => {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    setLoading(true);
+
     if (validateForm()) {
-      alert("Data is: "+JSON.stringify({
-        full_name: fullName,
-        email: email,
-        message: message,
-    }));
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/send-query/`, {
                 method: 'POST',
@@ -107,13 +102,11 @@ const ContactUs: React.FC = () => {
               toast.dismiss();
                 toast.error('Failed to send query. Please try again later', {
                 });
-                setLoading(false);
             }
         } catch (e) {
           toast.dismiss();
             toast.error('Failed to send query. Please check your internet connection', {
             });
-            setLoading(false);
         }
     }
 };
@@ -179,9 +172,8 @@ const ContactUs: React.FC = () => {
               <button
                 className="bg-[#002D74] text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out"
                 type="submit"
-                disabled={loading}
               >
-                {loading ? "Sending..." : "Send"}
+                Send
               </button>
             </form>
             <div className="mt-3 text-xs flex justify-center items-center">

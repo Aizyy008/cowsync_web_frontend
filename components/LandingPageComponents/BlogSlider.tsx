@@ -1,59 +1,67 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { motion, useScroll } from "framer-motion";
-import ArrowRight from "@/assets/landingPageAssests/arrow-right.svg";
-import pic1 from "@/assets/landingPageAssests/Picture1.png";
-import pic2 from "@/assets/landingPageAssests/Picture2.png";
-import pic3 from "@/assets/landingPageAssests/Picture3.png";
+import noImage from "@/assets/no-blog.jpg";
+import Link from "next/link";
 
-const blogPosts = [
-  {
-    srNo: 1,
-    title: "Creating Streamlined Safeguarding Processes with COWSYNC",
-    description: "A streamlined approach to safeguarding responsibilities using COWSYNC.",
-    imageSrc: pic1.src,
-    link: "#",
-    date: "2024-11-15",
-    isActive: true,
-  },
-  {
-    srNo: 2,
-    title: "What are your safeguarding responsibilities?",
-    description: "Understand your safeguarding responsibilities in depth.",
-    imageSrc: pic2.src,
-    link: "#",
-    date: "2024-10-25",
-    isActive: true,
-  },
-  {
-    srNo: 3,
-    title: "Revamping the Membership Model with Abdul Rehman Khan",
-    description: "Exploring innovative membership models for modern businesses.",
-    imageSrc: pic3.src,
-    link: "#",
-    date: "2024-09-10",
-    isActive: false,
-  },
-];
+interface Blog {
+  sr_no: number;
+  title: string;
+  description: string;
+  cover_image_url?: string | null;
+  date?: string;
+  link?: string;
+  is_active: boolean;
+}
 
-const BlogSlider = () => {
-  const router = useRouter();
-  const sectionRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
+const BlogSlider: React.FC = () => {
+  const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-  const handleReadMore = () => {
-    // Navigate to the ActiveBlogsPage
-    router.push("/active-blogs");
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-blogs-records/`
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch blogs");
+        }
+
+        const data = await response.json();
+
+        // Filter blogs to only show active ones
+        const activeBlogs = data.filter((blog: Blog) => blog.is_active);
+
+        setBlogs(activeBlogs);
+      } catch (error) {
+        console.error("Error fetching blogs:", error);
+      }
+    };
+
+    fetchBlogs();
+  }, []);
+
+  const handleNext = () => {
+    if (blogs.length > 3) {
+      setCurrentIndex((prevIndex) =>
+        prevIndex + 3 >= blogs.length ? 0 : prevIndex + 3
+      );
+    }
+  };
+
+  const handlePrev = () => {
+    if (blogs.length > 3) {
+      setCurrentIndex((prevIndex) =>
+        prevIndex - 3 < 0 ? blogs.length - 3 : prevIndex - 3
+      );
+    }
   };
 
   return (
-    <section id="blogs" ref={sectionRef} className="py-24 bg-white">
-       <div className="container mx-auto max-w-[1040px] text-center">
+    <section id="blogs" className="py-24 bg-white">
+      <div className="container mx-auto max-w-[1200px] text-center">
         <h2 className="text-center text-3xl font-bold tracking-tighter bg-gradient-to-b from-black to-[#002E80] text-transparent bg-clip-text mt-5 md:text-[54px] md:leading-[60px]">
           Caring is the new marketing
         </h2>
@@ -61,47 +69,58 @@ const BlogSlider = () => {
           Through our blog, we cater to the best place to read about the latest membership insights, trends, and more.
         </p>
 
-        {/* Horizontal Scroll Wrapper */}
-        <motion.div
-          className="flex flex-col sm:flex-row space-y-6  sm:space-y-0 sm:space-x-6 mt-10"
-          drag="x"
-          dragConstraints={{ left: -300, right: 0 }}
-          whileTap={{ cursor: "grabbing" }}
-        >
-          {blogPosts.map((post, index) => (
-            <motion.div
-              key={index}
-              className="relative w-full sm:w-[300px] xs:w-[100px] bg-white rounded-lg shadow-lg"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              {/* Image Section */}
-              <div className="relative w-full h-[200px]">
-                <Image
-                  src={post.imageSrc}
-                  alt={post.title}
-                  layout="fill"
-                  objectFit="cover"
-                  className="rounded-t-lg"
-                />
+        {/* Blog Slider */}
+        <div className="relative mt-8">
+          <div className="flex justify-center gap-3">
+            <div className="relative flex items-center justify-center">
+              {/* Previous Button */}
+              <button
+                onClick={handlePrev}
+                className="relative left-0 bg-white border border-gray-300 rounded-full shadow-md w-10 h-10 flex items-center justify-center hover:bg-gray-100 focus:outline-none mr-10"
+              >
+                &lt;
+              </button>
+
+              {/* Blog Cards */}
+              <div className="flex justify-center gap-3 w-[950px]">
+                {blogs.slice(currentIndex, currentIndex + 3).map((post, index) => (
+                  <div key={index} className="bg-white rounded-lg shadow-lg overflow-hidden w-1/3">
+                    {/* Image */}
+                    <div className="relative w-full h-[200px]">
+                      <Image
+                        src={post.cover_image_url || noImage.src}
+                        alt={post.title}
+                        layout="fill"
+                        objectFit="cover"
+                        className="rounded-t-lg"
+                      />
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-6">
+                      <h3 className="text-lg font-semibold text-gray-800">{post.title}</h3>
+                      <p className="text-sm text-gray-600 mt-2 line-clamp-3">{post.description}</p>
+                      <Link
+                        href={`/Myblogs/${post.sr_no}`}
+                        className="text-blue-500 inline-flex items-center mt-4 text-sm font-medium"
+                      >
+                        Read More
+                      </Link>
+                    </div>
+                  </div>
+                ))}
               </div>
 
-              {/* Overlay Container */}
-              <div className=" absolute -bottom-5 md:-bottom-20  lg:-bottom-20 left-0 right-0 bg-white/80 p-5 shadow-lg rounded-lg mx-5">
-                <h3 className="text-xs md:text-lg lg:text-lg font-bold">
-                  {post.title}
-                </h3>
-                <a
-                  href={post.link}
-                  className="text-blue-500 inline-flex items-center mt-3 text-xs md:text-lg lg:text-lg"
-                >
-                  Readmore
-                  <ArrowRight className="ml-1 w-4 h-4" />
-                </a>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+              {/* Next Button */}
+              <button
+                onClick={handleNext}
+                className="relative right-0 bg-white border border-gray-300 rounded-full shadow-md w-10 h-10 flex items-center justify-center hover:bg-gray-100 focus:outline-none ml-10"
+              >
+                &gt;
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -25,6 +25,7 @@ const Signup: React.FC = () => {
   const [contact_no, setContactNo] = useState("");
   const [username, setUserName] = useState("");
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
 
@@ -78,6 +79,7 @@ const Signup: React.FC = () => {
   };
 
   const submitFarmer = async (e: FormEvent<HTMLFormElement>) => {
+    setLoading(true);
     e.preventDefault()
     const formData = {
       username: username,
@@ -91,7 +93,7 @@ const Signup: React.FC = () => {
       password: password,
       confirm_password: confirmPassword,
     };
-
+    setLoading(true);
     if (validateForm()) {
 
       try {
@@ -272,7 +274,9 @@ const Signup: React.FC = () => {
       {/* Form */}
       <div className="z-10  bg-gray-300 bg-opacity-50 rounded-xl p-8 transition duration-500 ease-in-out hover:bg-gray-100  " style={{ height: 590 }}>
         <div className="text-center mb-8">
+        <Link href='../'>
           <Image src={Logo} alt="logo" width={50} height={50} className="mx-auto" />
+          </Link>
           <h2 className="font-bold text-2xl text-[#002D74] mt-2">Sign up</h2>
           <p className="text-sm text-[#002D74] mt-0.5 ">If you are already a member, easily log in</p>
         </div>
@@ -390,10 +394,13 @@ const Signup: React.FC = () => {
             </span>
           </div>
           <div className="grid place-items-center">
-            <button className="bg-[#002D74] text-white rounded-xl py-2 hover:bg-blue-700 transition duration-500 ease-in-out text-center"
-              type="submit"
+          <button
+  className={`bg-[#002D74] text-white rounded-xl py-2 ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-700"} transition duration-500 ease-in-out text-center`}
+  type="submit"
+  disabled={loading} 
+
               style={{ width: 90 }} >
-              Signup
+                {loading ? "Loading..." : "Signup"}
             </button>
           </div>
         </form>

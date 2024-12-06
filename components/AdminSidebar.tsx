@@ -95,7 +95,7 @@ const AdminSidebar = () => {
     },
     
     { title: "Subscription Plans", path: "/SubscriptionPlanRecords", icon: <RiHealthBookFill className="text-rose-400" /> },
-    { title: "Report & Analysis", path: "../AdminReports", icon: <RiGpsFill className="text-pink-400" />, spacing: true },
+    // { title: "Report & Analysis", path: "../AdminReports", icon: <RiGpsFill className="text-pink-400" />, spacing: true },
     { title: "Blog Generation", path: "../Blogs", icon: <TbReportAnalytics className="text-red-400" /> },
     {
       title: "Setting", path: "", icon: <MdOutlineSettings className="text-cyan-400" />,

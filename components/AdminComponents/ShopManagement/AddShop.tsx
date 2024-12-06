@@ -41,7 +41,7 @@ const AddShop: React.FC<AddShopProps> = ({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const [shopOwnerOptions, setShopOwnerOptions] = useState<{ id: number; name: string }[]>([]);
   const [selectedShopOwnerId, setSelectedShopOwnerId] = useState<number | null>(null);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
@@ -60,7 +60,7 @@ const AddShop: React.FC<AddShopProps> = ({
       });
     };
 
-    loadScript(`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_MAPS_API_KEY}&libraries=places`)
+    loadScript(`https://maps.googleapis.com/maps/api/js?key=AIzaSyAt-VNMbVX5LvWFNBvYAEfmErFEk729-jE&libraries=places`)
     .then(() => {
       setIsMapLoaded(true);
     })
@@ -257,7 +257,7 @@ useEffect(() => {
 
   const addOrUpdateShopRecord = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (validateForm() && !loading) {
+    if (validateForm() ) {
       setLoading(true);
       const formData = new FormData();
   
@@ -300,33 +300,53 @@ useEffect(() => {
             addShop(data);
           }
   
-          // Reset state after success
-          setTimeout(() => {
             setIsModalOpen(false);
             setShop(initialShopState);
             setImageFile(null);
             setImagePreview(null);
             setErrors({});
             setLoading(false);
-            window.location.reload();
-          }, 3000);
+  
         } else {
           const errorText = await response.text();
           console.error("Error Response:", errorText); // Log the server error
           toast.dismiss();
           toast.error("Error submitting data: " + errorText);
+          setIsModalOpen(false);
+          setShop(initialShopState);
+          setImageFile(null);
+          setImagePreview(null);
+          setErrors({});
+          setLoading(false);
         }
       } catch (error) {
         console.error("Server Error:", error); // Log any network/server issues
         toast.dismiss();
         toast.error("Server error occurred.");
+        setIsModalOpen(false);
+        setShop(initialShopState);
+        setImageFile(null);
+        setImagePreview(null);
+        setErrors({});
+        setLoading(false);
       } finally {
+        setIsModalOpen(false);
+        setShop(initialShopState);
+        setImageFile(null);
+        setImagePreview(null);
+        setErrors({});
         setLoading(false);
       }
     } else {
       setLoading(false);
       toast.dismiss();
           toast.error("Error submitting data. Please enter correct information.");
+          setIsModalOpen(false);
+          setShop(initialShopState);
+          setImageFile(null);
+          setImagePreview(null);
+          setErrors({});
+          setLoading(false);
     }
   };
   
@@ -457,17 +477,48 @@ useEffect(() => {
                   setIsModalOpen(false)
                   setErrors({});
                 }}
-                className=" px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                className=" px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 mr-2"
               >
                 Cancel
               </button>
               <button
-          type="submit"
-          className={`ml-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
-          disabled={loading} 
-        >
-                {editingShop ? 'Update Shop' : 'Add Shop'}
-              </button>
+  type="submit"
+  className={`px-4 py-2 flex items-center justify-center gap-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${
+    loading ? 'opacity-50 cursor-not-allowed' : ''
+  }`}
+  disabled={loading}
+>
+  {loading ? (
+    <>
+      <svg
+        className="animate-spin h-5 w-5 text-white"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+      >
+        <circle
+          className="opacity-25"
+          cx="12"
+          cy="12"
+          r="10"
+          stroke="currentColor"
+          strokeWidth="4"
+        ></circle>
+        <path
+          className="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8v4a4 4 0 100 8V4z"
+        ></path>
+      </svg>
+      <span>{editingShop ? 'Updating Shop' : 'Adding Shop'}</span>
+    </>
+  ) : (
+    <span>{editingShop ? 'Update Shop' : 'Add Shop'}</span>
+  )}
+</button>
+
+
+
             </div>
           </form>
         </div>

@@ -102,12 +102,12 @@ const Footer = () => {
                 toast.success('Query sent successfully.', {
                 });
                 toast.dismiss();
-                toast.success('Do check your email for a response', {
+                toast.success('Query sent successfully.', {
                 });
 
-                // Navigate to login screen and prevent going back
+                
                 setTimeout(() => {
-                    window.location.replace('../Login');
+                    
                 }, 3000); // Adjust the timeout to match your toast duration
 
             } else {
@@ -139,7 +139,7 @@ const Footer = () => {
       <a href="#">Terms & Conditions</a>
     </nav>
     <div>
-      <p className="mt-5 mb-5 text-lg ">Developed By CUI BATCH-21 Abdul Rehman Khan And Aizan Ahmed</p>
+      <p className="mt-5 mb-5 text-lg ">Developed By Cui-Sp21 Abdul Rehman Khan And Aizan Ahmed</p>
       
       
       <p className="mt-5 mb-5 text-lg">Supervised By Dr.Tehseen Riaz Abbasi</p>
@@ -167,7 +167,7 @@ const Footer = () => {
                 className=" rounded-lg border w-full text-gray-800"
                 type="text"
                 name="fullName"
-                placeholder="Your Full Name (e.g,. John Doe)"
+                placeholder="Your Full Name (e.g,. Ali)"
                 value={fullName}
                 onChange={handleFullNameChange}
               />
@@ -189,17 +189,17 @@ const Footer = () => {
                 className=" rounded-lg border w-full text-gray-800"
                 name="Message"
                 placeholder="Your query"
-                rows={4}
+                rows={3}
                 cols={50}
                 value={message}
                 onChange={handleMessageChange}
               />
               {errors.message && (
-                <p className="text-red-500 text-xs">{errors.message}</p>
+                <p className="text-red-500 text-xs   ">{errors.message}</p>
               )}
 
               <button
-                className="bg-[#002D74] mx-16 text-white rounded-xl px-2 hover:bg-blue-700 transition duration-500 ease-in-out"
+                className="bg-[#002D74] mx-16  text-white rounded-xl px-2 hover:bg-blue-700 transition duration-500 ease-in-out"
                 type="submit"
               >
                 Send
@@ -216,7 +216,7 @@ const Footer = () => {
       </div>
       </div>
       
-    
+      <Toaster position="top-center"  /> 
     </footer>
   );
 }

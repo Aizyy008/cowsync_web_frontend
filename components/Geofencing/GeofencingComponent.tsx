@@ -1,10 +1,11 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   GoogleMap,
   Polygon,
   Marker,
   useJsApiLoader,
+  InfoWindow,
   DrawingManager,
 } from "@react-google-maps/api";
 import { toast, Toaster } from 'react-hot-toast';
@@ -12,6 +13,8 @@ import { FaMapMarkerAlt } from "react-icons/fa";
 import GeofenceList from "./GeofenceList";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
+import { Cow } from '@/types/types';
+import noCowImage from "../../assets/no-cow-image.png";
 
 const containerStyle = {
   width: "100%",
@@ -28,11 +31,11 @@ interface Geofence {
   name: string;
   latitude: number;
   longitude: number;
-  area: number;  // Area in your data
-  length: string; // Length in your data
+  area: number;
+  length: string;
   created_at: string;
   updated_at: string;
-  coordinates: google.maps.LatLngLiteral[]; // Use this for rendering on the map
+  coordinates: google.maps.LatLngLiteral[];
 }
 
 const GeofencingMap: React.FC = () => {
@@ -53,17 +56,61 @@ const GeofencingMap: React.FC = () => {
   const [selectedGeofence, setSelectedGeofence] = useState<Geofence | null>(null);
   const [geofenceCircle, setGeofenceCircle] = React.useState<google.maps.Circle | null>(null);
   const [isPolygonVisible, setIsPolygonVisible] = useState(true);
+  const [cowLocation, setCowLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [geofence, setGeofence] = useState<Geofence[]>([]); // Geofence coordinates, updated to use Geofence type
+  const [selectedCow, setSelectedCow] = useState<Cow | null>(null); // Allow null as initial state
+  const [isCowLocationTracking, setIsCowLocationTracking] = useState(true);
+  const [cows, setCows] = useState<Cow[]>([]);
+  const [cowLocationError, setCowLocationError] = useState<string | null>(null);
+  const [selectedCowForInfo, setSelectedCowForInfo] = useState<Cow | null>(null);
+  const [isLocationFetched, setIsLocationFetched] = useState(false);
 
 
+  
   const { isLoaded, loadError } = useJsApiLoader({
     googleMapsApiKey: `${process.env.NEXT_PUBLIC_MAPS_API_KEY}`,
     libraries: ["drawing", "places", "geometry"],
   });
 
   useEffect(() => {
-
+    fetchCowRecords();
     fetchGeofences();
   }, [mapRef]);
+
+
+const fetchCowRecords = async () => {
+ 
+  if (typeof window !== 'undefined') {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/check-farm-cows-record/${Number(localStorage.getItem("farm_id"))}/`
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      if (data && Array.isArray(data) && data.length > 0) {
+        setCows(data);  // Set the fetched cow records to state
+        setSelectedCow(data[0]);  // Assign the first cow object to selectedCow
+    
+      } else {
+        setCows([]); // Set an empty array if no data is found
+        setSelectedCow(null); // Set selectedCow to null if no cows are found
+      }
+
+    } catch (error) {
+      toast.dismiss();
+      toast.error("Server error: Failed to fetch cow records.");
+      console.error("Failed to fetch:", error);
+    }
+  }
+};
+
+  
+
 
   const fetchGeofences = async () => {
     if (typeof window !== "undefined") {
@@ -79,7 +126,7 @@ const GeofencingMap: React.FC = () => {
           throw new Error('Failed to fetch geofences');
         }
         const data = await response.json();
-  
+
         if (Array.isArray(data) && data.length > 0) {
           const geofence = data[0]; // Take only the first geofence
           setGeofences([{
@@ -93,6 +140,7 @@ const GeofencingMap: React.FC = () => {
             updated_at: geofence.updated_at,
             coordinates: geofence.coordinates || [],
           }]);
+        
         } else {
           setGeofences([]);
         }
@@ -128,17 +176,71 @@ const GeofencingMap: React.FC = () => {
       }
     }
   }, [isLoaded, mapRef]);
+  const handleAddNewGeofence = () => {
+    if (geofences.length === 0) {
+      setNewGeofenceMode(true);
+      setPolygonPath([]);
+      setSelectedGeofenceId(null);
+      setCancelMode(true);
+      setIsPolygonVisible(true);
+      setIsCowLocationTracking(false);
+  
+      // Explicitly enable drawing
+      if (mapRef) {
+        const drawingManager = new google.maps.drawing.DrawingManager({
+          drawingMode: google.maps.drawing.OverlayType.POLYGON,
+          drawingControl: true,
+          drawingControlOptions: {
+            position: google.maps.ControlPosition.TOP_CENTER,
+            drawingModes: [google.maps.drawing.OverlayType.POLYGON],
+          },
+          polygonOptions: {
+            editable: true,
+            draggable: true,
+            strokeColor: "#FF0000",
+            fillColor: "#FF0000",
+            fillOpacity: 0.3,
+          },
+        });
+        drawingManager.setMap(mapRef);
+      }
+    } else {
+      toast.dismiss();
+      toast.error("You can only have one geofence. Please edit or delete the existing one.");
+    }
+  };
+  
   const handleEdit = async () => {
     if (geofences.length > 0) {
       const geofence = geofences[0];
       setSelectedGeofenceId(geofence.id);
       setSelectedGeofence(geofence);
+      setIsCowLocationTracking(false);
+      setCancelMode(true);
       if (mapRef) {
         mapRef.setCenter({
           lat: geofence.latitude,
           lng: geofence.longitude,
         });
         mapRef.setZoom(16);
+  
+        // Explicitly enable drawing for editing
+        const drawingManager = new google.maps.drawing.DrawingManager({
+          drawingMode: google.maps.drawing.OverlayType.POLYGON,
+          drawingControl: true,
+          drawingControlOptions: {
+            position: google.maps.ControlPosition.TOP_CENTER,
+            drawingModes: [google.maps.drawing.OverlayType.POLYGON],
+          },
+          polygonOptions: {
+            editable: true,
+            draggable: true,
+            strokeColor: "#FF0000",
+            fillColor: "#FF0000",
+            fillOpacity: 0.3,
+          },
+        });
+        drawingManager.setMap(mapRef);
       }
       setPolygonPath(geofence.coordinates);
       setNewGeofenceMode(true);
@@ -159,25 +261,23 @@ const GeofencingMap: React.FC = () => {
           lat: geofence.latitude,
           lng: geofence.longitude,
         });
-        mapRef.setZoom(16); // Optional: Adjust zoom level to focus on geofence
+        mapRef.setZoom(16);
       }
 
-      // Drawing a polygon if geofence has coordinates (Polygon)
+
       if (geofence.coordinates && geofence.coordinates.length > 0) {
-        setPolygonPath(geofence.coordinates); // Set the polygon coordinates (Array of lat/lng)
+        setPolygonPath(geofence.coordinates);
       }
       // Drawing a circular geofence based on area or length (Circle)
       else if (geofence.area || geofence.length) {
         const radius = geofence.area
           ? Math.sqrt(geofence.area / Math.PI) * 1000 // Convert area (sq km) to radius in meters
-          : Number(geofence.length) * 500; // Assuming 'length' is the diameter, divide by 2 to get the radius
-
-
+          : Number(geofence.length) * 500;
 
         const circle = new google.maps.Circle({
           center: { lat: geofence.latitude, lng: geofence.longitude },
           radius: radius,
-          map: mapRef, // Attach the circle to the map
+          map: mapRef,
           strokeColor: "#FF0000",
           strokeOpacity: 0.8,
           strokeWeight: 2,
@@ -213,8 +313,8 @@ const GeofencingMap: React.FC = () => {
 
   const initializeDrawingManager = (map: google.maps.Map) => {
     const manager = new google.maps.drawing.DrawingManager({
-      drawingMode: google.maps.drawing.OverlayType.POLYGON,
-      drawingControl: newGeofenceMode,
+      drawingMode: null, // Start with drawing mode disabled
+      drawingControl: false, // Disable drawing control by default
       drawingControlOptions: {
         position: google.maps.ControlPosition.TOP_CENTER,
         drawingModes: [google.maps.drawing.OverlayType.POLYGON],
@@ -227,9 +327,9 @@ const GeofencingMap: React.FC = () => {
         fillOpacity: 0.3,
       },
     });
-
+  
     manager.setMap(map);
-
+  
     google.maps.event.addListener(manager, "overlaycomplete", (event: { type: google.maps.drawing.OverlayType; overlay: google.maps.Polygon; }) => {
       if (event.type === google.maps.drawing.OverlayType.POLYGON) {
         const newPolygon = event.overlay as google.maps.Polygon;
@@ -239,13 +339,6 @@ const GeofencingMap: React.FC = () => {
         }));
         setPolygonPath(path);
         setCancelMode(true);
-      }
-    });
-
-    google.maps.event.addListener(manager, "drawingmode_changed", () => {
-      if (manager.getDrawingMode() === null) {
-        setPolygonPath([]);
-        setCancelMode(false);
       }
     });
   };
@@ -306,24 +399,14 @@ const GeofencingMap: React.FC = () => {
     }
   };
 
-  const handleAddNewGeofence = () => {
-    if (geofences.length === 0) {
-      setNewGeofenceMode(true);
-      setPolygonPath([]);
-      setSelectedGeofenceId(null);
-      setCancelMode(false);
-      setIsPolygonVisible(true);
-    } else {
-      toast.dismiss();
-      toast.error("You can only have one geofence. Please edit or delete the existing one.");
-    }
-  };
+
 
   const handleCancel = () => {
     setPolygonPath([]);
     setCancelMode(false);
     setSelectedGeofenceId(null);
     setSelectedGeofence(null);
+    setIsCowLocationTracking(true);
   };
 
   const saveGeofenceToApi = async (geofence: {
@@ -353,7 +436,7 @@ const GeofencingMap: React.FC = () => {
           setTimeout(() => {
             window.location.reload();
             fetchGeofences();
-          }, 1000); 
+          }, 1000);
         } else {
           toast.dismiss();
           toast.error("Failed to save geofence");
@@ -365,14 +448,155 @@ const GeofencingMap: React.FC = () => {
     }
   };
 
+
+  const fetchCowLocation = useCallback(async (cow: Cow) => {
+    if (!isCowLocationTracking) return;
+  
+    try {
+      const url = `${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/get-cow-location/${cow.cowID}/`;
+      console.log("Fetching cow location from URL:", url);
+  
+      const response = await fetch(url);
+  
+      if (!response.ok) {
+        throw new Error(`Error: ${response.status} ${response.statusText}`);
+      }
+  
+      const data = await response.json();
+  
+      // Ensure we're using the correct keys for latitude and longitude
+      const lat = data.latitude || data.lat;
+      const lng = data.longitude || data.long;
+  
+      if (!lat || !lng) {
+        throw new Error("Invalid location data");
+      }
+  
+      setCowLocation({ lat, lng });
+      setCowLocationError(null);
+  
+      // Show success message only once
+      if (!isLocationFetched) {
+        setIsLocationFetched(true);
+        toast.dismiss();
+        toast.success("Cow location fetched successfully");
+      }
+  
+      // Check if cow is inside geofence when location is successfully fetched
+      if (geofences.length > 0) {
+        const inside = isInsideGeofence({ lat, lng }, geofences);
+  
+        if (inside) {
+          toast.dismiss(); // Dismiss any previous toast
+          toast.success("Cow is inside the geofence");
+        } else {
+          toast.dismiss(); // Dismiss any previous toast
+          // Show an alert-style toast (not an error)
+          toast.custom((t) => (
+            <div
+              style={{
+                backgroundColor: '#FFD700', // Yellow for alert
+                padding: '10px 15px',
+                borderRadius: '5px',
+                color: '#000',
+                fontWeight: 'bold',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <span>Cow is outside the geofence! Please check the cow's location.</span>
+            </div>
+          ));
+        }
+      } else {
+        console.error("Geofence data is invalid or not available");
+      }
+  
+      // Optionally center the map on cow location
+      if (mapRef && isCowLocationTracking) {
+        mapRef.panTo({ lat, lng });
+      }
+  
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setCowLocationError(error.message); // Error is of type Error
+        toast.dismiss();
+        toast.error(`Error fetching cow location: ${error.message}`);
+      } else {
+        // Handle unknown error types, e.g., network issues, non-Error objects
+        setCowLocationError("Unknown error");
+        toast.dismiss();
+        toast.error("Error fetching cow location: Unknown error");
+      }
+    }
+  }, [isCowLocationTracking, mapRef, isLocationFetched, geofence]);
+
+  
+
+ // Function to calculate distance between two latitude/longitude points using Haversine formula
+// Function to calculate distance between two latitude/longitude points using Haversine formula
+const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const R = 6371; // Radius of Earth in kilometers
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const distance = R * c; // Distance in kilometers
+  return distance;
+};
+
+const isInsideGeofence = (location: { lat: any; lng: any; }, geofence: Geofence[]) => {
+  const cowLat = location.lat;
+  const cowLng = location.lng;
+
+  const geofenceLat = geofence[0].latitude;
+  const geofenceLng = geofence[0].longitude;
+
+  // Set a maximum radius for the geofence (in kilometers)
+  const geofenceRadius = 1; // 1 km, change as needed
+
+  // Calculate distance between cow's location and geofence center
+  const distance = calculateDistance(cowLat, cowLng, geofenceLat, geofenceLng);
+
+  // Check if the cow is inside the geofence
+  if (distance <= geofenceRadius) {
+    return true; // Cow is inside the geofence
+  } else {
+    return false; // Cow is outside the geofence
+  }
+};
+
+  useEffect(() => {
+    // Ensure selectedCow is not null before fetching location
+    if (selectedCow && isCowLocationTracking) {
+      // Immediate first fetch
+      fetchCowLocation(selectedCow);
+      
+      // Start periodic updates
+      const interval = setInterval(() => {
+        if (isCowLocationTracking && selectedCow) {
+          fetchCowLocation(selectedCow);
+        }
+      }, 5000); // Every 5 seconds
+      
+      return () => clearInterval(interval); // Cleanup on unmount
+    }
+  }, [selectedCow, isCowLocationTracking, fetchCowLocation]);
+  
+  
+
   const handleSaveGeofence = async () => {
+    
     if (polygonPath.length > 0) {
       const geofenceAddress = await fetchAddress(polygonPath[0]);
-      
+
       const path = polygonPath.map(coord => new google.maps.LatLng(coord.lat, coord.lng));
       const area = (google.maps.geometry.spherical.computeArea(path) / 1e6).toFixed(2);
       const length = (google.maps.geometry.spherical.computeLength(path) / 1e3).toFixed(2);
-  
+
       const formattedGeofence = {
         geofence_name: geofenceAddress || "New Geofence",
         geofence_latitude: polygonPath[0].lat,
@@ -381,16 +605,17 @@ const GeofencingMap: React.FC = () => {
         geofence_length: length,
         coordinates: polygonPath,
       };
-  
+
       setGeofenceLength(length);
       setGeofenceArea(area);
-  
+
       if (geofences.length > 0) {
         await updateGeofenceApi(geofences[0].id, formattedGeofence);
       } else {
         await saveGeofenceToApi(formattedGeofence);
       }
       setIsPolygonVisible(true);
+      setIsCowLocationTracking(true);
     } else {
       toast.dismiss();
       toast.error("No geofence data to save");
@@ -453,11 +678,10 @@ const GeofencingMap: React.FC = () => {
           setPolygonPath([]);
           setGeofenceArea("");
           setGeofenceLength("");
-          // Add a 1-second delay
           setTimeout(() => {
             window.location.reload();
             fetchGeofences();
-          }, 1000); 
+          }, 1000);
         } else {
           toast.dismiss();
           toast.error("Failed to update geofence");
@@ -465,12 +689,12 @@ const GeofencingMap: React.FC = () => {
       } catch (error) {
         toast.dismiss();
         toast.error(`An error occurred while updating geofence: ${error}`);
+        setPolygonPath([]);
+        setGeofenceArea("");
+        setGeofenceLength("");
       }
     }
   };
-
- 
-
 
 
   return (
@@ -494,11 +718,11 @@ const GeofencingMap: React.FC = () => {
                   }
                 }}
               />
-           {userLocation && address && (
-  <div className="mt-2 text-gray-700">
-    <strong>Your Location:</strong> {address}
-  </div>
-)}
+              {userLocation && address && (
+                <div className="mt-2 text-gray-700">
+                  <strong>Your Location:</strong> {address}
+                </div>
+              )}
 
               <div className="flex space-x-2 justify-center my-4">
                 <button
@@ -508,7 +732,7 @@ const GeofencingMap: React.FC = () => {
                   <FaMapMarkerAlt />
                   <span>My Location</span>
                 </button>
-                
+
                 <button
                   className="btn btn-success flex items-center space-x-2 px-4 py-2 rounded-lg shadow-md bg-green-500 text-white hover:bg-green-600 transition-all"
                   onClick={handleAddNewGeofence}
@@ -531,38 +755,99 @@ const GeofencingMap: React.FC = () => {
                 )}
               </div>
             </div>
-            <div className="map-wrapper">
+            <div className="map-wrapper mb-8">
               {loadError ? (
                 <div>Error loading map</div>
               ) : !isLoaded ? (
                 <div>Loading...</div>
               ) : (
                 <GoogleMap
-  mapContainerStyle={containerStyle}
-  center={center}
-  zoom={15}
-  onLoad={onMapLoad}
-  options={{
-    streetViewControl: true,
-    mapTypeControl: true,
-    fullscreenControl: true,
-    zoomControl: true,
-  }}
->
-  {userLocation && <Marker position={userLocation} />}
-  {polygonPath.length > 0 && (
-    <Polygon
-      paths={polygonPath}
-      options={{
-        fillColor: "#FF0000",
-        fillOpacity: 0.3,
-        strokeColor: "#FF0000",
-        strokeOpacity: 1.0,
-        strokeWeight: 2,
-      }}
-    />
-  )}
-</GoogleMap>
+                  mapContainerStyle={containerStyle}
+                  center={center}
+                  zoom={15}
+                  onLoad={onMapLoad}
+                  options={{
+                    streetViewControl: true,
+                    mapTypeControl: true,
+                    fullscreenControl: true,
+                    zoomControl: true,
+                  }}
+                >
+                  {userLocation && <Marker position={userLocation} />}
+                  {polygonPath.length > 0 && (
+                    <Polygon
+                      paths={polygonPath}
+                      options={{
+                        fillColor: "#FF0000",
+                        fillOpacity: 0.3,
+                        strokeColor: "#FF0000",
+                        strokeOpacity: 1.0,
+                        strokeWeight: 2,
+                      }}
+                    />
+                  )}
+                  {/* Cow Marker with Debugging */}
+                  {cowLocation && selectedCow && (
+                   <Marker
+                   position={{ 
+                     lat: cowLocation.lat, 
+                     lng: cowLocation.lng 
+                   }}
+                   icon={{
+                     url: selectedCow.cow_image_url || noCowImage.src,
+                     scaledSize: new google.maps.Size(50, 50),
+                     origin: new google.maps.Point(0, 0),
+                     anchor: new google.maps.Point(25, 25)
+                   }}
+                   title={`Cow ${selectedCow.cowID}`}
+                   onClick={() => setSelectedCowForInfo(selectedCow)}
+                 />
+                  )}
+
+                 {/* Cow Info Window */}
+{/* Cow Info Window */}
+{selectedCowForInfo && cowLocation && (
+  <InfoWindow
+    position={{
+      lat: cowLocation.lat,
+      lng: cowLocation.lng
+    }}
+    onCloseClick={() => setSelectedCowForInfo(null)}
+  >
+    <div className="p-3 bg-white rounded-lg shadow-lg w-64 max-w-xs space-y-2">
+      <div className="flex items-center justify-start space-x-3">
+        <img
+          src={selectedCowForInfo.cow_image_url || noCowImage.src}
+          alt="Cow"
+          className="w-14 h-14 object-cover rounded-full border-2 border-blue-400 shadow-sm"
+        />
+        <div className="flex-1 text-sm text-gray-700">
+          <h3 className="font-semibold text-blue-800">Cow ID: {selectedCowForInfo.cowID}</h3>
+          <p className="text-xs text-gray-500">{selectedCowForInfo.breed}</p>
+        </div>
+      </div>
+
+      <div className="flex justify-between text-sm text-gray-600">
+        <span>Age</span>
+        <span className="font-medium text-gray-800">{selectedCowForInfo.age} years</span>
+      </div>
+      <div className="flex justify-between text-sm text-gray-600">
+        <span>Weight</span>
+        <span className="font-medium text-gray-800">{selectedCowForInfo.weight} kg</span>
+      </div>
+      <div className="flex justify-between text-sm text-gray-600">
+        <span>Location</span>
+        <span className="font-medium text-gray-800">
+          Lat: {cowLocation.lat}, Long: {cowLocation.lng}
+        </span>
+      </div>
+    </div>
+  </InfoWindow>
+)}
+
+
+
+                </GoogleMap>
               )}
             </div>
             <GeofenceList

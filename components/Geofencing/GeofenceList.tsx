@@ -4,15 +4,15 @@ import { FaEdit, FaTrash, FaEye } from "react-icons/fa";
 interface Geofence {
   id: number;
   name: string;
-  area: number; // Area in your data
-  length: string; // Length in your data
+  area: number;
+  length: string;
   latitude: number;
   longitude: number;
 }
 
 interface GeofenceListProps {
   geofences: Geofence[];
-  onViewGeofence: (id: number) => void; // Update function name to onViewGeofence
+  onViewGeofence: (id: number) => void;
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
 }
@@ -43,7 +43,7 @@ const GeofenceList: React.FC<GeofenceListProps> = ({ geofences, onViewGeofence, 
               <td className="py-4 px-6 flex space-x-3">
                 {/* View Button */}
                 <button
-                  onClick={() => onViewGeofence(geofence.id)} // Updated to match the function in the parent
+                  onClick={() => onViewGeofence(geofence.id)}
                   className="p-3 rounded-full bg-green-600 text-white hover:bg-green-700 transition-colors shadow-lg"
                   title="View"
                 >
