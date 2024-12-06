@@ -96,6 +96,7 @@ const Pricing = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ***REMOVED***`
         },
         body: JSON.stringify({ priceId }),
       });
