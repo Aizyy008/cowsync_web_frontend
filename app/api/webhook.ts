@@ -1,7 +1,9 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import Stripe from 'stripe';
 
-const stripe = new Stripe("***REMOVED***");
+const stripe = new Stripe("***REMOVED***",{
+  apiVersion: "2024-11-20.acacia",
+});
 
 export const config = {
   api: {
