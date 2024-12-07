@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       ],
       mode: 'payment',
       success_url: `https://cowsync-web-v1.vercel.app/Signup`,
-      cancel_url: `/`,
+      cancel_url: `https://cowsync-web-v1.vercel.app/`,
       metadata: { priceId },
     });
 

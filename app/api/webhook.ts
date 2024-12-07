@@ -13,7 +13,6 @@ export const config = {
     bodyParser: false,
   },
 };
-
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   // Ensure it's a POST request
   if (req.method !== 'POST') {
