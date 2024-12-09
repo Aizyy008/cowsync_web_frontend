@@ -64,6 +64,8 @@ const GeofencingMap: React.FC = () => {
   const [cowLocationError, setCowLocationError] = useState<string | null>(null);
   const [selectedCowForInfo, setSelectedCowForInfo] = useState<Cow | null>(null);
   const [isLocationFetched, setIsLocationFetched] = useState(false);
+  const [isDrawingEnabled, setIsDrawingEnabled] = useState(false);
+  const drawingManagerRef = useRef<google.maps.drawing.DrawingManager | null>(null);
 
 
   
@@ -176,6 +178,15 @@ const fetchCowRecords = async () => {
       }
     }
   }, [isLoaded, mapRef]);
+
+
+  useEffect(() => {
+    if (isLoaded && mapRef) {
+      initializeDrawingManager(mapRef);
+    }
+  }, [isLoaded, mapRef, isDrawingEnabled]);
+
+  
   const handleAddNewGeofence = () => {
     if (geofences.length === 0) {
       setNewGeofenceMode(true);
@@ -184,26 +195,7 @@ const fetchCowRecords = async () => {
       setCancelMode(true);
       setIsPolygonVisible(true);
       setIsCowLocationTracking(false);
-  
-      // Explicitly enable drawing
-      if (mapRef) {
-        const drawingManager = new google.maps.drawing.DrawingManager({
-          drawingMode: google.maps.drawing.OverlayType.POLYGON,
-          drawingControl: true,
-          drawingControlOptions: {
-            position: google.maps.ControlPosition.TOP_CENTER,
-            drawingModes: [google.maps.drawing.OverlayType.POLYGON],
-          },
-          polygonOptions: {
-            editable: true,
-            draggable: true,
-            strokeColor: "#FF0000",
-            fillColor: "#FF0000",
-            fillOpacity: 0.3,
-          },
-        });
-        drawingManager.setMap(mapRef);
-      }
+      setIsDrawingEnabled(true); // Enable drawing mode
     } else {
       toast.dismiss();
       toast.error("You can only have one geofence. Please edit or delete the existing one.");
@@ -217,33 +209,19 @@ const fetchCowRecords = async () => {
       setSelectedGeofence(geofence);
       setIsCowLocationTracking(false);
       setCancelMode(true);
+      setIsDrawingEnabled(true); // Enable drawing mode
+
       if (mapRef) {
         mapRef.setCenter({
           lat: geofence.latitude,
           lng: geofence.longitude,
         });
         mapRef.setZoom(16);
-  
-        // Explicitly enable drawing for editing
-        const drawingManager = new google.maps.drawing.DrawingManager({
-          drawingMode: google.maps.drawing.OverlayType.POLYGON,
-          drawingControl: true,
-          drawingControlOptions: {
-            position: google.maps.ControlPosition.TOP_CENTER,
-            drawingModes: [google.maps.drawing.OverlayType.POLYGON],
-          },
-          polygonOptions: {
-            editable: true,
-            draggable: true,
-            strokeColor: "#FF0000",
-            fillColor: "#FF0000",
-            fillOpacity: 0.3,
-          },
-        });
-        drawingManager.setMap(mapRef);
       }
+
       setPolygonPath(geofence.coordinates);
       setNewGeofenceMode(true);
+
       if (geofence.coordinates && geofence.coordinates.length > 0) {
         const geofenceAddress = await fetchAddress(geofence.coordinates[0]);
         setAddress(geofenceAddress);
@@ -312,36 +290,42 @@ const fetchCowRecords = async () => {
   };
 
   const initializeDrawingManager = (map: google.maps.Map) => {
-    const manager = new google.maps.drawing.DrawingManager({
-      drawingMode: null, // Start with drawing mode disabled
-      drawingControl: false, // Disable drawing control by default
-      drawingControlOptions: {
-        position: google.maps.ControlPosition.TOP_CENTER,
-        drawingModes: [google.maps.drawing.OverlayType.POLYGON],
-      },
-      polygonOptions: {
-        editable: true,
-        draggable: true,
-        strokeColor: "#FF0000",
-        fillColor: "#FF0000",
-        fillOpacity: 0.3,
-      },
-    });
-  
-    manager.setMap(map);
-  
-    google.maps.event.addListener(manager, "overlaycomplete", (event: { type: google.maps.drawing.OverlayType; overlay: google.maps.Polygon; }) => {
-      if (event.type === google.maps.drawing.OverlayType.POLYGON) {
-        const newPolygon = event.overlay as google.maps.Polygon;
-        const path = newPolygon.getPath().getArray().map((latLng) => ({
+    if (isDrawingEnabled) {
+      const drawingManager = new google.maps.drawing.DrawingManager({
+        drawingMode: google.maps.drawing.OverlayType.POLYGON,
+        drawingControl: true,
+        drawingControlOptions: {
+          position: google.maps.ControlPosition.TOP_CENTER,
+          drawingModes: [google.maps.drawing.OverlayType.POLYGON],
+        },
+        polygonOptions: {
+          editable: true,
+          draggable: true,
+          strokeColor: "#FF0000",
+          fillColor: "#FF0000",
+          fillOpacity: 0.3,
+        },
+      });
+      drawingManager.setMap(map);
+      drawingManagerRef.current = drawingManager;
+
+      google.maps.event.addListener(drawingManager, "polygoncomplete", (polygon: google.maps.Polygon) => {
+        const path = polygon.getPath().getArray().map((latLng) => ({
           lat: latLng.lat(),
           lng: latLng.lng(),
         }));
+        
         setPolygonPath(path);
         setCancelMode(true);
-      }
-    });
+      });
+    } else if (drawingManagerRef.current) {
+      drawingManagerRef.current.setMap(null);
+      drawingManagerRef.current = null;
+    }
   };
+  useEffect(() => {
+    console.log("Polygon path updated:", polygonPath);
+  }, [polygonPath]);
 
   const onMapLoad = (map: google.maps.Map) => {
     setMapRef(map);
@@ -407,6 +391,7 @@ const fetchCowRecords = async () => {
     setSelectedGeofenceId(null);
     setSelectedGeofence(null);
     setIsCowLocationTracking(true);
+    setIsDrawingEnabled(false); // Disable drawing mode
   };
 
   const saveGeofenceToApi = async (geofence: {
@@ -416,10 +401,12 @@ const fetchCowRecords = async () => {
     geofence_latitude: number;
     geofence_longitude: number;
   }) => {
-
     if (typeof window !== "undefined") {
       const farmID = localStorage.getItem("farm_id");
       try {
+        console.log("Saving geofence:", JSON.stringify(geofence));
+        console.log("Farm ID:", farmID);
+  
         const response = await fetch(`${process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL}/add-geofence/${farmID}/`, {
           method: "POST",
           headers: {
@@ -427,6 +414,11 @@ const fetchCowRecords = async () => {
           },
           body: JSON.stringify(geofence),
         });
+  
+        const responseBody = await response.text();
+        console.log("Response status:", response.status);
+        console.log("Response body:", responseBody);
+  
         if (response.ok) {
           toast.dismiss();
           toast.success("Geofence saved successfully");
@@ -439,15 +431,15 @@ const fetchCowRecords = async () => {
           }, 1000);
         } else {
           toast.dismiss();
-          toast.error("Failed to save geofence");
+          toast.error(`Failed to save geofence: ${responseBody}`);
         }
       } catch (error) {
+        console.error("Detailed error saving geofence:", error);
         toast.dismiss();
-        toast.error("An error occurred while saving geofence: ${error}");
+        toast.error(`An error occurred while saving geofence: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
   };
-
 
   const fetchCowLocation = useCallback(async (cow: Cow) => {
     if (!isCowLocationTracking) return;
@@ -589,33 +581,41 @@ const isInsideGeofence = (location: { lat: any; lng: any; }, geofence: Geofence[
   
 
   const handleSaveGeofence = async () => {
-    
+    console.log("Ploygon path length is: "+polygonPath.length);
     if (polygonPath.length > 0) {
-      const geofenceAddress = await fetchAddress(polygonPath[0]);
-
-      const path = polygonPath.map(coord => new google.maps.LatLng(coord.lat, coord.lng));
-      const area = (google.maps.geometry.spherical.computeArea(path) / 1e6).toFixed(2);
-      const length = (google.maps.geometry.spherical.computeLength(path) / 1e3).toFixed(2);
-
-      const formattedGeofence = {
-        geofence_name: geofenceAddress || "New Geofence",
-        geofence_latitude: polygonPath[0].lat,
-        geofence_longitude: polygonPath[0].lng,
-        geofence_area: area,
-        geofence_length: length,
-        coordinates: polygonPath,
-      };
-
-      setGeofenceLength(length);
-      setGeofenceArea(area);
-
-      if (geofences.length > 0) {
-        await updateGeofenceApi(geofences[0].id, formattedGeofence);
-      } else {
-        await saveGeofenceToApi(formattedGeofence);
+      try {
+        const geofenceAddress = await fetchAddress(polygonPath[0]);
+  
+        const path = polygonPath.map(coord => new google.maps.LatLng(coord.lat, coord.lng));
+        const area = (google.maps.geometry.spherical.computeArea(path) / 1e6).toFixed(2);
+        const length = (google.maps.geometry.spherical.computeLength(path) / 1e3).toFixed(2);
+  
+        const formattedGeofence = {
+          geofence_name: geofenceAddress || "New Geofence",
+          geofence_latitude: polygonPath[0].lat,
+          geofence_longitude: polygonPath[0].lng,
+          geofence_area: area,
+          geofence_length: length,
+          coordinates: polygonPath,
+        };
+  
+        console.log("Geofence data:", JSON.stringify(formattedGeofence));
+  
+        setGeofenceLength(length);
+        setGeofenceArea(area);
+  
+        if (geofences.length > 0) {
+          await updateGeofenceApi(geofences[0].id, formattedGeofence);
+        } else {
+          await saveGeofenceToApi(formattedGeofence);
+        }
+        setIsPolygonVisible(true);
+        setIsCowLocationTracking(true);
+      } catch (error) {
+        console.error("Error saving geofence:", error);
+        toast.dismiss();
+        toast.error(`Failed to save geofence: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
-      setIsPolygonVisible(true);
-      setIsCowLocationTracking(true);
     } else {
       toast.dismiss();
       toast.error("No geofence data to save");
@@ -639,6 +639,7 @@ const isInsideGeofence = (location: { lat: any; lng: any; }, geofence: Geofence[
           setGeofenceArea("");
           setGeofenceLength("");
           setGeofences([]);
+          window.location.reload();
         } else {
           toast.dismiss();
           toast.error("Failed to delete geofence");
