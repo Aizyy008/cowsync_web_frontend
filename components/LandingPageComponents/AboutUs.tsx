@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
-import pic1 from "@/assets/landingPageAssests/poster.png";
+import pic1 from "@/assets/landingPageAssests/poster.jpg";
 
 const AboutUs = () => {
   
