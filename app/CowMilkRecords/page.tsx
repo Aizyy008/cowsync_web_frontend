@@ -2,7 +2,8 @@
 import CowMilkRecord from '@/components/cowMilkRecords/CowMilkRecord';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Lottie from 'lottie-react';
+import dynamic from 'next/dynamic';
+const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
 import loadingAnimationData from '../../assets/loading-animation.json';
 
 const Page = () => {
