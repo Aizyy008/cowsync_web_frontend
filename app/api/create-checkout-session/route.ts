@@ -1,12 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2024-11-20.acacia',
-});
+// Initialise Stripe lazily so the build doesn't require STRIPE_SECRET_KEY
+// to be present at module-load time.
+let stripe: Stripe | null = null;
+function getStripe(): Stripe | null {
+  if (!stripe && process.env.STRIPE_SECRET_KEY) {
+    stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: '2024-11-20.acacia',
+    });
+  }
+  return stripe;
+}
 
 export async function POST(request: NextRequest) {
   try {
+    const stripe = getStripe();
+    if (!stripe) {
+      console.error('STRIPE_SECRET_KEY is not configured');
+      return NextResponse.json({ error: 'Payment service not configured' }, { status: 500 });
+    }
+
     const body = await request.json();
     const { priceId } = body;
 
