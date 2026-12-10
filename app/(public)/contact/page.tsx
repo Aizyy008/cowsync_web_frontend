@@ -8,7 +8,13 @@ import ContactForm from "@/components/public/pages/ContactForm";
 
 export const metadata: Metadata = { title: "Contact us", description: "Questions about collars, pricing or your account. A person replies by email within one working day." };
 
-export default function ContactPage() {
+const PLAN_IDS = ["Standard", "Business"];
+
+export default function ContactPage({ searchParams }: { searchParams: { topic?: string; plan?: string; period?: string } }) {
+  // Coming from a pricing card: pre-fill the topic and the plan. Only known values are used.
+  const plan = PLAN_IDS.includes(searchParams.plan || "") ? searchParams.plan : undefined;
+  const period = searchParams.period === "yearly" ? "yearly" : "monthly";
+  const preset = searchParams.topic === "pricing" ? { topic: "Pricing and plans", message: plan ? `I'd like the ${plan} plan, billed ${period}. ` : "" } : undefined;
   return (
     <main className="p3">
       <PageHero kicker="Contact us" title="How can we help?" sub="Questions about collars, pricing or your account. A person replies by email within one working day." seed={6} h={420} />
@@ -31,7 +37,7 @@ export default function ContactPage() {
               </div>
             </div>
             <div className="card paper contact-paper">
-              <ContactForm />
+              <ContactForm preset={preset} />
             </div>
           </div>
         </div>

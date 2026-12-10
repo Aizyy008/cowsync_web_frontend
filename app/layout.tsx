@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans } from "next/font/google";
+import { dmSans } from "@/app/fonts";
 import "./globals.css";
 import clsx from "clsx";
 import { SITE_URL } from "@/lib/env";
 
-const dmSans = DM_Sans({ subsets: ["latin"] });
 
 
 export const metadata: Metadata = {

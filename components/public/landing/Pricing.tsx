@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import { PAYMENTS_ENABLED } from "@/lib/env";
 import { PLANS, rs, shownMonthlyRs, type Period, type Plan } from "@/lib/plans";
 import { Dial } from "../art";
 import { Icon } from "../Icon";
@@ -27,6 +28,10 @@ function PlanCard({ plan, period, busy, onBuy }: { plan: Plan; period: Period; b
       </div>
       {free ? (
         <Link className="btn btn-secondary btn-lg btn-block" href="/signup">{plan.cta}</Link>
+      ) : !PAYMENTS_ENABLED ? (
+        <Link className={`btn ${hi ? "btn-primary" : "btn-secondary"} btn-lg btn-block`} href={`/contact?topic=pricing&plan=${plan.id}&period=${period}`}>
+          <Icon name="mail" size={16} />Contact us to subscribe
+        </Link>
       ) : (
         <button className={`btn ${hi ? "btn-primary" : "btn-secondary"} btn-lg btn-block`} onClick={() => onBuy(plan)} disabled={busy} aria-busy={busy}>
           {busy ? "Opening secure checkout…" : plan.cta}
