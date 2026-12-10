@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { levels } from "@/lib/illustration";
+import PageHero from "@/components/public/PageHero";
+import SiteFooter from "@/components/public/SiteFooter";
+import { Dial, FieldBg, Fence, Herd, Topo } from "@/components/public/art";
+import { Icon } from "@/components/public/Icon";
+import ContactForm from "@/components/public/pages/ContactForm";
+
+export const metadata: Metadata = { title: "Contact us", description: "Questions about collars, pricing or your account. A person replies by email within one working day." };
+
+export default function ContactPage() {
+  return (
+    <main className="p3">
+      <PageHero kicker="Contact us" title="How can we help?" sub="Questions about collars, pricing or your account. A person replies by email within one working day." seed={6} h={420} />
+      <div className="dk">
+        <FieldBg h={1200} seed={8} every={480} />
+        <div className="lay">
+          <div className="wrap contact-grid">
+            <div className="contact-side">
+              <div className="contact-art" aria-hidden="true">
+                <Topo w={500} h={360} hills={[[330, 150, 1.1, 110], [80, 320, 0.8, 120]]} levels={levels(12, 0.1, 0.09)} step={10}>
+                  <Dial cx={250} cy={180} r={130} ticks={100} major={10} color="rgba(214,240,226,.18)" nodes={3} />
+                  <Fence cx={250} cy={180} R={92} seed={9} />
+                  <Herd cx={250} cy={180} n={14} c={14} />
+                </Topo>
+              </div>
+              <div className="card contact-card">
+                <div className="crow"><Icon name="phone" size={18} /><div><b>Phone</b><p className="small muted"><a href="tel:+923367261108">+92 336 7261108</a> · Mon to Sat, 9:00 to 18:00</p></div></div>
+                <div className="crow"><Icon name="mail" size={18} /><div><b>Email</b><p className="small muted">Use the form. We reply to the address you give us.</p></div></div>
+                <div className="crow"><Icon name="pin" size={18} /><div><b>Address</b><p className="small muted">Islamabad, Pakistan · farm visits across Punjab</p></div></div>
+              </div>
+            </div>
+            <div className="card paper contact-paper">
+              <ContactForm />
+            </div>
+          </div>
+        </div>
+      </div>
+      <SiteFooter />
+    </main>
+  );
+}
