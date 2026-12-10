@@ -5,7 +5,7 @@ import clsx from "clsx";
 
 const dmSans = DM_Sans({ subsets: ["latin"] });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://cowsync-web-v1.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://cowsync-web-frontend.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
