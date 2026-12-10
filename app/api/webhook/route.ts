@@ -22,12 +22,12 @@ export async function POST(request: NextRequest) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!stripe || !webhookSecret) {
     console.error('Stripe webhook is not configured (STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET)');
-    return NextResponse.json({ error: 'Webhook not configured' }, { status: 500 });
+    return NextResponse.json({ error: 'Not available' }, { status: 503 });
   }
 
   const sig = request.headers.get('stripe-signature');
   if (!sig) {
-    return NextResponse.json({ error: 'Missing stripe-signature header' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid webhook' }, { status: 400 });
   }
 
   try {
@@ -36,41 +36,17 @@ export async function POST(request: NextRequest) {
 
     const event = stripe.webhooks.constructEvent(rawBody, sig, webhookSecret);
 
-    // Handle different event types
-    switch (event.type) {
-      case 'checkout.session.completed': {
-        const session = event.data.object as Stripe.Checkout.Session;
-        console.log(`Payment successful for session: ${session.id}`);
-
-        // TODO: Add your business logic here
-        // Examples:
-        // - Update database record
-        // - Send confirmation email
-        // - Provision access to a product/service
-        break;
-      }
-
-      case 'payment_intent.succeeded': {
-        const paymentIntent = event.data.object as Stripe.PaymentIntent;
-        console.log(`Payment succeeded: ${paymentIntent.id}`);
-        break;
-      }
-
-      case 'customer.subscription.created': {
-        const subscription = event.data.object as Stripe.Subscription;
-        console.log(`Subscription created: ${subscription.id}`);
-        break;
-      }
-
-      default:
-        console.log(`Unhandled event type: ${event.type}`);
+    // Payment records are not stored yet: binding a payment to a user needs the
+    // backend (follow-up). Events are acknowledged so Stripe stops retrying.
+    if (event.type === 'checkout.session.completed') {
+      const session = event.data.object as Stripe.Checkout.Session;
+      console.error(`checkout.session.completed ${session.id} (not yet recorded)`);
     }
 
     // Acknowledge receipt of the event
     return NextResponse.json({ received: true }, { status: 200 });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error(`Webhook Error: ${message}`);
-    return NextResponse.json({ error: 'Webhook Error', message }, { status: 400 });
+    console.error('Webhook rejected:', err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: 'Invalid webhook' }, { status: 400 });
   }
 }
