@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "vercel:login": "npx --yes vercel@latest login",
+    "vercel:link": "npx --yes vercel@latest link",
+    "env:pull": "npx --yes vercel@latest env pull .env.local --environment=development"
   },
   "dependencies": {
     "@emotion/react": "^11.13.0",

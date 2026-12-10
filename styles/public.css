@@ -956,3 +956,24 @@
 .cs.nf .cs-word{color:#fff}
 .cs .nf-p{color:#A9C3B7;max-width:420px;text-align:center;font-size:15px;line-height:23px;padding:0 20px}
 .cs .nf-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- Motion: slow, few, and off under reduced motion ---------- */
+.cs .rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms),transform .8s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms)}
+.cs .rv.rv-in{opacity:1;transform:none}
+.cs .rv path.c{transition:stroke-opacity 1.2s ease var(--rv-d,0ms)}
+.cs .phero-copy>*{animation:csUp .9s cubic-bezier(.2,.7,.2,1) both}
+.cs .phero-copy>*:nth-child(2){animation-delay:.08s}
+.cs .phero-copy>*:nth-child(3){animation-delay:.16s}
+.cs .phero-copy>*:nth-child(4){animation-delay:.24s}
+@keyframes csUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cs .tile,.cs .plan,.cs .post-card,.cs .legaldoc{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s ease,box-shadow .35s ease}
+.cs a.tile:hover,.cs .post-card:hover,.cs .bento>.tile:hover,.cs .plan:hover{transform:translateY(-3px)}
+.cs .dk a.tile:hover,.cs .dk .bento>.tile:hover{border-color:rgba(232,180,90,.32)}
+.cs .rv.rv-in:hover{transition-delay:0ms}
+.cs .featured-img,.cs .post-img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.cs a.tile:hover .post-img,.cs a.tile:hover .featured-img{transform:scale(1.025)}
+@media (prefers-reduced-motion:reduce){
+  .cs .rv{opacity:1!important;transform:none!important;transition:none!important}
+  .cs .phero-copy>*{animation:none!important}
+  .cs a.tile:hover,.cs .post-card:hover,.cs .bento>.tile:hover,.cs .plan:hover,.cs a.tile:hover .post-img,.cs a.tile:hover .featured-img{transform:none}
+}

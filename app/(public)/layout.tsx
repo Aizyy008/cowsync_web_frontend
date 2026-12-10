@@ -1,6 +1,7 @@
 import { Inter, Manrope } from "next/font/google";
 import { Toaster } from "sonner";
 import IntroSplash from "@/components/brand/IntroSplash";
+import Motion from "@/components/public/Motion";
 import IntroArt from "@/components/brand/IntroArt";
 import "@/styles/public.css";
 
@@ -17,6 +18,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <a href="#main" className="skip">Skip to content</a>
       <IntroSplash><IntroArt /></IntroSplash>
       {children}
+      <Motion />
       <Toaster position="top-center" richColors closeButton />
     </div>
   );

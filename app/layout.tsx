@@ -2,13 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import clsx from "clsx";
+import { SITE_URL } from "@/lib/env";
 
 const dmSans = DM_Sans({ subsets: ["latin"] });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://cowsync-web-frontend.vercel.app";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
+  metadataBase: new URL(SITE_URL),
   title: { default: "CowSync · Know before it shows", template: "%s · CowSync" },
   description: "Smart collars, an app and a dashboard for dairy farms in Pakistan. Early health alerts, milk records, geofencing and vets nearby.",
   applicationName: "CowSync",
