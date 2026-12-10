@@ -53,8 +53,6 @@ export default function config(phase) {
 
   const nextConfig = {
     poweredByHeader: false,
-    // /Login and /login are different paths: without this, the old-URL redirects below would also match the new routes and loop.
-    experimental: { caseSensitiveRoutes: true },
     // FE-08: no console output in production bundles, except errors.
     compiler: {
       removeConsole: isDev ? false : { exclude: ['error'] },
@@ -62,16 +60,7 @@ export default function config(phase) {
     async headers() {
       return [{ source: '/:path*', headers: securityHeaders }];
     },
-    // FE-15: old public URLs keep working after the move to the new routes.
-    async redirects() {
-      return [
-        { source: '/Login', destination: '/login', permanent: true },
-        { source: '/Signup', destination: '/signup', permanent: true },
-        { source: '/ContactUs', destination: '/contact', permanent: true },
-        { source: '/forgotPassword', destination: '/forgot-password', permanent: true },
-        { source: '/Myblogs/:id', destination: '/blog/:id', permanent: true },
-      ];
-    },
+    // FE-15: old public URLs are redirected in middleware.ts (exact, case-sensitive match).
     images: {
       remotePatterns: [
         {
