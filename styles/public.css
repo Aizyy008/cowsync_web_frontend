@@ -791,6 +791,8 @@
 @keyframes authGrow{from{opacity:0;transform:scale(.82)}}
 @keyframes authWalk{from{opacity:0;transform:translate(-36px,14px)}}
 @keyframes authDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.cs .pulse-arc{animation:authSignal 1.8s ease-in-out infinite}
+@keyframes authSignal{0%,100%{opacity:.25}50%{opacity:1}}
 @media (min-width:901px){
   .cs .auth.sw{display:grid;grid-template-columns:1fr 1fr;align-items:start;overflow-x:clip}
   .cs .auth-sweep{grid-column:1/-1;grid-row:1;position:sticky;top:0;height:100vh;overflow:hidden;pointer-events:none;z-index:0}
@@ -812,7 +814,7 @@
   .cs .auth-pane{transition-delay:.3s}
   .cs .auth-sweep,.cs .auth.sw .auth-scenes{display:none}
 }
-@media (prefers-reduced-motion:reduce){.cs .auth-scene,.cs .auth-pane,.cs .auth-bg,.cs .auth.sw .authside,.cs .auth.sw .auth-main,.cs .auth-sweep::before{transition:none!important}.cs .auth-scene .grow,.cs .auth-scene .walk-in,.cs .auth-scene .draw-in{animation:none!important;stroke-dasharray:none}}
+@media (prefers-reduced-motion:reduce){.cs .auth-scene,.cs .auth-pane,.cs .auth-bg,.cs .auth.sw .authside,.cs .auth.sw .auth-main,.cs .auth-sweep::before{transition:none!important}.cs .auth-scene .grow,.cs .auth-scene .walk-in,.cs .auth-scene .draw-in,.cs .pulse-arc{animation:none!important;stroke-dasharray:none;opacity:1}}
 
 
 /* ---------- Shared page pieces (about, contact, blog) ---------- */
