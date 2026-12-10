@@ -513,8 +513,8 @@
 .cs .gold{color:#E8B45A}
 .cs .svg-display{font-family:var(--f-display)}
 .cs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.cs .skip{position:absolute;left:12px;top:-60px;z-index:1000;background:#fff;color:#022C20;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none;box-shadow:var(--sh-2)}
-.cs .skip:focus{top:12px}
+.cs .skip{position:absolute;left:12px;top:-60px;z-index:1000;background:#fff;color:#022C20;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}
+.cs .skip:focus{top:12px;box-shadow:var(--sh-2)}
 .cs a:focus-visible,.cs button:focus-visible,.cs input:focus-visible,.cs textarea:focus-visible,.cs select:focus-visible,.cs [tabindex]:focus-visible{outline:3px solid #E8B45A;outline-offset:2px}
 .cs .span4{grid-column:span 4}.cs .span5{grid-column:span 5}.cs .span6{grid-column:span 6}.cs .span7{grid-column:span 7}.cs .span8{grid-column:span 8}.cs .span12{grid-column:span 12}
 .cs .kicker.on-dark{color:#9FD3BC}
@@ -768,6 +768,52 @@
   .cs .auth-main{padding:32px 18px 48px;justify-content:flex-start}
 }
 @media (max-width:480px){.cs .roles{grid-template-columns:1fr}.cs .form-grid{grid-template-columns:1fr}}
+/* auth switch: sign in <-> sign up slide (shared (auth) layout) */
+.cs .auth-cta{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;color:#fff;font-weight:600;font-size:14px;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:10px 18px;transition:background .2s,transform .2s,border-color .2s}
+.cs .auth-cta:hover{color:#fff;background:rgba(255,255,255,.1);border-color:#fff;transform:translateY(-2px)}
+.cs .auth-art{position:relative;overflow:hidden}
+.cs .auth-scenes{flex:1;display:grid;min-height:0}
+.cs .auth-scene{grid-area:1/1;display:flex;flex-direction:column;gap:28px;min-height:0;transition:opacity .6s ease .55s,transform .9s ease-in-out .45s,visibility 0s .45s}
+.cs .auth-scene[data-on="false"]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .9s ease-in-out,visibility 0s .9s}
+.cs .auth-scene.s-login[data-on="false"]{transform:translateX(-90px)}
+.cs .auth-scene.s-signup[data-on="false"]{transform:translateX(90px)}
+.cs .auth-bg{position:absolute;inset:0;transition:opacity 1.2s ease}
+.cs .auth-bg[data-on="false"]{opacity:0}
+.cs .auth.sw .auth-box{position:relative}
+.cs .auth-pane{transition:opacity .5s ease .95s,transform .7s ease .9s,visibility 0s .9s}
+.cs .auth-pane[data-on="false"]{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .4s ease,visibility 0s .4s}
+.cs .auth-pane.p-login[data-on="false"]{transform:translateX(-40px)}
+.cs .auth-pane.p-signup[data-on="false"]{transform:translateX(40px)}
+.cs .auth-art-new .grow{transform-box:fill-box;transform-origin:center}
+.cs .auth-scene[data-on="true"] .grow{animation:authGrow 1.1s cubic-bezier(.2,.8,.2,1) .7s both}
+.cs .auth-scene[data-on="true"] .walk-in{animation:authWalk 1.2s ease-out both}
+.cs .auth-scene[data-on="true"] .draw-in{stroke-dasharray:1;animation:authDraw 2.2s ease-in-out .8s both}
+@keyframes authGrow{from{opacity:0;transform:scale(.82)}}
+@keyframes authWalk{from{opacity:0;transform:translate(-36px,14px)}}
+@keyframes authDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (min-width:901px){
+  .cs .auth.sw{display:grid;grid-template-columns:1fr 1fr;align-items:start;overflow-x:clip}
+  .cs .auth-sweep{grid-column:1/-1;grid-row:1;position:sticky;top:0;height:100vh;overflow:hidden;pointer-events:none;z-index:0}
+  .cs .auth-sweep::before{content:"";position:absolute;width:2400px;height:2400px;top:50%;right:48%;border-radius:50%;transform:translateY(-50%);background:linear-gradient(-45deg,#022C20 0%,#034733 100%);transition:transform 1.4s ease-in-out,right 1.4s ease-in-out}
+  .cs .auth.sw.is-signup .auth-sweep::before{transform:translate(100%,-50%);right:52%}
+  .cs .auth.sw .authside{grid-column:1;grid-row:1;position:sticky;top:0;height:100vh;min-height:0;background:transparent;padding:32px 48px;z-index:2;transition:transform 1s ease-in-out}
+  .cs .auth.sw .auth-main{grid-column:2;grid-row:1;min-height:100vh;z-index:1;transition:transform 1s ease-in-out}
+  .cs .auth.sw.is-signup .authside{transform:translateX(100%)}
+  .cs .auth.sw.is-signup .auth-main{transform:translateX(-100%)}
+  .cs .auth.sw .auth-brand,.cs .auth.sw .auth-legal{transition:margin .9s ease-in-out}
+  .cs .auth.sw.is-signup .auth-brand,.cs .auth.sw.is-signup .auth-legal{margin-left:auto}
+  .cs .auth.sw.is-signup .auth-legal{text-align:right}
+}
+.cs .auth.sw{overflow-x:clip}
+@media (max-width:900px){
+  .cs .auth.sw{display:flex;flex-direction:column}
+  .cs .auth.sw .authside{flex:0 0 auto}
+  .cs .auth.sw .auth-main{flex:1 0 auto}
+  .cs .auth-pane{transition-delay:.3s}
+  .cs .auth-sweep,.cs .auth.sw .auth-scenes{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cs .auth-scene,.cs .auth-pane,.cs .auth-bg,.cs .auth.sw .authside,.cs .auth.sw .auth-main,.cs .auth-sweep::before{transition:none!important}.cs .auth-scene .grow,.cs .auth-scene .walk-in,.cs .auth-scene .draw-in{animation:none!important;stroke-dasharray:none}}
+
 
 /* ---------- Shared page pieces (about, contact, blog) ---------- */
 .cs .span3{grid-column:span 3}
