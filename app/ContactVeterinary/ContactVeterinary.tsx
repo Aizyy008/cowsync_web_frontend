@@ -35,7 +35,7 @@ const MapWithVets: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: "AIzaSyAt-VNMbVX5LvWFNBvYAEfmErFEk729-jE",
+    googleMapsApiKey: process.env.NEXT_PUBLIC_MAPS_API_KEY || "",
     libraries: ["drawing", "places", "geometry"],
   });
 

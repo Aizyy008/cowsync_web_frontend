@@ -4,7 +4,9 @@
  * - every request has a timeout;
  * - errors become short, human messages (UX-03); raw server text is never shown.
  */
-export const API_BASE = (process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL || "").replace(/\/+$/, "");
+import { API_BASE } from "@/lib/env";
+
+export { API_BASE };
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {

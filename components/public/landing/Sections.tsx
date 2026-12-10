@@ -25,18 +25,18 @@ function SectionHead({ kicker, title, right }: { kicker: string; title: React.Re
 // ---------- stats (live from the API; a figure is hidden if the API can't answer) ----------
 export function StatsRow({ stats }: { stats: Stats }) {
   const fmt = (n: number) => n.toLocaleString("en-PK");
-  const items: [string, string][] = [];
-  if (stats.farms !== null) items.push([fmt(stats.farms), "farms registered on CowSync"]);
-  if (stats.cows !== null) items.push([fmt(stats.cows), "cows with digital records"]);
-  if (stats.farmers !== null) items.push([fmt(stats.farmers), "farmers joined in the last 6 months"]);
-  items.push(["5 s", "between collar readings"]);
+  const items: [string, string, number | null][] = [];
+  if (stats.farms !== null) items.push([fmt(stats.farms), "farms registered on CowSync", stats.farms]);
+  if (stats.cows !== null) items.push([fmt(stats.cows), "cows with digital records", stats.cows]);
+  if (stats.farmers !== null) items.push([fmt(stats.farmers), "farmers joined in the last 6 months", stats.farmers]);
+  items.push(["5 s", "between collar readings", null]);
   return (
     <section className="wrap stats-sec" aria-label="CowSync in numbers">
       <p className="stats-lead">Built in Islamabad for dairy farms across Pakistan</p>
       <div className="stats3" style={{ gridTemplateColumns: `repeat(${items.length},minmax(0,1fr))` }}>
-        {items.map(([v, k], i) => (
+        {items.map(([v, k, n], i) => (
           <div key={k}>
-            <b className="num">{v}</b>
+            <b className="num" data-count={n ?? undefined}>{v}</b>
             <span className="stat-k">{k}</span>
             <svg viewBox="0 0 150 34" width="150" height="34" aria-hidden="true" className="stat-spark">
               <path d={walk(i + 3)} fill="none" stroke="#E8B45A" strokeWidth={1.6} strokeLinejoin="round" />
