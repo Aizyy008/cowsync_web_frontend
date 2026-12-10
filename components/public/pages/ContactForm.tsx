@@ -17,10 +17,10 @@ const schema = z.object({
 });
 type Form = z.infer<typeof schema>;
 
-export default function ContactForm() {
+export default function ContactForm({ preset }: { preset?: { topic: string; message: string } }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { register, handleSubmit, formState, reset, watch } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { name: "", email: "", topic: "", message: "" } });
+  const { register, handleSubmit, formState, reset, watch } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { name: "", email: "", topic: preset?.topic || "", message: preset?.message || "" } });
   const e = formState.errors;
   const len = (watch("message") || "").length;
 

@@ -18,5 +18,8 @@ export const SITE_URL =
 /** Django API base URL. Empty means "not configured": callers show a friendly error. */
 export const API_BASE = trim(process.env.NEXT_PUBLIC_DJANGO_PUBLIC_URL);
 
+/** Card checkout through Stripe. Off until Stripe keys are configured; paid plans then link to the contact form. */
+export const PAYMENTS_ENABLED = process.env.NEXT_PUBLIC_PAYMENTS_ENABLED === "true";
+
 /** Browser key for Google Maps. Restrict it by HTTP referrer in Google Cloud. */
 export const MAPS_API_KEY = process.env.NEXT_PUBLIC_MAPS_API_KEY || "";
