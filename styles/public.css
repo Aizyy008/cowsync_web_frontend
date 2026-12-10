@@ -779,7 +779,7 @@
 .cs .auth-scene.s-signup[data-on="false"]{transform:translateX(90px)}
 .cs .auth-bg{position:absolute;inset:0;transition:opacity 1.2s ease}
 .cs .auth-bg[data-on="false"]{opacity:0}
-.cs .auth.sw .auth-box{position:relative}
+.cs .auth.sw .auth-box{position:relative;overflow:clip;overflow-clip-margin:12px}
 .cs .auth-pane{transition:opacity .5s ease .95s,transform .7s ease .9s,visibility 0s .9s}
 .cs .auth-pane[data-on="false"]{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .4s ease,visibility 0s .4s}
 .cs .auth-pane.p-login[data-on="false"]{transform:translateX(-40px)}
