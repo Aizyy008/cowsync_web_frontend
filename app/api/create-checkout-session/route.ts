@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { chargeRs, findPlan, type Period } from '@/lib/plans';
 
 // Initialise Stripe lazily so the build doesn't require STRIPE_SECRET_KEY
 // to be present at module-load time.
@@ -13,50 +14,61 @@ function getStripe(): Stripe | null {
   return stripe;
 }
 
+/** The site origin for return URLs: the configured site URL, else the request's own origin. */
+function siteOrigin(request: NextRequest): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '');
+  return configured || request.nextUrl.origin;
+}
+
 export async function POST(request: NextRequest) {
+  const stripe = getStripe();
+  if (!stripe) {
+    console.error('STRIPE_SECRET_KEY is not configured');
+    return NextResponse.json({ error: 'Payments are not available right now.' }, { status: 503 });
+  }
+
+  let body: { plan?: unknown; period?: unknown };
   try {
-    const stripe = getStripe();
-    if (!stripe) {
-      console.error('STRIPE_SECRET_KEY is not configured');
-      return NextResponse.json({ error: 'Payment service not configured' }, { status: 500 });
-    }
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
+  }
 
-    const body = await request.json();
-    const { priceId } = body;
+  const plan = findPlan(body.plan);
+  const period: Period | null = body.period === 'yearly' ? 'yearly' : body.period === 'monthly' ? 'monthly' : null;
+  if (!plan || !period) {
+    return NextResponse.json({ error: 'Choose a valid plan.' }, { status: 400 });
+  }
+  const amountRs = chargeRs(plan, period);
+  if (amountRs <= 0) {
+    // The free plan needs no payment.
+    return NextResponse.json({ error: 'The Basic plan is free. Create an account to start.' }, { status: 400 });
+  }
 
-    const pricingMap: Record<string, number> = {
-      Basic: 0,
-      Standard: 2000,
-      Business: 5000,
-    };
-
-    const unitAmount = pricingMap[priceId];
-
-    if (unitAmount === undefined) {
-      return NextResponse.json({ error: 'Invalid priceId' }, { status: 400 });
-    }
-
+  try {
+    const origin = siteOrigin(request);
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [
         {
           price_data: {
             currency: 'pkr',
-            product_data: { name: `Subscription Plan - ${priceId}`},
-            unit_amount: unitAmount * 1000,
+            product_data: { name: `CowSync ${plan.id} plan (${period})` },
+            // Stripe takes PKR in paisa: rupees x 100.
+            unit_amount: amountRs * 100,
           },
           quantity: 1,
         },
       ],
       mode: 'payment',
-      success_url: `https://cowsync-web-v1.vercel.app/Signup`,
-      cancel_url: `https://cowsync-web-v1.vercel.app/`,
-      metadata: { priceId },
+      success_url: `${origin}/signup?checkout=success`,
+      cancel_url: `${origin}/#pricing`,
+      metadata: { plan: plan.id, period },
     });
-
-    return NextResponse.json({ id: session.id }, { status: 200 });
+    if (!session.url) throw new Error('Stripe returned no checkout URL');
+    return NextResponse.json({ url: session.url }, { status: 200 });
   } catch (error) {
-    console.error('Error creating checkout session:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    console.error('Checkout session failed:', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'We couldn’t start the payment. Please try again.' }, { status: 502 });
   }
 }
