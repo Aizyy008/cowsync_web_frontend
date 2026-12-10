@@ -145,7 +145,7 @@
   animation: liquid-fill-click 1s forwards;
 }
 
-/* landing page */
+/* shared buttons (used by the geofencing workspace) */
  @layer components{
   
   .btn {
@@ -154,15 +154,6 @@
 
   .btn-primary {
       @apply bg-black text-white;
-  }
-  .btn-text{
-      @apply text-black bg-transparent;
-  }
-  .logo-ticker-image {
-    @apply h-12 w-auto;
-  }
-  .card{
-    @apply p-10 border border-[#F1F1F1] rounded-3xl shadow-[0_7px_14px_#EAEAEA] max-w-xs w-full
   }
 }
 
