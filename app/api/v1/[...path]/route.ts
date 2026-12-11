@@ -1,0 +1,90 @@
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import { AT, DJANGO, fresh, isHttps, KEEP, sameOrigin, setSession, type Tokens } from "@/lib/server/auth";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Backend-for-frontend proxy for the v1 API.
+ * - Only an allow-listed set of paths is forwarded, and only to DJANGO/api/v1/.
+ * - The access token comes from the httpOnly cookie. When it is stale the proxy answers 401 token_expired
+ *   and the browser refreshes once through /api/auth/refresh (single flight), so parallel calls never race
+ *   to rotate the same refresh token.
+ * - Writes must come from this site (Origin check), on top of SameSite=Lax cookies.
+ * - Tokens in a response (password change) are moved into cookies and removed from the body.
+ */
+const SEG = /^[a-z0-9_-]{1,64}$/i;
+const ALLOWED = [/^admin(\/[a-z0-9_-]+){1,4}$/i, /^auth\/(me|password\/change)$/, /^auth\/password-reset\/(request|verify|confirm)$/];
+const PUBLIC = /^auth\/password-reset\//; // no token sent: these work signed out
+const MAX_BODY = 6 * 1024 * 1024;
+
+const err = (status: number, code: string, message: string) => NextResponse.json({ error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
+
+async function handle(req: Request, { params }: { params: { path: string[] } }) {
+  const segs = params.path || [];
+  if (!segs.every((s) => SEG.test(s))) return err(404, "not_found", "We couldn't find that.");
+  const path = segs.join("/");
+  if (!ALLOWED.some((r) => r.test(path))) return err(404, "not_found", "We couldn't find that.");
+  if (!DJANGO) return err(503, "not_configured", "The CowSync server is not configured.");
+  if (req.method !== "GET" && req.method !== "HEAD" && !sameOrigin(req)) return err(403, "bad_origin", "Please reload the page and try again.");
+
+  let body: ArrayBuffer | undefined;
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    const len = Number(req.headers.get("content-length") || 0);
+    if (len > MAX_BODY) return err(413, "too_large", "That file is too large. Use an image under 5 MB.");
+    body = await req.arrayBuffer();
+    if (body.byteLength > MAX_BODY) return err(413, "too_large", "That file is too large. Use an image under 5 MB.");
+  }
+
+  const jar = cookies();
+  const isPublic = PUBLIC.test(path);
+  const access = jar.get(AT)?.value;
+  if (!isPublic && !fresh(access, 5)) return err(401, "token_expired", "Please sign in again.");
+  let renewed: Tokens | null = null;
+
+  const search = new URL(req.url).search;
+  const target = `${DJANGO}/api/v1/${path}/${search}`;
+  const send = (token?: string) => {
+    const h: Record<string, string> = { Accept: req.headers.get("accept") || "application/json" };
+    const ct = req.headers.get("content-type");
+    if (ct) h["Content-Type"] = ct;
+    if (token && !isPublic) h.Authorization = `Bearer ${token}`;
+    const fwd = req.headers.get("x-forwarded-for");
+    if (fwd) h["X-Forwarded-For"] = fwd;
+    return fetch(target, { method: req.method, headers: h, body, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(30000) });
+  };
+
+  let upstream: Response;
+  try {
+    upstream = await send(access);
+  } catch {
+    return err(502, "unreachable", "We can't reach the CowSync server. Check your connection and try again.");
+  }
+
+  const secure = isHttps(req.url, req.headers.get("x-forwarded-proto"));
+  const keep = jar.get(KEEP)?.value !== "0";
+  const type = upstream.headers.get("content-type") || "";
+  let res: NextResponse;
+
+  if (type.includes("application/json")) {
+    const data = await upstream.json().catch(() => null);
+    if (data && typeof data === "object" && "access" in data && "refresh" in data) {
+      // Password change: Django issues a fresh pair. Keep it in cookies only.
+      renewed = { access: String(data.access), refresh: String(data.refresh) };
+      delete data.access;
+      delete data.refresh;
+    }
+    res = NextResponse.json(data, { status: upstream.status });
+  } else {
+    const headers = new Headers();
+    if (type) headers.set("Content-Type", type);
+    const cd = upstream.headers.get("content-disposition");
+    if (cd) headers.set("Content-Disposition", cd);
+    res = new NextResponse(upstream.status === 204 ? null : upstream.body, { status: upstream.status, headers });
+  }
+  res.headers.set("Cache-Control", "no-store");
+  if (renewed) setSession(res, renewed, keep, secure);
+  return res;
+}
+
+export { handle as GET, handle as POST, handle as PATCH, handle as PUT, handle as DELETE };

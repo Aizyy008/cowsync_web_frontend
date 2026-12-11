@@ -1,0 +1,35 @@
+/**
+ * Sign-in and password reset for the web, through our own server routes. Tokens are set as httpOnly
+ * cookies by the server and never reach this code.
+ */
+export type WebUser = { id: number; username: string; first_name: string; last_name: string; full_name: string; role: string; image_url: string | null };
+
+export class WebAuthError extends Error {
+  constructor(public status: number, public code: string, message: string, public fields: Record<string, string> = {}) {
+    super(message);
+  }
+}
+
+const OFFLINE = "We can't reach CowSync right now. Check your connection and try again.";
+
+async function post<T>(url: string, body: unknown): Promise<T> {
+  let r: Response;
+  try {
+    r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), credentials: "same-origin", signal: AbortSignal.timeout(25000) });
+  } catch {
+    throw new WebAuthError(0, "offline", OFFLINE);
+  }
+  const d = await r.json().catch(() => null);
+  if (!r.ok) {
+    const e = d?.error;
+    const msg = r.status === 429 ? "Too many attempts. Wait a minute and try again." : (typeof e?.message === "string" && e.message) || (r.status >= 500 ? "Something went wrong on our side. Try again in a minute." : "That didn't work. Please try again.");
+    throw new WebAuthError(r.status, e?.code || "error", msg, e?.fields || {});
+  }
+  return d as T;
+}
+
+export const webLogin = (username: string, password: string, remember: boolean) => post<{ user: WebUser }>("/api/auth/login", { username, password, remember });
+
+export const resetRequest = (username: string) => post<{ message: string }>("/api/v1/auth/password-reset/request", { username });
+export const resetVerify = (username: string, code: string) => post<{ reset_token: string }>("/api/v1/auth/password-reset/verify", { username, code });
+export const resetConfirm = (reset_token: string, new_password: string) => post<{ message: string }>("/api/v1/auth/password-reset/confirm", { reset_token, new_password });

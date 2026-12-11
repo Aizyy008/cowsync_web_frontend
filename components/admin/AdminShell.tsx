@@ -1,0 +1,535 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Icon } from "@/components/public/Icon";
+import { api, signOut, synced, type Me, type Notice } from "@/lib/admin/api";
+import { fmtWhen } from "@/lib/admin/hooks";
+import { Avatar, Modal } from "./ui";
+
+type Item = { href: string; label: string; icon: string; tone: string; group: string; count?: "queries" };
+export const NAV: Item[] = [
+  { href: "/admin", label: "Dashboard", icon: "dashboard", tone: "tone-brand", group: "Overview" },
+  { href: "/admin/users", label: "Users", icon: "users", tone: "tone-health", group: "People" },
+  { href: "/admin/farms", label: "Farms", icon: "farm", tone: "tone-herd", group: "Operations" },
+  { href: "/admin/shops", label: "Shops", icon: "store", tone: "tone-herd", group: "Operations" },
+  { href: "/admin/medicines", label: "Medicines", icon: "pill", tone: "tone-land", group: "Health supplies" },
+  { href: "/admin/vets", label: "Veterinarians", icon: "steth", tone: "tone-land", group: "Health supplies" },
+  { href: "/admin/plans", label: "Plans & devices", icon: "layers", tone: "tone-ins", group: "Commerce" },
+  { href: "/admin/blog", label: "Blog", icon: "pen", tone: "tone-brand", group: "Content & support" },
+  { href: "/admin/support", label: "Support queries", icon: "inbox", tone: "tone-brand", group: "Content & support", count: "queries" },
+  { href: "/admin/reports", label: "Reports", icon: "chart", tone: "tone-ins", group: "Insights" },
+];
+const SETTINGS: Item = { href: "/admin/settings", label: "Settings", icon: "settings", tone: "tone-neutral", group: "Account" };
+
+const active = (path: string, href: string) => (href === "/admin" ? path === "/admin" : path === href || path.startsWith(href + "/"));
+
+// ---------- context: the signed-in admin and live counts ----------
+type Ctx = { me: Me; setMe: (m: Me) => void; openQueries: number; refreshCounts: () => void };
+const AdminCtx = createContext<Ctx | null>(null);
+export const useAdmin = () => {
+  const c = useContext(AdminCtx);
+  if (!c) throw new Error("useAdmin outside AdminShell");
+  return c;
+};
+
+function useOutside(open: boolean, close: () => void, ref: React.RefObject<HTMLElement>) {
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && close();
+    const key = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open, close, ref]);
+}
+
+function NavLink({ item, path, count, onNavigate }: { item: Item; path: string; count?: number; onNavigate?: () => void }) {
+  const on = active(path, item.href);
+  return (
+    <Link href={item.href} className={`nav-item ${item.tone}${on ? " is-active" : ""}`} aria-current={on ? "page" : undefined} title={item.label} onClick={onNavigate}>
+      <span className="nt">
+        <Icon name={item.icon} size={17} />
+      </span>
+      <span className="adm-nl">{item.label}</span>
+      {!!count && (
+        <span className="count" aria-label={`${count} open`}>
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function Sidebar({ path, openQueries }: { path: string; openQueries: number }) {
+  const groups: string[] = [];
+  NAV.forEach((n) => !groups.includes(n.group) && groups.push(n.group));
+  return (
+    <aside className="side adm-side" aria-label="Admin navigation">
+      <Link className="brandlock" href="/admin">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo.svg" alt="" width={34} height={34} />
+        <div className="adm-nl">
+          <b>CowSync</b>
+          <span>Admin console</span>
+        </div>
+      </Link>
+      <nav className="nav">
+        {groups.map((g) => (
+          <div key={g} className="adm-navgroup">
+            {g !== "Overview" && <div className="nav-label">{g}</div>}
+            {NAV.filter((n) => n.group === g).map((n) => (
+              <NavLink key={n.href} item={n} path={path} count={n.count === "queries" ? openQueries : undefined} />
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className="side-foot">
+        <NavLink item={SETTINGS} path={path} />
+        <button type="button" className="nav-item tone-neutral adm-navbtn" onClick={() => void signOut()} title="Sign out">
+          <span className="nt">
+            <Icon name="logout" size={17} />
+          </span>
+          <span className="adm-nl">Sign out</span>
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+// ---------- top bar pieces ----------
+type Found = { users: { id: number; name: string; sub: string }[]; farms: { id: number; name: string; sub: string }[]; shops: { id: number; name: string; sub: string }[] };
+
+function GlobalSearch({ mobileOpen, onMobileClose }: { mobileOpen: boolean; onMobileClose: () => void }) {
+  const [q, setQ] = useState("");
+  const [res, setRes] = useState<Found | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const close = useCallback(() => {
+    setOpen(false);
+    setActive(-1);
+    onMobileClose();
+  }, [onMobileClose]);
+  useOutside(open, close, box);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable && !document.querySelector(".adm-modal")) {
+        e.preventDefault();
+        input.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => {
+    if (mobileOpen) setTimeout(() => input.current?.focus(), 30);
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) {
+      setRes(null);
+      return;
+    }
+    const ctrl = new AbortController();
+    setBusy(true);
+    const t = setTimeout(() => {
+      api<Found>(`admin/search/?q=${encodeURIComponent(term)}`, { signal: ctrl.signal })
+        .then((d) => (setRes(d), setActive(-1)))
+        .catch(() => setRes({ users: [], farms: [], shops: [] }))
+        .finally(() => !ctrl.signal.aborted && setBusy(false));
+    }, 250);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [q]);
+
+  const groups: { key: keyof Found; title: string; href: string; icon: string }[] = [
+    { key: "users", title: "Users", href: "/admin/users?open=", icon: "users" },
+    { key: "farms", title: "Farms", href: "/admin/farms?open=", icon: "farm" },
+    { key: "shops", title: "Shops", href: "/admin/shops?open=", icon: "store" },
+  ];
+  const total = res ? res.users.length + res.farms.length + res.shops.length : 0;
+  // One flat list for the keyboard: arrows move, Enter opens, Escape closes (WAI-ARIA combobox pattern).
+  const flat = res ? groups.flatMap((g) => res[g.key].map((r) => ({ href: `${g.href}${r.id}`, id: `adm-gs-${g.key}-${r.id}` }))) : [];
+  const shown = open && q.trim().length >= 2;
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      if (q) setQ("");
+      else input.current?.blur();
+      close();
+      return;
+    }
+    if (!shown || !flat.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const n = flat.length;
+      setActive((a) => (e.key === "ArrowDown" ? (a >= n - 1 ? 0 : a + 1) : a <= 0 ? n - 1 : a - 1));
+    } else if (e.key === "Enter" && active >= 0 && flat[active]) {
+      e.preventDefault();
+      router.push(flat[active].href);
+      close();
+    }
+  };
+  return (
+    <div className={`adm-gsearch${mobileOpen ? " is-open" : ""}`} ref={box}>
+      <label className="search">
+        <span className="sr">Search users, farms and shops</span>
+        <Icon name="search" size={16} />
+        <input
+          ref={input}
+          type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          value={q}
+          maxLength={100}
+          placeholder="Search users, farms, shops…"
+          onChange={(e) => {
+            setQ(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={onKeyDown}
+          aria-expanded={shown}
+          aria-controls="adm-gsearch-res"
+          aria-activedescendant={shown && active >= 0 && flat[active] ? flat[active].id : undefined}
+        />
+        <span className="kbd adm-kbd" aria-hidden="true">
+          /
+        </span>
+      </label>
+      {mobileOpen && (
+        <button type="button" className="iconbtn adm-gs-close" aria-label="Close search" onClick={() => (setQ(""), close())}>
+          <Icon name="x" size={18} />
+        </button>
+      )}
+      {shown && (
+        <div className="pop wide adm-gsearch-pop" id="adm-gsearch-res" role="listbox" aria-label="Search results">
+          {busy && !res ? (
+            <p className="adm-pop-note" role="status">Searching…</p>
+          ) : total === 0 ? (
+            <p className="adm-pop-note" role="status">Nothing matches “{q.trim()}”.</p>
+          ) : (
+            groups.map((g) =>
+              res && res[g.key].length ? (
+                <div key={g.key} role="group" aria-labelledby={`adm-gs-${g.key}`}>
+                  <div className="nav-label" id={`adm-gs-${g.key}`}>{g.title}</div>
+                  {res[g.key].map((r) => {
+                    const id = `adm-gs-${g.key}-${r.id}`;
+                    const on = flat[active]?.id === id;
+                    return (
+                    <Link key={r.id} id={id} role="option" aria-selected={on} className={`menu-item${on ? " is-active" : ""}`} href={`${g.href}${r.id}`} onClick={close} tabIndex={-1}>
+                      <Icon name={g.icon} size={16} />
+                      <span className="adm-mi">
+                        <b>{r.name || "Unnamed"}</b>
+                        <span className="small muted">{r.sub}</span>
+                      </span>
+                    </Link>
+                    );
+                  })}
+                </div>
+              ) : null,
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Notifications() {
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<{ items: Notice[] } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useOutside(open, close, box);
+  const load = useCallback(() => {
+    api<{ items: Notice[] }>("admin/notifications/")
+      .then((d) => {
+        setData(d);
+        setFailed(false);
+      })
+      .catch(() => setFailed(true));
+  }, []);
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 120000);
+    return () => clearInterval(t);
+  }, [load]);
+  const n = data?.items.length || 0;
+  return (
+    <div className="adm-popwrap" ref={box}>
+      <button type="button" className="iconbtn" aria-label={n ? `Notifications, ${n} new` : "Notifications"} aria-expanded={open} onClick={() => (setOpen(!open), !open && load())}>
+        <Icon name="bell" size={20} />
+        {n > 0 && <span className="pip" />}
+      </button>
+      {open && (
+        <div className="pop wide adm-pop" role="region" aria-label="Notifications">
+          <div className="adm-pop-h">
+            <h4>Notifications</h4>
+            <span className="small muted">Last 7 days</span>
+          </div>
+          {failed && !data ? (
+            <p className="adm-pop-note">Notifications didn&apos;t load. Check your connection.</p>
+          ) : !data ? (
+            <p className="adm-pop-note">Loading…</p>
+          ) : n === 0 ? (
+            <p className="adm-pop-note">You&apos;re all caught up: no open queries or new sign-ups this week.</p>
+          ) : (
+            data.items.map((it) => (
+              <Link key={`${it.kind}-${it.id}`} className="menu-item adm-notice" href={it.href} onClick={close}>
+                <span className={`thumb ${it.kind === "query" ? "tone-health" : "tone-herd"}`}>
+                  <Icon name={it.kind === "query" ? "inbox" : "users"} size={16} />
+                </span>
+                <span className="adm-mi">
+                  <b>{it.title}</b>
+                  <span className="small muted">{it.kind === "query" ? it.text : `${it.text}${it.at ? ` · ${fmtWhen(it.at)}` : ""}`}</span>
+                </span>
+              </Link>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Account() {
+  const { me } = useAdmin();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useOutside(open, close, box);
+  return (
+    <div className="adm-popwrap" ref={box}>
+      <button type="button" className="btn btn-ghost adm-acct" aria-label="Account menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Avatar name={me.full_name || me.username} src={me.image_url} />
+        <Icon name="down" size={16} />
+      </button>
+      {open && (
+        <div className="pop adm-pop" role="menu">
+          <div className="adm-acct-h">
+            <Avatar name={me.full_name || me.username} src={me.image_url} size="" />
+            <div>
+              <b>{me.full_name || me.username}</b>
+              <span className="small muted">@{me.username}</span>
+            </div>
+          </div>
+          <div className="lockline">
+            <Icon name="shield" size={14} />
+            Full platform access · your actions are logged
+          </div>
+          <Link className="menu-item" role="menuitem" href="/admin/settings" onClick={close}>
+            <Icon name="settings" size={16} />
+            Profile & settings
+          </Link>
+          <Link className="menu-item" role="menuitem" href="/admin/settings?tab=security" onClick={close}>
+            <Icon name="key" size={16} />
+            Password & security
+          </Link>
+          <div className="menu-sep" />
+          <button type="button" role="menuitem" className="menu-item danger" onClick={() => void signOut()}>
+            <Icon name="logout" size={16} />
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Synced() {
+  const [at, setAt] = useState(synced.at);
+  useEffect(() => {
+    const l = (t: number) => setAt(t);
+    synced.listeners.add(l);
+    return () => void synced.listeners.delete(l);
+  }, []);
+  if (!at) return null;
+  return (
+    <span className="synced adm-synced" title="Last data from the server">
+      <span className="livedot" />
+      Synced {new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+    </span>
+  );
+}
+
+export function useCrumbs(path: string): { group: string; page: string; extra?: string } {
+  const item = [...NAV, SETTINGS].filter((n) => active(path, n.href)).sort((a, b) => b.href.length - a.href.length)[0];
+  if (!item) return { group: "Admin", page: "Admin" };
+  let extra: string | undefined;
+  if (path === "/admin/blog/new") extra = "New post";
+  else if (/^\/admin\/blog\/\d+/.test(path)) extra = "Edit post";
+  return { group: item.group, page: item.label, extra };
+}
+
+function Topbar({ path }: { path: string }) {
+  const c = useCrumbs(path);
+  const [mSearch, setMSearch] = useState(false);
+  const closeSearch = useCallback(() => setMSearch(false), []);
+  return (
+    <header className="topbar adm-top">
+      <Link href="/admin" className="adm-top-brand" aria-label="CowSync admin home">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo.svg" alt="" width={30} height={30} />
+      </Link>
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <span className="adm-crumb-g">{c.group}</span>
+        <Icon name="right" size={14} className="nofill adm-crumb-g" />
+        {c.extra ? (
+          <>
+            <Link href={NAV.find((n) => n.label === c.page)?.href || "/admin"} className="adm-crumb-link">
+              {c.page}
+            </Link>
+            <Icon name="right" size={14} className="nofill" />
+            <b aria-current="page">{c.extra}</b>
+          </>
+        ) : (
+          <b aria-current="page">{c.page}</b>
+        )}
+      </nav>
+      <Synced />
+      <GlobalSearch mobileOpen={mSearch} onMobileClose={closeSearch} />
+      <button type="button" className="iconbtn adm-msearch" aria-label="Search" onClick={() => setMSearch(true)}>
+        <Icon name="search" size={20} />
+      </button>
+      <span className="rolebadge adm-role" title="You are signed in as an admin">
+        <Icon name="lock" size={13} />
+        Admin
+      </span>
+      <Notifications />
+      <Account />
+    </header>
+  );
+}
+
+function TabBar({ path, openQueries }: { path: string; openQueries: number }) {
+  const [more, setMore] = useState(false);
+  const tabs = [
+    { href: "/admin", label: "Overview", icon: "dashboard" },
+    { href: "/admin/users", label: "Users", icon: "users" },
+    { href: "/admin/support", label: "Support", icon: "inbox" },
+  ];
+  const inMore = !tabs.some((t) => active(path, t.href));
+  const rest = NAV.filter((n) => !tabs.some((t) => t.href === n.href));
+  return (
+    <>
+      <nav className="tabbar adm-tabbar" aria-label="Admin sections">
+        {tabs.map((t) => {
+          const on = active(path, t.href);
+          return (
+            <Link key={t.href} href={t.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
+              <span className="tt">
+                <Icon name={t.icon} size={20} />
+                {t.href === "/admin/support" && openQueries > 0 && <span className="adm-tabpip" aria-label={`${openQueries} open`} />}
+              </span>
+              {t.label}
+            </Link>
+          );
+        })}
+        <button type="button" className={inMore ? "on" : ""} aria-haspopup="dialog" onClick={() => setMore(true)}>
+          <span className="tt">
+            <Icon name="grid" size={20} />
+          </span>
+          More
+        </button>
+      </nav>
+      <Modal open={more} onClose={() => setMore(false)} title="More" size="sm">
+        <div className="adm-more">
+          {[...rest, SETTINGS].map((n) => (
+            <NavLink key={n.href} item={n} path={path} onNavigate={() => setMore(false)} />
+          ))}
+          <button type="button" className="nav-item tone-neutral adm-navbtn" onClick={() => void signOut()}>
+            <span className="nt">
+              <Icon name="logout" size={17} />
+            </span>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </Modal>
+    </>
+  );
+}
+
+function Offline() {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    const set = () => setOff(!navigator.onLine);
+    set();
+    window.addEventListener("online", set);
+    window.addEventListener("offline", set);
+    return () => {
+      window.removeEventListener("online", set);
+      window.removeEventListener("offline", set);
+    };
+  }, []);
+  if (!off) return null;
+  return (
+    <div className="alert alert-warn adm-offline" role="status">
+      <Icon name="wifioff" size={18} />
+      <div>
+        <b>You&apos;re offline</b>
+        <p>Changes can&apos;t be saved until your connection is back.</p>
+      </div>
+    </div>
+  );
+}
+
+export default function AdminShell({ me: initial, children }: { me: Me; children: ReactNode }) {
+  const path = usePathname() || "/admin";
+  const router = useRouter();
+  const [me, setMe] = useState(initial);
+  const [openQueries, setOpenQueries] = useState(0);
+  const refreshCounts = useCallback(() => {
+    api<{ open_queries: number }>("admin/notifications/")
+      .then((d) => setOpenQueries(d.open_queries || 0))
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    refreshCounts();
+  }, [refreshCounts, path]);
+  useEffect(() => {
+    // Keep the pages snappy: warm up the main sections.
+    NAV.forEach((n) => router.prefetch(n.href));
+  }, [router]);
+  const mainRef = useRef<HTMLElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    mainRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }, [path]);
+
+  return (
+    <AdminCtx.Provider value={{ me, setMe, openQueries, refreshCounts }}>
+      <a href="#adm-main" className="skip">
+        Skip to content
+      </a>
+      <div className="app adm-app">
+        <Sidebar path={path} openQueries={openQueries} />
+        <div className="main">
+          <Topbar path={path} />
+          <main id="adm-main" className="page adm-page" ref={mainRef} tabIndex={-1}>
+            <Offline />
+            {children}
+          </main>
+        </div>
+        <TabBar path={path} openQueries={openQueries} />
+      </div>
+    </AdminCtx.Provider>
+  );
+}

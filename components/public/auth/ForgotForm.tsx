@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ApiError, emailForUsername, maskEmail, sendResetCode, setNewPassword, verifyResetCode } from "@/lib/api/auth";
+// The old reset (email lookup, OTP returned to the browser, password in the URL) is replaced by the v1 flow:
+// import { ApiError, emailForUsername, maskEmail, sendResetCode, setNewPassword, verifyResetCode } from "@/lib/api/auth";
+import { resetConfirm, resetRequest, resetVerify } from "@/lib/api/webauth";
 import { password, PASSWORD_HINT, strength, STRENGTH_LABEL, username } from "@/lib/validation";
 import { Icon } from "../Icon";
 import Field from "./Field";
@@ -19,7 +21,8 @@ type Step = "user" | "code" | "new" | "done";
 export default function ForgotForm() {
   const [step, setStep] = useState<Step>("user");
   const [user, setUser] = useState("");
-  const [email, setEmail] = useState("");
+  // const [email, setEmail] = useState("");
+  const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -37,19 +40,19 @@ export default function ForgotForm() {
   const pw = fPw.watch("password") || "";
   const sc = strength(pw);
 
-  const fail = (e: unknown, notFound: string) => setError(e instanceof ApiError && e.status === 404 ? notFound : (e as Error).message);
+  const fail = (e: unknown) => setError((e as Error).message || "That didn’t work. Please try again.");
 
-  const sendCode = async (u: string, address?: string) => {
+  /** The server answers the same way for every username, so nobody can probe which accounts exist. */
+  const sendCode = async (u: string) => {
     setError(null);
     try {
-      const to = address || (await emailForUsername(u)).email;
-      await sendResetCode(to);
+      await resetRequest(u);
       setUser(u);
-      setEmail(to);
       setWait(RESEND_AFTER);
+      fCode.reset();
       setStep("code");
     } catch (e) {
-      fail(e, "We couldn’t find an account with that username.");
+      fail(e);
     }
   };
 
@@ -68,6 +71,7 @@ export default function ForgotForm() {
         {err()}
         <Field label="Username" icon="users" autoComplete="username" placeholder="e.g. ali_raza" error={fUser.formState.errors.username?.message} {...fUser.register("username")} />
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fUser.formState.isSubmitting}>{fUser.formState.isSubmitting ? "Sending code…" : "Send code"}</button>
+        <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owner or customer? Reset your password in the CowSync app.</span></p>
         <Link className="btn btn-ghost btn-block" href="/login"><Icon name="left" size={16} />Back to sign in</Link>
       </form>
     );
@@ -80,20 +84,20 @@ export default function ForgotForm() {
         onSubmit={fCode.handleSubmit(async (v) => {
           setError(null);
           try {
-            await verifyResetCode(email, v.code.trim());
+            setToken((await resetVerify(user, v.code.trim())).reset_token);
             setStep("new");
           } catch (e) {
-            fail(e, "That code isn’t right. Check the email, or ask for a new code.");
+            fail(e);
           }
         })}
       >
-        {head("Check your email", <>We sent a 6-digit code to <b>{maskEmail(email)}</b>.</>)}
+        {head("Check your email", <>If <b>{user}</b> is a farm owner or admin account, a 6-digit code is on its way to the email on that account. It works for 5 minutes.</>)}
         {err()}
         <Field label="Verification code" className="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" error={fCode.formState.errors.code?.message} {...fCode.register("code")} />
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fCode.formState.isSubmitting}>{fCode.formState.isSubmitting ? "Checking…" : "Verify code"}</button>
         <div className="auth-row">
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setError(null); setStep("user"); }}>Use a different account</button>
-          <button type="button" className="btn btn-ghost btn-sm auth-link" disabled={wait > 0} onClick={() => sendCode(user, email)}>
+          <button type="button" className="btn btn-ghost btn-sm auth-link" disabled={wait > 0} onClick={() => sendCode(user)}>
             {wait > 0 ? `Resend in ${wait}s` : "Resend code"}
           </button>
         </div>
@@ -109,10 +113,11 @@ export default function ForgotForm() {
         onSubmit={fPw.handleSubmit(async (v) => {
           setError(null);
           try {
-            await setNewPassword(user, v.password);
+            await resetConfirm(token, v.password);
+            setToken("");
             setStep("done");
           } catch (e) {
-            fail(e, "We couldn’t update the password. Start again.");
+            fail(e);
           }
         })}
       >
@@ -135,7 +140,7 @@ export default function ForgotForm() {
       <div className="empty">
         <span className="ill"><Icon name="check" size={28} /></span>
         <h1 className="auth-h" tabIndex={-1} ref={heading}>Password updated</h1>
-        <p>Sign in with your new password.</p>
+        <p>Sign in with your new password. Any other devices using the old one are signed out.</p>
       </div>
       <Link className="btn btn-primary btn-lg btn-block" href="/login">Sign in</Link>
     </div>
