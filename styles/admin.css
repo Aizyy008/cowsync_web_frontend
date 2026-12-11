@@ -124,6 +124,7 @@
 .cs.adm .adm-overlay{z-index:70}
 .cs.adm .adm-modal{outline:none;display:flex;flex-direction:column}
 .cs.adm .adm-modal .modal-b{overflow:auto}
+.cs.adm .modal-h .iconbtn{flex:none} /* long titles must not squeeze the close button */
 .cs.adm .adm-grab{display:none}
 .cs.adm .adm-drawer-wrap{z-index:65}
 .cs.adm .adm-drawer{position:relative;outline:none}

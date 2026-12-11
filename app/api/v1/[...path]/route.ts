@@ -14,7 +14,15 @@ export const dynamic = "force-dynamic";
  * - Tokens in a response (password change) are moved into cookies and removed from the body.
  */
 const SEG = /^[a-z0-9_-]{1,64}$/i;
-const ALLOWED = [/^admin(\/[a-z0-9_-]+){1,4}$/i, /^auth\/(me|password\/change)$/, /^auth\/password-reset\/(request|verify|confirm)$/, /^contact$/];
+// const ALLOWED = [/^admin(\/[a-z0-9_-]+){1,4}$/i, /^auth\/(me|password\/change)$/, /^auth\/password-reset\/(request|verify|confirm)$/, /^contact$/];
+const ALLOWED = [
+  /^admin(\/[a-z0-9_-]+){1,4}$/i,
+  /^farm(\/[a-z0-9_-]+){1,4}$/i, // farmer workspace; Django scopes every query to the signed-in farmer
+  /^me\/(activity|activity\/facets|export|export\/[a-z0-9_-]+|farms\/\d{1,9}\/report)$/i,
+  /^auth\/(me|password\/change)$/,
+  /^auth\/password-reset\/(request|verify|confirm)$/,
+  /^contact$/,
+];
 // const PUBLIC = /^auth\/password-reset\//;
 const PUBLIC = /^(auth\/password-reset\/|contact$)/; // no token sent: these work signed out
 const MAX_BODY = 6 * 1024 * 1024;
@@ -52,6 +60,9 @@ async function handle(req: Request, { params }: { params: { path: string[] } }) 
     if (token && !isPublic) h.Authorization = `Bearer ${token}`;
     const fwd = req.headers.get("x-forwarded-for");
     if (fwd) h["X-Forwarded-For"] = fwd;
+    // Polled endpoints (alerts, live vitals) answer 304 when nothing changed.
+    const inm = req.headers.get("if-none-match");
+    if (inm && req.method === "GET") h["If-None-Match"] = inm.slice(0, 200);
     return fetch(target, { method: req.method, headers: h, body, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(30000) });
   };
 
@@ -67,7 +78,9 @@ async function handle(req: Request, { params }: { params: { path: string[] } }) 
   const type = upstream.headers.get("content-type") || "";
   let res: NextResponse;
 
-  if (type.includes("application/json")) {
+  if (upstream.status === 304) {
+    res = new NextResponse(null, { status: 304 });
+  } else if (type.includes("application/json")) {
     const data = await upstream.json().catch(() => null);
     if (data && typeof data === "object" && "access" in data && "refresh" in data) {
       // Password change: Django issues a fresh pair. Keep it in cookies only.
@@ -83,7 +96,12 @@ async function handle(req: Request, { params }: { params: { path: string[] } }) 
     if (cd) headers.set("Content-Disposition", cd);
     res = new NextResponse(upstream.status === 204 ? null : upstream.body, { status: upstream.status, headers });
   }
-  res.headers.set("Cache-Control", "no-store");
+  const etag = upstream.headers.get("etag");
+  if (etag && req.method === "GET") {
+    res.headers.set("ETag", etag);
+    // The browser may keep it to revalidate (If-None-Match), never reuse it without asking.
+    res.headers.set("Cache-Control", "private, no-cache");
+  } else res.headers.set("Cache-Control", "no-store");
   if (renewed) setSession(res, renewed, keep, secure);
   return res;
 }
