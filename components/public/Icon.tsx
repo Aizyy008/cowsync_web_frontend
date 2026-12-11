@@ -72,6 +72,8 @@ const P: Record<string, ReactElement> = {
   "cart": (<><path d="M3 4h2l2.4 11h11L21 7H6.2" /><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /></>),
   "leaf": (<><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15" /><path d="M5 19l8-8" /></>),
   "history": (<><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 8v4l3 2" /></>),
+  "sun": (<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>),
+  "moon": (<><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></>),
 };
 const NOFILL = new Set(["activity", "cart", "chart", "check", "down", "download", "eyeoff", "gauge", "history", "left", "logout", "menu", "more", "o2", "plus", "radio", "refresh", "right", "search", "settings", "steth", "trend", "trenddown", "upload", "wifioff", "x"]);
 

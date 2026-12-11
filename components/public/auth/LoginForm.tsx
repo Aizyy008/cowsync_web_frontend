@@ -19,7 +19,7 @@ const schema = z.object({
 });
 type Form = z.infer<typeof schema>;
 
-type Screen = { kind: "form" } | { kind: "busy" } | { kind: "blocked" } | { kind: "mobile"; role: string };
+type Screen = { kind: "form" } | { kind: "busy"; note?: string } | { kind: "blocked" } | { kind: "mobile"; role: string };
 
 /** Only same-site workspace paths are accepted as a return target. */
 const safeNext = (n: string | null) => (n && /^\/(FarmOwner|Farm|Cow|IOT|IoT|Geofencing|Disease|Edit|Appointment|ContactVeterinary)[\w/-]*$/.test(n) ? n : null);
@@ -32,6 +32,14 @@ export default function LoginForm() {
   const [screen, setScreen] = useState<Screen>({ kind: "busy" });
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState, setFocus, resetField } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { username: "", password: "", remember: true } });
+
+  // After 8 s of waiting (cold API host), say why instead of looking stuck.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (screen.kind !== "busy") return setSlow(false);
+    const t = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(t);
+  }, [screen]);
 
   const ended = params.get("expired") === "1" ? "expired" : params.get("denied") === "1" ? "denied" : null;
 
@@ -52,17 +60,20 @@ export default function LoginForm() {
       // 1. Secure session for the web (httpOnly cookies). Shop owners, customers and blocked accounts stop here.
       const { user } = await webLogin(username, f.password, f.remember);
       if (user.role === "Admin") {
-        router.replace(safeAdminNext(params.get("next")) || WEB_ROLES.Admin);
+        setScreen({ kind: "busy", note: "Opening the admin console" });
+        // Full page load: fresh cookies reach the middleware and no cached redirect can keep us on this page.
+        window.location.assign(safeAdminNext(params.get("next")) || WEB_ROLES.Admin);
         return;
       }
       // 2. Farmers: the farm workspace still reads the existing session keys, so keep writing them.
+      setScreen({ kind: "busy", note: "Loading your farm workspace" });
       const d = await login(username, f.password);
       if (!isWebRole(d.user_role)) {
         setScreen({ kind: "mobile", role: d.user_role || "This" });
         return;
       }
       saveSession(d, { farmer_id: String((await farmerId(d.user_username)).id) }, f.remember);
-      router.replace(safeNext(params.get("next")) || WEB_ROLES.Farmer);
+      window.location.assign(safeNext(params.get("next")) || WEB_ROLES.Farmer);
     } catch (e) {
       if (e instanceof WebAuthError && e.code === "account_blocked") return setScreen({ kind: "blocked" });
       if (e instanceof WebAuthError && e.code === "use_mobile_app") return setScreen({ kind: "mobile", role: "Shop owner and customer" });
@@ -81,7 +92,9 @@ export default function LoginForm() {
         <Seal dark={false} size={150} />
         <b>Signing you in…</b>
         <Pulse color="#0F7A55" />
-        <span className="small muted">Checking your role and farm access</span>
+        {/* <span className="small muted">Checking your role and farm access</span>  same text for every role */}
+        <span className="small muted">{screen.note || "Checking your account"}</span>
+        {slow && <span className="small muted">The server is waking up. The first sign-in can take up to a minute.</span>}
       </div>
     );
 

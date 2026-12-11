@@ -122,12 +122,12 @@ export function LineChart({ series, unit, label, area = true }: { series: Series
               {area && series.length === 1 && <path d={`${path} L${X(n - 1)} ${H - PB} L${X(0)} ${H - PB} Z`} fill={s.color} fillOpacity=".08" />}
               <path className="ln" d={path} stroke={s.color} />
               {s.data.map((d, i) => (
-                <circle key={i} cx={X(i)} cy={Y(d.value)} r={hi === i ? 5 : 3.5} fill="#fff" stroke={s.color} strokeWidth="2" />
+                <circle key={i} cx={X(i)} cy={Y(d.value)} r={hi === i ? 5 : 3.5} fill="var(--art-paper)" stroke={s.color} strokeWidth="2" />
               ))}
             </g>
           );
         })}
-        {hi !== null && <line x1={X(hi)} x2={X(hi)} y1={PT} y2={H - PB} stroke="#CDD5CF" strokeDasharray="3 3" />}
+        {hi !== null && <line x1={X(hi)} x2={X(hi)} y1={PT} y2={H - PB} stroke="var(--chart-grid)" strokeDasharray="3 3" />}
         {Array.from({ length: n }).map((_, i) => (
           <rect key={i} className="hit" x={X(i) - step / 2} y={0} width={step} height={H} onMouseEnter={() => setHi(i)} onTouchStart={() => setHi(i)} />
         ))}
@@ -183,7 +183,7 @@ export function BarChart({ series, unit, label, money = false }: { series: Serie
   );
 }
 
-export const ROLE_COLORS: Record<string, string> = { Customer: "#2E6DB4", Farmer: "#0F7A55", "Shop Owner": "#C98416", Admin: "#9A5CC6" };
+export const ROLE_COLORS: Record<string, string> = { Customer: "var(--s2)", Farmer: "var(--s1)", "Shop Owner": "var(--s3)", Admin: "var(--s4)" };
 
 export function RoleSplit({ byRole }: { byRole: Record<string, number> }) {
   const order = ["Farmer", "Customer", "Shop Owner", "Admin"];
@@ -192,7 +192,7 @@ export function RoleSplit({ byRole }: { byRole: Record<string, number> }) {
   return (
     <div className="adm-split">
       <div className="adm-split-bar" role="img" aria-label={order.map((r) => `${name[r]}: ${byRole[r] || 0}`).join(", ")}>
-        {total === 0 ? <span style={{ width: "100%", background: "#EFF2EE" }} /> : order.map((r) => (byRole[r] ? <span key={r} style={{ width: `${((byRole[r] || 0) / total) * 100}%`, background: ROLE_COLORS[r] }} /> : null))}
+        {total === 0 ? <span style={{ width: "100%", background: "var(--sunk)" }} /> : order.map((r) => (byRole[r] ? <span key={r} style={{ width: `${((byRole[r] || 0) / total) * 100}%`, background: ROLE_COLORS[r] }} /> : null))}
       </div>
       <ul>
         {order.map((r) => (

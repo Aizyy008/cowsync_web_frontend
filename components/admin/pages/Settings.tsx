@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import ThemeSwitch from "@/components/admin/ThemeSwitch";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import { AdminError, api, signOut, type AuditRow, type Me, type Page } from "@/lib/admin/api";
@@ -297,7 +298,26 @@ export default function Settings() {
           </button>
         ))}
       </div>
-      {tab === "profile" ? <Profile /> : tab === "security" ? <Security /> : <AuditLog />}
+      {tab === "profile" ? (
+        <div className="adm-set-grid">
+          <Profile />
+          <div className="card adm-set">
+            <div className="card-h">
+              <div>
+                <h3>Appearance</h3>
+                <p>Saved on this device. System follows your phone or computer.</p>
+              </div>
+            </div>
+            <div className="card-b">
+              <ThemeSwitch label="Colour theme" />
+            </div>
+          </div>
+        </div>
+      ) : tab === "security" ? (
+        <Security />
+      ) : (
+        <AuditLog />
+      )}
     </>
   );
 }

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { DJANGO, isHttps, sameOrigin, setSession } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
+// The API host (Render free plan) can take up to a minute to wake after idle; give the first sign-in time.
+export const maxDuration = 60;
 
 const fail = (status: number, code: string, message: string) => NextResponse.json({ error: { code, message } }, { status });
 
@@ -31,7 +33,7 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({ username, password }),
       cache: "no-store",
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(55000),
     });
   } catch {
     return fail(502, "unreachable", "We can't reach CowSync right now. Check your connection and try again.");

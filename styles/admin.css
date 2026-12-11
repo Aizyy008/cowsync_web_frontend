@@ -285,3 +285,4 @@
 @keyframes adm-sheet{from{transform:translateY(40px);opacity:.5}}
 @media (prefers-reduced-motion:reduce){.cs.adm .adm-modal{animation:none}}
 .cs.adm .adm-gsearch-pop .menu-item.is-active{background:var(--sunk);color:var(--ink);outline:2px solid var(--brand-700);outline-offset:-2px}
+.cs.adm .adm-theme-row{display:flex;flex-direction:column;gap:6px;padding:6px 8px 8px}

@@ -143,7 +143,7 @@ export default function Reports() {
                   <p>By month the collars were sold</p>
                 </div>
               </div>
-              <div className="card-b">{data ? <BarChart series={{ name: "Revenue", color: "#8A4FB8", data: data.revenue }} unit="" money label="Collar revenue per month" /> : <div className="sk" style={{ height: 200 }} />}</div>
+              <div className="card-b">{data ? <BarChart series={{ name: "Revenue", color: "var(--s4)", data: data.revenue }} unit="" money label="Collar revenue per month" /> : <div className="sk" style={{ height: 200 }} />}</div>
             </div>
             <div className="card">
               <div className="card-h">
@@ -152,7 +152,7 @@ export default function Reports() {
                   <p>Units per month</p>
                 </div>
               </div>
-              <div className="card-b">{data ? <BarChart series={{ name: "Collars", color: "#0F7A55", data: data.devices_sold }} unit="collars" label="Collars sold per month" /> : <div className="sk" style={{ height: 200 }} />}</div>
+              <div className="card-b">{data ? <BarChart series={{ name: "Collars", color: "var(--s1)", data: data.devices_sold }} unit="collars" label="Collars sold per month" /> : <div className="sk" style={{ height: 200 }} />}</div>
             </div>
           </div>
           <div className="card">
@@ -163,15 +163,15 @@ export default function Reports() {
               </div>
               <div className="legend">
                 <span>
-                  <i style={{ background: "#0F7A55" }} />
+                  <i style={{ background: "var(--s1)" }} />
                   Farms
                 </span>
                 <span>
-                  <i style={{ background: "#C98416" }} />
+                  <i style={{ background: "var(--s3)" }} />
                   Shops
                 </span>
                 <span>
-                  <i style={{ background: "#2E6DB4" }} />
+                  <i style={{ background: "var(--s2)" }} />
                   Orders
                 </span>
               </div>
@@ -183,9 +183,9 @@ export default function Reports() {
                   unit=""
                   label="Farms, shops and orders per month"
                   series={[
-                    { name: "Farms", color: "#0F7A55", data: data.farms },
-                    { name: "Shops", color: "#C98416", data: data.shops },
-                    { name: "Orders", color: "#2E6DB4", data: data.orders },
+                    { name: "Farms", color: "var(--s1)", data: data.farms },
+                    { name: "Shops", color: "var(--s3)", data: data.shops },
+                    { name: "Orders", color: "var(--s2)", data: data.orders },
                   ]}
                 />
               ) : (

@@ -15,7 +15,8 @@ const h = (i: number, s = 1) => {
   return x - Math.floor(x);
 };
 const f = (n: number) => n.toFixed(1);
-const C = { ink: "#034733", mid: "#0F7A55", soft: "#9FD3BC", pale: "#DDEFE6", hay: "#E7B54A", blue: "#2E6DB4", plum: "#8A4FB8", bad: "#B42318" };
+// Colours are CSS variables (styles/console-theme.css) so the art follows light and dark themes.
+const C = { ink: "var(--art-ink)", mid: "var(--art-mid)", soft: "var(--art-soft)", pale: "var(--art-pale)", hay: "var(--art-hay)", blue: "var(--art-blue)", plum: "var(--art-plum)", bad: "var(--art-bad)" };
 
 /** Closed organic loop r(θ) = R(1 + a sin 3θ + b cos 5θ), squashed vertically. */
 function blob(cx: number, cy: number, R: number, a: number, b: number, p: number, squash = 0.72) {
@@ -50,7 +51,7 @@ const scenes: Record<ArtKind, () => ReactElement> = {
         {dots.map((d, i) => (
           <circle key={i} cx={f(d.x)} cy={f(d.y)} r={f(d.s)} fill={d.c} opacity={0.18 + h(i, 3) * 0.5} />
         ))}
-        <circle cx="84" cy="56" r="17" fill="#fff" stroke={C.mid} strokeWidth="1.5" strokeDasharray="4 4" />
+        <circle cx="84" cy="56" r="17" fill="var(--art-paper)" stroke={C.mid} strokeWidth="1.5" strokeDasharray="4 4" />
         <circle cx="84" cy="51" r="5" fill={C.pale} stroke={C.ink} strokeWidth="1.5" />
         <path d="M75 64c1.5-5 5-7 9-7s7.5 2 9 7" fill="none" stroke={C.ink} strokeWidth="1.5" strokeLinecap="round" />
       </>
@@ -62,7 +63,7 @@ const scenes: Record<ArtKind, () => ReactElement> = {
         <path key={k} d={blob(84, 58, 12 + k * 9, 0.06, 0.03, k * 0.5)} fill="none" stroke={k % 3 === 0 ? C.soft : C.pale} strokeWidth={k % 3 === 0 ? 1.4 : 1} />
       ))}
       <path d={blob(84, 58, 38, 0.1, 0.05, 1.2, 0.66)} fill="rgba(231,181,74,.08)" stroke={C.hay} strokeWidth="1.6" strokeDasharray="6 5" />
-      <path d="M72 66V54l12-8 12 8v12z" fill="#fff" stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M72 66V54l12-8 12 8v12z" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M80 66v-7h8v7" fill="none" stroke={C.ink} strokeWidth="1.6" />
     </>
   ),
@@ -74,7 +75,7 @@ const scenes: Record<ArtKind, () => ReactElement> = {
     }
     return (
       <>
-        <rect x="44" y="44" width="80" height="50" rx="4" fill="#fff" stroke={C.ink} strokeWidth="1.6" />
+        <rect x="44" y="44" width="80" height="50" rx="4" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.6" />
         <path d={`M36 44 L44 24 H124 L132 44 Z`} fill={C.pale} stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" />
         {[0, 1, 2, 3].map((k) => (
           <path key={k} d={`M${52 + k * 20} 24 L${48 + k * 22} 44`} stroke={C.mid} strokeWidth="5" opacity=".35" />
@@ -96,7 +97,7 @@ const scenes: Record<ArtKind, () => ReactElement> = {
           <path key={k} d={hex(30 + k * 17, 76 - 9 * Math.sin(k * 1.3), 8)} fill="none" stroke={k % 2 ? C.soft : C.mid} strokeWidth="1.3" opacity=".8" />
         ))}
         <g transform="rotate(-32 104 52)">
-          <rect x="74" y="40" width="64" height="24" rx="12" fill="#fff" stroke={C.ink} strokeWidth="1.6" />
+          <rect x="74" y="40" width="64" height="24" rx="12" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.6" />
           <path d="M106 40v24" stroke={C.ink} strokeWidth="1.6" />
           <rect x="106" y="40" width="32" height="24" rx="12" fill={C.pale} stroke={C.ink} strokeWidth="1.6" />
         </g>
@@ -120,7 +121,7 @@ const scenes: Record<ArtKind, () => ReactElement> = {
           <path key={k} d={`M14 ${28 + k * 14} H154`} stroke={C.pale} strokeWidth="1" />
         ))}
         <path d={"M" + pts.join(" L")} fill="none" stroke={C.mid} strokeWidth="2" strokeLinejoin="round" />
-        <circle cx="140" cy="30" r="12" fill="#fff" stroke={C.ink} strokeWidth="1.6" />
+        <circle cx="140" cy="30" r="12" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.6" />
         <path d="M140 24v12M134 30h12" stroke={C.bad} strokeWidth="2" strokeLinecap="round" />
       </>
     );
@@ -129,9 +130,9 @@ const scenes: Record<ArtKind, () => ReactElement> = {
     const layer = (y: number, fill: string, dash?: string) => <path d={`M84 ${y - 14} L122 ${y} L84 ${y + 14} L46 ${y} Z`} fill={fill} stroke={C.ink} strokeWidth="1.5" strokeLinejoin="round" strokeDasharray={dash} />;
     return (
       <>
-        {layer(82, "#fff")}
+        {layer(82, "var(--art-paper)")}
         {layer(66, C.pale)}
-        {layer(50, "#fff")}
+        {layer(50, "var(--art-paper)")}
         {layer(30, "transparent", "4 4")}
         {[0, 1, 2].map((k) => (
           <circle key={k} cx={f(134 + 8 * Math.cos(k * 2.1))} cy={f(36 + 8 * Math.sin(k * 2.1))} r="2.2" fill={[C.hay, C.mid, C.plum][k]} />
@@ -146,7 +147,7 @@ const scenes: Record<ArtKind, () => ReactElement> = {
         const r0 = k % 4 === 0 ? 30 : 33;
         return <path key={k} d={`M${f(84 + r0 * Math.cos(a))} ${f(56 + r0 * Math.sin(a))} L${f(84 + 36 * Math.cos(a))} ${f(56 + 36 * Math.sin(a))}`} stroke={k % 4 === 0 ? C.mid : C.soft} strokeWidth="1.2" />;
       })}
-      <circle cx="84" cy="56" r="22" fill="#fff" stroke={C.ink} strokeWidth="1.6" />
+      <circle cx="84" cy="56" r="22" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.6" />
       <rect x="75" y="49" width="18" height="14" rx="3" fill={C.pale} stroke={C.ink} strokeWidth="1.4" />
       {[1, 2, 3].map((k) => (
         <path key={k} d={`M${126 + k * 6} ${30 - k * 2} a${k * 7} ${k * 7} 0 0 1 0 ${k * 14 + 8}`} fill="none" stroke={C.hay} strokeWidth="1.4" opacity={1 - k * 0.25} />
@@ -155,24 +156,24 @@ const scenes: Record<ArtKind, () => ReactElement> = {
   ),
   blog: () => (
     <>
-      <rect x="46" y="14" width="76" height="86" rx="6" fill="#fff" stroke={C.ink} strokeWidth="1.6" />
+      <rect x="46" y="14" width="76" height="86" rx="6" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.6" />
       <rect x="56" y="24" width="56" height="20" rx="3" fill={C.pale} />
       {Array.from({ length: 6 }, (_, k) => (
         <path key={k} d={`M56 ${54 + k * 7} H${f(56 + 30 + h(k, 7) * 26)}`} stroke={C.soft} strokeWidth="2" strokeLinecap="round" />
       ))}
       <g transform="rotate(38 128 70)">
         <rect x="124" y="40" width="8" height="40" rx="2" fill={C.hay} stroke={C.ink} strokeWidth="1.4" />
-        <path d="M124 80l4 8 4-8" fill="#fff" stroke={C.ink} strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M124 80l4 8 4-8" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.4" strokeLinejoin="round" />
       </g>
     </>
   ),
   support: () => (
     <>
-      <path d="M36 62 L48 32 H120 L132 62 V92 H36 Z" fill="#fff" stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M36 62 L48 32 H120 L132 62 V92 H36 Z" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M36 62 H62 L66 72 H102 L106 62 H132" fill="none" stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" />
       <path d={sine(40, 128, 82, 2.2, 3)} fill="none" stroke={C.soft} strokeWidth="1.4" />
       <circle cx="120" cy="30" r="11" fill={C.mid} />
-      <path d="M115 30l3.5 3.5L125 27" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M115 30l3.5 3.5L125 27" fill="none" stroke="var(--art-paper)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
   audit: () => (
@@ -183,12 +184,12 @@ const scenes: Record<ArtKind, () => ReactElement> = {
         const w = 46 + h(k, 11) * 50;
         return (
           <g key={k}>
-            <circle cx="48" cy={y} r="5" fill={k === 0 ? C.mid : "#fff"} stroke={C.ink} strokeWidth="1.4" />
-            <rect x="60" y={y - 6} width={f(w)} height="12" rx="6" fill={k === 0 ? C.pale : "#F3F5F1"} />
+            <circle cx="48" cy={y} r="5" fill={k === 0 ? C.mid : "var(--art-paper)"} stroke={C.ink} strokeWidth="1.4" />
+            <rect x="60" y={y - 6} width={f(w)} height="12" rx="6" fill={k === 0 ? C.pale : "var(--sunk)"} />
           </g>
         );
       })}
-      <path d="M128 70l8 4v8c0 7-4 11-8 12-4-1-8-5-8-12v-8z" fill="#fff" stroke={C.ink} strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M128 70l8 4v8c0 7-4 11-8 12-4-1-8-5-8-12v-8z" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.5" strokeLinejoin="round" />
     </>
   ),
   search: () => (
@@ -206,7 +207,7 @@ const scenes: Record<ArtKind, () => ReactElement> = {
       {[1, 2, 3].map((k) => (
         <circle key={k} cx="84" cy="54" r={14 + k * 11} fill="none" stroke={C.pale} strokeWidth="1.3" />
       ))}
-      <path d="M72 66v-12a12 12 0 0 1 24 0v12l4 4H68z" fill="#fff" stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M72 66v-12a12 12 0 0 1 24 0v12l4 4H68z" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M80 76h8" stroke={C.ink} strokeWidth="1.6" strokeLinecap="round" />
     </>
   ),
@@ -214,8 +215,8 @@ const scenes: Record<ArtKind, () => ReactElement> = {
     <>
       <path d={sine(14, 74, 56, 10, 2, 0, false)} fill="none" stroke={C.soft} strokeWidth="1.8" />
       <path d={sine(94, 154, 56, 10, 2, Math.PI, false)} fill="none" stroke={C.soft} strokeWidth="1.8" />
-      <path d="M84 30 L104 66 H64 Z" fill="#fff" stroke={C.hay} strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M84 44v10M84 59v.5" stroke="#8F5300" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M84 30 L104 66 H64 Z" fill="var(--art-paper)" stroke={C.hay} strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M84 44v10M84 59v.5" stroke="var(--warn)" strokeWidth="2.2" strokeLinecap="round" />
     </>
   ),
   offline: () => (
@@ -248,14 +249,14 @@ const scenes: Record<ArtKind, () => ReactElement> = {
   letter: () => (
     <>
       <path d={sine(16, 152, 92, 4, 2.5, 1)} fill="none" stroke={C.pale} strokeWidth="1.4" strokeDasharray="2 5" />
-      <rect x="50" y="30" width="68" height="46" rx="5" fill="#fff" stroke={C.ink} strokeWidth="1.6" />
+      <rect x="50" y="30" width="68" height="46" rx="5" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.6" />
       <path d="M52 33 L84 56 L116 33" fill="none" stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" />
       <circle cx="116" cy="32" r="6" fill={C.hay} />
     </>
   ),
   blocked: () => (
     <>
-      <circle cx="84" cy="56" r="30" fill="#fff" stroke={C.bad} strokeWidth="2" />
+      <circle cx="84" cy="56" r="30" fill="var(--art-paper)" stroke={C.bad} strokeWidth="2" />
       <path d="M63 35 L105 77" stroke={C.bad} strokeWidth="2" />
     </>
   ),

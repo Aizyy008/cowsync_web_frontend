@@ -15,7 +15,7 @@ const OFFLINE = "We can't reach CowSync right now. Check your connection and try
 async function post<T>(url: string, body: unknown): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), credentials: "same-origin", signal: AbortSignal.timeout(25000) });
+    r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), credentials: "same-origin", signal: AbortSignal.timeout(60000) });
   } catch {
     throw new WebAuthError(0, "offline", OFFLINE);
   }
@@ -33,3 +33,6 @@ export const webLogin = (username: string, password: string, remember: boolean) 
 export const resetRequest = (username: string) => post<{ message: string }>("/api/v1/auth/password-reset/request", { username });
 export const resetVerify = (username: string, code: string) => post<{ reset_token: string }>("/api/v1/auth/password-reset/verify", { username, code });
 export const resetConfirm = (reset_token: string, new_password: string) => post<{ message: string }>("/api/v1/auth/password-reset/confirm", { reset_token, new_password });
+
+/** Website contact form. Saved as a support query; the admin's reply goes to this email. `website` is a honeypot. */
+export const sendContact = (body: { name: string; email: string; topic: string; message: string; website: string }) => post<{ ok: true }>("/api/v1/contact", body);
