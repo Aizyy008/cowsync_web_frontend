@@ -57,10 +57,11 @@ export function LoginScene() {
       <div className="auth-pitch">
         <h2>Your herd’s health, records and fences in one calm place.</h2>
         <ul>
-          <li><Icon name="users" size={18} />Farm owners and admins sign in here. Shop owners and customers use the app.</li>
+          {/* Repeated the who-chips and app line under the form, switched off:
+          <li><Icon name="users" size={18} />Farm owners and admins sign in here. Shop owners and customers use the app.</li> */}
           <li><Icon name="phone2" size={18} />One sign-in for the web dashboard and the app</li>
           <li><Icon name="mail" size={18} />Password reset by a code sent to your email</li>
-          {/* <li><Icon name="shield" size={18} />Payments handled by Stripe</li> (made room for the "who signs in" line) */}
+          <li><Icon name="shield" size={18} />Payments handled by Stripe</li>
         </ul>
         {/* Same link sits under the form, so it is not repeated here: <Link className="auth-cta" href="/signup">New to CowSync? Create an account<Icon name="right" size={16} /></Link> */}
       </div>

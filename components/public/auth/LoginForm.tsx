@@ -101,7 +101,8 @@ export default function LoginForm() {
     <form className="auth-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="auth-head">
         <h1 className="auth-h">Sign in</h1>
-        <p className="muted">For farm owners and CowSync admins.</p>
+        {/* Repeated the who-chips below, switched off:
+        <p className="muted">For farm owners and CowSync admins.</p> */}
       </div>
       <ul className="auth-who" aria-label="Who signs in here">
         <li><span className="thumb th32"><Icon name="cow" size={16} /></span><span><b>Farm owner</b><span className="small muted">Farm dashboard</span></span></li>
