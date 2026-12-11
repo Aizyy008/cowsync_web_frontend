@@ -24,7 +24,7 @@ export type LoginResponse = {
   user_image_url: string | null;
 };
 
-export const WEB_ROLES = { Farmer: "/FarmOwnerDashboard", Admin: "/AdminDashboard" } as const;
+export const WEB_ROLES = { Farmer: "/FarmOwnerDashboard", Admin: "/admin" } as const;
 export type WebRole = keyof typeof WEB_ROLES;
 export const isWebRole = (r: unknown): r is WebRole => r === "Farmer" || r === "Admin";
 
@@ -47,9 +47,13 @@ export function saveSession(d: LoginResponse, extra: Record<string, string>, rem
   put("isAuthenticated", "true");
 }
 
-/** Where a signed-in user should go, or null when there is no web session. */
+/**
+ * Where a signed-in user should go, or null when there is no web session.
+ * Admins: the readable cs_role hint (the httpOnly tokens are checked again by middleware and the server).
+ */
 export function existingSessionTarget(): string | null {
   if (typeof window === "undefined") return null;
+  if (Cookies.get("cs_role") === "Admin") return WEB_ROLES.Admin;
   if (!Cookies.get("jwt")) return null;
   const role = localStorage.getItem("user_role");
   return isWebRole(role) ? WEB_ROLES[role] : null;

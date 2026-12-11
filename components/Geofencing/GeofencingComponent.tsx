@@ -497,7 +497,7 @@ const fetchCowRecords = async () => {
                 justifyContent: 'space-between',
               }}
             >
-              <span>Cow is outside the geofence! Please check the cow's location.</span>
+              <span>Cow is outside the geofence! Please check the cow&apos;s location.</span>
             </div>
           ));
         }

@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { adminId, ApiError, farmerId, login } from "@/lib/api/auth";
+import { ApiError, farmerId, login } from "@/lib/api/auth";
+import { webLogin, WebAuthError } from "@/lib/api/webauth";
 import { existingSessionTarget, isWebRole, saveSession, WEB_ROLES } from "@/lib/session";
 import { Seal, Pulse } from "@/components/brand/Loader";
 import { Icon } from "../Icon";
@@ -21,7 +22,9 @@ type Form = z.infer<typeof schema>;
 type Screen = { kind: "form" } | { kind: "busy" } | { kind: "blocked" } | { kind: "mobile"; role: string };
 
 /** Only same-site workspace paths are accepted as a return target. */
-const safeNext = (n: string | null) => (n && /^\/(FarmOwner|Admin|Farm|Cow|IOT|IoT|Geofencing|Disease|Medicine|User|Shop|Subscription|Vet|Queries|Myblogs|Edit|Appointment|ContactVeterinary)[\w/-]*$/.test(n) ? n : null);
+const safeNext = (n: string | null) => (n && /^\/(FarmOwner|Farm|Cow|IOT|IoT|Geofencing|Disease|Edit|Appointment|ContactVeterinary)[\w/-]*$/.test(n) ? n : null);
+/** Admin console return targets: /admin and its pages only, with a simple query string. */
+const safeAdminNext = (n: string | null) => (n && /^\/admin(\/[\w-]+)*\/?(\?[\w=&%.-]*)?$/.test(n) ? n : null);
 
 export default function LoginForm() {
   const router = useRouter();
@@ -30,33 +33,43 @@ export default function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState, setFocus, resetField } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { username: "", password: "", remember: true } });
 
+  const ended = params.get("expired") === "1" ? "expired" : params.get("denied") === "1" ? "denied" : null;
+
   // Already signed in: go straight to the workspace instead of flashing the form (FE-17).
+  // Not after a session just ended, so a stale hint can never bounce the user back and forth.
   useEffect(() => {
-    const target = existingSessionTarget();
+    if (params.get("blocked") === "1") return setScreen({ kind: "blocked" }); // blocked while signed in
+    const target = ended ? null : existingSessionTarget();
     if (target) router.replace(target);
     else setScreen({ kind: "form" });
-  }, [router]);
+  }, [router, ended, params]);
 
   const onSubmit = async (f: Form) => {
     setError(null);
     setScreen({ kind: "busy" });
+    const username = f.username.trim();
     try {
-      const d = await login(f.username.trim(), f.password);
+      // 1. Secure session for the web (httpOnly cookies). Shop owners, customers and blocked accounts stop here.
+      const { user } = await webLogin(username, f.password, f.remember);
+      if (user.role === "Admin") {
+        router.replace(safeAdminNext(params.get("next")) || WEB_ROLES.Admin);
+        return;
+      }
+      // 2. Farmers: the farm workspace still reads the existing session keys, so keep writing them.
+      const d = await login(username, f.password);
       if (!isWebRole(d.user_role)) {
         setScreen({ kind: "mobile", role: d.user_role || "This" });
         return;
       }
-      const extra: Record<string, string> = d.user_role === "Admin" ? { admin_id: String((await adminId(d.user_username)).user_id) } : { farmer_id: String((await farmerId(d.user_username)).id) };
-      saveSession(d, extra, f.remember);
-      router.replace(safeNext(params.get("next")) || WEB_ROLES[d.user_role]);
+      saveSession(d, { farmer_id: String((await farmerId(d.user_username)).id) }, f.remember);
+      router.replace(safeNext(params.get("next")) || WEB_ROLES.Farmer);
     } catch (e) {
-      const status = e instanceof ApiError ? e.status : 0;
-      if (status === 403) {
-        setScreen({ kind: "blocked" });
-        return;
-      }
+      if (e instanceof WebAuthError && e.code === "account_blocked") return setScreen({ kind: "blocked" });
+      if (e instanceof WebAuthError && e.code === "use_mobile_app") return setScreen({ kind: "mobile", role: "Shop owner and customer" });
+      const status = e instanceof WebAuthError || e instanceof ApiError ? e.status : 0;
+      if (status === 403) return setScreen({ kind: "blocked" });
       setScreen({ kind: "form" });
-      setError(status === 0 || status >= 500 ? (e as Error).message : "Your username or password is not right. Check them and try again.");
+      setError(status === 401 ? "Your username or password is not right. Check them and try again." : (e as Error).message || "Something went wrong. Please try again.");
       resetField("password");
       setTimeout(() => setFocus("password"), 0);
     }
@@ -78,7 +91,7 @@ export default function LoginForm() {
         <div className="empty">
           <span className="ill ill-bad"><Icon name="ban" size={28} /></span>
           <h1 className="auth-h">This account is blocked</h1>
-          <p>An administrator blocked access to this account. Your farm data is kept and nothing has been deleted.</p>
+          <p>An administrator blocked access to this account. Its data is kept and nothing has been deleted.</p>
         </div>
         <Link className="btn btn-primary btn-lg btn-block" href="/contact">Contact support</Link>
         <button className="btn btn-ghost btn-block" onClick={() => setScreen({ kind: "form" })}>Sign in with another account</button>
@@ -108,6 +121,15 @@ export default function LoginForm() {
         <li><span className="thumb th32"><Icon name="cow" size={16} /></span><span><b>Farm owner</b><span className="small muted">Farm dashboard</span></span></li>
         <li><span className="thumb th32"><Icon name="shield" size={16} /></span><span><b>Admin</b><span className="small muted">CowSync team console</span></span></li>
       </ul>
+      {ended && !error && (
+        <div className="alert alert-info" role="status">
+          <Icon name="info" size={18} />
+          <div>
+            <b>{ended === "expired" ? "You were signed out" : "No admin access"}</b>
+            <p>{ended === "expired" ? "Your session ended. Sign in again to carry on where you left off." : "That account can't open the admin console. Sign in with an admin account."}</p>
+          </div>
+        </div>
+      )}
       {error && (
         <div className="alert alert-bad" role="alert">
           <Icon name="alert" size={18} />

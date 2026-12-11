@@ -1,0 +1,25 @@
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import { AT, clearSession, fresh, isHttps, KEEP, refreshTokens, RT, sameOrigin, setSession } from "@/lib/server/auth";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Renews the session cookies. The browser calls this once (single flight) when the proxy says token_expired.
+ * If another tab already renewed them, the cookies sent here are fresh and nothing else is needed.
+ */
+export async function POST(req: Request) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: { code: "bad_origin", message: "Please reload the page and try again." } }, { status: 403 });
+  const jar = cookies();
+  if (fresh(jar.get(AT)?.value, 30)) return new NextResponse(null, { status: 204 });
+  const tokens = await refreshTokens(jar.get(RT)?.value);
+  if (!tokens) {
+    const res = NextResponse.json({ error: { code: "session_expired", message: "Please sign in again." } }, { status: 401 });
+    clearSession(res);
+    return res;
+  }
+  const res = new NextResponse(null, { status: 204 });
+  setSession(res, tokens, jar.get(KEEP)?.value !== "0", isHttps(req.url, req.headers.get("x-forwarded-proto")));
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
