@@ -4,7 +4,7 @@
  * closes itself after 5.2 s, and can be skipped with the button or Esc.
  * The drawing is server-rendered (IntroArt) and passed in as children.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 const KEY = "cs_intro_seen";
 const WORDS = ["Know", "before", "it"];
@@ -63,8 +63,11 @@ export default function IntroSplash({ children }: { children: React.ReactNode })
         <div className="ic-copy">
           <div className="ic-word">COWSYNC</div>
           <p className="ic-slogan">
+            {/* Space sits between the spans: a trailing space inside an inline-block span is dropped. */}
             {WORDS.map((w, i) => (
-              <span key={w} style={{ animationDelay: `${(3.15 + i * 0.18).toFixed(2)}s` }}>{w} </span>
+              <Fragment key={w}>
+                <span style={{ animationDelay: `${(3.15 + i * 0.18).toFixed(2)}s` }}>{w}</span>{" "}
+              </Fragment>
             ))}
             <span style={{ animationDelay: "3.69s" }}>
               <em>shows.</em>
