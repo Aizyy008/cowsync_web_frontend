@@ -1,0 +1,92 @@
+/* Console themes (admin, and the farmer workspace later). The root .cs element carries data-theme="light|dark".
+   Light keeps the brand tokens from public.css. Dark is the same deep-green family, darker, with every
+   text/background pair checked for AA contrast. Only colours change here, never layout. */
+
+/* Tokens for art and charts, used through var() so they follow the theme. */
+.cs{--art-ink:#034733;--art-mid:#0F7A55;--art-soft:#9FD3BC;--art-pale:#DDEFE6;--art-hay:#E7B54A;--art-blue:#2E6DB4;--art-plum:#8A4FB8;--art-bad:#B42318;--art-paper:#FFFFFF;--chart-grid:#CDD5CF;
+  --select-arrow:#5A6760;color-scheme:light}
+
+.cs[data-theme="dark"]{
+  --brand-950:#E9F5EF;--brand-900:#0B6647;--brand-800:#0F7A55;--brand-700:#5FC79A;--brand-600:#3FAE80;--brand-500:#4DB386;--brand-300:#8FD6B5;--brand-100:#174332;--brand-50:#123526;
+  --hay-500:#E7B54A;--hay-100:#3A2E10;--hay-ink:#F3D9A4;
+  --ink:#E4EFE8;--ink-2:#C5D6CC;--muted:#9DB5A9;--faint:#8AA497;--line:#1E3A2E;--line-2:#2B4C3E;--bg:#07140F;--surface:#0D1F18;--sunk:#13291F;
+  --ok:#5BD39A;--ok-bg:#0F3324;--warn:#F2B35A;--warn-bg:#36280C;--bad:#FF8F80;--bad-bg:#3A1713;--info:#8CB8F0;--info-bg:#12243B;
+  --s1:#3FBF8A;--s2:#6EA8E8;--s3:#E0A43A;--s4:#B98AE0;
+  --sh-1:0 1px 2px rgba(0,0,0,.35);--sh-2:0 10px 28px rgba(0,0,0,.45);--sh-3:0 24px 56px rgba(0,0,0,.55);
+  --focus:0 0 0 3px rgba(95,199,154,.45);
+  --art-ink:#8FD6B5;--art-mid:#3FBF8A;--art-soft:#2F6B52;--art-pale:#163A2C;--art-hay:#E0A43A;--art-blue:#6EA8E8;--art-plum:#B98AE0;--art-bad:#FF8F80;--art-paper:#0D1F18;--chart-grid:#2B4C3E;
+  --select-arrow:#9DB5A9;
+  color-scheme:dark;background:var(--bg);color:var(--ink)}
+
+/* Rules in public.css/admin.css that hold literal light colours */
+.cs[data-theme="dark"] .btn-primary,.cs[data-theme="dark"] a.btn-primary{background:var(--brand-800);color:#fff}
+.cs[data-theme="dark"] .btn-primary:hover{background:var(--brand-900);color:#fff}
+.cs[data-theme="dark"] .btn-secondary,.cs[data-theme="dark"] a.btn-secondary{color:var(--ink)}
+.cs[data-theme="dark"] .btn-ghost{color:var(--ink-2)}
+.cs[data-theme="dark"] .btn-danger{background:#C2372A;color:#fff}
+.cs[data-theme="dark"] .btn-danger:hover{background:#A82D22}
+.cs[data-theme="dark"] .btn-soft-danger{color:var(--bad)}
+.cs[data-theme="dark"] .btn-soft-danger:hover{background:#4A1D17}
+.cs[data-theme="dark"] .nav-item .count{background:#C2372A}
+.cs[data-theme="dark"] .select{background-image:linear-gradient(45deg,transparent 50%,var(--select-arrow) 50%),linear-gradient(135deg,var(--select-arrow) 50%,transparent 50%)}
+.cs[data-theme="dark"] .input:hover,.cs[data-theme="dark"] .select:hover,.cs[data-theme="dark"] .textarea:hover{border-color:#3C6352}
+.cs[data-theme="dark"] .input::placeholder,.cs[data-theme="dark"] .textarea::placeholder{color:#7A9488}
+.cs[data-theme="dark"] .input.is-invalid{background:var(--bad-bg)}
+.cs[data-theme="dark"] .switch::after{background:#F4FAF6}
+.cs[data-theme="dark"] .chipbtn.on,.cs[data-theme="dark"] .pager .pg button.on{background:var(--brand-800);border-color:var(--brand-800);color:#fff}
+.cs[data-theme="dark"] .tbl th{background:var(--sunk)}
+.cs[data-theme="dark"] .tbl tbody tr:hover td{background:#10241B}
+.cs[data-theme="dark"] .tab.is-active{color:var(--brand-300);border-bottom-color:var(--brand-700)}
+.cs[data-theme="dark"] .alert-info{border-color:#24446B}
+.cs[data-theme="dark"] .alert-ok{border-color:#1F5A3F}
+.cs[data-theme="dark"] .alert-warn{border-color:#5C4416}
+.cs[data-theme="dark"] .alert-bad{border-color:#6B2A22}
+.cs[data-theme="dark"] .drawer-wrap{background:rgba(0,0,0,.55)}
+.cs[data-theme="dark"] .tip{background:#E4EFE8;color:#07140F}
+.cs[data-theme="dark"] .nav-item.is-active{box-shadow:0 0 0 1px var(--line)}
+.cs[data-theme="dark"] .side{background:#0A1A13}
+.cs[data-theme="dark"] .plancard{background:var(--surface)}
+.cs[data-theme="dark"] .card{border-color:var(--line)}
+.cs[data-theme="dark"] .seg3{background:var(--sunk)}
+.cs[data-theme="dark"] .seg3 button{color:var(--muted)}
+.cs[data-theme="dark"] .seg3 button.on{background:var(--surface);color:var(--ink)}
+.cs[data-theme="dark"] .tabbar{background:var(--surface);border-top-color:var(--line)}
+.cs[data-theme="dark"] .tabbar button{color:var(--faint)}
+.cs[data-theme="dark"] .tabbar button.on{color:var(--brand-300)}
+.cs[data-theme="dark"] .tabbar button.on .tt{background:var(--brand-50)}
+.cs[data-theme="dark"] .sheet-wrap{background:rgba(0,0,0,.55)}
+.cs[data-theme="dark"] .sheet{background:var(--surface)}
+.cs[data-theme="dark"] .sheet .grab{background:var(--line-2)}
+.cs[data-theme="dark"] .ill-bad{background:var(--bad-bg)!important;color:var(--bad)!important}
+.cs[data-theme="dark"] ::selection{background:#2F6B52;color:#fff}
+.cs[data-theme="dark"] img[src$="logo.svg"]{background:#fff;border-radius:9px}
+
+/* Appearance control (account menu and Settings) */
+.cs .theme-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--sunk);border:1px solid var(--line);gap:2px;width:100%}
+.cs .theme-seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:0;border-radius:8px;background:none;font:600 13px var(--f-ui);color:var(--muted);cursor:pointer;padding:0 10px}
+.cs .theme-seg button:hover{color:var(--ink)}
+.cs .theme-seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.cs .theme-seg button:focus-visible{outline:none;box-shadow:var(--focus)}
+@media (max-width:767px){.cs .theme-seg button{min-height:44px}}
+.cs[data-theme="dark"] .viz text{fill:#9DB5A9}
+.cs[data-theme="dark"] .viz .grid-l{stroke:#1E3A2E}
+.cs[data-theme="dark"] .viz .axis{stroke:#2B4C3E}
+
+/* Tone pairs (role chips, nav icons, thumbs): light text on a dark tint */
+.cs[data-theme="dark"] .tone-brand{--t:#8FD6B5;--t-bg:#143A2B}
+.cs[data-theme="dark"] .tone-herd{--t:#6FD3A5;--t-bg:#12352A}
+.cs[data-theme="dark"] .tone-health{--t:#8CB8F0;--t-bg:#14263D}
+.cs[data-theme="dark"] .tone-land{--t:#F0B85A;--t-bg:#35280F}
+.cs[data-theme="dark"] .tone-ins{--t:#C9A2EE;--t-bg:#2A1C3A}
+.cs[data-theme="dark"] .tone-neutral{--t:#C5D6CC;--t-bg:#1C3128}
+.cs[data-theme="dark"] .tone-alert{--t:#FF8F80;--t-bg:#3A1713}
+.cs[data-theme="dark"] .nav-item.is-active .nt{background:var(--t-bg);color:var(--t)}
+.cs[data-theme="dark"] .nav-item.is-active .nt .i{fill:var(--t);fill-opacity:.25}
+.cs[data-theme="dark"] .rolebadge{color:var(--brand-300);background:var(--brand-50);border-color:var(--brand-100)}
+.cs[data-theme="dark"] .lrow{background:var(--surface);border-bottom-color:var(--line)}
+.cs[data-theme="dark"] .adm-tabbar{background:var(--surface);border-top:1px solid var(--line)}
+.cs[data-theme="dark"] .adm-tabbar a,.cs[data-theme="dark"] .adm-tabbar button{color:var(--muted)}
+.cs[data-theme="dark"] .adm-tabbar .on{color:var(--brand-300)}
+.cs[data-theme="dark"] .adm-tabbar .on .tt{background:var(--brand-50)}
+.cs[data-theme="dark"] .adm-tabpip{box-shadow:0 0 0 2px var(--surface)}
+.cs[data-theme="dark"] .avatar{background:var(--brand-100);color:var(--brand-300)}

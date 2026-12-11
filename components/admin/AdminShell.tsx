@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Icon } from "@/components/public/Icon";
 import { api, signOut, synced, type Me, type Notice } from "@/lib/admin/api";
 import { fmtWhen } from "@/lib/admin/hooks";
+import ThemeSwitch from "./ThemeSwitch";
 import { Avatar, Modal } from "./ui";
 
 type Item = { href: string; label: string; icon: string; tone: string; group: string; count?: "queries" };
@@ -338,6 +339,11 @@ function Account() {
             <Icon name="key" size={16} />
             Password & security
           </Link>
+          <div className="menu-sep" />
+          <div className="adm-theme-row">
+            <span className="small muted" aria-hidden="true">Theme</span>
+            <ThemeSwitch label="Theme" />
+          </div>
           <div className="menu-sep" />
           <button type="button" role="menuitem" className="menu-item danger" onClick={() => void signOut()}>
             <Icon name="logout" size={16} />

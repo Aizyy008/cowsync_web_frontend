@@ -1,17 +1,18 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { sendQuery } from "@/lib/api/auth";
+// import { sendQuery } from "@/lib/api/auth";
+import { sendContact, WebAuthError } from "@/lib/api/webauth";
 import { Icon } from "../Icon";
 import Field from "../auth/Field";
 
 const TOPICS = ["Collars and devices", "Pricing and plans", "My account", "Report a problem", "Book a farm visit"];
 const schema = z.object({
-  name: z.string().trim().min(2, "Enter your name").max(100, "Use 100 characters or fewer"),
-  email: z.string().trim().email("Enter a valid email so we can reply"),
+  name: z.string().trim().min(2, "Enter your name").max(80, "Use 80 characters or fewer"),
+  email: z.string().trim().max(100, "Use 100 characters or fewer").email("Enter a valid email so we can reply"),
   topic: z.string().min(1, "Choose a topic"),
   message: z.string().trim().min(10, "Write a short message (10 characters or more)").max(900, "Keep it under 900 characters"),
 });
@@ -20,7 +21,8 @@ type Form = z.infer<typeof schema>;
 export default function ContactForm({ preset }: { preset?: { topic: string; message: string } }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { register, handleSubmit, formState, reset, watch } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { name: "", email: "", topic: preset?.topic || "", message: preset?.message || "" } });
+  const trap = useRef<HTMLInputElement>(null);
+  const { register, handleSubmit, formState, reset, watch, setError: setFieldError } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { name: "", email: "", topic: preset?.topic || "", message: preset?.message || "" } });
   const e = formState.errors;
   const len = (watch("message") || "").length;
 
@@ -28,10 +30,15 @@ export default function ContactForm({ preset }: { preset?: { topic: string; mess
     setError(null);
     try {
       // The API stores name, email and message; the topic is kept as the first line of the message.
-      await sendQuery(f.name.trim(), f.email.trim(), `[${f.topic}] ${f.message.trim()}`);
+      // await sendQuery(f.name.trim(), f.email.trim(), `[${f.topic}] ${f.message.trim()}`);
+      await sendContact({ name: f.name.trim(), email: f.email.trim(), topic: f.topic, message: f.message.trim(), website: trap.current?.value || "" });
       setSent(true);
     } catch (err) {
-      setError((err as Error).message);
+      const x = err as WebAuthError;
+      if (x.status === 429) return setError("You’ve sent several messages in the last hour. Please wait a while before sending another.");
+      const known = (["name", "email", "topic", "message"] as const).filter((k) => x.fields?.[k]);
+      known.forEach((k) => setFieldError(k, { message: x.fields[k] }));
+      setError(known.length ? "Check the highlighted fields." : x.message);
     }
   };
 
@@ -52,6 +59,10 @@ export default function ContactForm({ preset }: { preset?: { topic: string; mess
     <form className="contact-form" onSubmit={handleSubmit(onSubmit)} noValidate>
       <h2>Send a message</h2>
       {error && <div className="alert alert-bad" role="alert"><Icon name="alert" size={18} /><div><b>Your message wasn’t sent</b><p>{error}</p></div></div>}
+      <div className="hp" aria-hidden="true">
+        <label htmlFor="c-website">Leave this empty</label>
+        <input id="c-website" ref={trap} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
       <div className="form-grid">
         <Field label="Full name" autoComplete="name" placeholder="e.g. Ali Raza" error={e.name?.message} {...register("name")} />
         <Field label="Email" type="email" autoComplete="email" placeholder="name@example.com" error={e.email?.message} {...register("email")} />

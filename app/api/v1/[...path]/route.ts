@@ -14,8 +14,9 @@ export const dynamic = "force-dynamic";
  * - Tokens in a response (password change) are moved into cookies and removed from the body.
  */
 const SEG = /^[a-z0-9_-]{1,64}$/i;
-const ALLOWED = [/^admin(\/[a-z0-9_-]+){1,4}$/i, /^auth\/(me|password\/change)$/, /^auth\/password-reset\/(request|verify|confirm)$/];
-const PUBLIC = /^auth\/password-reset\//; // no token sent: these work signed out
+const ALLOWED = [/^admin(\/[a-z0-9_-]+){1,4}$/i, /^auth\/(me|password\/change)$/, /^auth\/password-reset\/(request|verify|confirm)$/, /^contact$/];
+// const PUBLIC = /^auth\/password-reset\//;
+const PUBLIC = /^(auth\/password-reset\/|contact$)/; // no token sent: these work signed out
 const MAX_BODY = 6 * 1024 * 1024;
 
 const err = (status: number, code: string, message: string) => NextResponse.json({ error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });

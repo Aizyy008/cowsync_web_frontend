@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { Toaster } from "sonner";
+// import { Toaster } from "sonner";  // now ConsoleToaster, which follows the theme
 import { inter, manrope } from "@/app/fonts";
 import AdminShell from "@/components/admin/AdminShell";
+import ConsoleToaster from "@/components/admin/ConsoleToaster";
+import { parseTheme, THEME_COOKIE, themeBootScript } from "@/lib/theme";
 import type { Me } from "@/lib/admin/api";
 import { AT, DJANGO } from "@/lib/server/auth";
 import "@/styles/public.css";
 import "@/styles/admin.css";
+import "@/styles/console-theme.css";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · CowSync admin" },
@@ -43,8 +46,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (me === "expired") redirect("/api/auth/end?why=expired&next=%2Fadmin");
   if (me === "blocked") redirect("/api/auth/end?why=blocked");
   if (me === "denied") redirect("/api/auth/end?why=denied");
+  const pref = parseTheme(cookies().get(THEME_COOKIE)?.value);
   return (
-    <div className={`cs adm ${inter.variable} ${manrope.variable}`}>
+    // data-theme is final on the server for light/dark; "system" is resolved by the inline script before paint.
+    <div className={`cs adm ${inter.variable} ${manrope.variable}`} data-theme-pref={pref} data-theme={pref === "dark" ? "dark" : "light"} suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       {me === "down" ? (
         <main className="adm-down">
           <div className="empty">
@@ -58,7 +64,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       ) : (
         <AdminShell me={me}>{children}</AdminShell>
       )}
-      <Toaster position="top-center" richColors closeButton />
+      <ConsoleToaster />
     </div>
   );
 }

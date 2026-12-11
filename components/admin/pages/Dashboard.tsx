@@ -124,7 +124,7 @@ export default function Dashboard() {
               <Icon name="right" size={14} className="nofill" />
             </Link>
           </div>
-          <div className="card-b">{d ? <LineChart series={[{ name: "New users", color: "#2E6DB4", data: d.signups }]} unit="new users" label="New users per month, last 6 months" /> : <div className="sk" style={{ height: 200 }} />}</div>
+          <div className="card-b">{d ? <LineChart series={[{ name: "New users", color: "var(--s2)", data: d.signups }]} unit="new users" label="New users per month, last 6 months" /> : <div className="sk" style={{ height: 200 }} />}</div>
         </div>
         <div className="card">
           <div className="card-h">
@@ -189,8 +189,8 @@ export default function Dashboard() {
             ) : d.system ? (
               [
                 ["CPU", d.system.cpu, "var(--brand-600)"],
-                ["Memory", d.system.memory, "#2E6DB4"],
-                ["Disk", d.system.disk, "#8A4FB8"],
+                ["Memory", d.system.memory, "var(--s2)"],
+                ["Disk", d.system.disk, "var(--s4)"],
               ].map(([k, v, c]) => (
                 <div key={k as string}>
                   <div className="adm-sys-row">

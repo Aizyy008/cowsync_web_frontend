@@ -441,6 +441,9 @@
 .cs .nav3.dark .links a.on:hover{color:#034733;background:#fff}
 .cs a.btn-ghostdark:hover,.cs .btn-ghostdark:hover{color:#fff;border-color:rgba(255,255,255,.5)}
 .cs .dk a.btn-secondary:hover,.cs .dk .btn-secondary:hover{color:#fff;border-color:rgba(214,240,226,.55)}
+/* White paper cards on dark pages keep the normal secondary button (was white on white). */
+.cs .dk .paper .btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--line-2)}
+.cs .dk .paper .btn-secondary:hover{background:var(--sunk);color:var(--ink);border-color:var(--line-2)}
 .cs a.btn-hay:hover{color:#1E1405}
 .cs a.pill3:hover{color:#fff;border-color:rgba(255,255,255,.3)}
 .cs .dk a.tile:hover h3{color:#F3D9A4}
@@ -901,6 +904,7 @@
 /* ---------- Contact ---------- */
 .cs .contact-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;padding-top:72px;padding-bottom:128px;align-items:start}
 .cs .contact-side{display:flex;flex-direction:column;gap:16px}
+.cs .hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 .cs .contact-art{position:relative;aspect-ratio:500/360;border-radius:22px;overflow:hidden;border:1px solid rgba(214,240,226,.12);background:#032A1F}
 .cs .contact-card{padding:8px 22px;border-radius:22px}
 .cs .crow{display:flex;gap:14px;padding:16px 0;align-items:flex-start;color:#9FD3BC}
