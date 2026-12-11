@@ -60,6 +60,8 @@ async function handle(req: Request, { params }: { params: { path: string[] } }) 
     if (token && !isPublic) h.Authorization = `Bearer ${token}`;
     const fwd = req.headers.get("x-forwarded-for");
     if (fwd) h["X-Forwarded-For"] = fwd;
+    const ua = req.headers.get("user-agent");
+    if (ua) h["User-Agent"] = ua.slice(0, 300); // the activity log's device name
     // Polled endpoints (alerts, live vitals) answer 304 when nothing changed.
     const inm = req.headers.get("if-none-match");
     if (inm && req.method === "GET") h["If-None-Match"] = inm.slice(0, 200);

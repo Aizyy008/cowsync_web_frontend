@@ -131,10 +131,55 @@ export const plural = (n: number, one: string, many = one + "s") => `${n.toLocal
 export const litresText = (n: number | null | undefined) => (n == null ? "–" : `${(Math.round(n * 10) / 10).toLocaleString("en-US")} L`);
 /** Where an alert leads: the cow's detail when it names a cow, else the page for its kind. */
 export const alertHref = (a: Alert) => {
+  // A fence alert opens the map, where the cow and the line it crossed are both visible.
+  if (a.kind === "fence") return "/farm/geofence";
   if (a.cow_id) return `/farm/cows?open=${a.cow_id}`;
   if (a.kind === "milk") return "/farm/milk";
-  if (a.kind === "fence") return "/Geofencing"; // old page until the geofence map moves to /farm
+  // if (a.kind === "fence") return "/Geofencing"; // old page until the geofence map moves to /farm
   return "/farm/cows";
 };
 export const ALERT_ICON: Record<AlertKind, string> = { fence: "fence", vitals: "thermo", offline: "wifioff", disease: "steth", milk: "milk" };
 export const ALERT_TONE: Record<AlertKind, string> = { fence: "tone-land", vitals: "tone-health", offline: "tone-neutral", disease: "tone-alert", milk: "tone-herd" };
+
+// ---------- fences ----------
+export type FenceKind = "keep_in" | "keep_out";
+export type Fence = {
+  id: number;
+  farm: { id: number; name: string };
+  name: string;
+  kind: FenceKind;
+  shape: "polygon" | "circle";
+  polygon: { lat: number; lng: number }[] | null;
+  centre: { lat: number; lng: number };
+  area: number;
+  perimeter: number;
+  created_at: string | null;
+  updated_at: string | null;
+  cows_inside: number | null;
+};
+export type CowFix = { cow: { id: number; tag: string; label: string }; farm_id: number; lat: number; lng: number; recorded_at: string; age_min: number; stale: boolean };
+export type Breach = {
+  id: number;
+  cow: { id: number | null; tag: string; label: string };
+  title: string;
+  body: string;
+  severity: "low" | "moderate" | "high";
+  fence_id: number | null;
+  kind: FenceKind;
+  metres: number | null;
+  since: string;
+  minutes_outside: number;
+};
+export type FenceList = { results: Fence[]; positions: CowFix[]; breaches: Breach[]; margin: number; collar_data: boolean };
+export type FenceDetail = {
+  fence: Fence;
+  history: {
+    days: number;
+    breaches: number;
+    cows: number;
+    open: number;
+    median_minutes_to_return: number | null;
+    recent: { id: number; cow: { id: number | null; tag: string; label: string }; start: string; end: string | null; minutes: number; metres: number | null; open: boolean }[];
+  };
+};
+export const minutesText = (m: number) => (m < 60 ? `${m} min` : m < 48 * 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim() : `${Math.floor(m / 1440)} days`);

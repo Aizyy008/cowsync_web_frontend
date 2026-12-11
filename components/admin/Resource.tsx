@@ -6,12 +6,15 @@ import { AdminError, api, type Page } from "@/lib/admin/api";
 import { qs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
 import type { ArtKind } from "./EmptyArt";
 import { ExportMenu } from "./ExportMenu";
+import PinPicker from "./PinPicker";
 import { Btn, type Col, DataTable, Drawer, EmptyState, ErrorState, Field, ImagePick, Input, Modal, Pager, SearchBox, SkeletonRows } from "./ui";
 
 export type FormField = {
   name: string;
   label: string;
-  kind: "text" | "textarea" | "number" | "select" | "email" | "tel";
+  kind: "text" | "textarea" | "number" | "select" | "email" | "tel" | "pin";
+  /** For a "pin": the field whose text is used to find it on the map (an address). */
+  addressFrom?: string;
   required?: boolean;
   options?: { value: string; label: string }[];
   placeholder?: string;
@@ -79,6 +82,7 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
         if (f.required && !val) e[f.name] = `Enter ${f.label.toLowerCase()}.`;
         else if (f.kind === "number" && val && !/^\d+(\.\d{1,2})?$/.test(val)) e[f.name] = "Enter a number, like 1500.";
         else if (f.kind === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) e[f.name] = "Enter a valid email address.";
+        else if (f.kind === "pin" && val && !/^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(val)) e[f.name] = "Tap the map, or type latitude, longitude.";
       }
       setErrs(e);
       if (Object.keys(e).length) return;
@@ -86,6 +90,13 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
       fields.forEach((f) => {
         const val = (v[f.name] || "").trim();
         if (editing && val === (cfg.toForm(editing)[f.name] || "").trim()) return; // only send what changed
+        if (f.kind === "pin") {
+          // One map field, two numbers on the server; empty clears both.
+          const [lat = "", lng = ""] = val ? val.split(",").map((x) => x.trim()) : [];
+          payload.latitude = lat;
+          payload.longitude = lng;
+          return;
+        }
         payload[f.name] = val;
       });
       if (editing && !Object.keys(payload).length && !img) {
@@ -111,6 +122,7 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
     });
   const input = (f: FormField, id: string, d?: string) => {
     const common = { id, "aria-describedby": d, value: v[f.name] || "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => (setV({ ...v, [f.name]: e.target.value }), setErrs({ ...errs, [f.name]: "" })) };
+    if (f.kind === "pin") return <PinPicker id={id} describedBy={d} value={v[f.name] || ""} address={f.addressFrom ? v[f.addressFrom] : undefined} onChange={(val) => (setV((cur) => ({ ...cur, [f.name]: val })), setErrs((cur) => ({ ...cur, [f.name]: "", latitude: "" })))} />;
     if (f.kind === "textarea") return <textarea className={`textarea${errs[f.name] ? " is-invalid" : ""}`} maxLength={f.max || 3000} placeholder={f.placeholder} {...common} />;
     if (f.kind === "select")
       return (
@@ -154,7 +166,7 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
       )}
       <div className="form-grid">
         {fields.map((f) => (
-          <Field key={f.name} label={f.label} required={f.required} full={f.full || f.kind === "textarea"} error={errs[f.name]} hint={f.hint}>
+          <Field key={f.name} label={f.label} required={f.required} full={f.full || f.kind === "textarea" || f.kind === "pin"} error={errs[f.name] || (f.kind === "pin" ? errs.latitude || errs.longitude : undefined)} hint={f.hint}>
             {(id, d) => input(f, id, d)}
           </Field>
         ))}

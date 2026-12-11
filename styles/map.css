@@ -1,0 +1,30 @@
+/* The map wrapper (components/farm/map/GoogleMap.tsx), used by the farmer workspace and the admin console. */
+.cs .frm-map{position:relative;border-radius:var(--r-lg,16px);overflow:hidden;border:1px solid var(--line);background:var(--sunk);min-height:420px}
+.cs .frm-map-canvas{position:absolute;inset:0}
+.cs .frm-map-wait{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%) var(--sunk);background-size:200% 100%;animation:frm-shimmer 1.4s linear infinite}
+@keyframes frm-shimmer{to{background-position:-200% 0}}
+.cs .frm-map-off{display:flex;align-items:center;justify-content:center;background:var(--surface)}
+.cs .frm-mapoff{max-width:380px;text-align:center;padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cs .frm-mapoff h2{font-size:17px;margin:4px 0 0}
+.cs .frm-map-tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(11,22,18,.82);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+
+/* pulse pointers, same motion as the public site (icPing) */
+.cs-mapdot{position:absolute;left:0;top:0;width:0;height:0;border:0;padding:0;background:none;cursor:default}
+button.cs-mapdot{cursor:pointer}
+.cs-mapdot i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);background:#12a36d}
+.cs-mapdot.t-alert i{background:#e0513f}
+.cs-mapdot.t-stale i{background:#8d9792;opacity:.85}
+.cs-mapdot.t-me i{background:#2f7de1}
+.cs-mapdot.t-place i{background:#e0a21b;width:18px;height:18px;left:-9px;top:-9px}
+.cs-mapdot.pulse::after{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:inherit;border:2px solid #12a36d;animation:cs-mapping 2.2s ease-out infinite;pointer-events:none}
+.cs-mapdot.t-alert.pulse::after{border-color:#e0513f}
+.cs-mapdot.t-me.pulse::after{border-color:#2f7de1}
+.cs-mapdot.t-place.pulse::after{border-color:#e0a21b;left:-9px;top:-9px;width:18px;height:18px}
+@keyframes cs-mapping{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.8)}}
+@media (prefers-reduced-motion:reduce){.cs-mapdot.pulse::after{animation:none;display:none}.cs .frm-map-wait{animation:none}}
+
+/* admin: clinic pin picker */
+.cs .adm-pin{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cs .adm-pin-row{display:flex;gap:8px;flex-wrap:wrap}
+.cs .adm-pin-row .input{flex:1;min-width:180px}
+.cs .frm-map.adm-pin-map{min-height:220px;height:260px}

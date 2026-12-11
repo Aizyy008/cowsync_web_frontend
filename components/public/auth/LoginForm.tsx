@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ApiError, farmerId, login } from "@/lib/api/auth";
+// import { ApiError, farmerId, login } from "@/lib/api/auth";
+import { ApiError } from "@/lib/api/auth";
 import { webLogin, WebAuthError } from "@/lib/api/webauth";
-import { existingSessionTarget, saveSession, WEB_ROLES } from "@/lib/session";
+// import { existingSessionTarget, saveSession, WEB_ROLES } from "@/lib/session";
+import { existingSessionTarget, WEB_ROLES } from "@/lib/session";
 import { Seal, Pulse } from "@/components/brand/Loader";
 import { Icon } from "../Icon";
 import Field from "./Field";
@@ -73,12 +75,12 @@ export default function LoginForm() {
       }
       // 2. Farmers: the farm workspace (/farm) uses the same cookie session.
       setScreen({ kind: "busy", note: "Loading your farm workspace" });
-      // The old pages not yet rebuilt (vitals, disease, geofencing, vets, reports, profile) still read the old
-      // session keys, so write them too. Best effort: /farm doesn't need them. Remove once those pages move to /farm.
-      try {
-        const d = await login(username, f.password);
-        saveSession(d, { farmer_id: String((await farmerId(d.user_username)).id) }, f.remember);
-      } catch {}
+      // Every farmer page now lives under /farm on the cookie session, so the old localStorage session
+      // (a second sign-in against the legacy route) is no longer written.
+      // try {
+      //   const d = await login(username, f.password);
+      //   saveSession(d, { farmer_id: String((await farmerId(d.user_username)).id) }, f.remember);
+      // } catch {}
       window.location.assign(safeNext(params.get("next")) || WEB_ROLES.Farmer);
     } catch (e) {
       if (e instanceof WebAuthError && e.code === "account_blocked") return setScreen({ kind: "blocked" });

@@ -25,11 +25,20 @@ const OLD: Record<string, string> = {
   "/AdminReports": "/admin/reports",
   "/AdminSetting": "/admin/settings",
   "/AdminEditInfo": "/admin/settings",
-  // The old farmer pages that have a new home in the farmer workspace. The rest follow when they're rebuilt.
+  // The old farmer pages, all replaced by the farmer workspace. Their files stay in the repo, unreachable.
   "/FarmOwnerDashboard": "/farm",
   "/FarmOwnerFarmRecords": "/farm/farms",
   "/CowRecords": "/farm/cows",
   "/CowMilkRecords": "/farm/milk",
+  "/IoTSensorDetails": "/farm/vitals",
+  "/IOTDiseaseRecord": "/farm/disease",
+  "/CowHealthRecords": "/farm/disease",
+  "/DiseasePreventions": "/farm/prevention",
+  "/Geofencing": "/farm/geofence",
+  "/ContactVeterinary": "/farm/vets",
+  "/Appointment": "/farm/vets", // vet booking is not offered; the clinic page has call and route
+  "/FarmerReports": "/farm/reports",
+  "/EditProfile": "/farm/settings",
 };
 
 function toLogin(req: NextRequest, expired: boolean) {
@@ -128,6 +137,8 @@ export const config = {
     "/AdminDashboard", "/UserRecords", "/FarmRecords", "/ShopRecords", "/MedicineRecords", "/VetDoctorRecords",
     "/SubscriptionPlanRecords", "/Blogs", "/Queries", "/AdminReports", "/AdminSetting", "/AdminEditInfo",
     "/FarmOwnerDashboard", "/FarmOwnerFarmRecords", "/CowRecords", "/CowMilkRecords",
+    "/IoTSensorDetails", "/IOTDiseaseRecord", "/CowHealthRecords", "/DiseasePreventions", "/Geofencing",
+    "/ContactVeterinary", "/Appointment", "/FarmerReports", "/EditProfile",
     "/admin", "/admin/:path*", "/farm", "/farm/:path*",
   ],
 };

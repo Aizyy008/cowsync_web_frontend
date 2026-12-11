@@ -8,7 +8,8 @@ export type ArtKind =
   | "users" | "farms" | "shops" | "medicines" | "vets" | "plans" | "devices" | "blog" | "support"
   | "audit" | "search" | "notifications" | "error" | "offline" | "reports" | "letter" | "blocked"
   // farmer workspace (own scenes, never shared with the admin pages)
-  | "pasture" | "herd" | "pail" | "sheet" | "calm" | "dawn" | "curve" | "hoofprints" | "gate";
+  | "pasture" | "herd" | "pail" | "sheet" | "calm" | "dawn" | "curve" | "hoofprints" | "gate"
+  | "paddock" | "foldmap" | "pulse" | "trail" | "cells" | "shieldleaf" | "route" | "harvest";
 
 const W = 168;
 const H = 112;
@@ -412,6 +413,143 @@ const scenes: Record<ArtKind, () => ReactElement> = {
       <circle cx="124" cy="34" r="5" fill={C.bad} opacity=".85" />
     </>
   ),
+  paddock: () => {
+    // Fence posts placed on an organic field outline r(θ), with the first post pulsing where drawing starts.
+    const cx = 84, cy = 58, R = 40;
+    const posts = Array.from({ length: 9 }, (_, k) => {
+      const t = (k / 9) * Math.PI * 2 + 0.3;
+      const r = R * (1 + 0.12 * Math.sin(3 * t + 1.1) + 0.06 * Math.cos(5 * t));
+      return [cx + r * Math.cos(t), cy + r * Math.sin(t) * 0.62] as const;
+    });
+    return (
+      <>
+        <path d={blob(cx, cy, R, 0.12, 0.06, 1.1, 0.62)} fill="none" stroke={C.pale} strokeWidth="1.2" strokeDasharray="2 5" />
+        <path d={"M" + posts.slice(0, 6).map(([x, y]) => `${f(x)} ${f(y)}`).join(" L")} fill="none" stroke={C.mid} strokeWidth="1.8" strokeLinejoin="round" />
+        {posts.map(([x, y], k) => (
+          <g key={k} opacity={k < 6 ? 1 : 0.4}>
+            <path d={`M${f(x)} ${f(y)} v-8`} stroke={k < 6 ? C.ink : C.soft} strokeWidth="2" strokeLinecap="round" />
+          </g>
+        ))}
+        <circle cx={f(posts[0][0])} cy={f(posts[0][1] - 8)} r="3.4" fill={C.hay} />
+        <circle cx={f(posts[0][0])} cy={f(posts[0][1] - 8)} r="7" fill="none" stroke={C.hay} strokeWidth="1" opacity=".5" />
+      </>
+    );
+  },
+  foldmap: () => {
+    // A folded paper map with contour rings and no signal pin: the live map isn't available.
+    const panels = [[30, 30], [66, 24], [102, 30]] as const;
+    return (
+      <>
+        {panels.map(([x, y], k) => (
+          <path key={k} d={`M${x} ${y} L${x + 36} ${k === 1 ? y + 6 : y - 6} L${x + 36} ${(k === 1 ? y + 6 : y - 6) + 56} L${x} ${y + 56} Z`} fill="var(--art-paper)" stroke={C.soft} strokeWidth="1.2" />
+        ))}
+        {[10, 17, 24].map((r, k) => (
+          <ellipse key={k} cx="84" cy="60" rx={r * 1.5} ry={r * 0.8} fill="none" stroke={k === 0 ? C.mid : C.pale} strokeWidth="1.1" />
+        ))}
+        <path d="M84 36 c-7 0 -11 5 -11 10 c0 8 11 17 11 17 s11 -9 11 -17 c0 -5 -4 -10 -11 -10z" fill="none" stroke={C.ink} strokeWidth="1.7" />
+        <path d="M78 41 L90 53" stroke={C.bad} strokeWidth="1.8" strokeLinecap="round" />
+      </>
+    );
+  },
+  pulse: () => {
+    // A bovine heartbeat as a sum of Gaussians (P, QRS, T waves), flat-lining into a collar ring.
+    const g = (x: number, m: number, s: number, a: number) => a * Math.exp(-((x - m) ** 2) / (2 * s * s));
+    const beat = (x: number) => g(x, 10, 3, 4) - g(x, 18, 1.2, 5) + g(x, 21, 1.4, 26) - g(x, 24, 1.3, 8) + g(x, 34, 4.5, 7);
+    const pts: string[] = [];
+    for (let x = 0; x <= 104; x += 1) pts.push(`${f(14 + x)} ${f(62 - (x < 46 ? beat(x) : x < 92 ? beat(x - 46) * 0.45 : 0))}`);
+    return (
+      <>
+        <path d={"M" + pts.join(" L")} fill="none" stroke={C.mid} strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M118 62 H128" stroke={C.pale} strokeWidth="1.4" strokeDasharray="2 3" />
+        <circle cx="142" cy="62" r="13" fill="none" stroke={C.ink} strokeWidth="1.8" />
+        <circle cx="142" cy="62" r="4" fill={C.hay} />
+        <path d="M142 49 v-6 M142 81 v-6" stroke={C.soft} strokeWidth="1.4" strokeLinecap="round" />
+      </>
+    );
+  },
+  trail: () => (
+    // A timeline of events on a gently winding line, the newest at the top highlighted.
+    <>
+      {Array.from({ length: 5 }, (_, k) => {
+        const y = 22 + k * 17;
+        const x = 50 + 8 * Math.sin(k * 1.3);
+        return (
+          <g key={k} opacity={1 - k * 0.15}>
+            {k < 4 && <path d={`M${f(x)} ${y} Q ${f(x + 10 * Math.cos(k))} ${y + 8} ${f(50 + 8 * Math.sin((k + 1) * 1.3))} ${y + 17}`} fill="none" stroke={C.pale} strokeWidth="1.4" />}
+            <circle cx={f(x)} cy={y} r={k ? 4 : 5.5} fill={k ? "var(--art-paper)" : C.hay} stroke={k ? C.mid : C.ink} strokeWidth="1.6" />
+            <rect x={f(x + 14)} y={y - 3} width={52 - k * 5} height="6" rx="3" fill={k ? C.soft : C.mid} opacity={k ? 0.5 : 0.85} />
+          </g>
+        );
+      })}
+    </>
+  ),
+  cells: () => {
+    // Cells under a lens: golden-angle scatter inside a circle, all calm (no finding).
+    const pts = Array.from({ length: 22 }, (_, n) => {
+      const a = n * 2.39996, r = 5.2 * Math.sqrt(n + 0.5);
+      return [84 + r * Math.cos(a), 56 + r * Math.sin(a)] as const;
+    });
+    return (
+      <>
+        <circle cx="84" cy="56" r="32" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.8" />
+        {pts.map(([x, y], k) => (
+          <ellipse key={k} cx={f(x)} cy={f(y)} rx={f(2.6 + h(k, 3) * 1.6)} ry={f(2 + h(k, 5) * 1.4)} fill="none" stroke={k % 5 ? C.soft : C.mid} strokeWidth="1.1" />
+        ))}
+        <path d="M107 79 L128 100" stroke={C.ink} strokeWidth="4" strokeLinecap="round" />
+        <path d="M30 96 H62" stroke={C.pale} strokeWidth="1.2" />
+      </>
+    );
+  },
+  shieldleaf: () => (
+    // A shield whose outline is a superellipse, with a leaf vein drawn as a sine inside.
+    <>
+      <path d={(() => {
+        const pts: string[] = [];
+        for (let k = 0; k <= 60; k++) {
+          const t = (k / 60) * Math.PI * 2;
+          const c = Math.cos(t), s2 = Math.sin(t);
+          const x = 84 + 30 * Math.sign(c) * Math.abs(c) ** 0.6;
+          const y = 52 + (s2 > 0 ? 44 * s2 ** 1.6 : 30 * Math.sign(s2) * Math.abs(s2) ** 0.5);
+          pts.push(`${f(x)} ${f(y)}`);
+        }
+        return "M" + pts.join(" L") + "Z";
+      })()} fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.8" />
+      <path d="M84 34 C 100 44 100 70 84 84 C 68 70 68 44 84 34 Z" fill="none" stroke={C.mid} strokeWidth="1.6" />
+      <path d="M84 38 V82" stroke={C.mid} strokeWidth="1.2" />
+      {[46, 56, 66].map((y, k) => (
+        <path key={k} d={`M84 ${y} l${7 - k} -5 M84 ${y} l-${7 - k} -5`} stroke={C.soft} strokeWidth="1.1" />
+      ))}
+    </>
+  ),
+  route: () => {
+    // A road from you to a clinic: a cubic Bezier with dashes, two pins and distance rings.
+    return (
+      <>
+        {[10, 18].map((r, k) => (
+          <circle key={k} cx="34" cy="78" r={r} fill="none" stroke={C.pale} strokeWidth="1" opacity={0.8 - k * 0.3} />
+        ))}
+        <path d="M34 78 C 70 96, 70 30, 132 34" fill="none" stroke={C.soft} strokeWidth="6" strokeLinecap="round" />
+        <path d="M34 78 C 70 96, 70 30, 132 34" fill="none" stroke={C.mid} strokeWidth="1.6" strokeDasharray="5 5" />
+        <circle cx="34" cy="78" r="5" fill={C.blue} stroke="var(--art-paper)" strokeWidth="2" />
+        <path d="M132 14 c-8 0 -12 6 -12 11 c0 9 12 18 12 18 s12 -9 12 -18 c0 -5 -4 -11 -12 -11z" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.7" />
+        <path d="M132 20 v10 M127 25 h10" stroke={C.bad} strokeWidth="1.8" strokeLinecap="round" />
+      </>
+    );
+  },
+  harvest: () => {
+    // Monthly yield bars that follow a damped seasonal sine, with a trend line through their tops.
+    const n = 8;
+    const v = (k: number) => 22 + 26 * (0.6 + 0.4 * Math.sin(k * 0.8 + 0.6)) * (1 - k * 0.03);
+    return (
+      <>
+        <path d="M22 92 H148" stroke={C.soft} strokeWidth="1.2" />
+        {Array.from({ length: n }, (_, k) => (
+          <rect key={k} x={28 + k * 15} y={f(92 - v(k))} width="9" height={f(v(k))} rx="2" fill={k === n - 1 ? C.hay : C.pale} opacity={k === n - 1 ? 0.9 : 0.7} />
+        ))}
+        <path d={"M" + Array.from({ length: n }, (_, k) => `${32.5 + k * 15} ${f(92 - v(k) - 6)}`).join(" L")} fill="none" stroke={C.mid} strokeWidth="1.6" strokeDasharray="4 3" />
+      </>
+    );
+  },
 };
 
 export default function EmptyArt({ kind }: { kind: ArtKind }) {

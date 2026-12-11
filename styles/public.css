@@ -484,9 +484,21 @@
 .cs .ic-done{position:absolute;inset:0;padding:0 24px;display:grid;place-items:center;background:#F6F7F3;color:#14201A;text-align:center}
 .cs .ic-done p{max-width:520px;color:#4A5751;margin:8px auto 22px;line-height:1.6}
 .cs .ic-ov{position:fixed;inset:0;z-index:999;background:#011F16;overflow:hidden}
+/* Old fixed 900px stage: at full screen the art scaled but the logo and copy did not, so the logo left the ring and a dark band showed below.
 .cs .ic-ov .ic{position:absolute;left:0;right:0;top:min(0px,calc((100vh - 900px) / 2))}
 .cs .ic-ov .ic-bar{top:calc(min(100vh,900px) - 75px);bottom:auto}
 .cs .ic-ov .ic-hint{top:calc(min(100vh,900px) - 56px);bottom:auto}
+*/
+/* The stage fills the screen. --u is one unit of the 1440x900 drawing as it is drawn (slice scale),
+   so the logo and copy sit on the drawing's ring centre (720,330) at every size. */
+.cs .ic-ov .ic{position:absolute;inset:0;height:auto;--u:max(100vw / 1440,100vh / 900)}
+@supports (width:1cqw){.cs .ic-ov .ic{container-type:size;--u:max(100cqw / 1440,100cqh / 900)}}
+.cs .ic-ov .ic-logo{top:calc(50% - 120 * var(--u));width:calc(112 * var(--u));height:calc(112 * var(--u));margin:calc(-56 * var(--u)) 0 0 calc(-56 * var(--u))}
+.cs .ic-ov .ic-logo img{width:77%;height:77%}
+.cs .ic-ov .ic-copy{top:calc(50% + 46 * var(--u))}
+.cs .ic-ov .ic-bar{bottom:72px}
+.cs .ic-ov .ic-hint{bottom:40px}
+@media (max-height:480px){.cs .ic-ov .ic-hint{display:none}.cs .ic-ov .ic-bar{bottom:14px}.cs .ic-ov .ic-slogan{font-size:40px}.cs .ic-ov .ic-urdu{font-size:15px;margin-top:8px}}
 .cs .ic-ov .ic-skip{position:absolute}
 .cs .ic-ov.ic-exit{animation:icExit .9s cubic-bezier(.7,0,.2,1) forwards}
 @keyframes icDraw{to{stroke-dashoffset:0}}

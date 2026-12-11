@@ -30,6 +30,8 @@ export async function POST(req: Request) {
         Accept: "application/json",
         // Django throttles sign-in per client IP, so pass the caller's address along.
         "X-Forwarded-For": req.headers.get("x-forwarded-for") || "",
+        // The activity log names the device from this; without it every web sign-in reads "node".
+        "User-Agent": (req.headers.get("user-agent") || "").slice(0, 300),
       },
       body: JSON.stringify({ username, password }),
       cache: "no-store",
