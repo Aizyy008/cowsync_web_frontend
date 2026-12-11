@@ -1350,3 +1350,32 @@
 @media (max-width:560px){.cs .flow6{grid-template-columns:minmax(0,1fr)}}
 /* Animated scenes fill their panels */
 .cs .auth-art>svg,.cs .contact-art>svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- contact: message status page ---------- */
+.cs .cst-wrap{display:flex;justify-content:center;padding-top:8px;padding-bottom:96px}
+.cs .cst-paper{width:100%;max-width:560px;padding:32px}
+.cs .cst-wait{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px 0;color:var(--muted)}
+.cs .cst-spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--brand-600);animation:cst-spin .8s linear infinite}
+@keyframes cst-spin{to{transform:rotate(360deg)}}
+.cs .cst-ask{display:flex;flex-direction:column;gap:14px}
+.cs .cst-ask h2{font:800 26px/32px var(--f-display);letter-spacing:-.02em}
+.cs .cst-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-700)}
+.cs .cst-foot{text-align:center}
+.cs .cst-show{display:flex;flex-direction:column;gap:18px}
+.cs .cst-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.cs .cst-head h2{font:800 24px/30px var(--f-display);letter-spacing:-.02em;outline:none;overflow-wrap:anywhere}
+.cs .cst-live{display:inline-flex;align-items:center;gap:8px}
+.cs .cst-pulse{width:8px;height:8px;border-radius:50%;background:var(--brand-600);box-shadow:0 0 0 0 rgba(15,122,85,.5);animation:cst-pulse 2s ease-out infinite}
+.cs .cst-pulse.is-off{background:var(--warn);animation:none}
+@keyframes cst-pulse{70%{box-shadow:0 0 0 8px rgba(15,122,85,0)}100%{box-shadow:0 0 0 0 rgba(15,122,85,0)}}
+.cs .cst-steps{margin:0;max-width:none}
+.cs .cst-steps time{font-weight:500;color:var(--muted);font-size:14px}
+.cs .cst-steps time::before{content:" · "}
+.cs .cst-replies{display:flex;flex-direction:column;gap:10px}
+.cs .cst-reply{border:1px solid var(--line);border-left:3px solid var(--brand-600);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.cs .cst-reply p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.cs .cst-msg{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cs .cst-msg summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.cs .cst-msg p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2)}
+@media (max-width:480px){.cs .cst-paper{padding:22px 18px}.cs .cst-steps time{display:block;line-height:20px}.cs .cst-steps time::before{content:none}}
+@media (prefers-reduced-motion:reduce){.cs .cst-pulse,.cs .cst-spin{animation:none}}

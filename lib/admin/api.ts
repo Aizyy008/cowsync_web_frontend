@@ -187,7 +187,19 @@ export type Plan = {
   devices_sold: number;
 };
 export type Blog = { id: number; title: string; description: string; date: string | null; is_active: boolean; cover_url: string | null; sections_count: number; sections?: { heading: string; content: string }[] };
-export type Query = { id: number; name: string; email_masked: string; message: string; status: "US" | "S"; status_name: string };
+export type Query = {
+  id: number;
+  name: string;
+  email_masked: string;
+  message: string;
+  status: "US" | "S";
+  status_name: string;
+  /** Timeline (null on messages from before it was recorded). */
+  created_at?: string | null;
+  read_at?: string | null;
+  answered_at?: string | null;
+  solved_at?: string | null;
+};
 export type QueryDetail = Query & { replies: { by: string; at: string | null; text: string }[] };
 export type MonthValue = { month: string; value: number };
 export type Dashboard = {

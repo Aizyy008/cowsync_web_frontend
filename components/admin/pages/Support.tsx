@@ -5,6 +5,7 @@ import { Icon } from "@/components/public/Icon";
 import { AdminError, api, type Page, type Query, type QueryDetail } from "@/lib/admin/api";
 import { fmtWhen, qs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
 import { useAdmin } from "../AdminShell";
+import { ExportMenu } from "../ExportMenu";
 import { Avatar, Btn, EmptyState, ErrorState, Modal, Pager, SearchBox, SkeletonRows } from "../ui";
 
 type List = Page<Query> & { counts: { all: number; open: number; solved: number } };
@@ -63,6 +64,23 @@ function Thread({ id, onChanged, onDeleted }: { id: number; onChanged: () => voi
           </button>
         </div>
       </div>
+      {(q.created_at || q.read_at || q.answered_at || q.solved_at) && (
+        <ol className="adm-qtl" aria-label="What the sender sees on their status page">
+          {(
+            [
+              ["Received", q.created_at],
+              ["Read", q.read_at],
+              ["Answered", q.answered_at],
+              ["Solved", q.solved_at],
+            ] as const
+          ).map(([k, at]) => (
+            <li key={k} className={at ? "done" : ""}>
+              <b>{k}</b>
+              <span className="small muted">{at ? fmtWhen(at) : "Not yet"}</span>
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="adm-msg">{q.message}</div>
       {q.replies.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -194,6 +212,9 @@ export default function Support() {
         <div>
           <h1>Support queries</h1>
           <p>{c ? `${c.open} open · ${c.solved} solved` : "Loading the inbox…"}</p>
+        </div>
+        <div className="actions">
+          <ExportMenu path="admin/export/queries/" params={{ q, status }} noun="support queries" personal dateRange />
         </div>
       </div>
       <div className="card" style={{ overflow: "hidden" }}>

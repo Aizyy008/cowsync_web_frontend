@@ -20,6 +20,7 @@ export const NAV: Item[] = [
   { href: "/admin/blog", label: "Blog", icon: "pen", tone: "tone-brand", group: "Content & support" },
   { href: "/admin/support", label: "Support queries", icon: "inbox", tone: "tone-brand", group: "Content & support", count: "queries" },
   { href: "/admin/reports", label: "Reports", icon: "chart", tone: "tone-ins", group: "Insights" },
+  { href: "/admin/activity", label: "Activity log", icon: "history", tone: "tone-ins", group: "Insights" },
 ];
 const SETTINGS: Item = { href: "/admin/settings", label: "Settings", icon: "settings", tone: "tone-neutral", group: "Account" };
 

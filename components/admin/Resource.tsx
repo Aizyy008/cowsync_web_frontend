@@ -2,9 +2,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
-import { AdminError, api, download, type Page } from "@/lib/admin/api";
+import { AdminError, api, type Page } from "@/lib/admin/api";
 import { qs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
 import type { ArtKind } from "./EmptyArt";
+import { ExportMenu } from "./ExportMenu";
 import { Btn, type Col, DataTable, Drawer, EmptyState, ErrorState, Field, ImagePick, Input, Modal, Pager, SearchBox, SkeletonRows } from "./ui";
 
 export type FormField = {
@@ -44,6 +45,10 @@ export type ResourceConfig<T extends { id: number }> = {
   toForm: (r: T) => Record<string, string>;
   image?: { field: string; label: string; current: (r: T) => string | null };
   exportName?: string;
+  /** Offer a From/To range in the export menu (the dataset has a date). */
+  exportDates?: boolean;
+  /** Extra actions in the detail drawer footer, e.g. the farm report. */
+  detailActions?: (r: T) => ReactNode;
   canEdit?: boolean;
   /** Text for the delete dialog; the impact numbers come from the server. */
   deleteText: (r: T & { impact?: Record<string, number> }) => string;
@@ -171,7 +176,7 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
   const [form, setForm] = useState<{ open: boolean; editing: T | null }>({ open: false, editing: null });
   const [del, setDel] = useState<(T & { impact?: Record<string, number> }) | null>(null);
   const [delErr, setDelErr] = useState("");
-  const [exporting, setExporting] = useState(false);
+  // const [exporting, setExporting] = useState(false);  // the old CSV button's busy state
   const { busy, run } = useAction();
   const filtered = !!q || Object.values(filterVals).some(Boolean);
 
@@ -218,26 +223,18 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
               ))}
             </select>
           )}
+          {/* CSV only, and it ignored the search and filters; replaced by ExportMenu below.
           {cfg.exportName && (
             <div className="adm-tool-end">
-              <Btn
-                className="btn-secondary btn-sm"
-                busy={exporting}
-                onClick={async () => {
-                  setExporting(true);
-                  try {
-                    await download(`admin/export/${cfg.exportName}/`, `cowsync-${cfg.exportName}.csv`);
-                    toast.success("Export ready");
-                  } catch (e) {
-                    toast.error((e as AdminError).message);
-                  } finally {
-                    setExporting(false);
-                  }
-                }}
-              >
+              <Btn className="btn-secondary btn-sm" busy={exporting} onClick={async () => { ... download CSV ... }}>
                 <Icon name="download" size={15} />
                 Export CSV
               </Btn>
+            </div>
+          )} */}
+          {cfg.exportName && (
+            <div className="adm-tool-end">
+              <ExportMenu path={`admin/export/${cfg.exportName}/`} params={{ q, sort, ...filterVals }} noun={cfg.plural} dateRange={cfg.exportDates} />
             </div>
           )}
         </div>
@@ -272,6 +269,7 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
                 <Icon name="trash" size={16} />
                 Remove
               </button>
+              {cfg.detailActions?.(cur)}
               {cfg.canEdit !== false && (
                 <button type="button" className="btn btn-primary" onClick={() => edit(cur)}>
                   <Icon name="pen" size={16} />
