@@ -1136,3 +1136,129 @@
 .cs .sys-col li div{display:flex;flex-direction:column}
 .cs .sys-col small{font-size:13px;color:#93B0A3}
 @media (max-width:900px){.cs .sys-legend{display:grid}.cs .sys .sys-tall{max-width:340px}}
+
+/* =====================================================================
+   Motion system v2. Rules:
+   - only opacity, transform and stroke-dashoffset move (no layout work, no shift)
+   - nothing is hidden unless Motion.tsx marked it .rv (below the fold, JS on)
+   - entrances never slide sideways on phones (no horizontal scroll)
+   - everything is off under prefers-reduced-motion and in print
+   ===================================================================== */
+.cs{--m-fast:.25s;--m-base:.6s;--m-slow:.9s;--m-ease:cubic-bezier(.2,.7,.2,1);--m-pop:cubic-bezier(.3,1.45,.5,1);--m-y:22px}
+@media (max-width:640px){.cs{--m-y:12px}}
+.cs .p3{overflow-x:clip}
+
+/* scroll reveal variants (data-m on the element) */
+.cs .rv{transform:translateY(var(--m-y))}
+.cs .rv[data-m="fade"]{transform:none}
+.cs .rv[data-m="scale"]{transform:scale(.96)}
+.cs .rv[data-m="left"]{transform:translateX(-28px)}
+.cs .rv[data-m="right"]{transform:translateX(28px)}
+@media (max-width:900px){.cs .rv[data-m="left"],.cs .rv[data-m="right"]{transform:translateY(var(--m-y))}}
+.cs .rv.rv-in,.cs .rv.rv-in[data-m]{opacity:1;transform:none}
+
+/* lines that draw themselves (path has pathLength="1" and class mdraw) */
+.cs .rv .mdraw{stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0}
+.cs .rv.rv-in .mdraw{stroke-dashoffset:0;fill-opacity:1;transition:stroke-dashoffset 1.6s var(--m-ease) calc(var(--rv-d,0ms) + 150ms),fill-opacity .9s ease calc(var(--rv-d,0ms) + 1s)}
+/* flowing dashes appear once their line has drawn */
+.cs .rv .flow3{opacity:0}
+.cs .rv.rv-in .flow3{opacity:1;transition:opacity .8s ease calc(var(--rv-d,0ms) + 1.3s)}
+/* bars grow from their baseline; petals from the chart centre; nodes pop; labels fade */
+.cs .rv .mgrow{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%}
+.cs .rv .mgrow-c{transform:scale(0)}
+.cs .rv .mpop{transform:scale(0);transform-box:fill-box;transform-origin:center}
+.cs .rv .mfade{opacity:0}
+/* transitions live on the revealed state only, so hiding is instant and only the reveal animates */
+.cs .rv.rv-in .mgrow{transform:none;transition:transform .9s var(--m-ease) calc(var(--rv-d,0ms) + var(--gi,0) * 60ms + 200ms)}
+.cs .rv.rv-in .mgrow-c{transform:none;transition:transform .9s var(--m-ease) calc(var(--rv-d,0ms) + var(--gi,0) * 50ms + 200ms)}
+.cs .rv.rv-in .mpop{transform:none;transition:transform .55s var(--m-pop) calc(var(--rv-d,0ms) + var(--gi,0) * 90ms + 500ms)}
+.cs .rv.rv-in .mfade{opacity:1;transition:opacity .6s ease calc(var(--rv-d,0ms) + var(--gi,0) * 90ms + 800ms)}
+.cs .rv .ms-line{transform:scaleY(0);transform-origin:top}
+.cs .rv.rv-in .ms-line{transform:none;transition:transform 1s var(--m-ease) calc(var(--rv-d,0ms) + 300ms)}
+
+/* looping ornaments pause while off screen (saves battery on phones) */
+.cs .m-off,.cs .m-off *{animation-play-state:paused!important}
+
+/* ---------- hero entrances (CSS only, run once on load) ---------- */
+@keyframes mUp{from{opacity:0;transform:translateY(18px)}}
+@keyframes mRise{from{opacity:0;transform:translateY(40px) scale(.97)}}
+@keyframes mDriftR{from{opacity:0;transform:translate(14px,-10px)}}
+@keyframes mDriftL{from{opacity:0;transform:translate(-14px,10px)}}
+@keyframes mFade{from{opacity:0}}
+@keyframes mDraw{to{stroke-dashoffset:0}}
+@keyframes mDash{from{width:0}}
+@keyframes mFlip{from{opacity:0;transform:translateY(-8px)}}
+@keyframes mShake{0%,100%{transform:none}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.cs .hero-copy>*{animation:mUp var(--m-slow) var(--m-ease) both}
+.cs .hero-copy>:nth-child(2){animation-delay:.08s}
+.cs .hero-copy>:nth-child(3){animation-delay:.18s}
+.cs .hero-copy>:nth-child(4){animation-delay:.26s}
+.cs .hero-copy>:nth-child(5){animation-delay:.34s}
+.cs .hero-copy>.showcase{animation:mRise 1.1s var(--m-ease) .42s both}
+.cs .showcase .fl-alert{animation:mDriftR .9s var(--m-ease) 1.05s both}
+.cs .showcase .fl-temp{animation:mDriftL .9s var(--m-ease) 1.2s both}
+.cs .showcase .phone3{animation:mUp 1s var(--m-ease) .95s both}
+.cs .hero3>.topo,.cs .phero>.topo{animation:mFade 1.6s ease both}
+.cs .uline path{stroke-dasharray:1;stroke-dashoffset:1;animation:mDraw 1.2s var(--m-ease) .6s forwards}
+.cs .phero-copy>.kicker:before{animation:mDash .7s var(--m-ease) .25s both}
+.cs .phero-copy>:nth-child(5){animation-delay:.32s}
+/* parallax layers are moved by Motion.tsx on large screens only */
+.cs [data-px]{will-change:transform}
+
+/* ---------- auth: fields arrive once, errors nudge ---------- */
+.cs .auth-stack>*{animation:mUp .55s var(--m-ease) both}
+.cs .auth-stack>:nth-child(2){animation-delay:.05s}
+.cs .auth-stack>:nth-child(3){animation-delay:.1s}
+.cs .auth-stack>:nth-child(4){animation-delay:.15s}
+.cs .auth-stack>:nth-child(5){animation-delay:.2s}
+.cs .auth-stack>:nth-child(6){animation-delay:.25s}
+.cs .auth-stack>:nth-child(n+7){animation-delay:.3s}
+.cs .auth-stack>.alert-bad{animation:mShake .42s ease both}
+
+/* ---------- pricing: price flips when the period changes ---------- */
+.cs .m-flip{display:inline-block;animation:mFlip .35s var(--m-ease) both}
+
+/* ---------- moving between pages ---------- */
+@keyframes mPage{from{opacity:0}}
+.cs .m-page{animation:mPage .3s ease both}
+
+/* ---------- reading progress ---------- */
+.cs .m-progress{position:fixed;top:0;left:0;right:0;height:3px;background:#E8B45A;transform:scaleX(0);transform-origin:0 50%;z-index:70;pointer-events:none}
+
+/* ---------- hover and press ---------- */
+.cs .btn{transition:background .15s,border-color .15s,box-shadow .15s,color .15s,transform var(--m-fast) var(--m-ease)}
+.cs .btn:active{transform:scale(.98)}
+.cs a .i,.cs button .i{transition:transform var(--m-fast) var(--m-ease)}
+@media (hover:hover) and (pointer:fine){
+  .cs .btn:hover{transform:translateY(-1px)}
+  .cs .btn:active{transform:scale(.98)}
+  .cs a:hover>.i:last-child:not(:first-child){transform:translateX(3px)}
+  .cs .give-link:hover>.i:last-child{transform:translateY(2px)}
+  .cs .nav3 .links a{position:relative}
+  .cs .nav3 .links a:not(.on)::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:#E8B45A;transform:scaleX(0);transition:transform var(--m-fast) var(--m-ease)}
+  .cs .nav3 .links a:not(.on):hover::after{transform:scaleX(1)}
+  .cs .tile .viz svg,.cs .jviz svg,.cs .jr-art svg{transition:transform .6s var(--m-ease)}
+  .cs .tile:hover .viz svg,.cs .jcard:hover .jviz svg,.cs .jr-intro:hover .jr-art svg{transform:scale(1.03)}
+  .cs .jstep:hover .jnum{box-shadow:0 0 0 9px rgba(232,180,90,.18)}
+  .cs .jnum{transition:box-shadow var(--m-fast) var(--m-ease)}
+  .cs .how-pills a,.cs .chipbtn{transition:background .2s,border-color .2s,color .2s,transform var(--m-fast) var(--m-ease)}
+  .cs .how-pills a:hover{transform:translateY(-2px)}
+}
+
+/* ---------- reduced motion and print: final state, no movement ---------- */
+@media (prefers-reduced-motion:reduce){
+  .cs .hero-copy>*,.cs .showcase *,.cs .hero3>.topo,.cs .phero>.topo,.cs .auth-stack>*,.cs .m-flip,.cs .m-page,.cs .phero-copy>.kicker:before{animation:none!important}
+  .cs .uline path{animation:none!important;stroke-dasharray:none;stroke-dashoffset:0}
+  .cs .rv .mdraw,.cs .rv .mgrow,.cs .rv .mgrow-c,.cs .rv .mpop,.cs .rv .mfade,.cs .rv .flow3,.cs .rv .ms-line{transition:none!important;transform:none!important;opacity:1!important;stroke-dashoffset:0!important;fill-opacity:1!important}
+  .cs .btn,.cs .btn:hover,.cs .btn:active{transform:none!important}
+  .cs [data-px]{transform:none!important}
+  .cs .m-progress{transition:none}
+}
+@media print{
+  .cs .rv,.cs .rv *{opacity:1!important;transform:none!important;stroke-dashoffset:0!important;fill-opacity:1!important}
+  .cs .m-progress{display:none}
+}
+/* 404 */
+.cs.nf>*{animation:mUp .7s var(--m-ease) both}
+.cs.nf>:nth-child(2){animation-delay:.08s}.cs.nf>:nth-child(3){animation-delay:.16s}.cs.nf>:nth-child(4){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){.cs.nf>*{animation:none!important}}

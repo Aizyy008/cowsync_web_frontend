@@ -27,7 +27,7 @@ export default function Journey({ id, kicker, title, where, intro, facts, portra
         </ul>
       </div>
       <div className="bento">
-        <aside className="tile glow span5 jr-intro">
+        <aside className="tile glow span5 jr-intro" data-m="left">
           <div className="jr-art">{portrait}</div>
           <p className="jr-lead">{intro}</p>
           <ul className="jr-facts">

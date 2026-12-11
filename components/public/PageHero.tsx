@@ -11,7 +11,7 @@ export default function PageHero({ kicker, title, sub, seed = 2, h = 520, childr
   ];
   return (
     <section className="phero" style={{ minHeight: h }}>
-      <Topo w={1440} h={h} hills={hills} levels={levels(13)} />
+      <Topo w={1440} h={h} hills={hills} levels={levels(13)} px={0.12} />
       <Sparks n={16} seed={seed} />
       <div className="phero-in">
         <SiteHeader />

@@ -47,7 +47,7 @@ function Mini({ kind }: { kind: "dial" | "ecg" | "map" | "shop" }) {
   if (kind === "ecg")
     return (
       <svg viewBox="0 0 260 110" width="100%" aria-hidden="true">
-        <path d={ecg(260, 110, 2.2, 74, 50)} fill="none" stroke="#7FD1AE" strokeWidth={2} />
+        <path className="mdraw" pathLength={1} d={ecg(260, 110, 2.2, 74, 50)} fill="none" stroke="#7FD1AE" strokeWidth={2} />
       </svg>
     );
   if (kind === "map")
@@ -63,7 +63,7 @@ function Mini({ kind }: { kind: "dial" | "ecg" | "map" | "shop" }) {
   const bars: [number, string][] = [[38, "rgba(232,180,90,.35)"], [55, "rgba(232,180,90,.5)"], [70, "rgba(232,180,90,.7)"], [84, "#E8B45A"]];
   return (
     <svg viewBox="0 0 260 110" width="100%" aria-hidden="true">
-      {bars.map(([v, c], k) => <rect key={k} x={20 + k * 58} y={f1(96 - v)} width={40} height={f1(v)} rx={5} fill={c} />)}
+      {bars.map(([v, c], k) => <rect key={k} className="mgrow" style={{ "--gi": k } as React.CSSProperties} x={20 + k * 58} y={f1(96 - v)} width={40} height={f1(v)} rx={5} fill={c} />)}
       <path d="M10 97H250" stroke="rgba(214,240,226,.2)" />
     </svg>
   );
