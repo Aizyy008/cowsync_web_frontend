@@ -1287,3 +1287,27 @@
 .cs.nf>*{animation:mUp .7s var(--m-ease) both}
 .cs.nf>:nth-child(2){animation-delay:.08s}.cs.nf>:nth-child(3){animation-delay:.16s}.cs.nf>:nth-child(4){animation-delay:.24s}
 @media (prefers-reduced-motion:reduce){.cs.nf>*{animation:none!important}}
+
+/* forgot password scene: digits type in, timer hand ticks, padlock opens, rail draws */
+.cs .fp-art .fp-in{animation:mFade .7s ease both}
+.cs .fp-art .fp-digit{transform-box:fill-box;transform-origin:center;animation:fpType .45s var(--m-pop) both}
+@keyframes fpType{from{opacity:0;transform:translateY(-8px) scale(.9)}}
+.cs .fp-art .fp-hand{transform-box:view-box;transform-origin:310px 250px;animation:fpTick 5s steps(5) infinite}
+@keyframes fpTick{to{transform:rotate(360deg)}}
+.cs .fp-art .fp-shackle{animation:fpOpen .7s var(--m-pop) 2.4s both}
+@keyframes fpOpen{to{transform:translateY(-10px)}}
+.cs .fp-art .fp-ok{transform-box:fill-box;transform-origin:center;animation:fpPop .5s var(--m-pop) 2.9s both}
+@keyframes fpPop{from{opacity:0;transform:scale(0)}}
+.cs .fp-art .fp-draw{stroke-dasharray:1;animation:authDraw 2.4s ease-in-out .4s both}
+@media (prefers-reduced-motion:reduce){
+  .cs .fp-art .fp-in,.cs .fp-art .fp-digit,.cs .fp-art .fp-hand,.cs .fp-art .fp-ok,.cs .fp-art .fp-draw{animation:none!important;opacity:1;transform:none}
+  .cs .fp-art .fp-draw{stroke-dasharray:none}
+  .cs .fp-art .fp-shackle{animation:none!important;transform:translateY(-10px)}
+}
+/* reset art: size the card to the drawing (no empty band), centre it in the panel on desktop */
+.cs .auth>.authside>.fp-art{flex:0 0 auto;aspect-ratio:640/276;height:auto;max-height:none;min-height:0}
+@media (min-width:901px){
+  .cs .auth>.authside>.fp-art{margin-top:auto}
+  .cs .auth>.authside>.auth-legal{margin-top:auto}
+}
+@media (min-width:600px) and (max-width:900px){.cs .auth>.authside>.fp-art{max-height:none}}
