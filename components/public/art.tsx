@@ -20,7 +20,7 @@ import {
 type Box = { w: number; h: number };
 
 /** Topographic contour field. Every fourth line is a major line. */
-export function Topo({ w, h, hills, levels, step = 18, majorEvery = 4, className = "topo", style, aspect = "xMidYMid slice", children }: Box & {
+export function Topo({ w, h, hills, levels, step = 18, majorEvery = 4, className = "topo", style, aspect = "xMidYMid slice", px, children }: Box & {
   hills: Hill[];
   levels: number[];
   step?: number;
@@ -28,11 +28,13 @@ export function Topo({ w, h, hills, levels, step = 18, majorEvery = 4, className
   className?: string;
   style?: CSSProperties;
   aspect?: string;
+  /** Parallax speed (large screens only), e.g. 0.12. */
+  px?: number;
   children?: React.ReactNode;
 }) {
   const paths = contours(terrain(hills), w, h, levels, step);
   return (
-    <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={aspect} aria-hidden="true" style={style}>
+    <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={aspect} aria-hidden="true" style={style} data-px={px}>
       {paths.map((p, k) => (
         <path key={k} className={k % majorEvery === 0 ? "c major" : "c"} d={p.d} />
       ))}
@@ -104,7 +106,7 @@ export function Sparks({ n = 28, seed = 0 }: { n?: number; seed?: number }) {
 export function Underline({ w, h = 14, waves = 2.5 }: { w: number; h?: number; waves?: number }) {
   return (
     <svg className="uline" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
-      <path d={underline(w, h, waves)} fill="none" stroke="#E8B45A" strokeWidth={3} strokeLinecap="round" />
+      <path d={underline(w, h, waves)} pathLength={1} fill="none" stroke="#E8B45A" strokeWidth={3} strokeLinecap="round" />
     </svg>
   );
 }

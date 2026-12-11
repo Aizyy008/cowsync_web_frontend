@@ -39,7 +39,7 @@ export function StatsRow({ stats }: { stats: Stats }) {
             <b className="num" data-count={n ?? undefined}>{v}</b>
             <span className="stat-k">{k}</span>
             <svg viewBox="0 0 150 34" width="150" height="34" aria-hidden="true" className="stat-spark">
-              <path d={walk(i + 3)} fill="none" stroke="#E8B45A" strokeWidth={1.6} strokeLinejoin="round" />
+              <path className="mdraw" pathLength={1} d={walk(i + 3)} fill="none" stroke="#E8B45A" strokeWidth={1.6} strokeLinejoin="round" />
             </svg>
           </div>
         ))}
@@ -83,7 +83,7 @@ function WoodChart() {
         <text key={d} x={f1(X(d))} y={h - 6} textAnchor={a} fontSize={10} fill="#93B0A3">{lab}</text>
       ))}
       <path d={area} fill="#7FD1AE" opacity={0.08} />
-      <path d={curve} fill="none" stroke="#7FD1AE" strokeWidth={2.5} />
+      <path className="mdraw" pathLength={1} d={curve} fill="none" stroke="#7FD1AE" strokeWidth={2.5} />
       {obs.map(([t, v]) => (
         <circle key={t} cx={f1(X(t))} cy={f1(Y(v * (0.93 + 0.14 * hrand(t, 7))))} r={3.2} fill="#E8B45A" stroke="#032A1F" strokeWidth={1.5} />
       ))}
@@ -152,7 +152,7 @@ export function Bento() {
         <Tile span={7} cls="glow" kicker="Live vitals" title="Every heartbeat, every five seconds" text="Fever, stress and low oxygen raise an alert on your phone, often before a cow looks unwell.">
           <svg viewBox="0 0 640 150" width="100%" aria-hidden="true">
             {[10, 38, 66, 94, 122].map((y) => <path key={y} d={`M0 ${y}H640`} stroke="rgba(255,255,255,.06)" />)}
-            <path d={big} fill="none" stroke="rgba(127,209,174,.22)" strokeWidth={2} />
+            <path className="mdraw" pathLength={1} d={big} fill="none" stroke="rgba(127,209,174,.22)" strokeWidth={2} />
             <path className="ecg3" d={big} fill="none" stroke="#7FD1AE" strokeWidth={2.5} strokeLinejoin="round" style={{ strokeDasharray: 1600, animationDuration: "8s" }} />
           </svg>
           <div className="vitals">
@@ -249,10 +249,10 @@ export function How() {
   return (
     <section id="how" className="wrap sec">
       <SectionHead kicker="How it works" title="Up and running in an afternoon" right={<Link className="sh-link" href="/how-it-works">See the full walkthrough<Icon name="right" size={16} /></Link>} />
-      <svg viewBox={`0 0 ${W3} 80`} width="100%" height="80" aria-hidden="true" className="how-wave">
-        <path d={wave} fill="none" stroke="rgba(232,180,90,.5)" strokeWidth={2} strokeDasharray="2 7" strokeLinecap="round" />
+      <svg viewBox={`0 0 ${W3} 80`} width="100%" height="80" aria-hidden="true" className="how-wave" data-m="fade">
+        <path className="mfade" d={wave} fill="none" stroke="rgba(232,180,90,.5)" strokeWidth={2} strokeDasharray="2 7" strokeLinecap="round" />
         {xs.map((x, k) => (
-          <g key={k}>
+          <g key={k} className="mpop" style={{ "--gi": k } as React.CSSProperties}>
             <circle cx={f1(x)} cy={f1(yv(x))} r={31} fill="none" stroke="#E8B45A" strokeWidth={1.5} />
             <circle cx={f1(x)} cy={f1(yv(x))} r={24} fill="#E8B45A" />
             <text x={f1(x)} y={f1(yv(x) + 6)} textAnchor="middle" fontSize={17} fontWeight={800} fill="#1E1405" className="svg-display">{k + 1}</text>

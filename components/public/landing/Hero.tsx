@@ -53,12 +53,12 @@ function Phone() {
 export default function Hero() {
   return (
     <section className="hero3 land-hero">
-      <Topo w={1440} h={HH} hills={HILLS} levels={levels(14)} />
-      <svg className="topo" viewBox={`0 0 1440 ${HH}`} preserveAspectRatio="xMidYMin slice" aria-hidden="true" style={{ zIndex: 1 }}>
+      <Topo w={1440} h={HH} hills={HILLS} levels={levels(14)} px={0.1} />
+      <svg className="topo" viewBox={`0 0 1440 ${HH}`} preserveAspectRatio="xMidYMin slice" aria-hidden="true" style={{ zIndex: 1 }} data-px="0.18">
         <Dial cx={720} cy={1080} r={560} ticks={180} major={15} color="rgba(214,240,226,.14)" nodes={5} />
         <Dial cx={720} cy={1080} r={700} ticks={240} major={20} color="rgba(214,240,226,.08)" className="ring3 rev" nodes={3} nodeColor="#9FD3BC" />
       </svg>
-      <svg className="topo" viewBox={`0 0 1440 ${HH}`} preserveAspectRatio="xMidYMin slice" aria-hidden="true" style={{ zIndex: 1 }}>
+      <svg className="topo" viewBox={`0 0 1440 ${HH}`} preserveAspectRatio="xMidYMin slice" aria-hidden="true" style={{ zIndex: 1 }} data-px="0.06">
         <Fence cx={1250} cy={330} R={112} seed={3} />
         <Herd cx={1250} cy={330} n={14} c={17} />
         <Fence cx={205} cy={420} R={92} seed={7} style={{ animationDuration: "30s" }} />

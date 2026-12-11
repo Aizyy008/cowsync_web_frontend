@@ -1,3 +1,4 @@
+import ScrollProgress from "@/components/public/ScrollProgress";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,6 +39,7 @@ export default async function ArticlePage({ params }: { params: { id: string } }
 
   return (
     <main className="p3">
+      <ScrollProgress />
       <section className="phero reader-top">
         <Topo w={1440} h={120} hills={[[1300, 60, 1, 120]]} levels={levels(8, 0.1, 0.1)} />
         <div className="phero-in"><SiteHeader /></div>

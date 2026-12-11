@@ -106,20 +106,20 @@ export function SystemWide() {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="sys-wide" role="img" aria-labelledby="sys-t">
       <title id="sys-t">Two loops meet at CowSync. Herd care: the collar reads the cow, the farmer is alerted and acts. Marketplace: the shop lists products, the customer orders, the shop delivers. Collar data never goes to shops or customers.</title>
-      <path d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="rgba(127,209,174,.05)" stroke="rgba(127,209,174,.28)" strokeWidth={2} />
+      <path className="mdraw" pathLength={1} d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="rgba(127,209,174,.05)" stroke="rgba(127,209,174,.28)" strokeWidth={2} />
       <path className="flow3" d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="none" stroke={MINT} strokeWidth={2.5} strokeLinecap="round" />
-      <path d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="rgba(232,180,90,.05)" stroke="rgba(232,180,90,.28)" strokeWidth={2} />
+      <path className="mdraw" pathLength={1} d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="rgba(232,180,90,.05)" stroke="rgba(232,180,90,.28)" strokeWidth={2} />
       <path className="flow3" d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="none" stroke={HAY} strokeWidth={2.5} strokeLinecap="round" />
       <text x={cx - 250} y={cy - 6} textAnchor="middle" fontSize={22} fontWeight={800} fill="#fff" className="svg-display">Herd care</text>
       <text x={cx - 250} y={cy + 16} textAnchor="middle" fontSize={13} fill={MINT}>Farmers and their cows</text>
       <text x={cx + 250} y={cy - 6} textAnchor="middle" fontSize={22} fontWeight={800} fill="#fff" className="svg-display">Marketplace</text>
       <text x={cx + 250} y={cy + 16} textAnchor="middle" fontSize={13} fill={HAY}>Dairy shops and customers</text>
-      {[...HERD_LOOP, ...MARKET_LOOP].map((o) => {
+      {[...HERD_LOOP, ...MARKET_LOOP].map((o, k) => {
         const c = card(o);
         return (
           <g key={o.title}>
-            <NodeCard x={c.cx} y={c.cy} o={o} />
-            <NodeDot x={c.x} y={c.y} o={o} />
+            <g className="mfade" style={{ "--gi": k } as React.CSSProperties}><NodeCard x={c.cx} y={c.cy} o={o} /></g>
+            <g className="mpop" style={{ "--gi": k } as React.CSSProperties}><NodeDot x={c.x} y={c.y} o={o} /></g>
           </g>
         );
       })}
@@ -136,15 +136,15 @@ export function SystemTall() {
   return (
     <svg viewBox={`0 0 ${Wt} ${H}`} width="100%" className="sys-tall" role="img" aria-labelledby="sys-t2">
       <title id="sys-t2">Two loops meet at CowSync. Herd care on top for farmers and their cows, the marketplace below for dairy shops and customers.</title>
-      <path d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="rgba(127,209,174,.05)" stroke="rgba(127,209,174,.28)" strokeWidth={2} />
+      <path className="mdraw" pathLength={1} d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="rgba(127,209,174,.05)" stroke="rgba(127,209,174,.28)" strokeWidth={2} />
       <path className="flow3" d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="none" stroke={MINT} strokeWidth={2.5} strokeLinecap="round" />
-      <path d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="rgba(232,180,90,.05)" stroke="rgba(232,180,90,.28)" strokeWidth={2} />
+      <path className="mdraw" pathLength={1} d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="rgba(232,180,90,.05)" stroke="rgba(232,180,90,.28)" strokeWidth={2} />
       <path className="flow3" d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="none" stroke={HAY} strokeWidth={2.5} strokeLinecap="round" />
       <text x={cx} y={cy - 170} textAnchor="middle" fontSize={18} fontWeight={800} fill="#fff" className="svg-display">Herd care</text>
       <text x={cx} y={cy + 180} textAnchor="middle" fontSize={18} fontWeight={800} fill="#fff" className="svg-display">Marketplace</text>
-      {[...HERD_LOOP, ...MARKET_LOOP].map((o) => {
+      {[...HERD_LOOP, ...MARKET_LOOP].map((o, k) => {
         const [x, y] = map(lem(o.t, a));
-        return <NodeDot key={o.title} x={x} y={y} o={o} />;
+        return <g key={o.title} className="mpop" style={{ "--gi": k } as React.CSSProperties}><NodeDot x={x} y={y} o={o} /></g>;
       })}
       <Hub cx={cx} cy={cy} r={34} />
     </svg>
@@ -190,7 +190,7 @@ export function ArtVitals() {
   return (
     <svg {...box}>
       <path d={circadian(240, 40)} transform="translate(0 84)" fill="none" stroke="rgba(232,180,90,.55)" strokeWidth={1.5} strokeDasharray="2 4" />
-      <path d={ecg(240, 80, 2.4, 60, 46)} fill="none" stroke="rgba(127,209,174,.25)" strokeWidth={2} />
+      <path className="mdraw" pathLength={1} d={ecg(240, 80, 2.4, 60, 46)} fill="none" stroke="rgba(127,209,174,.25)" strokeWidth={2} />
       <path className="ecg3" d={ecg(240, 80, 2.4, 60, 46)} fill="none" stroke={MINT} strokeWidth={2} style={{ strokeDasharray: 700 }} />
       <text x={6} y={14} fontSize={11} fontWeight={700} fill="#fff">72 bpm</text>
       <text x={234} y={14} textAnchor="end" fontSize={11} fontWeight={700} fill={HAY}>38.6°C</text>
@@ -224,7 +224,7 @@ export function ArtCare() {
   const vets = phyllo(vet[0], vet[1], 6, 11, 0.8).slice(1);
   return (
     <svg {...box}>
-      <path d={curve} fill="none" stroke={MINT} strokeWidth={2} />
+      <path className="mdraw" pathLength={1} d={curve} fill="none" stroke={MINT} strokeWidth={2} />
       {data.filter((_, i) => i % 38 === 8).map(([t, v]) => <circle key={t} cx={f1(X(t))} cy={f1(Y(v * (0.93 + 0.14 * hrand(t, 7))))} r={2.8} fill={HAY} />)}
       <text x={8} y={14} fontSize={10} fill={MUT}>Milk vs expected</text>
       {[14, 26, 38].map((r) => <circle key={r} cx={vet[0]} cy={vet[1]} r={r} fill="none" stroke="rgba(214,240,226,.14)" strokeDasharray="2 4" />)}
@@ -291,7 +291,7 @@ export function ArtTrack({ at = 2, stars = false }: { at?: number; stars?: boole
     <svg {...box}>
       <path d={d} fill="none" stroke="rgba(214,240,226,.25)" strokeWidth={2} strokeDasharray="2 5" strokeLinecap="round" />
       {xs.map((x, k) => (
-        <g key={k}>
+        <g key={k} className="mpop" style={{ "--gi": k } as React.CSSProperties}>
           {k === at && <circle className="pulse3" cx={x} cy={f1(y(x))} r={8} fill="none" stroke={HAY} strokeWidth={2} />}
           <circle cx={x} cy={f1(y(x))} r={k === at ? 7 : 5} fill={k < at ? MINT : k === at ? HAY : "#032A1F"} stroke={k > at ? "rgba(214,240,226,.35)" : "none"} strokeWidth={1.5} />
           {(k === 0 || k === at || (k === n - 1 && at < n - 2)) && <text x={x} y={f1(y(x) + 24)} textAnchor="middle" fontSize={10} fontWeight={k === at ? 700 : 500} fill={k === at ? "#fff" : MUT}>{STATUSES[k]}</text>}
@@ -312,8 +312,8 @@ export function ArtLedger() {
         const x = 18 + k * 36;
         return (
           <g key={k}>
-            <rect x={x} y={f1(110 - s)} width={11} height={f1(s)} rx={3} fill={MINT} />
-            <rect x={x + 13} y={f1(110 - p)} width={11} height={f1(p)} rx={3} fill="rgba(232,180,90,.7)" />
+            <rect className="mgrow" style={{ "--gi": k } as React.CSSProperties} x={x} y={f1(110 - s)} width={11} height={f1(s)} rx={3} fill={MINT} />
+            <rect className="mgrow" style={{ "--gi": k + 1 } as React.CSSProperties} x={x + 13} y={f1(110 - p)} width={11} height={f1(p)} rx={3} fill="rgba(232,180,90,.7)" />
             <text x={x + 12} y={124} textAnchor="middle" fontSize={9} fill={MUT}>{m}</text>
           </g>
         );
@@ -419,8 +419,8 @@ export function PortraitFarmer() {
         return <text key={h} x={f1(x)} y={f1(y + 4)} textAnchor="middle" fontSize={10} fill={MUT}>{String(h).padStart(2, "0")}:00</text>;
       })}
       <circle cx={cx} cy={cy} r={62} fill="none" stroke="rgba(214,240,226,.08)" />
-      <path d={hr + "Z"} fill="none" stroke="rgba(127,209,174,.7)" strokeWidth={1.3} />
-      <path d={temp + "Z"} fill="rgba(232,180,90,.08)" stroke={HAY} strokeWidth={2} />
+      <path className="mdraw" pathLength={1} d={hr + "Z"} fill="none" stroke="rgba(127,209,174,.7)" strokeWidth={1.3} />
+      <path className="mdraw" pathLength={1} d={temp + "Z"} fill="rgba(232,180,90,.08)" stroke={HAY} strokeWidth={2} />
       <circle className="pulse3" cx={f1(fever[0])} cy={f1(fever[1])} r={6} fill="none" stroke={CORAL} strokeWidth={2} />
       <circle cx={f1(fever[0])} cy={f1(fever[1])} r={4.5} fill={CORAL} />
       <text x={cx} y={cy - 2} textAnchor="middle" fontSize={20} fontWeight={800} fill="#fff" className="svg-display">24 h</text>
@@ -447,7 +447,7 @@ export function PortraitShop() {
         const p = 30 + 40 * hrand(k, 8);
         const [lx, ly] = [cx + 122 * Math.cos(((k + 0.5) / 12) * 2 * Math.PI - Math.PI / 2), cy + 122 * Math.sin(((k + 0.5) / 12) * 2 * Math.PI - Math.PI / 2)];
         return (
-          <g key={k}>
+          <g key={k} className="mgrow-c" style={{ "--gi": k, transformOrigin: `${cx}px ${cy}px` } as React.CSSProperties}>
             <path d={wedge(k, s)} fill={k === 9 ? HAY : "rgba(127,209,174,.55)"} />
             <path d={wedge(k, p, 0.3)} fill="rgba(232,180,90,.55)" />
             <text x={f1(lx)} y={f1(ly + 4)} textAnchor="middle" fontSize={10} fill={MUT}>{m}</text>
@@ -478,7 +478,7 @@ export function PortraitCustomer() {
       {xs.map((x) => <path key={x} d={`M${x} 0V260`} stroke="rgba(214,240,226,.10)" strokeWidth={x % 3 ? 6 : 10} strokeLinecap="round" />)}
       {ys.map((y) => <path key={y} d={`M0 ${y}H380`} stroke="rgba(214,240,226,.10)" strokeWidth={y % 3 ? 6 : 10} strokeLinecap="round" />)}
       {xs.slice(0, -1).flatMap((x, i) => ys.slice(0, -1).map((y, j) => hrand(i * 7 + j, 5) > 0.45 ? <rect key={`${i}-${j}`} x={x + 8} y={y + 8} width={xs[i + 1] - x - 16} height={ys[j + 1] - y - 16} rx={4} fill="rgba(214,240,226,.04)" /> : null))}
-      <path d={d} fill="none" stroke="rgba(232,180,90,.3)" strokeWidth={6} strokeLinecap="round" />
+      <path className="mdraw" pathLength={1} d={d} fill="none" stroke="rgba(232,180,90,.3)" strokeWidth={6} strokeLinecap="round" />
       <path className="flow3" d={d} fill="none" stroke={HAY} strokeWidth={2.5} strokeLinecap="round" />
       <rect x={way[0][0] - 12} y={way[0][1] - 12} width={24} height={24} rx={6} fill={HAY} />
       <g transform={`translate(${way[0][0] - 8} ${way[0][1] - 8})`} color="#1E1405"><Icon name="store" size={16} /></g>

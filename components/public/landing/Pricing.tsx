@@ -23,7 +23,7 @@ function PlanCard({ plan, period, busy, onBuy }: { plan: Plan; period: Period; b
       </div>
       <p className="plan-desc">{plan.desc}</p>
       <div>
-        <span className="num plan-price">{rs(shownMonthlyRs(plan, period))}</span>
+        <span key={period} className="num plan-price m-flip">{rs(shownMonthlyRs(plan, period))}</span>
         <span className="plan-per">{free || period === "monthly" ? "/ month" : "/ month, billed yearly"}</span>
       </div>
       {free ? (

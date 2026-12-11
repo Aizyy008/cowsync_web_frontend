@@ -1,3 +1,4 @@
+import ScrollProgress from "../ScrollProgress";
 import Link from "next/link";
 import PageHero from "@/components/public/PageHero";
 import SiteFooter from "@/components/public/SiteFooter";
@@ -35,6 +36,7 @@ export default function LegalPage({ doc }: { doc: DocKey }) {
   const toc = [...(d.tiles ? [{ id: "overview", title: "Overview" }] : []), ...d.sections];
   return (
     <main className="p3">
+      <ScrollProgress />
       <PageHero kicker="Legal" title="Privacy, terms and security" sub="What we collect, the rules for using CowSync, and how we keep your farm safe. Each document starts with a summary in plain words." seed={12} h={400} />
       <div className="dk">
         <FieldBg h={4200} seed={13} every={560} />
