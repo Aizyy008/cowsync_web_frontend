@@ -2,6 +2,7 @@
 import { Icon } from "@/components/public/Icon";
 import type { Disease, Farm, Medicine, Shop, Vet } from "@/lib/admin/api";
 import { fmtDate, fmtNum, fmtRs, useApi } from "@/lib/admin/hooks";
+import { ExportMenu } from "../ExportMenu";
 import ResourcePage, { type ResourceConfig } from "../Resource";
 import { Avatar, CellButton } from "../ui";
 
@@ -50,6 +51,10 @@ const farms: ResourceConfig<Farm> = {
     { value: "-cows", label: "Most cows" },
   ],
   exportName: "farms",
+  exportDates: true,
+  detailActions: (r) => (
+    <ExportMenu path={`admin/farms/${r.id}/report/`} noun={`report for ${r.name || "this farm"}`} label="Farm report" dateRange up />
+  ),
   cols: (open, edit) => [
     {
       key: "farm",
@@ -131,6 +136,7 @@ const shops: ResourceConfig<Shop> = {
   searchPlaceholder: "Search shop, owner or location",
   filters: [{ key: "status", label: "Status", options: [{ value: "", label: "Any status" }, { value: "Open", label: "Open" }, { value: "Closed", label: "Closed" }] }],
   exportName: "shops",
+  exportDates: true,
   cols: (open, edit) => [
     {
       key: "shop",

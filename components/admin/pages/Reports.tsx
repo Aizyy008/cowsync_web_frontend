@@ -1,11 +1,10 @@
 "use client";
-import { useState } from "react";
-import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
-import { AdminError, download, type MonthValue } from "@/lib/admin/api";
+import type { MonthValue } from "@/lib/admin/api";
 import { fmtNum, fmtRs, useApi, useUrlState } from "@/lib/admin/hooks";
 import { BarChart, LineChart, ROLE_COLORS } from "../charts";
-import { Btn, ErrorState } from "../ui";
+import { ExportMenu } from "../ExportMenu";
+import { ErrorState } from "../ui";
 
 type R = {
   months: number;
@@ -18,6 +17,7 @@ type R = {
   totals: { users: number; farms: number; cows: number; shops: number; orders: number; revenue: number };
 };
 
+/* Replaced by the CSV, Excel and PDF list below (kept for reference).
 const EXPORTS: { name: string; label: string; what: string; personal: boolean }[] = [
   { name: "users", label: "Users", what: "Name, username, role, join date and status", personal: true },
   { name: "farms", label: "Farms", what: "Farm, location, owner and cow count", personal: false },
@@ -59,6 +59,45 @@ function ExportRow({ e }: { e: (typeof EXPORTS)[number] }) {
           <Icon name="download" size={15} />
           CSV
         </Btn>
+      </td>
+    </tr>
+  );
+}
+
+*/
+
+const EXPORTS: { name: string; label: string; what: string; personal: boolean; dates?: boolean }[] = [
+  { name: "statistics", label: "Platform statistics", what: "Totals, last 12 months by month, users by role, orders by status", personal: false },
+  { name: "users", label: "All users", what: "Name, username, role, masked email, joined, last sign-in, status", personal: true, dates: true },
+  { name: "farmers", label: "Farmers", what: "Farmers with their farm and cow counts", personal: true, dates: true },
+  { name: "customers", label: "Customers", what: "Customers with their order counts", personal: true, dates: true },
+  { name: "farms", label: "Farms", what: "Farm, location, owner, cows, created", personal: false, dates: true },
+  { name: "livestock", label: "Livestock", what: "Every cow: farm, owner, breed, age, weight, health, entry date", personal: false, dates: true },
+  { name: "subscriptions", label: "Device sales", what: "Farmer, plan, billing, collars, status, sold on, total", personal: false, dates: true },
+  { name: "devices", label: "Collar devices", what: "Device, sensors, price", personal: false },
+  { name: "plans", label: "Plans", what: "Plan, billing, price, status, collar", personal: false },
+  { name: "shops", label: "Shops", what: "Shop, location, owner, status, products", personal: false, dates: true },
+  { name: "products", label: "Products", what: "Product, shop, quantity, price, availability", personal: false },
+  { name: "orders", label: "Orders", what: "Order, date, customer, shop, status, amount", personal: true, dates: true },
+  { name: "payments", label: "Payments", what: "Payment, order, customer, shop, method, amount, status", personal: true, dates: true },
+  { name: "queries", label: "Support queries", what: "Name, masked email, status, received, answered, message", personal: true, dates: true },
+  { name: "medicines", label: "Medicines", what: "Medicine, disease, composition", personal: false },
+  { name: "vets", label: "Veterinarians", what: "Name, clinic, speciality, fee, address", personal: true },
+  { name: "activity", label: "Activity log", what: "Who did what and when, with outcome, masked IP and device", personal: true, dates: true },
+];
+
+function ExportRow({ e }: { e: (typeof EXPORTS)[number] }) {
+  return (
+    <tr>
+      <td>
+        <b style={{ color: "var(--ink)" }}>{e.label}</b>
+        <span className="cellsub" style={{ display: "block" }}>
+          {e.what}
+        </span>
+      </td>
+      <td>{e.personal ? <span className="chip chip-warn">Personal data</span> : <span className="chip">Business</span>}</td>
+      <td className="r">
+        <ExportMenu path={`admin/export/${e.name}/`} noun={e.label.toLowerCase()} label="Download" personal={e.personal} dateRange={e.dates} />
       </td>
     </tr>
   );
@@ -198,8 +237,8 @@ export default function Reports() {
       <div className="card" style={{ overflow: "hidden" }}>
         <div className="card-h">
           <div>
-            <h3>Exports</h3>
-            <p>CSV files open in Excel or Google Sheets. Every download is written to the audit log.</p>
+            <h3>Data exports</h3>
+            <p>Excel, PDF or CSV of the whole platform. Pick a date range where it applies. Every download is logged.</p>
           </div>
         </div>
         <div className="tblwrap">

@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
-import { AdminError, api, download, type Page, type UserDetail, type UserRow } from "@/lib/admin/api";
+import { AdminError, api, type Page, type UserDetail, type UserRow } from "@/lib/admin/api";
 import { fmtDate, qs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
 import { useAdmin } from "../AdminShell";
+import { ExportMenu } from "../ExportMenu";
 import { Avatar, Btn, CellButton, DataTable, Drawer, EmptyState, ErrorState, Field, Input, Modal, Pager, RoleChip, roleLabel, roleTone, SearchBox, SkeletonRows } from "../ui";
 
 type List = Page<UserRow> & { counts: Record<string, number> };
@@ -504,7 +505,7 @@ export default function Users() {
   const { data, error, loading, reload } = useApi<List>(qs("admin/users/", { tab, q, joined, page }));
   const [invite, setInvite] = useState(false);
   const [block, setBlock] = useState<UserRow | null>(null);
-  const [exporting, setExporting] = useState(false);
+  // const [exporting, setExporting] = useState(false);  // old CSV button
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -572,24 +573,8 @@ export default function Users() {
               <Icon name="lock" size={13} />
               Contacts are masked; showing one is logged
             </span>
-            <Btn
-              className="btn-secondary btn-sm"
-              busy={exporting}
-              onClick={async () => {
-                setExporting(true);
-                try {
-                  await download(qs("admin/export/users/", { tab, q, joined }), "cowsync-users.csv");
-                  toast.success("Export ready", { description: "The file has personal data. Store it safely." });
-                } catch (e) {
-                  toast.error((e as AdminError).message);
-                } finally {
-                  setExporting(false);
-                }
-              }}
-            >
-              <Icon name="download" size={15} />
-              Export CSV
-            </Btn>
+            {/* Was a CSV-only button calling download(qs("admin/export/users/", { tab, q, joined })). */}
+            <ExportMenu path="admin/export/users/" params={{ tab, q, joined }} noun="users" personal dateRange />
           </div>
         </div>
         {error && !data ? (

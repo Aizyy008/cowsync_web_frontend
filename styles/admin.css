@@ -287,3 +287,50 @@
 @media (prefers-reduced-motion:reduce){.cs.adm .adm-modal{animation:none}}
 .cs.adm .adm-gsearch-pop .menu-item.is-active{background:var(--sunk);color:var(--ink);outline:2px solid var(--brand-700);outline-offset:-2px}
 .cs.adm .adm-theme-row{display:flex;flex-direction:column;gap:6px;padding:6px 8px 8px}
+
+/* ---------- export menu (CSV, Excel, PDF) ---------- */
+.cs.adm .adm-xwrap{display:inline-flex}
+.cs.adm .adm-xpop{top:calc(100% + 6px);right:0;left:auto;width:264px;max-width:calc(100vw - 24px);z-index:40}
+.cs.adm .adm-xpop.is-up{top:auto;bottom:calc(100% + 6px)}
+.cs.adm .adm-xitem{align-items:flex-start;padding:10px}
+.cs.adm .adm-xitem>span:last-child{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cs.adm .adm-xitem b{color:var(--ink);font-weight:600;font-size:14px}
+.cs.adm .adm-xitem small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.cs.adm .adm-xitem:hover,.cs.adm .adm-xitem:focus-visible{background:var(--sunk)}
+.cs.adm .adm-xitem:focus-visible{outline:2px solid var(--brand-700);outline-offset:-2px}
+.cs.adm .adm-xitem:disabled{opacity:.5;cursor:not-allowed}
+.cs.adm .adm-xfmt{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;font-size:10.5px;font-weight:700;letter-spacing:.02em;border:1px solid var(--line)}
+.cs.adm .adm-xfmt.fmt-xlsx{color:var(--ok);background:var(--ok-bg)}
+.cs.adm .adm-xfmt.fmt-pdf{color:var(--bad);background:var(--bad-bg)}
+.cs.adm .adm-xfmt.fmt-csv{color:var(--info);background:var(--info-bg)}
+.cs.adm .adm-xrange{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.cs.adm .adm-xrange label{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:12px;color:var(--muted);min-width:0;text-align:left}
+.cs.adm .adm-xrange input{height:34px;border:1px solid var(--line-2);border-radius:8px;padding:0 6px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface);min-width:0;width:100%}
+.cs.adm .adm-xerr{grid-column:1/-1;margin:0;color:var(--bad);font-size:12px}
+@media (max-width:640px){
+  /* a sheet over the bottom tab bar, so every format stays reachable */
+  .cs.adm .adm-xpop{position:fixed;left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;max-height:70vh;overflow:auto;z-index:80;box-shadow:0 -8px 40px rgba(0,0,0,.28)}
+  .cs.adm .adm-xpop.is-up{bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+/* support: timeline the sender sees */
+.cs.adm .adm-qtl{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cs.adm .adm-qtl li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+.cs.adm .adm-qtl li b{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.cs.adm .adm-qtl li.done b{color:var(--ink)}
+.cs.adm .adm-qtl li.done{border-color:var(--ok);background:var(--ok-bg)}
+@media (max-width:520px){.cs.adm .adm-qtl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* activity log */
+.cs.adm .adm-acttools{flex-wrap:wrap}
+.cs.adm .adm-datef{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.cs.adm .adm-datef input{height:38px;border:1px solid var(--line-2);border-radius:10px;padding:0 8px;font:inherit;font-size:13.5px;color:var(--ink);background:var(--surface);max-width:160px}
+.cs.adm .adm-datef input[aria-invalid="true"]{border-color:var(--bad)}
+@media (max-width:1100px){.cs.adm .adm-hide-md{display:none}}
+/* Phone rule: From and To always share one row; outcome and sort take the full width. */
+@media (max-width:640px){
+  .cs.adm .adm-acttools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .cs.adm .adm-acttools .search{grid-column:1/-1;max-width:none}
+  .cs.adm .adm-acttools .select{width:100%;min-width:0}
+  .cs.adm .adm-acttools .select[aria-label="Outcome"],.cs.adm .adm-acttools .select[aria-label="Sort"]{grid-column:1/-1}
+  .cs.adm .adm-datef{flex-direction:column;align-items:stretch;gap:4px;min-width:0}
+  .cs.adm .adm-datef input{max-width:none;width:100%;min-width:0}
+}
