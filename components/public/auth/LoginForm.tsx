@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ApiError, farmerId, login } from "@/lib/api/auth";
 import { webLogin, WebAuthError } from "@/lib/api/webauth";
-import { existingSessionTarget, isWebRole, saveSession, WEB_ROLES } from "@/lib/session";
+import { existingSessionTarget, saveSession, WEB_ROLES } from "@/lib/session";
 import { Seal, Pulse } from "@/components/brand/Loader";
 import { Icon } from "../Icon";
 import Field from "./Field";
@@ -22,7 +22,9 @@ type Form = z.infer<typeof schema>;
 type Screen = { kind: "form" } | { kind: "busy"; note?: string } | { kind: "blocked" } | { kind: "mobile"; role: string };
 
 /** Only same-site workspace paths are accepted as a return target. */
-const safeNext = (n: string | null) => (n && /^\/(FarmOwner|Farm|Cow|IOT|IoT|Geofencing|Disease|Edit|Appointment|ContactVeterinary)[\w/-]*$/.test(n) ? n : null);
+// const safeNext = (n: string | null) => (n && /^\/(FarmOwner|Farm|Cow|IOT|IoT|Geofencing|Disease|Edit|Appointment|ContactVeterinary)[\w/-]*$/.test(n) ? n : null);
+/** Farmer workspace return targets: /farm and its pages only, with a simple query string. */
+const safeNext = (n: string | null) => (n && /^\/farm(\/[\w-]+)*\/?(\?[\w=&%.-]*)?$/.test(n) ? n : null);
 /** Admin console return targets: /admin and its pages only, with a simple query string. */
 const safeAdminNext = (n: string | null) => (n && /^\/admin(\/[\w-]+)*\/?(\?[\w=&%.-]*)?$/.test(n) ? n : null);
 
@@ -65,14 +67,18 @@ export default function LoginForm() {
         window.location.assign(safeAdminNext(params.get("next")) || WEB_ROLES.Admin);
         return;
       }
-      // 2. Farmers: the farm workspace still reads the existing session keys, so keep writing them.
-      setScreen({ kind: "busy", note: "Loading your farm workspace" });
-      const d = await login(username, f.password);
-      if (!isWebRole(d.user_role)) {
-        setScreen({ kind: "mobile", role: d.user_role || "This" });
+      if (user.role !== "Farmer") {
+        setScreen({ kind: "mobile", role: user.role || "This" });
         return;
       }
-      saveSession(d, { farmer_id: String((await farmerId(d.user_username)).id) }, f.remember);
+      // 2. Farmers: the farm workspace (/farm) uses the same cookie session.
+      setScreen({ kind: "busy", note: "Loading your farm workspace" });
+      // The old pages not yet rebuilt (vitals, disease, geofencing, vets, reports, profile) still read the old
+      // session keys, so write them too. Best effort: /farm doesn't need them. Remove once those pages move to /farm.
+      try {
+        const d = await login(username, f.password);
+        saveSession(d, { farmer_id: String((await farmerId(d.user_username)).id) }, f.remember);
+      } catch {}
       window.location.assign(safeNext(params.get("next")) || WEB_ROLES.Farmer);
     } catch (e) {
       if (e instanceof WebAuthError && e.code === "account_blocked") return setScreen({ kind: "blocked" });

@@ -25,6 +25,11 @@ const OLD: Record<string, string> = {
   "/AdminReports": "/admin/reports",
   "/AdminSetting": "/admin/settings",
   "/AdminEditInfo": "/admin/settings",
+  // The old farmer pages that have a new home in the farmer workspace. The rest follow when they're rebuilt.
+  "/FarmOwnerDashboard": "/farm",
+  "/FarmOwnerFarmRecords": "/farm/farms",
+  "/CowRecords": "/farm/cows",
+  "/CowMilkRecords": "/farm/milk",
 };
 
 function toLogin(req: NextRequest, expired: boolean) {
@@ -38,11 +43,45 @@ function toLogin(req: NextRequest, expired: boolean) {
   return res;
 }
 
+const HOME: Record<string, string> = { Admin: "/admin", Farmer: "/farm" };
+
 /**
- * First gate for the admin console. It reads the role claim only to route; the real checks happen in
- * the admin layout (/auth/me) and in Django on every API call. A stale access token is renewed here so
- * pages load signed in.
+ * First gate for a workspace (admin console or farmer workspace). It reads the role claim only to route; the
+ * real checks happen in the workspace layout (/auth/me) and in Django on every API call. A stale access token
+ * is renewed here so pages load signed in. Someone with the other role is sent to their own workspace.
  */
+async function guardRole(req: NextRequest, role: "Admin" | "Farmer") {
+  const access = req.cookies.get(AT)?.value;
+  const refresh = req.cookies.get(RT)?.value;
+  const elsewhere = (r?: string) => new URL(HOME[r || ""] || "/login", req.url);
+  if (fresh(access)) {
+    const r = peek(access)?.role;
+    if (r === role) return NextResponse.next();
+    return NextResponse.redirect(elsewhere(r), 307);
+  }
+  if (!refresh) return toLogin(req, !!access);
+  const tokens = await refreshTokens(refresh);
+  if (!tokens) return toLogin(req, true);
+  const secure = isHttps(req.url, req.headers.get("x-forwarded-proto"));
+  const keep = req.cookies.get(KEEP)?.value !== "0";
+  const r = peek(tokens.access)?.role;
+  if (r !== role) {
+    const res = NextResponse.redirect(elsewhere(r), 307);
+    setSession(res, tokens, keep, secure);
+    return res;
+  }
+  // Hand the new access token to this request too, so the layout's /auth/me check sees it.
+  const headers = new Headers(req.headers);
+  req.cookies.set(AT, tokens.access);
+  req.cookies.set(RT, tokens.refresh);
+  headers.set("cookie", req.cookies.toString());
+  const res = NextResponse.next({ request: { headers } });
+  setSession(res, tokens, keep, secure);
+  return res;
+}
+
+/*
+ * The admin-only guard before the farmer workspace existed (non-admins went to the old farmer dashboard):
 async function guardAdmin(req: NextRequest) {
   const access = req.cookies.get(AT)?.value;
   const refresh = req.cookies.get(RT)?.value;
@@ -58,7 +97,6 @@ async function guardAdmin(req: NextRequest) {
     setSession(res, tokens, req.cookies.get(KEEP)?.value !== "0", isHttps(req.url, req.headers.get("x-forwarded-proto")));
     return res;
   }
-  // Hand the new access token to this request too, so the layout's /auth/me check sees it.
   const headers = new Headers(req.headers);
   req.cookies.set(AT, tokens.access);
   req.cookies.set(RT, tokens.refresh);
@@ -67,10 +105,13 @@ async function guardAdmin(req: NextRequest) {
   setSession(res, tokens, req.cookies.get(KEEP)?.value !== "0", isHttps(req.url, req.headers.get("x-forwarded-proto")));
   return res;
 }
+*/
 
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) return guardAdmin(req);
+  // if (pathname === "/admin" || pathname.startsWith("/admin/")) return guardAdmin(req);
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return guardRole(req, "Admin");
+  if (pathname === "/farm" || pathname.startsWith("/farm/")) return guardRole(req, "Farmer");
   let to = OLD[pathname];
   const blog = /^\/Myblogs\/(\d{1,9})\/?$/.exec(pathname);
   if (!to && blog) to = `/blog/${blog[1]}`;
@@ -86,6 +127,7 @@ export const config = {
     "/Login", "/Signup", "/ContactUs", "/forgotPassword", "/Myblogs/:id*",
     "/AdminDashboard", "/UserRecords", "/FarmRecords", "/ShopRecords", "/MedicineRecords", "/VetDoctorRecords",
     "/SubscriptionPlanRecords", "/Blogs", "/Queries", "/AdminReports", "/AdminSetting", "/AdminEditInfo",
-    "/admin", "/admin/:path*",
+    "/FarmOwnerDashboard", "/FarmOwnerFarmRecords", "/CowRecords", "/CowMilkRecords",
+    "/admin", "/admin/:path*", "/farm", "/farm/:path*",
   ],
 };
