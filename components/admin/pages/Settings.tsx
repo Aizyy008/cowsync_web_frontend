@@ -178,6 +178,8 @@ function Security() {
               <p className="small muted">Blocking an account signs it out everywhere straight away.</p>
             </div>
           </div>
+          {/* Removed from view: the sidebar and the account menu already have "Sign out" on every page,
+              so this row put the same button on the screen twice.
           <div className="adm-check-row">
             <span className="thumb tone-neutral">
               <Icon name="logout" size={18} />
@@ -189,7 +191,7 @@ function Security() {
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => void signOut()}>
               Sign out
             </button>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

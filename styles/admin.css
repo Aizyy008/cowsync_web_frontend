@@ -48,7 +48,8 @@
 .cs.adm .adm-avatar-img{object-fit:cover;background:var(--sunk)}
 
 /* page */
-.cs.adm .page{margin:0 auto;padding:28px 28px 48px;outline:none}
+/* .cs.adm .page{margin:0 auto;padding:28px 28px 48px;outline:none}  capped at 1360px by .cs .page, left wide empty sides */
+.cs.adm .page{margin:0 auto;padding:28px clamp(20px,2.2vw,44px) 48px;max-width:1920px;outline:none}
 .cs.adm .pagehead{align-items:flex-end}
 .cs.adm .pagehead > div:first-child{min-width:0}
 .cs.adm .adm-offline{margin-bottom:4px}
