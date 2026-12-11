@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { levels } from "@/lib/illustration";
+// import { levels } from "@/lib/illustration"; (previous contact art)
 import PageHero from "@/components/public/PageHero";
 import SiteFooter from "@/components/public/SiteFooter";
-import { Dial, FieldBg, Fence, Herd, Topo } from "@/components/public/art";
+// import { Dial, Fence, Herd, Topo } from "@/components/public/art"; (previous contact art)
+import { FieldBg } from "@/components/public/art";
+import { ContactArt } from "@/components/public/illustrations/Panels";
 import { Icon } from "@/components/public/Icon";
 import ContactForm from "@/components/public/pages/ContactForm";
 
@@ -24,11 +26,13 @@ export default function ContactPage({ searchParams }: { searchParams: { topic?: 
           <div className="wrap contact-grid">
             <div className="contact-side">
               <div className="contact-art" aria-hidden="true">
+                <ContactArt />
+                {/* Previous art (fence and herd on a dial), switched off:
                 <Topo w={500} h={360} hills={[[330, 150, 1.1, 110], [80, 320, 0.8, 120]]} levels={levels(12, 0.1, 0.09)} step={10}>
                   <Dial cx={250} cy={180} r={130} ticks={100} major={10} color="rgba(214,240,226,.18)" nodes={3} />
                   <Fence cx={250} cy={180} R={92} seed={9} />
                   <Herd cx={250} cy={180} n={14} c={14} />
-                </Topo>
+                </Topo> */}
               </div>
               <div className="card contact-card">
                 <div className="crow"><Icon name="phone" size={18} /><div><b>Phone</b><p className="small muted"><a href="tel:+923367261108">+92 336 7261108</a> · Mon to Sat, 9:00 to 18:00</p></div></div>

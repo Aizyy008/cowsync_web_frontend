@@ -6,6 +6,7 @@ import Link from "next/link";
 import { circadian, ecg, f1, herd, levels, wideFence } from "@/lib/illustration";
 import { ContourLines, Sparks, Topo } from "../art";
 import { Icon } from "../Icon";
+import { LoginArt, SignupArt } from "../illustrations/Panels";
 
 export const LoginBackdrop = () => <Topo w={720} h={1000} hills={[[600, 160, 1.1, 150], [120, 860, 1, 180]]} levels={levels(12, 0.1, 0.09)} />;
 export const SignupBackdrop = () => <Topo w={720} h={1000} hills={[[140, 220, 1.05, 170], [620, 780, 1.1, 160], [380, 520, 0.6, 120]]} levels={levels(12, 0.1, 0.09)} />;
@@ -21,8 +22,10 @@ export function LoginScene() {
   return (
     <>
       <div className="auth-art" aria-hidden="true">
+        <LoginArt />
+        {/* Previous sign-in scene (vitals and fence map), switched off:
         <svg viewBox="0 0 640 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" fontFamily="inherit">
-          {/* heart rate */}
+          {/ * heart rate * /}
           <rect x={20} y={24} width={366} height={170} rx={16} {...CARD} />
           <circle cx={44} cy={50} r={5} fill="#3DD68C" className="pulse3" />
           <circle cx={44} cy={50} r={4} fill="#3DD68C" />
@@ -31,7 +34,7 @@ export function LoginScene() {
           <g transform="translate(36 78)">
             <path className="ecg3" d={ecg(334, 96, 3)} fill="none" stroke="#F08A7E" strokeWidth={2} strokeLinejoin="round" />
           </g>
-          {/* temperature */}
+          {/ * temperature * /}
           <rect x={20} y={208} width={366} height={168} rx={16} {...CARD} />
           <text x={36} y={238} fill={T.lo} fontSize={13}>Body temperature · 24 h</text>
           <text x={362} y={240} fill={T.hi} fontSize={26} fontWeight={700} textAnchor="end">38.6<tspan fontSize={13} fill={T.lo}> °C</tspan></text>
@@ -41,7 +44,7 @@ export function LoginScene() {
           </g>
           <text x={36} y={362} fill={T.lo} fontSize={11}>00:00</text>
           <text x={370} y={362} fill={T.lo} fontSize={11} textAnchor="end">now</text>
-          {/* geofence map */}
+          {/ * geofence map * /}
           <rect x={400} y={24} width={220} height={352} rx={16} {...CARD} />
           <svg x={400} y={24} width={220} height={352} viewBox="400 24 220 352">
             <ContourLines w={640} h={400} hills={mapHills} levels={levels(10, 0.1, 0.09)} step={14} strong="rgba(214,240,226,.16)" weak="rgba(214,240,226,.07)" />
@@ -53,6 +56,7 @@ export function LoginScene() {
           <circle cx={432} cy={348} r={4} fill="#3DD68C" />
           <text x={444} y={352} fill="#BFF3D8" fontSize={12} fontWeight={600}>16 of 16 inside the fence</text>
         </svg>
+        */}
       </div>
       <div className="auth-pitch">
         <h2>Your herd’s health, records and fences in one calm place.</h2>
@@ -83,6 +87,8 @@ export function SignupScene() {
     <>
       <div className="auth-art auth-art-new" aria-hidden="true">
         <Sparks n={12} seed={7} />
+        <SignupArt />
+        {/* Previous sign-up scene (three setup steps), switched off:
         <svg viewBox="0 0 640 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" fontFamily="inherit">
           <path d={ROUTE} fill="none" stroke="rgba(214,240,226,.14)" strokeWidth={2} strokeDasharray="4 6" />
           <path className="draw-in" d={ROUTE} pathLength={1} fill="none" stroke="#E8B45A" strokeWidth={2} strokeLinecap="round" />
@@ -95,26 +101,27 @@ export function SignupScene() {
               <text x={st.x} y={274} fill="rgba(214,240,226,.6)" fontSize={12} textAnchor="middle">{st.sub}</text>
             </g>
           ))}
-          {/* 1: map pin inside a small fenced field */}
+          {/ * 1: map pin inside a small fenced field * /}
           <path d={wideFence(110, 160, 36, 24)} fill="rgba(232,180,90,.08)" stroke="#E8B45A" strokeWidth={1.4} strokeDasharray="5 4" />
           <path d="M110 160c0 0-15-15-15-26a15 15 0 0 1 30 0c0 11-15 26-15 26z" fill="#F08A7E" />
           <circle cx={110} cy={134} r={5.5} fill="#022C20" />
-          {/* 2: collar with signal */}
+          {/ * 2: collar with signal * /}
           <ellipse cx={320} cy={152} rx={30} ry={20} fill="none" stroke="#F3E3C3" strokeWidth={5} />
           <rect x={306} y={162} width={28} height={20} rx={5} fill="#E8B45A" />
           <circle cx={320} cy={172} r={3} fill="#022C20" />
           <path className="pulse-arc" d="M342 128a16 16 0 0 1 0 22M350 120a28 28 0 0 1 0 38" fill="none" stroke="#3DD68C" strokeWidth={2.5} strokeLinecap="round" />
-          {/* 3: phone with an alert */}
+          {/ * 3: phone with an alert * /}
           <rect x={508} y={112} width={44} height={78} rx={9} fill="none" stroke="#F3E3C3" strokeWidth={3} />
           <rect x={516} y={130} width={28} height={14} rx={4} fill="#F08A7E" />
           <rect x={516} y={150} width={28} height={6} rx={3} fill="rgba(243,227,195,.4)" />
           <rect x={516} y={160} width={20} height={6} rx={3} fill="rgba(243,227,195,.25)" />
           <circle className="pulse3" cx={552} cy={112} r={7} fill="none" stroke="#F08A7E" strokeWidth={2} />
           <circle cx={552} cy={112} r={5} fill="#F08A7E" />
-          {/* footer chip */}
+          {/ * footer chip * /}
           <rect x={204} y={318} width={232} height={34} rx={17} fill="rgba(61,214,140,.14)" />
           <text x={320} y={340} fill="#BFF3D8" fontSize={13} fontWeight={600} textAnchor="middle">Free to start · about 10 minutes</text>
         </svg>
+        */}
       </div>
       <div className="auth-pitch">
         <h2>Set up your farm in minutes.</h2>

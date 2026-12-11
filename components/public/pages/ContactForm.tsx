@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -8,6 +9,9 @@ import { z } from "zod";
 import { sendContact, WebAuthError } from "@/lib/api/webauth";
 import { Icon } from "../Icon";
 import Field from "../auth/Field";
+
+// Loaded only after a successful send, so the animation never weighs on the contact page itself.
+const MessageSentAnimation = dynamic(() => import("./MessageSentAnimation"), { ssr: false, loading: () => <span className="sent-anim" /> });
 
 const TOPICS = ["Collars and devices", "Pricing and plans", "My account", "Report a problem", "Book a farm visit"];
 const schema = z.object({
@@ -19,12 +23,17 @@ const schema = z.object({
 type Form = z.infer<typeof schema>;
 
 export default function ContactForm({ preset }: { preset?: { topic: string; message: string } }) {
-  const [sent, setSent] = useState(false);
+  // const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<{ first: string; email: string; topic: string } | null>(null);
+  const doneHeading = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState<string | null>(null);
   const trap = useRef<HTMLInputElement>(null);
   const { register, handleSubmit, formState, reset, watch, setError: setFieldError } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { name: "", email: "", topic: preset?.topic || "", message: preset?.message || "" } });
   const e = formState.errors;
   const len = (watch("message") || "").length;
+
+  // Move focus to the confirmation so keyboard and screen-reader users land on it.
+  useEffect(() => { if (sent) doneHeading.current?.focus(); }, [sent]);
 
   const onSubmit = async (f: Form) => {
     setError(null);
@@ -32,7 +41,7 @@ export default function ContactForm({ preset }: { preset?: { topic: string; mess
       // The API stores name, email and message; the topic is kept as the first line of the message.
       // await sendQuery(f.name.trim(), f.email.trim(), `[${f.topic}] ${f.message.trim()}`);
       await sendContact({ name: f.name.trim(), email: f.email.trim(), topic: f.topic, message: f.message.trim(), website: trap.current?.value || "" });
-      setSent(true);
+      setSent({ first: f.name.trim().split(/\s+/)[0], email: f.email.trim(), topic: f.topic });
     } catch (err) {
       const x = err as WebAuthError;
       if (x.status === 429) return setError("You’ve sent several messages in the last hour. Please wait a while before sending another.");
@@ -42,14 +51,34 @@ export default function ContactForm({ preset }: { preset?: { topic: string; mess
     }
   };
 
+  // Previous confirmation (kept for reference):
+  // if (sent)
+  //   return (
+  //     <div className="empty contact-done" role="status">
+  //       <span className="ill"><Icon name="check" size={28} /></span>
+  //       <h2>Message sent</h2>
+  //       <p>Thanks, we’ll reply to your email within one working day.</p>
+  //       <div className="actions">
+  //         <button className="btn btn-secondary" onClick={() => { reset({ name: watch("name"), email: watch("email"), topic: "", message: "" }); setSent(false); }}>Send another</button>
+  //         <Link className="btn btn-primary" href="/">Back to home</Link>
+  //       </div>
+  //     </div>
+  //   );
   if (sent)
     return (
-      <div className="empty contact-done" role="status">
-        <span className="ill"><Icon name="check" size={28} /></span>
-        <h2>Message sent</h2>
-        <p>Thanks, we’ll reply to your email within one working day.</p>
-        <div className="actions">
-          <button className="btn btn-secondary" onClick={() => { reset({ name: watch("name"), email: watch("email"), topic: "", message: "" }); setSent(false); }}>Send another</button>
+      <div className="sent">
+        <div className="sent-art" aria-hidden="true">
+          <MessageSentAnimation />
+        </div>
+        <h2 ref={doneHeading} tabIndex={-1}>Message sent</h2>
+        <p className="sent-lead">Thanks, {sent.first}. We have your message about <b>{sent.topic.toLowerCase()}</b>.</p>
+        <ol className="sent-steps">
+          <li className="is-done"><span className="sent-dot" aria-hidden="true"><Icon name="check" size={14} /></span><div><b>Received</b><span>It’s in the CowSync support inbox.</span></div></li>
+          <li><span className="sent-dot" aria-hidden="true">2</span><div><b>Read by our team</b><span>A person, not a bot, looks at it.</span></div></li>
+          <li><span className="sent-dot" aria-hidden="true">3</span><div><b>Answered by email</b><span>Sent to <span className="sent-mail">{sent.email.split("@")[0]}@<wbr />{sent.email.split("@").slice(1).join("@")}</span>Check spam if you don’t see it.</span></div></li>
+        </ol>
+        <div className="sent-actions">
+          <button className="btn btn-secondary" onClick={() => { reset({ name: watch("name"), email: watch("email"), topic: "", message: "" }); setSent(null); }}>Send another</button>
           <Link className="btn btn-primary" href="/">Back to home</Link>
         </div>
       </div>
