@@ -248,7 +248,7 @@ export function How() {
   ];
   return (
     <section id="how" className="wrap sec">
-      <SectionHead kicker="How it works" title="Up and running in an afternoon" />
+      <SectionHead kicker="How it works" title="Up and running in an afternoon" right={<Link className="sh-link" href="/how-it-works">See the full walkthrough<Icon name="right" size={16} /></Link>} />
       <svg viewBox={`0 0 ${W3} 80`} width="100%" height="80" aria-hidden="true" className="how-wave">
         <path d={wave} fill="none" stroke="rgba(232,180,90,.5)" strokeWidth={2} strokeDasharray="2 7" strokeLinecap="round" />
         {xs.map((x, k) => (

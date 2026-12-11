@@ -1038,3 +1038,101 @@
   .cs .phero-copy>*{animation:none!important}
   .cs a.tile:hover,.cs .post-card:hover,.cs .bento>.tile:hover,.cs .plan:hover,.cs a.tile:hover .post-img,.cs a.tile:hover .featured-img{transform:none}
 }
+
+/* ---------- auth: who signs in here ---------- */
+.cs .auth-for{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#0B5A41}
+.cs .auth-who{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cs .auth-who li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #E2E6E0;border-radius:12px;background:#F6F8F5}
+.cs .auth-who li>span:last-child{display:flex;flex-direction:column;line-height:1.25}
+.cs .auth-who b{font-size:14px;color:#14201A}
+.cs .auth-app{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#4A5850;background:#F2F5F1;border-radius:10px;padding:9px 12px;text-align:left}
+.cs .auth-app .i{color:#0F7A55}
+@media (max-width:380px){.cs .auth-who{grid-template-columns:1fr}}
+
+/* ---------- how it works page ---------- */
+.cs .sh-link{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:#E8B45A;text-decoration:none;padding:8px 0}
+.cs .sh-link:hover{color:#F3CB82;text-decoration:underline}
+.cs .how-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.cs .how-pills a{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(214,240,226,.28);color:#fff;text-decoration:none;font-weight:600;font-size:14px;background:rgba(1,32,23,.35)}
+.cs .how-pills a .i{color:#E8B45A}
+.cs .how-pills a:hover{background:#E8B45A;border-color:#E8B45A;color:#1E1405}
+.cs .how-pills a:hover .i{color:#1E1405}
+.cs .how-pills a:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(232,180,90,.5)}
+.cs .flow3{stroke-dasharray:3 10;animation:flow3 3.2s linear infinite}
+@keyframes flow3{to{stroke-dashoffset:-52}}
+.cs .sys{position:relative}
+.cs .sys .sys-tall{display:none;max-width:460px;margin:0 auto}
+.cs .jr{scroll-margin-top:24px}
+.cs .jr-where{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.cs .jr-where li{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:rgba(232,180,90,.12);border:1px solid rgba(232,180,90,.35);color:#F3D9A4;font-size:13px;font-weight:600}
+.cs .jr-intro{padding:26px;gap:18px;position:sticky;top:24px;align-self:start}
+.cs .jr-art{margin:-8px -8px 0}
+.cs .dk .jr-lead{color:#DDEBE4;font-size:16px;line-height:25px}
+.cs .jr-facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cs .jr-facts li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:21px;color:#CFE3D9}
+.cs .jr-facts .i{color:#7FD1AE;margin-top:2px}
+.cs .jr-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.cs .jstep{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:start}
+.cs .jstep::before{content:"";position:absolute;left:25px;top:60px;bottom:-12px;border-left:2px dashed rgba(232,180,90,.35)}
+.cs .jstep:last-child::before{display:none}
+.cs .jnum{width:52px;height:52px;border-radius:50%;background:#E8B45A;color:#1E1405;font:800 19px/1 var(--f-display);display:grid;place-items:center;box-shadow:0 0 0 6px rgba(232,180,90,.14);margin-top:14px}
+.cs .jcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:20px;align-items:center;padding:22px}
+.cs .jtx{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.cs .jcard h3{font:700 19px/26px var(--f-display);letter-spacing:-.015em}
+.cs .jcard p{font-size:15px;line-height:23px}
+.cs .jtag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(232,180,90,.14);color:#F3D9A4;border:1px solid rgba(232,180,90,.35)}
+.cs .jviz svg{display:block}
+.cs .how-matrix{padding:8px 26px 26px}
+.cs .how-matrix table{width:100%;border-collapse:collapse;font-size:15px}
+.cs .how-matrix th,.cs .how-matrix td{text-align:left;padding:16px 12px;border-bottom:1px solid rgba(214,240,226,.12)}
+.cs .how-matrix thead th{font-size:13px;font-weight:600;color:#93B0A3}
+.cs .how-matrix tbody th{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700}
+.cs .how-matrix td{color:#CFE3D9}
+.cs .how-matrix .yes{display:inline-flex;align-items:center;gap:6px;color:#7FD1AE;font-weight:600}
+.cs .how-matrix .no{color:#7E998D}
+.cs .dk .how-matrix .thumb{background:rgba(232,180,90,.14);color:#E8B45A}
+.cs .how-matrix-cta{margin-top:22px}
+@media (max-width:1100px){.cs .jcard{grid-template-columns:1fr}.cs .jviz{max-width:320px}}
+@media (max-width:900px){
+  .cs .sys .sys-wide{display:none}
+  .cs .sys .sys-tall{display:block}
+  .cs .jr-intro{position:relative;top:auto}
+  .cs .jr-art{max-width:420px}
+}
+@media (max-width:640px){
+  .cs .jstep{grid-template-columns:40px minmax(0,1fr);gap:12px}
+  .cs .jnum{width:40px;height:40px;font-size:16px}
+  .cs .jstep::before{left:19px;top:48px}
+  .cs .jcard{padding:18px}
+  .cs .how-matrix{padding:4px 14px 20px;overflow-x:auto}
+  .cs .how-matrix th,.cs .how-matrix td{padding:12px 8px;font-size:14px}
+  .cs .how-matrix thead th:last-child,.cs .how-matrix td:last-child{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cs .flow3{animation:none!important;stroke-dasharray:none}}
+/* what CowSync gives each person */
+.cs .give{padding:28px;gap:16px}
+.cs .give-top{display:flex;gap:14px;align-items:center}
+.cs .give-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none}
+.cs .give-farmer .give-ic{background:rgba(127,209,174,.14);color:#7FD1AE;box-shadow:inset 0 0 0 1px rgba(127,209,174,.35)}
+.cs .give-shop-owner .give-ic,.cs .give-customer .give-ic{background:rgba(232,180,90,.14);color:#E8B45A;box-shadow:inset 0 0 0 1px rgba(232,180,90,.35)}
+.cs .give h3{font:800 22px/28px var(--f-display);letter-spacing:-.02em}
+.cs .give-where{font-size:13px;font-weight:600;color:#E8B45A}
+.cs .give-farmer .give-where{color:#7FD1AE}
+.cs .dk .give-line{color:#DDEBE4;font-size:16px;line-height:25px}
+.cs .give ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cs .give li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:21px;color:#CFE3D9}
+.cs .give li .i{color:#7FD1AE;margin-top:2px}
+.cs .give-link{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:#fff;text-decoration:none;padding-top:8px}
+.cs .give-link:hover{color:#E8B45A}
+/* two loops: numbered legend under the figure eight on phones */
+.cs .sys-legend{display:none;gap:16px;margin-top:20px}
+.cs .sys-col{background:#032A1F;border:1px solid rgba(214,240,226,.12);border-radius:18px;padding:20px}
+.cs .sys-col>b{font:800 18px/24px var(--f-display);display:block;margin-bottom:12px}
+.cs .sys-col ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.cs .sys-col li{display:flex;gap:12px;align-items:flex-start}
+.cs .sys-col li>span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 var(--f-display);flex:none;border:2px solid}
+.cs .sys-col.herd li>span{color:#7FD1AE;border-color:#7FD1AE}
+.cs .sys-col.market li>span{color:#E8B45A;border-color:#E8B45A}
+.cs .sys-col li div{display:flex;flex-direction:column}
+.cs .sys-col small{font-size:13px;color:#93B0A3}
+@media (max-width:900px){.cs .sys-legend{display:grid}.cs .sys .sys-tall{max-width:340px}}

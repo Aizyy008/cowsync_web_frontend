@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const COLS: [string, [string, string][]][] = [
-  ["Product", [["Collars and vitals", "/#features"], ["Geofencing", "/#features"], ["Pricing", "/#pricing"], ["How it works", "/#how"]]],
+  ["Product", [["Collars and vitals", "/#features"], ["Geofencing", "/#features"], ["Pricing", "/#pricing"], ["How it works", "/how-it-works"]]],
   ["Company", [["About", "/about"], ["Blog", "/blog"], ["Contact", "/contact"]]],
   ["Account", [["Sign in", "/login"], ["Create a farm", "/signup"], ["Forgot password", "/forgot-password"]]],
   ["Legal", [["Terms of use", "/terms"], ["Privacy policy", "/privacy"], ["Data and security", "/security"]]],

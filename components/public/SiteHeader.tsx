@@ -6,7 +6,7 @@ import { Icon } from "./Icon";
 
 export const NAV = [
   { label: "Product", href: "/#features" },
-  { label: "How it works", href: "/#how" },
+  { label: "How it works", href: "/how-it-works" },
   { label: "Pricing", href: "/#pricing" },
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
