@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { levels } from "@/lib/illustration";
 import { Dial, Topo } from "../art";
+import { ForgotArt } from "../illustrations/Panels";
 // import { Fence, Herd } from "../art"; (old panel art, kept for reference)
 // import { Icon } from "../Icon"; (old panel bullets)
 
@@ -14,7 +15,8 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
           <img src="/brand/logo.svg" alt="" width={44} height={44} />
           <b>CowSync</b>
         </Link>
-        <ResetArt />
+        {/* Previous reset scene (code card, timer, step rail), kept below and switched off: <ResetArt /> */}
+        <div className="auth-art fp-art" aria-hidden="true"><ForgotArt /></div>
         <div className="auth-pitch">
           <h2>Locked out? You’ll be back on your farm in a few minutes.</h2>
         </div>
@@ -73,6 +75,7 @@ const timerTicks = Array.from({ length: 25 }, (_, k) => {
 }).join("");
 const STEPS = ["Your username", "6-digit code", "New password"];
 
+// Kept for reference, replaced by ForgotArt.
 function ResetArt() {
   const L = "rgba(214,240,226,.55)";
   return (

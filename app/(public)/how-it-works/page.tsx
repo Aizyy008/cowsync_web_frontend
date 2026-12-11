@@ -10,6 +10,7 @@ import {
   ArtCare, ArtCart, ArtCollars, ArtLedger, ArtNearby, ArtPay, ArtPin, ArtProducts, ArtSeverity, ArtShopOpen, ArtTrack, ArtVitals,
   HERD_LOOP, MARKET_LOOP, PortraitCustomer, PortraitFarmer, PortraitShop, SystemTall, SystemWide,
 } from "@/components/public/how/HowArt";
+import { GEOFENCE_STEPS, ORDER_STEPS, Story } from "@/components/public/illustrations/Stories";
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -137,6 +138,17 @@ export default function HowItWorks() {
             ]}
           />
 
+          <section className="wrap sec" aria-labelledby="fence-story-h">
+            <div className="sh">
+              <div>
+                <span className="kicker">A fence alert, start to finish</span>
+                <h2 className="h2-3" id="fence-story-h">When a cow wanders off</h2>
+              </div>
+              <p className="lead3 lead-sm sh-note">Six moments from a cow leaving the fence to the alert clearing.</p>
+            </div>
+            <Story steps={GEOFENCE_STEPS} label="A fence alert in six steps" />
+          </section>
+
           <Journey
             id="shop-owner"
             kicker="How it works for dairy shop owners"
@@ -168,6 +180,17 @@ export default function HowItWorks() {
               { title: "Track and rate", text: "Follow the order until it arrives, then rate the shop and leave feedback.", art: <ArtTrack at={3} stars /> },
             ]}
           />
+
+          <section className="wrap sec" aria-labelledby="order-story-h">
+            <div className="sh">
+              <div>
+                <span className="kicker">One order, start to finish</span>
+                <h2 className="h2-3" id="order-story-h">From the shop counter to the door</h2>
+              </div>
+              <p className="lead3 lead-sm sh-note">What happens between a tap in the app and fresh milk at home, for the customer and the shop at the same time.</p>
+            </div>
+            <Story steps={ORDER_STEPS} label="An order in six steps" />
+          </section>
 
           <section className="wrap sec" aria-labelledby="where-h">
             <div className="sh">

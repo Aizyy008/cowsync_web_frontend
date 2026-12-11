@@ -915,6 +915,25 @@
 .cs .contact-form{display:flex;flex-direction:column;gap:20px}
 .cs .contact-form h2{font:800 28px/34px var(--f-display);letter-spacing:-.025em}
 .cs .contact-done{padding:56px 16px}
+/* Contact: confirmation after sending */
+.cs .sent{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 4px}
+.cs .sent-art{width:168px;height:168px;margin:-8px 0 4px}
+.cs .sent-anim{display:block;width:100%;height:100%}
+.cs .sent h2{font:800 28px/34px var(--f-display);letter-spacing:-.025em;outline:none}
+.cs .sent-lead{margin-top:8px;color:var(--ink-2);max-width:460px;text-wrap:balance;overflow-wrap:anywhere}
+.cs .sent-lead b{color:var(--ink);font-weight:700}
+.cs .sent-steps{list-style:none;margin:28px 0 0;padding:20px 22px;width:100%;max-width:460px;text-align:left;background:var(--sunk);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:0}
+.cs .sent-steps li{position:relative;display:flex;gap:14px;padding:0 0 18px}
+.cs .sent-steps li:last-child{padding-bottom:0}
+.cs .sent-steps li:not(:last-child)::before{content:"";position:absolute;left:13px;top:30px;bottom:4px;width:2px;border-radius:2px;background:var(--line-2)}
+.cs .sent-steps li.is-done:not(:last-child)::before{background:var(--brand-300)}
+.cs .sent-dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--f-display);background:var(--surface);color:var(--muted);border:2px solid var(--line-2)}
+.cs .sent-steps li.is-done .sent-dot{background:var(--brand-600);border-color:var(--brand-600);color:#fff}
+.cs .sent-steps b{display:block;font-weight:700;color:var(--ink);line-height:28px}
+.cs .sent-steps li>div>span{color:var(--muted);font-size:14px;line-height:20px}
+.cs .sent-mail{display:block;color:var(--ink-2);font-weight:600;overflow-wrap:anywhere}
+.cs .sent-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+@media (max-width:480px){.cs .sent-art{width:136px;height:136px}.cs .sent-steps{padding:18px 16px}.cs .sent-actions{width:100%}.cs .sent-actions .btn{flex:1 1 140px}}
 .cs .msg-foot{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .cs .msg-foot .hint{white-space:nowrap}
 .cs .field.full{grid-column:1 / -1}
@@ -1309,9 +1328,23 @@
   .cs .fp-art .fp-shackle{animation:none!important;transform:translateY(-10px)}
 }
 /* reset art: size the card to the drawing (no empty band), centre it in the panel on desktop */
-.cs .auth>.authside>.fp-art{flex:0 0 auto;aspect-ratio:640/276;height:auto;max-height:none;min-height:0}
+/* was aspect-ratio:640/276 for the previous reset scene */
+.cs .auth>.authside>.fp-art{flex:0 0 auto;aspect-ratio:640/300;height:auto;max-height:none;min-height:0}
 @media (min-width:901px){
   .cs .auth>.authside>.fp-art{margin-top:auto}
   .cs .auth>.authside>.auth-legal{margin-top:auto}
 }
 @media (min-width:600px) and (max-width:900px){.cs .auth>.authside>.fp-art{max-height:none}}
+
+/* ---------- Six-step stories (How it works) ---------- */
+.cs .flow6{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px;counter-reset:none}
+.cs .flow6-step{min-width:0}
+.cs .flow6-art svg{display:block;width:100%;height:auto}
+.cs .flow6-cap{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
+.cs .flow6-n{flex:none;width:28px;height:28px;border-radius:50%;background:#E8B45A;color:#1E1405;font:800 13px/28px var(--f-display);text-align:center}
+.cs .flow6-cap h3{font:700 16px/22px var(--f-display);color:#fff;margin:2px 0 0}
+.cs .flow6-cap p{margin:2px 0 0;color:rgba(214,240,226,.72);font-size:14px;line-height:21px}
+@media (max-width:1000px){.cs .flow6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cs .flow6{grid-template-columns:minmax(0,1fr)}}
+/* Animated scenes fill their panels */
+.cs .auth-art>svg,.cs .contact-art>svg{position:absolute;inset:0;width:100%;height:100%}

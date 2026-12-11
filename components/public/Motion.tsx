@@ -40,6 +40,46 @@ function countUp(el: HTMLElement) {
 
 export default function Motion() {
   const path = usePathname();
+
+  // Animated illustrations (native SVG animation, svg[data-smil]): loop while on screen, pause off screen,
+  // and under reduced motion hold the moment named in data-still (seconds).
+  useEffect(() => {
+    const svgs = Array.from(document.querySelectorAll<SVGSVGElement>("svg[data-smil]"));
+    if (!svgs.length) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let seen: IntersectionObserver | null = null;
+    const hold = (s: SVGSVGElement) => {
+      try {
+        s.pauseAnimations();
+        s.setCurrentTime(Number(s.dataset.still) || 0);
+      } catch {
+        /* SVG animation not supported: the static drawing stays */
+      }
+    };
+    const apply = () => {
+      seen?.disconnect();
+      seen = null;
+      if (mq.matches) return svgs.forEach(hold);
+      svgs.forEach((s) => s.unpauseAnimations?.());
+      if (!("IntersectionObserver" in window)) return;
+      seen = new IntersectionObserver(
+        (entries) => entries.forEach((en) => {
+          const s = en.target as SVGSVGElement;
+          if (en.isIntersecting) s.unpauseAnimations?.();
+          else s.pauseAnimations?.();
+        }),
+        { rootMargin: "120px" },
+      );
+      svgs.forEach((s) => seen!.observe(s));
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => {
+      mq.removeEventListener("change", apply);
+      seen?.disconnect();
+    };
+  }, [path]);
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
     const vh = window.innerHeight;
