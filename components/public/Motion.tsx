@@ -12,6 +12,7 @@ const TARGETS = [
   ".faq-intro", ".faq-row", ".plan", ".cta-box", ".featured", ".gap-row", ".ms li", ".ceo",
   ".contact-art", ".contact-card", ".contact-paper", ".lg-sum", ".lg-sec", ".lg-note",
   ".reader-intro", ".reader-img", ".reader-text > section", ".state", ".foot-grid > *",
+  ".sys", ".jstep", ".how-matrix",
 ].map((t) => `.cs ${t}`).join(",");
 
 function countUp(el: HTMLElement) {

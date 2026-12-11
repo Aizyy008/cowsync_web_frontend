@@ -57,11 +57,12 @@ export function LoginScene() {
       <div className="auth-pitch">
         <h2>Your herd’s health, records and fences in one calm place.</h2>
         <ul>
+          <li><Icon name="users" size={18} />Farm owners and admins sign in here. Shop owners and customers use the app.</li>
           <li><Icon name="phone2" size={18} />One sign-in for the web dashboard and the app</li>
           <li><Icon name="mail" size={18} />Password reset by a code sent to your email</li>
-          <li><Icon name="shield" size={18} />Payments handled by Stripe</li>
+          {/* <li><Icon name="shield" size={18} />Payments handled by Stripe</li> (made room for the "who signs in" line) */}
         </ul>
-        <Link className="auth-cta" href="/signup">New to CowSync? Create an account<Icon name="right" size={16} /></Link>
+        {/* Same link sits under the form, so it is not repeated here: <Link className="auth-cta" href="/signup">New to CowSync? Create an account<Icon name="right" size={16} /></Link> */}
       </div>
     </>
   );
@@ -121,7 +122,7 @@ export function SignupScene() {
           <li><Icon name="phone2" size={18} />Works on the web dashboard and the CowSync app</li>
           <li><Icon name="shield" size={18} />Your farm data stays yours</li>
         </ul>
-        <Link className="auth-cta" href="/login">Already have an account? Sign in<Icon name="right" size={16} /></Link>
+        {/* Same link sits under the form, so it is not repeated here: <Link className="auth-cta" href="/login">Already have an account? Sign in<Icon name="right" size={16} /></Link> */}
       </div>
     </>
   );

@@ -27,12 +27,14 @@ const schema = z
   .refine((v) => v.password === v.confirm_password, { path: ["confirm_password"], message: "Passwords don’t match" });
 type Form = z.input<typeof schema>;
 
-type Role = "Farmer" | "Shop owner" | "Customer";
-const ROLES: [Role, string, string][] = [["Farmer", "Herd, health, fences", "cow"], ["Shop owner", "Sell dairy products", "store"], ["Customer", "Buy from nearby shops", "cart"]];
+// Web sign up is farmer-only: shop owners and customers sign up in the mobile app.
+// The old role picker is kept here, switched off, in case it is needed again.
+// type Role = "Farmer" | "Shop owner" | "Customer";
+// const ROLES: [Role, string, string][] = [["Farmer", "Herd, health, fences", "cow"], ["Shop owner", "Sell dairy products", "store"], ["Customer", "Buy from nearby shops", "cart"]];
 
 export default function SignupForm({ paid = false }: { paid?: boolean }) {
   const router = useRouter();
-  const [role, setRole] = useState<Role>("Farmer");
+  // const [role, setRole] = useState<Role>("Farmer");
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState, watch } = useForm<Form>({ resolver: zodResolver(schema), mode: "onTouched" });
@@ -71,10 +73,13 @@ export default function SignupForm({ paid = false }: { paid?: boolean }) {
   return (
     <form className="auth-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="auth-head">
-        <h1 className="auth-h">Create your account</h1>
-        <p className="muted">Choose how you’ll use CowSync.</p>
+        <span className="auth-for"><span className="thumb th32"><Icon name="cow" size={16} /></span>Farmer account</span>
+        <h1 className="auth-h">Create your farmer account</h1>
+        <p className="muted">For farm owners. Manage farms, cows, collars and milk records on the web and in the app.</p>
       </div>
       {paid && <div className="alert alert-ok" role="status"><Icon name="check" size={18} /><div><b>Payment received</b><p>Create your farm account below. Use the same email you paid with so we can link your plan.</p></div></div>}
+      <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owner or customer? Sign up in the CowSync mobile app.</span></p>
+      {/* Old role picker, switched off (web sign up is farmer-only):
       <div className="roles" role="radiogroup" aria-label="Account type">
         {ROLES.map(([r, d, i]) => (
           <button key={r} type="button" role="radio" aria-checked={role === r} className={`card role${role === r ? " on" : ""}`} onClick={() => setRole(r)}>
@@ -92,7 +97,7 @@ export default function SignupForm({ paid = false }: { paid?: boolean }) {
             <p>Download CowSync for Android or iOS to continue. Your login then works everywhere.</p>
           </div>
         </div>
-      ) : (
+      ) : ( */}
         <>
           {error && (
             <div className="alert alert-bad" role="alert"><Icon name="alert" size={18} /><div><b>We couldn’t create the account</b><p>{error}</p></div></div>
@@ -123,7 +128,7 @@ export default function SignupForm({ paid = false }: { paid?: boolean }) {
             {formState.isSubmitting ? "Creating your account…" : "Create farmer account"}
           </button>
         </>
-      )}
+      {/* ) } end of the switched-off role picker */}
       <p className="muted auth-center">Already have an account? <Link className="auth-link" href="/login">Sign in</Link></p>
     </form>
   );

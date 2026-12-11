@@ -100,9 +100,13 @@ export default function LoginForm() {
   return (
     <form className="auth-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="auth-head">
-        <h1 className="auth-h">Welcome back</h1>
-        <p className="muted">Sign in to your farm workspace or admin console.</p>
+        <h1 className="auth-h">Sign in</h1>
+        <p className="muted">For farm owners and CowSync admins.</p>
       </div>
+      <ul className="auth-who" aria-label="Who signs in here">
+        <li><span className="thumb th32"><Icon name="cow" size={16} /></span><span><b>Farm owner</b><span className="small muted">Farm dashboard</span></span></li>
+        <li><span className="thumb th32"><Icon name="shield" size={16} /></span><span><b>Admin</b><span className="small muted">CowSync team console</span></span></li>
+      </ul>
       {error && (
         <div className="alert alert-bad" role="alert">
           <Icon name="alert" size={18} />
@@ -116,7 +120,8 @@ export default function LoginForm() {
         <Link className="auth-link" href="/forgot-password">Forgot password?</Link>
       </div>
       <button className="btn btn-primary btn-lg btn-block" type="submit">Sign in</button>
-      <p className="muted auth-center">New to CowSync? <Link className="auth-link" href="/signup">Create an account</Link></p>
+      <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owner or customer? Use the CowSync mobile app.</span></p>
+      <p className="muted auth-center">New farm owner? <Link className="auth-link" href="/signup">Create a farmer account</Link></p>
       <p className="small muted auth-center">Need help? <Link className="auth-link" href="/contact">Contact us</Link></p>
     </form>
   );
