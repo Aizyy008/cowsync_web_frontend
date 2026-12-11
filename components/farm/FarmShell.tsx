@@ -14,7 +14,7 @@ import { ALERT_ICON, ALERT_TONE, alertHref, api, plural, signOut, synced, type A
  * Farmer workspace frame: sidebar (full above 1024px, icon rail on tablets), top bar with sync time, search,
  * alerts bell and account menu, and a bottom tab bar on phones. Same layout rules as the admin console.
  *
- * `legacy` items still open the old pages until they are rebuilt under /farm (full page load, old session).
+ * `legacy` items open a page outside /farm with a full page load (none left: every farmer page now lives in /farm).
  */
 type Item = { href: string; label: string; icon: string; tone: string; group: string; legacy?: boolean; count?: "findings" };
 export const NAV: Item[] = [
@@ -22,20 +22,28 @@ export const NAV: Item[] = [
   { href: "/farm/farms", label: "Farms", icon: "farm", tone: "tone-herd", group: "Herd" },
   { href: "/farm/cows", label: "Cows", icon: "cow", tone: "tone-herd", group: "Herd" },
   { href: "/farm/milk", label: "Milk records", icon: "milk", tone: "tone-herd", group: "Herd" },
-  { href: "/IoTSensorDetails", label: "Live vitals", icon: "activity", tone: "tone-health", group: "Health", legacy: true },
-  { href: "/IOTDiseaseRecord", label: "Disease records", icon: "shield", tone: "tone-health", group: "Health", legacy: true, count: "findings" },
-  { href: "/DiseasePreventions", label: "Disease prevention", icon: "pill", tone: "tone-health", group: "Health", legacy: true },
-  { href: "/Geofencing", label: "Geofencing", icon: "fence", tone: "tone-land", group: "Land & care", legacy: true },
-  { href: "/ContactVeterinary", label: "Veterinarians", icon: "steth", tone: "tone-land", group: "Land & care", legacy: true },
-  { href: "/FarmerReports", label: "Reports", icon: "chart", tone: "tone-ins", group: "Insights", legacy: true },
+  // { href: "/IoTSensorDetails", label: "Live vitals", icon: "activity", tone: "tone-health", group: "Health", legacy: true },
+  { href: "/farm/vitals", label: "Live vitals", icon: "activity", tone: "tone-health", group: "Health" },
+  // { href: "/IOTDiseaseRecord", label: "Disease records", icon: "shield", tone: "tone-health", group: "Health", legacy: true, count: "findings" },
+  { href: "/farm/disease", label: "Disease records", icon: "shield", tone: "tone-health", group: "Health", count: "findings" },
+  // { href: "/DiseasePreventions", label: "Disease prevention", icon: "pill", tone: "tone-health", group: "Health", legacy: true },
+  { href: "/farm/prevention", label: "Disease prevention", icon: "pill", tone: "tone-health", group: "Health" },
+  // { href: "/Geofencing", label: "Geofencing", icon: "fence", tone: "tone-land", group: "Land & care", legacy: true },
+  { href: "/farm/geofence", label: "Geofencing", icon: "fence", tone: "tone-land", group: "Land & care" },
+  // { href: "/ContactVeterinary", label: "Veterinarians", icon: "steth", tone: "tone-land", group: "Land & care", legacy: true },
+  { href: "/farm/vets", label: "Veterinarians", icon: "steth", tone: "tone-land", group: "Land & care" },
+  // { href: "/FarmerReports", label: "Reports", icon: "chart", tone: "tone-ins", group: "Insights", legacy: true },
+  { href: "/farm/reports", label: "Reports", icon: "chart", tone: "tone-ins", group: "Insights" },
 ];
-const SETTINGS: Item = { href: "/EditProfile", label: "Settings", icon: "settings", tone: "tone-neutral", group: "Account", legacy: true };
+// const SETTINGS: Item = { href: "/EditProfile", label: "Settings", icon: "settings", tone: "tone-neutral", group: "Account", legacy: true };
+const SETTINGS: Item = { href: "/farm/settings", label: "Settings", icon: "settings", tone: "tone-neutral", group: "Account" };
 
 const active = (path: string, href: string) => (href === "/farm" ? path === "/farm" : path === href || path.startsWith(href + "/"));
 
 // ---------- context: the signed-in farmer, their farms, farm scope and alerts ----------
 type Ctx = {
   me: Me;
+  setMe: (m: Me) => void;
   ctx: FarmContext;
   refresh: () => void;
   /** Farm the pages are scoped to, or null for all farms. Kept on this device only. */
@@ -474,6 +482,10 @@ function Bell() {
             <MarkAll />
           </div>
           <AlertList onOpen={close} />
+          <Link className="adm-pop-all" href="/farm/alerts" onClick={close}>
+            See all alerts
+            <Icon name="right" size={14} />
+          </Link>
         </div>
       )}
     </div>
@@ -506,10 +518,10 @@ function Account() {
             <Icon name="shield" size={14} />
             You see only your own farms
           </div>
-          <a className="menu-item" role="menuitem" href={SETTINGS.href}>
+          <Link className="menu-item" role="menuitem" href={SETTINGS.href} onClick={() => setOpen(false)}>
             <Icon name="settings" size={16} />
             Profile & settings
-          </a>
+          </Link>
           <div className="menu-sep" />
           <div className="adm-theme-row">
             <span className="small muted" aria-hidden="true">
@@ -545,7 +557,14 @@ function Synced() {
 }
 
 function Topbar({ path }: { path: string }) {
-  const item = NAV.filter((n) => !n.legacy && active(path, n.href)).sort((a, b) => b.href.length - a.href.length)[0];
+  // Pages outside the sidebar list still get their own name in the breadcrumb (and the phone header).
+  const pages: Item[] = [
+    ...NAV,
+    SETTINGS,
+    { href: "/farm/activity", label: "Activity", icon: "history", tone: "tone-neutral", group: "Account" },
+    { href: "/farm/alerts", label: "Alerts", icon: "bell", tone: "tone-alert", group: "Overview" },
+  ];
+  const item = pages.filter((n) => !n.legacy && active(path, n.href)).sort((a, b) => b.href.length - a.href.length)[0];
   const [mSearch, setMSearch] = useState(false);
   const closeSearch = useCallback(() => setMSearch(false), []);
   return (
@@ -614,7 +633,20 @@ function TabBar({ path }: { path: string }) {
           More
         </button>
       </nav>
-      <Modal open={sheet} onClose={() => setSheet(false)} title="Alerts" size="sm" footer={<MarkAll />}>
+      <Modal
+        open={sheet}
+        onClose={() => setSheet(false)}
+        title="Alerts"
+        size="sm"
+        footer={
+          <>
+            <Link className="btn btn-secondary btn-sm" href="/farm/alerts" onClick={() => setSheet(false)}>
+              See all
+            </Link>
+            <MarkAll />
+          </>
+        }
+      >
         <div className="frm-sheetlist">
           <AlertList onOpen={() => setSheet(false)} />
         </div>
@@ -663,8 +695,9 @@ function Offline() {
 
 const ALERT_POLL_MS = 30000;
 
-export default function FarmShell({ me, initial, children }: { me: Me; initial: FarmContext; children: ReactNode }) {
+export default function FarmShell({ me: initialMe, initial, children }: { me: Me; initial: FarmContext; children: ReactNode }) {
   const path = usePathname() || "/farm";
+  const [me, setMe] = useState(initialMe);
   const router = useRouter();
   const [ctx, setCtx] = useState(initial);
   const [scope, setScopeState] = useState<number | null>(null);
@@ -731,7 +764,7 @@ export default function FarmShell({ me, initial, children }: { me: Me; initial: 
   }, [path]);
 
   return (
-    <FarmCtx.Provider value={{ me, ctx, refresh, scope, setScope, alerts, reloadAlerts: loadAlerts }}>
+    <FarmCtx.Provider value={{ me, setMe, ctx, refresh, scope, setScope, alerts, reloadAlerts: loadAlerts }}>
       <a href="#frm-main" className="skip">
         Skip to content
       </a>

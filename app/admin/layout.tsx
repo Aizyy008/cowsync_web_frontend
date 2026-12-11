@@ -11,6 +11,7 @@ import { AT, DJANGO } from "@/lib/server/auth";
 import "@/styles/public.css";
 import "@/styles/admin.css";
 import "@/styles/console-theme.css";
+import "@/styles/map.css";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · CowSync admin" },

@@ -1,0 +1,356 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "@/components/public/Icon";
+import { EmptyState, SearchBox, SkeletonRows } from "@/components/console/ui";
+import { fmtWhen, useApi, useUrlState } from "@/lib/console/hooks";
+import { useFarm } from "./FarmShell";
+import { CollarBadge, FarmErrorState } from "./bits";
+import type { Collar } from "@/lib/farm/api";
+
+type Field = "temperature" | "heart_rate" | "oxygen_saturation" | "humidity";
+const FIELDS: Field[] = ["temperature", "heart_rate", "oxygen_saturation", "humidity"];
+type Range = { low: number; high: number; unit: string; name: string };
+type Reading = { recorded_at: string | null; position: { lat: number; lng: number } | null; speed: number | null } & { [K in Field]: number | null } & { [K in `${Field}_state`]: "normal" | "low" | "high" | null };
+type Vitals = {
+  cow: { id: number; tag: string; label: string; breed: string; farm: string };
+  collar: Collar;
+  connected: boolean;
+  reason: string | null;
+  reading: Reading | null;
+  posture: "lying" | "standing" | null;
+  ranges: Record<Field, Range>;
+};
+type CollarRow = { cow: { id: number; tag: string; label: string; breed: string; farm: string }; collar: Collar; out_of_range: number; recorded_at: string | null };
+type CollarList = { results: CollarRow[]; data: boolean; online: number; total: number };
+type History = { hours: number; points: ({ t: string } & { [K in Field]: number | null })[] };
+
+const ICON: Record<Field, string> = { temperature: "thermo", heart_rate: "heart", oxygen_saturation: "o2", humidity: "gauge" };
+// How far the dial reaches either side of the normal band, so a reading just out of range is still on the dial.
+const SPAN: Record<Field, [number, number]> = { temperature: [36.5, 41], heart_rate: [30, 120], oxygen_saturation: [85, 100], humidity: [10, 100] };
+const fmt = (f: Field, v: number) => (f === "temperature" ? v.toFixed(1) : Math.round(v).toString());
+
+const REASON: Record<string, string> = {
+  firebase: "Live collar data isn't connected yet, so this shows the last reading CowSync stored.",
+  no_path: "This collar hasn't been linked to its data feed yet. Ask CowSync support to finish the setup.",
+  error: "The collar feed didn't answer just now. Showing the last stored reading; it retries every 10 seconds.",
+};
+
+/** A half-dial with the normal band drawn in, and the needle at the reading. */
+function Dial({ f, v, r, state }: { f: Field; v: number | null; r: Range; state: string | null }) {
+  const [lo, hi] = SPAN[f];
+  const cx = 70, cy = 66, R = 52;
+  const ang = (x: number) => Math.PI * (1 - (Math.min(hi, Math.max(lo, x)) - lo) / (hi - lo));
+  const pt = (a: number, rr = R) => [cx + rr * Math.cos(a), cy - rr * Math.sin(a)];
+  const arc = (a0: number, a1: number) => {
+    const [x0, y0] = pt(a0);
+    const [x1, y1] = pt(a1);
+    return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  };
+  const ticks = Array.from({ length: 11 }, (_, k) => Math.PI * (1 - k / 10));
+  const bad = state === "low" || state === "high";
+  return (
+    <div className={`card frm-dial${bad ? " bad" : ""}${v == null ? " none" : ""}`}>
+      <div className="frm-dial-h">
+        <span className="thumb tone-health" aria-hidden="true">
+          <Icon name={ICON[f]} size={16} />
+        </span>
+        <b>{r.name}</b>
+      </div>
+      <svg viewBox="0 0 140 76" role="img" aria-label={v == null ? `${r.name}: no reading` : `${r.name} ${fmt(f, v)} ${r.unit}, normal ${r.low} to ${r.high}`}>
+        <path d={arc(Math.PI, 0)} fill="none" stroke="var(--line-2)" strokeWidth="8" strokeLinecap="round" />
+        <path d={arc(ang(r.low), ang(r.high))} fill="none" stroke="var(--ok)" strokeOpacity=".55" strokeWidth="8" />
+        {ticks.map((a, k) => {
+          const [x0, y0] = pt(a, R - 9);
+          const [x1, y1] = pt(a, R - (k % 5 ? 12 : 15));
+          return <path key={k} d={`M${x0.toFixed(1)} ${y0.toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)}`} stroke="var(--faint)" strokeWidth="1" />;
+        })}
+        {v != null && (
+          <g className="frm-needle" style={{ transform: `rotate(${(-ang(v) * 180) / Math.PI + 180}deg)`, transformOrigin: `${cx}px ${cy}px` }}>
+            <path d={`M${cx - R + 14} ${cy} L${cx} ${cy - 2.6} L${cx} ${cy + 2.6} Z`} fill={bad ? "var(--bad)" : "var(--ink)"} />
+          </g>
+        )}
+        <circle cx={cx} cy={cy} r="4.5" fill={bad ? "var(--bad)" : "var(--ink)"} />
+      </svg>
+      <div className="frm-dial-v">
+        <b>{v == null ? "–" : fmt(f, v)}</b>
+        <span>{r.unit}</span>
+      </div>
+      <p className="frm-dial-r">
+        {v == null ? "Not measured" : bad ? `${state === "high" ? "Above" : "Below"} normal (${r.low} to ${r.high})` : `Normal ${r.low} to ${r.high}`}
+      </p>
+    </div>
+  );
+}
+
+function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(600);
+  useEffect(() => {
+    if (!ref.current) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(240, Math.round(e.contentRect.width))));
+    ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+
+/** One vital over time, with the normal band behind the line. */
+function Trend({ h, f, r }: { h: History; f: Field; r: Range }) {
+  const [ref, W] = useWidth<HTMLDivElement>();
+  const [hi, setHi] = useState<number | null>(null);
+  const pts = h.points.filter((p) => p[f] != null).map((p) => ({ t: new Date(p.t).getTime(), v: p[f] as number }));
+  const H = 180, PL = 40, PR = 12, PT = 12, PB = 26;
+  if (pts.length < 2)
+    return (
+      <div ref={ref} className="frm-trend-empty">
+        <p className="muted">Not enough readings in this window to draw a line.</p>
+      </div>
+    );
+  const t0 = Date.now() - h.hours * 3600e3, t1 = Date.now();
+  const vs = pts.map((p) => p.v).concat([r.low, r.high]);
+  const pad = (Math.max(...vs) - Math.min(...vs)) * 0.15 || 1;
+  const y0 = Math.min(...vs) - pad, y1 = Math.max(...vs) + pad;
+  const X = (t: number) => PL + ((t - t0) / (t1 - t0)) * (W - PL - PR);
+  const Y = (v: number) => PT + (1 - (v - y0) / (y1 - y0)) * (H - PT - PB);
+  const d = pts.map((p, k) => `${k ? "L" : "M"}${X(p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(" ");
+  const ticks = h.hours <= 24 ? 4 : 7;
+  const tl = (t: number) => (h.hours <= 24 ? new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
+  const p = hi != null ? pts[hi] : null;
+  return (
+    <div ref={ref} className="frm-trend">
+      <svg
+        width={W}
+        height={H}
+        role="img"
+        aria-label={`${r.name} over the last ${h.hours} hours, ${pts.length} readings`}
+        onMouseLeave={() => setHi(null)}
+        onMouseMove={(e) => {
+          const x = e.clientX - (e.currentTarget.getBoundingClientRect().left || 0);
+          let best = 0;
+          pts.forEach((q, k) => Math.abs(X(q.t) - x) < Math.abs(X(pts[best].t) - x) && (best = k));
+          setHi(best);
+        }}
+      >
+        <rect x={PL} width={W - PL - PR} y={Y(r.high)} height={Math.max(0, Y(r.low) - Y(r.high))} fill="var(--ok)" opacity=".1" />
+        {[r.low, r.high].map((v) => (
+          <g key={v}>
+            <path d={`M${PL} ${Y(v)} H${W - PR}`} stroke="var(--ok)" strokeOpacity=".5" strokeDasharray="4 4" />
+            <text x={PL - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="var(--muted)">
+              {v}
+            </text>
+          </g>
+        ))}
+        {Array.from({ length: ticks + 1 }, (_, k) => t0 + ((t1 - t0) * k) / ticks).map((t, k) => (
+          <text key={k} x={X(t)} y={H - 6} textAnchor={k === 0 ? "start" : k === ticks ? "end" : "middle"} fontSize="11" fill="var(--muted)">
+            {tl(t)}
+          </text>
+        ))}
+        <path d={d} fill="none" stroke="var(--brand-700, #0f7a55)" strokeWidth="2" strokeLinejoin="round" />
+        {pts.map((q, k) => (q.v < r.low || q.v > r.high ? <circle key={k} cx={X(q.t)} cy={Y(q.v)} r="2.6" fill="var(--bad)" /> : null))}
+        {p && (
+          <g>
+            <path d={`M${X(p.t)} ${PT} V${H - PB}`} stroke="var(--faint)" />
+            <circle cx={X(p.t)} cy={Y(p.v)} r="4" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
+          </g>
+        )}
+      </svg>
+      {p && (
+        <div className="frm-tip" style={{ left: Math.min(W - 150, Math.max(0, X(p.t) - 70)) }}>
+          <b>
+            {fmt(f, p.v)} {r.unit}
+          </b>
+          <span>{new Date(p.t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CowVitals({ id }: { id: number }) {
+  const { data, error, reload } = useApi<Vitals>(`farm/cows/${id}/vitals`);
+  const [hours, setHours] = useState(24);
+  const [field, setField] = useState<Field>("temperature");
+  const { data: hist } = useApi<History>(`farm/cows/${id}/vitals/history?hours=${hours}`);
+
+  // Live: every 10 seconds while the tab is visible; the server answers 304 when nothing changed.
+  useEffect(() => {
+    const t = setInterval(() => document.visibilityState === "visible" && reload(), 10000);
+    return () => clearInterval(t);
+  }, [reload]);
+
+  if (error && !data) return <div className="card"><FarmErrorState error={error} onRetry={reload} /></div>;
+  if (!data || data.cow.id !== id) return <div className="card"><SkeletonRows rows={4} cols={4} /></div>;
+  const rd = data.reading;
+  const notice = data.reason && data.reason !== "no_collar" ? REASON[data.reason] || REASON.error : null;
+  return (
+    <div className="frm-vit">
+      <div className="frm-vit-h">
+        <div style={{ minWidth: 0 }}>
+          <h2>{data.cow.label}</h2>
+          <p className="muted">
+            {data.cow.breed} · {data.cow.farm}
+          </p>
+        </div>
+        <div className="frm-vit-meta">
+          <CollarBadge collar={data.collar} pill />
+          {rd?.recorded_at && <span className="muted small">Reading {fmtWhen(rd.recorded_at)}</span>}
+          <Link className="btn btn-secondary btn-sm" href={`/farm/cows?open=${data.cow.id}`}>
+            Cow profile
+          </Link>
+        </div>
+      </div>
+      {data.reason === "no_collar" ? (
+        <div className="card">
+          <EmptyState art="pulse" title="No collar on this cow" text="Collars are fitted by CowSync with your plan. Once one is assigned, its readings appear here every few seconds." />
+        </div>
+      ) : (
+        <>
+          {notice && (
+            <div className="alert alert-info">
+              <Icon name="info" size={16} />
+              <span>{notice}</span>
+            </div>
+          )}
+          {!rd ? (
+            <div className="card">
+              <EmptyState art="pulse" title="No readings yet" text="The collar hasn't sent anything CowSync could store. Check it is charged and within range of the barn." />
+            </div>
+          ) : (
+            <>
+              <div className="frm-dials">
+                {FIELDS.map((f) => (
+                  <Dial key={f} f={f} v={rd[f]} r={data.ranges[f]} state={rd[`${f}_state`]} />
+                ))}
+              </div>
+              <div className="frm-vit-extra">
+                <div className="card frm-mini">
+                  <span className="thumb tone-herd" aria-hidden="true">
+                    <Icon name="cow" size={16} />
+                  </span>
+                  <div>
+                    <span className="muted small">Posture</span>
+                    <b>{data.posture === "lying" ? "Lying down" : data.posture === "standing" ? "Standing" : "Unknown"}</b>
+                  </div>
+                </div>
+                <div className="card frm-mini">
+                  <span className="thumb tone-land" aria-hidden="true">
+                    <Icon name="compass" size={16} />
+                  </span>
+                  <div>
+                    <span className="muted small">Moving at</span>
+                    <b>{rd.speed != null && rd.speed > 0 ? `${rd.speed.toFixed(1)} m/s` : "Still"}</b>
+                  </div>
+                </div>
+                <div className="card frm-mini">
+                  <span className="thumb tone-land" aria-hidden="true">
+                    <Icon name="pin" size={16} />
+                  </span>
+                  <div>
+                    <span className="muted small">Position</span>
+                    {rd.position ? (
+                      <Link className="frm-link" href="/farm/geofence">
+                        On the fence map
+                      </Link>
+                    ) : (
+                      <b>No GPS fix</b>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+          <section className="card frm-vit-hist" aria-labelledby="frm-hist-h">
+            <div className="frm-side-h">
+              <h3 id="frm-hist-h">History</h3>
+              <div className="seg3" role="radiogroup" aria-label="Window" style={{ width: "auto" }}>
+                {[6, 24, 72, 168].map((hh) => (
+                  <button key={hh} type="button" role="radio" aria-checked={hours === hh} className={hours === hh ? "on" : ""} onClick={() => setHours(hh)}>
+                    {hh < 48 ? `${hh} h` : `${hh / 24} days`}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="frm-tabs" role="group" aria-label="Vital">
+              {FIELDS.map((f) => (
+                <button key={f} type="button" className={`chipbtn${field === f ? " on" : ""}`} aria-pressed={field === f} onClick={() => setField(f)}>
+                  {data.ranges[f].name}
+                </button>
+              ))}
+            </div>
+            {hist ? <Trend h={hist} f={field} r={data.ranges[field]} /> : <SkeletonRows rows={3} cols={1} />}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function VitalsPage() {
+  const { ctx, scope } = useFarm();
+  const url = useUrlState();
+  const { data, error, reload } = useApi<CollarList>("farm/collars");
+  const [q, setQ] = useState("");
+  const farmName = scope ? ctx.farms.find((f) => f.id === scope)?.name : null;
+  const rows = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return (data?.results ?? []).filter((r) => (!farmName || r.cow.farm === farmName) && (!t || `${r.cow.label} ${r.cow.tag} ${r.cow.breed}`.toLowerCase().includes(t)));
+  }, [data, q, farmName]);
+  const sel = Number(url.get("cow")) || rows[0]?.cow.id || null;
+
+  useEffect(() => {
+    const t = setInterval(() => document.visibilityState === "visible" && reload(), 30000);
+    return () => clearInterval(t);
+  }, [reload]);
+
+  const sub = data ? (data.total ? `${data.online} of ${data.total} collars reporting` : "No collars yet") : "Collar readings for each cow";
+  return (
+    <>
+      <div className="pagehead">
+        <div>
+          <h1>Live vitals</h1>
+          <p className="muted">{sub}</p>
+        </div>
+      </div>
+      {error && !data ? (
+        <div className="card">
+          <FarmErrorState error={error} onRetry={reload} />
+        </div>
+      ) : !data ? (
+        <div className="card">
+          <SkeletonRows rows={5} cols={3} />
+        </div>
+      ) : data.total === 0 ? (
+        <div className="card">
+          <EmptyState art="pulse" title="No collars on your cows" text="Each CowSync collar reads temperature, heart rate, blood oxygen and position. Collars come with your plan and are fitted by the CowSync team." />
+        </div>
+      ) : (
+        <div className="frm-vitals">
+          <aside className="card frm-collars" aria-label="Collared cows">
+            <SearchBox value={q} onChange={setQ} placeholder="Find a cow" label="Find a cow" />
+            {rows.length === 0 ? (
+              <p className="muted frm-hint" style={{ padding: "12px 4px" }}>
+                No collared cow matches.
+              </p>
+            ) : (
+              <ul>
+                {rows.map((r) => (
+                  <li key={r.cow.id}>
+                    <button type="button" className={`frm-collar-row${r.cow.id === sel ? " on" : ""}`} aria-current={r.cow.id === sel ? "true" : undefined} onClick={() => url.set({ cow: r.cow.id }, { resetPage: false })}>
+                      <span className="frm-fence-main">
+                        <b>{r.cow.label}</b>
+                        <span className="muted">{r.recorded_at ? fmtWhen(r.recorded_at) : "No reading yet"}</span>
+                      </span>
+                      {r.out_of_range > 0 ? <span className="chip tone-alert">{r.out_of_range} out of range</span> : <CollarBadge collar={r.collar} />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </aside>
+          {sel ? <CowVitals key={sel} id={sel} /> : null}
+        </div>
+      )}
+    </>
+  );
+}

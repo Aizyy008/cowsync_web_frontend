@@ -94,7 +94,7 @@ export default function FarmDashboard() {
               </div>
               <div className="actions">
                 {!a.read && (
-                  <button
+                  <button aria-label={`Mark read: ${a.title}`}
                     type="button"
                     className="btn btn-ghost btn-sm"
                     onClick={() =>
@@ -108,8 +108,9 @@ export default function FarmDashboard() {
                   </button>
                 )}
                 {alertHref(a).startsWith("/farm") ? (
-                  <Link className={`btn btn-sm ${a.severity === "high" ? "btn-danger" : "btn-secondary"}`} href={alertHref(a)}>
-                    {a.cow_id ? "Open cow" : "Open"}
+                  <Link className={`btn btn-sm ${a.severity === "high" ? "btn-danger" : "btn-secondary"}`} href={alertHref(a)} aria-label={`${a.kind === "fence" ? "View on map" : a.cow_id ? "Open cow" : "Open"}: ${a.title}`}>
+                    {/* {a.cow_id ? "Open cow" : "Open"} */}
+                    {a.kind === "fence" ? "View on map" : a.cow_id ? "Open cow" : "Open"}
                   </Link>
                 ) : (
                   <a className={`btn btn-sm ${a.severity === "high" ? "btn-danger" : "btn-secondary"}`} href={alertHref(a)}>
@@ -229,14 +230,14 @@ export default function FarmDashboard() {
               <Icon name="upload" size={16} />
               Import milk from a CSV
             </Link>
-            <a className="btn btn-secondary btn-block" href="/IoTSensorDetails">
+            <Link className="btn btn-secondary btn-block" href="/farm/vitals">
               <Icon name="activity" size={16} />
               Check live vitals
-            </a>
-            <a className="btn btn-secondary btn-block" href="/ContactVeterinary">
+            </Link>
+            <Link className="btn btn-secondary btn-block" href="/farm/vets">
               <Icon name="steth" size={16} />
               Find a vet
-            </a>
+            </Link>
             <div className="divider" style={{ margin: "8px 0" }} />
             {!c ? (
               <div className="sk" style={{ height: 40 }} />
@@ -303,9 +304,9 @@ export default function FarmDashboard() {
                   </Link>
                 ) : null}
                 {d.open_findings > 0 && (
-                  <a className="small frm-link" href="/IOTDiseaseRecord">
+                  <Link className="small frm-link" href="/farm/disease">
                     {plural(d.open_findings, "open disease finding")}
-                  </a>
+                  </Link>
                 )}
               </>
             )}

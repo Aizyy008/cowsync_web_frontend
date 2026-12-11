@@ -373,7 +373,10 @@ const vets: ResourceConfig<Vet> = {
         <dd>{fmtRs(v.fee)}</dd>
         <dt>Hours</dt>
         <dd>{v.hours || "–"}</dd>
+        <dt>Map location</dt>
+        <dd className="num">{v.latitude != null && v.longitude != null ? `${v.latitude.toFixed(5)}, ${v.longitude.toFixed(5)}` : "Not set, so farmers see no route"}</dd>
       </dl>
+      {v.about && <p className="muted" style={{ marginTop: 12, whiteSpace: "pre-line" }}>{v.about}</p>}
     </>
   ),
   fields: [
@@ -386,8 +389,11 @@ const vets: ResourceConfig<Vet> = {
     { name: "appointment_fees", label: "Appointment fee (Rs)", kind: "number", required: true, placeholder: "e.g. 1500", max: 9 },
     { name: "availability_timing", label: "Hours", kind: "text", placeholder: "e.g. Mon to Sat, 9:00 to 17:00", max: 300 },
     { name: "veterinarian_address", label: "Address", kind: "text", required: true, placeholder: "e.g. Chak Shahzad, Islamabad", full: true, max: 1000 },
+    { name: "about", label: "About the clinic", kind: "textarea", placeholder: "Services, animals treated, farm visits, emergency cover", max: 2000, hint: "Shown to farmers on the clinic page." },
+    { name: "location", label: "Map location", kind: "pin", addressFrom: "veterinarian_address", hint: "Lets farmers see the road distance and route to the clinic." },
   ],
-  toForm: (v) => ({ first_name: v.first_name, last_name: v.last_name, speciality: v.speciality, clinic_name: v.clinic, contact_number: v.phone, email: v.email, appointment_fees: String(v.fee ?? ""), availability_timing: v.hours, veterinarian_address: v.address }),
+  // toForm: (v) => ({ first_name: v.first_name, last_name: v.last_name, speciality: v.speciality, clinic_name: v.clinic, contact_number: v.phone, email: v.email, appointment_fees: String(v.fee ?? ""), availability_timing: v.hours, veterinarian_address: v.address }),
+  toForm: (v) => ({ first_name: v.first_name, last_name: v.last_name, speciality: v.speciality, clinic_name: v.clinic, contact_number: v.phone, email: v.email, appointment_fees: String(v.fee ?? ""), availability_timing: v.hours, veterinarian_address: v.address, about: v.about || "", location: v.latitude != null && v.longitude != null ? `${v.latitude}, ${v.longitude}` : "" }),
   image: { field: "image", label: "Photo", current: (v) => v.image_url },
   deleteText: () => "Farmers will no longer find them in the directory. This can't be undone.",
 };

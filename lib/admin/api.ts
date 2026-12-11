@@ -53,7 +53,7 @@ export type Farm = { id: number; name: string; location: string; image_url: stri
 export type Shop = { id: number; name: string; location: string; status: "Open" | "Closed"; image_url: string | null; created_at: string | null; products: number; owner: Owner; impact?: { products: number; orders: number } };
 export type Disease = { id: number; code: string; name: string };
 export type Medicine = { id: number; name: string; composition: string; instructions: string; benefits: string; description: string; image_url: string | null; disease: Disease | null };
-export type Vet = { id: number; first_name: string; last_name: string; name: string; email: string; phone: string; clinic: string; speciality: string; address: string; fee: number; hours: string; image_url: string | null };
+export type Vet = { id: number; first_name: string; last_name: string; name: string; email: string; phone: string; clinic: string; speciality: string; address: string; fee: number; hours: string; image_url: string | null; about?: string; latitude?: number | null; longitude?: number | null };
 export type Device = { id: number; name: string; measures: string; price: number; plans: number };
 export type Plan = {
   id: number;
