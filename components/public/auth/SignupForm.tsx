@@ -73,9 +73,10 @@ export default function SignupForm({ paid = false }: { paid?: boolean }) {
   return (
     <form className="auth-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="auth-head">
-        <span className="auth-for"><span className="thumb th32"><Icon name="cow" size={16} /></span>Farmer account</span>
+        {/* Chip repeated the heading, switched off:
+        <span className="auth-for"><span className="thumb th32"><Icon name="cow" size={16} /></span>Farmer account</span> */}
         <h1 className="auth-h">Create your farmer account</h1>
-        <p className="muted">For farm owners. Manage farms, cows, collars and milk records on the web and in the app.</p>
+        <p className="muted">Manage farms, cows, collars and milk records on the web and in the app.</p>
       </div>
       {paid && <div className="alert alert-ok" role="status"><Icon name="check" size={18} /><div><b>Payment received</b><p>Create your farm account below. Use the same email you paid with so we can link your plan.</p></div></div>}
       <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owner or customer? Sign up in the CowSync mobile app.</span></p>
@@ -125,7 +126,7 @@ export default function SignupForm({ paid = false }: { paid?: boolean }) {
             {e.terms && <span className="err" role="alert"><Icon name="alert" size={14} />{e.terms.message}</span>}
           </div>
           <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={formState.isSubmitting} aria-busy={formState.isSubmitting}>
-            {formState.isSubmitting ? "Creating your account…" : "Create farmer account"}
+            {formState.isSubmitting ? "Creating your account…" : "Create account"}
           </button>
         </>
       {/* ) } end of the switched-off role picker */}
