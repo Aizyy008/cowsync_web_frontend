@@ -219,7 +219,8 @@ export default function HowItWorks() {
               </table>
               <div className="actions how-matrix-cta">
                 <Link className="btn btn-hay" href="/signup">Create a farmer account</Link>
-                <Link className="btn btn-ghostdark" href="/login">Sign in</Link>
+                {/* The header already says "Sign in"; this one names where it leads. */}
+                <Link className="btn btn-ghostdark" href="/login">Open your dashboard</Link>
               </div>
             </div>
           </section>

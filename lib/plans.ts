@@ -21,7 +21,8 @@ export const PLANS: Plan[] = [
     monthlyRs: 0,
     desc: "Try CowSync on one cow",
     features: ["1 collar for one cow", "Temperature, humidity and movement", "Herd and milk records", "1 week of guided setup", "Email support"],
-    cta: "Start free",
+    // cta: "Start free",  // same words as the header button on the same page
+    cta: "Create a free account",
   },
   {
     id: "Standard",

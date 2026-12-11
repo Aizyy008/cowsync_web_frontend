@@ -30,7 +30,8 @@ function PlanCard({ plan, period, busy, onBuy }: { plan: Plan; period: Period; b
         <Link className="btn btn-secondary btn-lg btn-block" href="/signup">{plan.cta}</Link>
       ) : !PAYMENTS_ENABLED ? (
         <Link className={`btn ${hi ? "btn-primary" : "btn-secondary"} btn-lg btn-block`} href={`/contact?topic=pricing&plan=${plan.id}&period=${period}`}>
-          <Icon name="mail" size={16} />Contact us to subscribe
+          {/* Was "Contact us to subscribe" on every paid card; naming the plan keeps each button distinct. */}
+          <Icon name="mail" size={16} />Ask about {plan.id}
         </Link>
       ) : (
         <button className={`btn ${hi ? "btn-primary" : "btn-secondary"} btn-lg btn-block`} onClick={() => onBuy(plan)} disabled={busy} aria-busy={busy}>

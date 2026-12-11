@@ -59,8 +59,9 @@ export default function LegalPage({ doc }: { doc: DocKey }) {
               </div>
               <div className="tile lg-help">
                 <b>Questions about your data?</b>
-                <p>Write to us and a person will reply.</p>
-                <Link className="btn btn-secondary btn-sm" href="/contact">Contact us</Link>
+                <p>A person reads every message and replies.</p>
+                {/* Not "Contact us": that is also a section name in the contents list beside it. */}
+                <Link className="btn btn-secondary btn-sm" href="/contact">Write to the team</Link>
               </div>
             </aside>
             <article className="lg-main" aria-labelledby="lg-title">

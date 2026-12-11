@@ -249,7 +249,9 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
           filtered ? (
             <EmptyState art="search" title={`No matching ${cfg.plural}`} text="Try other words, or clear the filters." action={<button type="button" className="btn btn-secondary" onClick={() => url.set({ q: null, ...Object.fromEntries((cfg.filters || []).map((f) => [f.key, null])) })}>Clear filters</button>} />
           ) : (
-            <EmptyState art={cfg.art} title={cfg.emptyTitle} text={cfg.emptyText} action={<button type="button" className="btn btn-secondary" onClick={() => setForm({ open: true, editing: null })}><Icon name="plus" size={16} />{cfg.addLabel}</button>} />
+            // The header already has the Add button; repeating it here showed two "Add farm" buttons.
+            // <EmptyState art={cfg.art} title={cfg.emptyTitle} text={cfg.emptyText} action={<button type="button" className="btn btn-secondary" onClick={() => setForm({ open: true, editing: null })}><Icon name="plus" size={16} />{cfg.addLabel}</button>} />
+            <EmptyState art={cfg.art} title={cfg.emptyTitle} text={cfg.emptyText} />
           )
         ) : (
           <div style={{ opacity: loading ? 0.6 : 1, transition: "opacity .15s" }} aria-busy={loading}>
