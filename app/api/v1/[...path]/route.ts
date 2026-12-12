@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { AT, DJANGO, fresh, isHttps, KEEP, sameOrigin, setSession, type Tokens } from "@/lib/server/auth";
+import { AT, DJANGO, fresh, isHttps, KEEP, PWWEAK, sameOrigin, setSession, type Tokens } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +29,9 @@ const MAX_BODY = 6 * 1024 * 1024;
 
 const err = (status: number, code: string, message: string) => NextResponse.json({ error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
 
-async function handle(req: Request, { params }: { params: { path: string[] } }) {
+// Next 14 form: async function handle(req: Request, { params }: { params: { path: string[] } }) {
+async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
+  const params = await ctx.params; // Next 15: route params are a Promise
   const segs = params.path || [];
   if (!segs.every((s) => SEG.test(s))) return err(404, "not_found", "We couldn't find that.");
   const path = segs.join("/");
@@ -45,7 +47,7 @@ async function handle(req: Request, { params }: { params: { path: string[] } }) 
     if (body.byteLength > MAX_BODY) return err(413, "too_large", "That file is too large. Use an image under 5 MB.");
   }
 
-  const jar = cookies();
+  const jar = await cookies(); // Next 15: cookies() is async
   const isPublic = PUBLIC.test(path);
   const access = jar.get(AT)?.value;
   if (!isPublic && !fresh(access, 5)) return err(401, "token_expired", "Please sign in again.");
@@ -105,6 +107,8 @@ async function handle(req: Request, { params }: { params: { path: string[] } }) 
     res.headers.set("Cache-Control", "private, no-cache");
   } else res.headers.set("Cache-Control", "no-store");
   if (renewed) setSession(res, renewed, keep, secure);
+  // A successful password change also ends the "please change your password" prompt.
+  if (renewed && /^auth\/password\/change\/?$/.test(path)) res.cookies.set(PWWEAK, "", { path: "/", maxAge: 0 });
   return res;
 }
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { DJANGO, isHttps, sameOrigin, setSession } from "@/lib/server/auth";
+import { DJANGO, PWWEAK, isHttps, sameOrigin, setSession } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 // The API host (Render free plan) can take up to a minute to wake after idle; give the first sign-in time.
@@ -46,7 +46,12 @@ export async function POST(req: Request) {
     return fail(r.status >= 500 ? 502 : r.status, "server_error", "Something went wrong on our side. Try again in a minute.");
   }
   const res = NextResponse.json({ user: d.user });
-  setSession(res, { access: d.access, refresh: d.refresh }, body.remember !== false, isHttps(req.url, req.headers.get("x-forwarded-proto")));
+  const secure = isHttps(req.url, req.headers.get("x-forwarded-proto"));
+  // setSession(res, { access: d.access, refresh: d.refresh }, body.remember !== false, isHttps(req.url, req.headers.get("x-forwarded-proto")));
+  setSession(res, { access: d.access, refresh: d.refresh }, body.remember !== false, secure);
+  // The password itself never leaves Django; only its yes/no verdict against today's rule comes back.
+  if (d.password_weak) res.cookies.set(PWWEAK, "1", { httpOnly: false, secure, sameSite: "lax", path: "/" });
+  else res.cookies.set(PWWEAK, "", { path: "/", maxAge: 0 });
   res.headers.set("Cache-Control", "no-store");
   return res;
 }

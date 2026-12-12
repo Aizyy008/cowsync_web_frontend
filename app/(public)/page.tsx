@@ -5,7 +5,7 @@ import { FieldBg } from "@/components/public/art";
 import SiteFooter from "@/components/public/SiteFooter";
 import { getBlogs, getStats } from "@/lib/api/public";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: "/" },
   title: { absolute: "CowSync · Know before it shows" },
   description: "Smart collars, an app and a dashboard for dairy farms in Pakistan. Early health alerts, milk records, geofencing and a vet nearby.",
 };

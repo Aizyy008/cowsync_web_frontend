@@ -12,6 +12,7 @@ import type { Me } from "@/lib/admin/api";
 import { useFarm } from "./FarmShell";
 import { FarmErrorState } from "./bits";
 import { api, ConsoleError } from "@/lib/farm/api";
+import { passwordChanged } from "@/components/console/WeakPasswordNotice";
 
 function Profile() {
   const { me, setMe } = useFarm();
@@ -106,6 +107,7 @@ function Password() {
       try {
         await api("auth/password/change", { method: "POST", body: { current_password: f.current, new_password: f.next } });
         setF({ current: "", next: "", confirm: "" });
+        passwordChanged();
         toast.success("Password changed", { description: "Other devices are signed out. You stay signed in here." });
       } catch (x) {
         const a = x as ConsoleError;

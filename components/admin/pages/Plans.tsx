@@ -252,7 +252,8 @@ export default function Plans() {
           ) : plans.data.results.length === 0 ? (
             <EmptyState art="plans" title="No plans yet" text={devList.length ? "Create the plans farmers can subscribe to." : "First add a collar on the IoT devices tab, then create plans that include it."} />
           ) : (
-            <div className="grid g4 adm-card-pad">
+            /* Old: <div className="grid g4 adm-card-pad"> left the third plan alone on a row on tablets and phones. */
+            <div className="grid g4 adm-card-pad adm-plan-grid">
               {plans.data.results.map((p) => (
                 <div key={p.id} className="card adm-plan">
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>

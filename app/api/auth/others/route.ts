@@ -14,7 +14,7 @@ const fail = (status: number, code: string, message: string) =>
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail(403, "bad_origin", "Please reload the page and try again.");
   if (!DJANGO) return fail(503, "not_configured", "The CowSync server is not configured.");
-  const jar = cookies();
+  const jar = await cookies(); // Next 15: cookies() is async
   const refresh = jar.get(RT)?.value;
   const access = jar.get(AT)?.value;
   if (!refresh || !access) return fail(401, "token_expired", "Please sign in again.");

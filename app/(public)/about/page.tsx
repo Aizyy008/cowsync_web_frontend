@@ -6,7 +6,7 @@ import SiteFooter from "@/components/public/SiteFooter";
 import { Dial, FieldBg, Herd, Topo } from "@/components/public/art";
 import { Icon } from "@/components/public/Icon";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: "/about" },
   title: "About CowSync",
   description: "The connected dairy farm, built for Pakistan’s herds: collars, an app and a dashboard that work together.",
 };

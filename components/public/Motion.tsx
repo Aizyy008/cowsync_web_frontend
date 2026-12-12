@@ -121,7 +121,10 @@ export default function Motion() {
       for (const el of marked) {
         if (el.classList.contains("rv-in")) continue;
         const r = el.getBoundingClientRect();
-        if (r.top < window.innerHeight && r.bottom > 0) reveal(el);
+        // A fast fling can carry an element past the screen between observer callbacks; anything on screen or
+        // already scrolled past shows, so nothing above the reader stays hidden.
+        // if (r.top < window.innerHeight && r.bottom > 0) reveal(el);
+        if (r.top < window.innerHeight) reveal(el);
       }
     }, 1500);
     const showAll = () => marked.forEach(reveal);

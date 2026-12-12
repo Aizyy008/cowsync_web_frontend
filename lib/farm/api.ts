@@ -182,4 +182,5 @@ export type FenceDetail = {
     recent: { id: number; cow: { id: number | null; tag: string; label: string }; start: string; end: string | null; minutes: number; metres: number | null; open: boolean }[];
   };
 };
-export const minutesText = (m: number) => (m < 60 ? `${m} min` : m < 48 * 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim() : `${Math.floor(m / 1440)} days`);
+// export const minutesText = (m: number) => (m < 60 ? ... (printed "null min" when the value was missing)
+export const minutesText = (m: number | null | undefined) => (m == null || !Number.isFinite(m) ? "a while" : m < 60 ? `${m} min` : m < 48 * 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim() : `${Math.floor(m / 1440)} days`);

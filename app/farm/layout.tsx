@@ -24,7 +24,7 @@ type Gate = { me: Me; ctx: FarmContext } | "expired" | "blocked" | "denied" | "d
 
 /** The real gate: Django confirms the token belongs to an active, unblocked Farmer before any page renders. */
 async function currentFarmer(): Promise<Gate> {
-  const token = cookies().get(AT)?.value;
+  const token = (await cookies()).get(AT)?.value;
   if (!token) return "expired";
   if (!DJANGO) return "down";
   const get = (path: string) =>
@@ -56,7 +56,7 @@ export default async function FarmLayout({ children }: { children: React.ReactNo
   if (gate === "blocked") redirect("/api/auth/end?why=blocked");
   // Middleware already sends admins to /admin; anything else that isn't a farmer ends here.
   if (gate === "denied") redirect("/api/auth/end?why=expired");
-  const pref = parseTheme(cookies().get(THEME_COOKIE)?.value);
+  const pref = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <div className={`cs adm frm ${inter.variable} ${manrope.variable}`} data-theme-pref={pref} data-theme={pref === "dark" ? "dark" : "light"} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />

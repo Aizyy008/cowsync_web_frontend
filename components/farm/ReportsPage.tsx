@@ -33,7 +33,11 @@ const DISEASE: Record<string, { name: string; color: string }> = {
   MS: { name: "Mastitis", color: "var(--s4)" },
   FMD: { name: "Foot and mouth disease", color: "var(--s2)" },
 };
-const monthName = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
+// const monthName = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
+const monthName = (iso: string | null | undefined) => {
+  const d = iso ? new Date(iso.slice(0, 10) + "T00:00:00") : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("en-GB", { month: "short", year: "2-digit" }) : "–";
+};
 
 function DiseaseBars({ rows }: { rows: Report["disease_by_month"] }) {
   const codes = Array.from(new Set(rows.flatMap((r) => Object.keys(r.counts))));
@@ -120,7 +124,7 @@ export function ReportsPage() {
               : (
                   [
                     ["Milk", litresText(r.total_litres), "milk", "tone-herd", change == null ? "No earlier period to compare" : change >= 100 ? `${Math.round(1 + change / 100).toLocaleString("en-US")} times the period before` : `${change >= 0 ? "Up" : "Down"} ${Math.abs(change).toFixed(1)}% on the period before`],
-                    ["Per cow per day", r.per_cow_day == null ? "–" : litresText(r.per_cow_day), "cow", "tone-brand", `Across ${r.cows_with_records} ${r.cows_with_records === 1 ? "cow" : "cows"} with records`],
+                    ["Per cow per day", r.per_cow_day == null ? "–" : litresText(r.per_cow_day), "cow", "tone-brand", r.cows_with_records ? `Across ${r.cows_with_records} ${r.cows_with_records === 1 ? "cow" : "cows"} with records` : "No milk records yet"],
                     ["Disease cases", String(r.disease_cases), "steth", "tone-health", r.disease_high ? `${r.disease_high} of them high severity` : "None of high severity"],
                     ["Fence breaches", String(r.breaches), "fence", "tone-land", r.median_minutes_to_return == null ? "No cow came back yet" : `Back in ${minutesText(r.median_minutes_to_return)}, typically`],
                   ] as const
@@ -132,7 +136,8 @@ export function ReportsPage() {
                       </span>
                       {k}
                     </span>
-                    <span className="v">{v}</span>
+                    {/* <span className="v">{v}</span> */}
+                    <span className="v">{v == null || v === "null" ? "–" : v}</span>
                     <span className={`small ${k === "Milk" && change != null && change < 0 ? "frm-down" : "muted"}`}>{hint}</span>
                   </div>
                 ))}
@@ -202,7 +207,7 @@ export function ReportsPage() {
                     No cow has milk records in this period yet.
                   </p>
                 ) : (
-                  <DataTable label="Top producing cows" rows={r.top.map((t, i) => ({ ...t, id: t.cow.id, rank: i + 1 }))} onOpen={(t) => router.push(`/farm/cows?open=${t.cow.id}`)} title={(t) => t.cow.label || t.cow.tag} sub={(t) => `${t.farm} · ${litresText(t.per_day)} a day`} trail={(t) => <HealthChip health={t.health} />} cols={cols} />
+                  <DataTable label="Top producing cows" rows={r.top.map((t, i) => ({ ...t, id: t.cow.id, rank: i + 1 }))} onOpen={(t) => router.push(`/farm/cows?open=${t.cow.id}`)} title={(t) => t.cow.label || t.cow.tag} sub={(t) => [t.farm, t.per_day == null ? null : `${litresText(t.per_day)} a day`].filter(Boolean).join(" · ") || "No milk this period"} trail={(t) => <HealthChip health={t.health} />} cols={cols} />
                 )}
               </div>
             </>

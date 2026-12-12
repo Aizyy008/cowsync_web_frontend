@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, Suspense, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/public/Icon";
+import WeakPasswordNotice from "@/components/console/WeakPasswordNotice";
 import { api, signOut, synced, type Me, type Notice } from "@/lib/admin/api";
 import { fmtWhen } from "@/lib/admin/hooks";
 import ThemeSwitch from "./ThemeSwitch";
@@ -35,7 +36,7 @@ export const useAdmin = () => {
   return c;
 };
 
-function useOutside(open: boolean, close: () => void, ref: React.RefObject<HTMLElement>) {
+function useOutside(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!open) return;
     const down = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && close();
@@ -532,6 +533,9 @@ export default function AdminShell({ me: initial, children }: { me: Me; children
           <Topbar path={path} />
           <main id="adm-main" className="page adm-page" ref={mainRef} tabIndex={-1}>
             <Offline />
+            <Suspense fallback={null}>
+              <WeakPasswordNotice settingsHref="/admin/settings?tab=security" />
+            </Suspense>
             {children}
           </main>
         </div>

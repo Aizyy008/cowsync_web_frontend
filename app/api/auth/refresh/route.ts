@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: { code: "bad_origin", message: "Please reload the page and try again." } }, { status: 403 });
-  const jar = cookies();
+  const jar = await cookies(); // Next 15: cookies() is async
   if (fresh(jar.get(AT)?.value, 30)) return new NextResponse(null, { status: 204 });
   const tokens = await refreshTokens(jar.get(RT)?.value);
   if (!tokens) {

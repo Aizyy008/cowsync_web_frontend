@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 /** The real gate: Django confirms the token belongs to an active, unblocked Admin before any page renders. */
 async function currentAdmin(): Promise<Me | "expired" | "blocked" | "denied" | "down"> {
-  const token = cookies().get(AT)?.value;
+  const token = (await cookies()).get(AT)?.value;
   if (!token) return "expired";
   if (!DJANGO) return "down";
   try {
@@ -47,7 +47,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (me === "expired") redirect("/api/auth/end?why=expired&next=%2Fadmin");
   if (me === "blocked") redirect("/api/auth/end?why=blocked");
   if (me === "denied") redirect("/api/auth/end?why=denied");
-  const pref = parseTheme(cookies().get(THEME_COOKIE)?.value);
+  const pref = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     // data-theme is final on the server for light/dark; "system" is resolved by the inline script before paint.
     <div className={`cs adm ${inter.variable} ${manrope.variable}`} data-theme-pref={pref} data-theme={pref === "dark" ? "dark" : "light"} suppressHydrationWarning>

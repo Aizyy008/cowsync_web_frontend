@@ -12,6 +12,8 @@ export const AT = "cs_at";
 export const RT = "cs_rt";
 export const ROLE = "cs_role";
 export const KEEP = "cs_keep";
+/** Readable hint: the password used at sign-in fails the current rule, so the console asks for a new one. Grants nothing. */
+export const PWWEAK = "cs_pwweak";
 
 const ACCESS_MAX_AGE = 15 * 60;
 const REFRESH_MAX_AGE = 7 * 24 * 60 * 60;
@@ -56,7 +58,8 @@ export function setSession(res: NextResponse, t: Tokens, keep: boolean, secure: 
 }
 
 export function clearSession(res: NextResponse) {
-  for (const name of [AT, RT, ROLE, KEEP]) res.cookies.set(name, "", { path: "/", maxAge: 0 });
+  // for (const name of [AT, RT, ROLE, KEEP]) res.cookies.set(name, "", { path: "/", maxAge: 0 });
+  for (const name of [AT, RT, ROLE, KEEP, PWWEAK]) res.cookies.set(name, "", { path: "/", maxAge: 0 });
 }
 
 /** Swaps a refresh token for a new pair. Null when the session is over (expired, revoked or user blocked). */
