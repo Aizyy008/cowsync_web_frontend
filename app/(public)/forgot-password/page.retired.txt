@@ -1,3 +1,5 @@
+// Retired: forgot password now lives in the shared (auth) layout (app/(public)/(auth)/forgot-password/page.tsx)
+// so it slides like sign in <-> sign up. Kept for reference as plain text so Next does not see two /forgot-password pages.
 import type { Metadata } from "next";
 import AuthShell from "@/components/public/auth/AuthShell";
 import ForgotForm from "@/components/public/auth/ForgotForm";

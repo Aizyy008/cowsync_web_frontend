@@ -145,13 +145,19 @@ export function SignupArt() {
 // ---------- forgot password: the emailed code is the key (640 x 300) ----------
 export function ForgotArt() {
   const digits = ["4", "8", "1", "9", "0", "6"];
-  const keyPath = "M252 150 C 300 112, 360 120, 420 150";
+  // const keyPath = "M252 150 C 300 112, 360 120, 420 150"; (ended beside the lock, not at the keyhole)
+  // Padlock: shackle top y 130 (open), body y 168-224, keyhole (472, 190). Its centre is (472, 177).
+  const LOCK = { x: 472, y: 177 };
+  const keyPath = "M252 150 C 300 112, 372 130, 432 186";
   return (
     <svg {...svgProps("0 0 640 300", 3.2)}>
-      <circle cx={472} cy={210} r={92} fill="rgba(232,180,90,.07)">
+      {/* glow was centred at y 210, 33 px below the padlock:
+      <circle cx={472} cy={210} r={92} fill="rgba(232,180,90,.07)"><Tween attr="r" values="88;98;88" dur={6} /></circle>
+      <circle cx={472} cy={210} r={62} fill="rgba(232,180,90,.09)" /> */}
+      <circle cx={LOCK.x} cy={LOCK.y} r={92} fill="rgba(232,180,90,.07)">
         <Tween attr="r" values="88;98;88" dur={6} />
       </circle>
-      <circle cx={472} cy={210} r={62} fill="rgba(232,180,90,.09)" />
+      <circle cx={LOCK.x} cy={LOCK.y} r={62} fill="rgba(232,180,90,.09)" />
       <Contours w={640} h={300} hills={[[120, 260, 1, 110], [600, 30, 0.8, 90]]} step={14} />
       <path d="M0 262 Q320 226 640 262" fill="none" stroke="rgba(214,240,226,.16)" />
       <Phone x={88} y={28} w={150} h={244}>

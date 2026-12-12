@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef } from "react";
+// import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import ForgotForm from "./ForgotForm";
 import LoginForm from "./LoginForm";
 import SignupForm from "./SignupForm";
 
@@ -10,23 +12,42 @@ type Props = {
   signupBg: React.ReactNode;
   loginScene: React.ReactNode;
   signupScene: React.ReactNode;
+  forgotBg: React.ReactNode;
+  forgotScene: React.ReactNode;
 };
 
+type Mode = "login" | "signup" | "forgot";
+const modeOf = (path: string): Mode => (path.startsWith("/signup") ? "signup" : path.startsWith("/forgot-password") ? "forgot" : "login");
+
 /** Hidden half: not focusable and not read out (React 18 passes the attribute through as is). */
-const off = (hidden: boolean) => (hidden ? ({ inert: "", "aria-hidden": true } as Record<string, unknown>) : {});
+// React 19 treats inert as a boolean, so "" now means "not inert" and the hidden forms stayed reachable by Tab:
+// const off = (hidden: boolean) => (hidden ? ({ inert: "", "aria-hidden": true } as Record<string, unknown>) : {});
+const off = (hidden: boolean) => (hidden ? ({ inert: true, "aria-hidden": true } as Record<string, unknown>) : {});
 
 function SignupPane() {
   return <SignupForm paid={useSearchParams().get("checkout") === "success"} />;
 }
 
 /**
- * Sign in and sign up on one page. It lives in the shared (auth) layout, so moving between
- * /login and /signup keeps it mounted and the panel slides across instead of the page reloading.
+ * Sign in, sign up and password reset on one page. It lives in the shared (auth) layout, so moving
+ * between /login, /signup and /forgot-password keeps it mounted and the panel slides across instead
+ * of the page reloading. Sign up and reset sit on the swapped side, so sign in -> either one plays
+ * the full sweep and sign up <-> reset only fades the scene and form.
  * Back and Forward work as normal links.
  */
-export default function AuthSwitch({ loginBg, signupBg, loginScene, signupScene }: Props) {
-  const signup = usePathname().startsWith("/signup");
+export default function AuthSwitch({ loginBg, signupBg, loginScene, signupScene, forgotBg, forgotScene }: Props) {
+  // const signup = usePathname().startsWith("/signup");
+  const mode = modeOf(usePathname());
+  const signup = mode === "signup";
+  const forgot = mode === "forgot";
+  const login = mode === "login";
   const first = useRef(true);
+  // A fresh reset form on every visit, so no old code or reset token stays in memory. It is
+  // replaced when you leave reset (while hidden), so arriving never flashes a remount.
+  const [visit, setVisit] = useState(0);
+  useEffect(() => {
+    if (!forgot) setVisit((v) => v + 1);
+  }, [forgot]);
 
   useEffect(() => {
     if (first.current) {
@@ -43,21 +64,27 @@ export default function AuthSwitch({ loginBg, signupBg, loginScene, signupScene 
       h.focus({ preventScroll: true });
     }, still ? 0 : 1000);
     return () => window.clearTimeout(t);
-  }, [signup]);
+  // }, [signup]);
+  }, [mode]);
 
   return (
-    <div className={`auth sw${signup ? " is-signup" : ""}`}>
+    // <div className={`auth sw${signup ? " is-signup" : ""}`}>
+    <div className={`auth sw${signup ? " is-signup" : ""}${forgot ? " is-forgot" : ""}`}>
       <div className="auth-sweep" aria-hidden="true" />
       <aside className="authside">
-        <div className="auth-bg" data-on={!signup}>{loginBg}</div>
+        {/* <div className="auth-bg" data-on={!signup}>{loginBg}</div> */}
+        <div className="auth-bg" data-on={login}>{loginBg}</div>
         <div className="auth-bg" data-on={signup}>{signupBg}</div>
+        <div className="auth-bg" data-on={forgot}>{forgotBg}</div>
         <Link href="/" className="auth-brand">
           <img src="/brand/logo.svg" alt="" width={44} height={44} />
           <b>CowSync</b>
         </Link>
         <div className="auth-scenes">
-          <div className="auth-scene s-login" data-on={!signup} {...off(signup)}>{loginScene}</div>
+          {/* <div className="auth-scene s-login" data-on={!signup} {...off(signup)}>{loginScene}</div> */}
+          <div className="auth-scene s-login" data-on={login} {...off(!login)}>{loginScene}</div>
           <div className="auth-scene s-signup" data-on={signup} {...off(!signup)}>{signupScene}</div>
+          <div className="auth-scene s-forgot" data-on={forgot} {...off(!forgot)}>{forgotScene}</div>
         </div>
         <p className="auth-legal">
           © {new Date().getFullYear()} CowSync · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
@@ -65,7 +92,8 @@ export default function AuthSwitch({ loginBg, signupBg, loginScene, signupScene 
       </aside>
       <main id="main" className="auth-main">
         <div className="auth-box">
-          <div className="auth-pane p-login" data-on={!signup} {...off(signup)}>
+          {/* <div className="auth-pane p-login" data-on={!signup} {...off(signup)}> */}
+          <div className="auth-pane p-login" data-on={login} {...off(!login)}>
             <Suspense>
               <LoginForm />
             </Suspense>
@@ -74,6 +102,9 @@ export default function AuthSwitch({ loginBg, signupBg, loginScene, signupScene 
             <Suspense>
               <SignupPane />
             </Suspense>
+          </div>
+          <div className="auth-pane p-forgot" data-on={forgot} {...off(!forgot)}>
+            <ForgotForm key={visit} />
           </div>
         </div>
       </main>
