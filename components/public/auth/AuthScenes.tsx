@@ -1,14 +1,16 @@
 /**
- * The two brand-panel scenes for sign-in and sign-up. Server Components: the maths runs at
+ * The brand-panel scenes for sign in, sign up and password reset. Server Components: the maths runs at
  * render time and the browser receives plain SVG.
  */
 import Link from "next/link";
 import { circadian, ecg, f1, herd, levels, wideFence } from "@/lib/illustration";
 import { ContourLines, Sparks, Topo } from "../art";
 import { Icon } from "../Icon";
-import { LoginArt, SignupArt } from "../illustrations/Panels";
+// import { LoginArt, SignupArt } from "../illustrations/Panels";
+import { ForgotArt, LoginArt, SignupArt } from "../illustrations/Panels";
 
 export const LoginBackdrop = () => <Topo w={720} h={1000} hills={[[600, 160, 1.1, 150], [120, 860, 1, 180]]} levels={levels(12, 0.1, 0.09)} />;
+export const ForgotBackdrop = () => <Topo w={720} h={1000} hills={[[180, 140, 1, 160], [600, 620, 1.1, 170], [260, 900, 0.8, 140]]} levels={levels(12, 0.1, 0.09)} />;
 export const SignupBackdrop = () => <Topo w={720} h={1000} hills={[[140, 220, 1.05, 170], [620, 780, 1.1, 160], [380, 520, 0.6, 120]]} levels={levels(12, 0.1, 0.09)} />;
 
 const CARD = { fill: "rgba(255,255,255,.04)", stroke: "rgba(214,240,226,.14)" };
@@ -131,6 +133,18 @@ export function SignupScene() {
           <li><Icon name="shield" size={18} />Your farm data stays yours</li>
         </ul>
         {/* Same link sits under the form, so it is not repeated here: <Link className="auth-cta" href="/login">Already have an account? Sign in<Icon name="right" size={16} /></Link> */}
+      </div>
+    </>
+  );
+}
+
+/** Password reset: the code arrives, the key turns the padlock (same art and line the old reset page used). */
+export function ForgotScene() {
+  return (
+    <>
+      <div className="auth-art fp-art" aria-hidden="true"><ForgotArt /></div>
+      <div className="auth-pitch">
+        <h2>Locked out? You’ll be back on your farm in a few minutes.</h2>
       </div>
     </>
   );

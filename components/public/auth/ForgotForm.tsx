@@ -6,17 +6,39 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 // The old reset (email lookup, OTP returned to the browser, password in the URL) is replaced by the v1 flow:
 // import { ApiError, emailForUsername, maskEmail, sendResetCode, setNewPassword, verifyResetCode } from "@/lib/api/auth";
-import { resetConfirm, resetRequest, resetVerify } from "@/lib/api/webauth";
+import { resetConfirm, resetRequest, resetVerify, WebAuthError } from "@/lib/api/webauth";
 import { password, PASSWORD_HINT, strength, STRENGTH_LABEL, username } from "@/lib/validation";
 import { Icon } from "../Icon";
 import Field from "./Field";
 
 const RESEND_AFTER = 30;
+/** How long the first busy label shows before the next one (the server looks up the account, then emails). */
+const STAGE_MS = 900;
 const userSchema = z.object({ username });
 const codeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, "Enter the 6 digits from the email") });
 const pwSchema = z.object({ password, confirm: z.string() }).refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords don’t match" });
 
 type Step = "user" | "code" | "new" | "done";
+
+/**
+ * Spinner plus a label that moves through the stages of one request, e.g. checking the account,
+ * then sending the code. Mounted only while busy, so it starts from the first stage every time.
+ * The labels say the same for every username, so they never reveal whether an account exists.
+ */
+function Busy({ stages }: { stages: string[] }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (i >= stages.length - 1) return;
+    const t = setTimeout(() => setI(i + 1), STAGE_MS);
+    return () => clearTimeout(t);
+  }, [i, stages.length]);
+  return (
+    <span className="btn-busy">
+      <span className="spin" aria-hidden="true" />
+      <span key={i} className="btn-stage">{stages[i]}</span>
+    </span>
+  );
+}
 
 export default function ForgotForm() {
   const [step, setStep] = useState<Step>("user");
@@ -26,8 +48,18 @@ export default function ForgotForm() {
   const [error, setError] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [resending, setResending] = useState(false);
 
-  useEffect(() => heading.current?.focus(), [step]);
+  // useEffect(() => heading.current?.focus(), [step]);
+  // Not on first mount: the form now mounts hidden behind sign in, and AuthSwitch moves focus when it slides in.
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    heading.current?.focus();
+  }, [step]);
   useEffect(() => {
     if (wait <= 0) return;
     const t = setTimeout(() => setWait(wait - 1), 1000);
@@ -42,7 +74,9 @@ export default function ForgotForm() {
 
   const fail = (e: unknown) => setError((e as Error).message || "That didn’t work. Please try again.");
 
-  /** The server answers the same way for every username, so nobody can probe which accounts exist. */
+  // /** The server answers the same way for every username, so nobody can probe which accounts exist. */
+  /** The server now says when there is no account (owner's call), so only real accounts reach the code step.
+   *  That answer shows under the username field; other errors (offline, too many tries) show in the alert. */
   const sendCode = async (u: string) => {
     setError(null);
     try {
@@ -52,7 +86,9 @@ export default function ForgotForm() {
       fCode.reset();
       setStep("code");
     } catch (e) {
-      fail(e);
+      const field = e instanceof WebAuthError ? e.fields.username : undefined;
+      if (field && step === "user") fUser.setError("username", { message: field }, { shouldFocus: true });
+      else fail(e);
     }
   };
 
@@ -66,11 +102,15 @@ export default function ForgotForm() {
 
   if (step === "user")
     return (
-      <form className="auth-stack" noValidate onSubmit={fUser.handleSubmit((v) => sendCode(v.username.trim()))}>
+      // Each step has its own key so React gives it fresh inputs (the code box used to keep the typed username).
+      <form key="user" className="auth-stack" noValidate onSubmit={fUser.handleSubmit((v) => sendCode(v.username.trim()))}>
         {head("Reset your password", "Enter your username. We’ll email a 6-digit code to the address on your account.")}
         {err()}
         <Field label="Username" icon="users" autoComplete="username" placeholder="e.g. ali_raza" error={fUser.formState.errors.username?.message} {...fUser.register("username")} />
-        <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fUser.formState.isSubmitting}>{fUser.formState.isSubmitting ? "Sending code…" : "Send code"}</button>
+        {/* <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fUser.formState.isSubmitting}>{fUser.formState.isSubmitting ? "Sending code…" : "Send code"}</button> */}
+        <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fUser.formState.isSubmitting} aria-busy={fUser.formState.isSubmitting} aria-live="polite">
+          {fUser.formState.isSubmitting ? <Busy stages={["Checking your account…", "Sending your code…"]} /> : "Send code"}
+        </button>
         {/* Reset used to be web roles only: <span>Shop owner or customer? Reset your password in the CowSync app.</span> */}
         <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owners and customers can reset here too.</span></p>
         <Link className="btn btn-ghost btn-block" href="/login"><Icon name="left" size={16} />Back to sign in</Link>
@@ -80,6 +120,7 @@ export default function ForgotForm() {
   if (step === "code")
     return (
       <form
+        key="code"
         className="auth-stack"
         noValidate
         onSubmit={fCode.handleSubmit(async (v) => {
@@ -93,14 +134,32 @@ export default function ForgotForm() {
         })}
       >
         {/* {head("Check your email", <>If <b>{user}</b> is a farm owner or admin account, a 6-digit code is on its way to the email on that account. It works for 5 minutes.</>)} */}
-        {head("Check your email", <>If <b>{user}</b> has a CowSync account, a 6-digit code is on its way to the email on it. It works for 5 minutes.</>)}
+        {/* {head("Check your email", <>If <b>{user}</b> has a CowSync account, a 6-digit code is on its way to the email on it. It works for 5 minutes.</>)} */}
+        {head("Check your email", <>We’ve emailed a 6-digit code to the address on <b>{user}</b>’s account. It works for 5 minutes.</>)}
         {err()}
         <Field label="Verification code" className="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" error={fCode.formState.errors.code?.message} {...fCode.register("code")} />
-        <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fCode.formState.isSubmitting}>{fCode.formState.isSubmitting ? "Checking…" : "Verify code"}</button>
+        {/* <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fCode.formState.isSubmitting}>{fCode.formState.isSubmitting ? "Checking…" : "Verify code"}</button> */}
+        <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fCode.formState.isSubmitting || resending} aria-busy={fCode.formState.isSubmitting} aria-live="polite">
+          {fCode.formState.isSubmitting ? <Busy stages={["Checking your code…"]} /> : "Verify code"}
+        </button>
         <div className="auth-row">
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setError(null); setStep("user"); }}>Use a different account</button>
-          <button type="button" className="btn btn-ghost btn-sm auth-link" disabled={wait > 0} onClick={() => sendCode(user)}>
+          {/* <button type="button" className="btn btn-ghost btn-sm auth-link" disabled={wait > 0} onClick={() => sendCode(user)}>
             {wait > 0 ? `Resend in ${wait}s` : "Resend code"}
+          </button> */}
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm auth-link"
+            disabled={wait > 0 || resending}
+            aria-busy={resending}
+            aria-live="polite"
+            onClick={async () => {
+              setResending(true);
+              await sendCode(user);
+              setResending(false);
+            }}
+          >
+            {resending ? <Busy stages={["Sending a new code…"]} /> : wait > 0 ? `Resend in ${wait}s` : "Resend code"}
           </button>
         </div>
         <div className="lockline"><Icon name="shield" size={14} />CowSync will never ask for this code by phone or WhatsApp.</div>
@@ -110,6 +169,7 @@ export default function ForgotForm() {
   if (step === "new")
     return (
       <form
+        key="new"
         className="auth-stack"
         noValidate
         onSubmit={fPw.handleSubmit(async (v) => {
@@ -133,12 +193,15 @@ export default function ForgotForm() {
           <span className="hint">Strength: <b>{STRENGTH_LABEL[sc]}</b> · {PASSWORD_HINT}</span>
         </div>
         <Field label="Confirm password" icon="lock" secret autoComplete="new-password" error={fPw.formState.errors.confirm?.message} {...fPw.register("confirm")} />
-        <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fPw.formState.isSubmitting}>{fPw.formState.isSubmitting ? "Updating…" : "Update password"}</button>
+        {/* <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fPw.formState.isSubmitting}>{fPw.formState.isSubmitting ? "Updating…" : "Update password"}</button> */}
+        <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fPw.formState.isSubmitting} aria-busy={fPw.formState.isSubmitting} aria-live="polite">
+          {fPw.formState.isSubmitting ? <Busy stages={["Updating your password…"]} /> : "Update password"}
+        </button>
       </form>
     );
 
   return (
-    <div className="auth-stack">
+    <div key="done" className="auth-stack">
       <div className="empty">
         <span className="ill"><Icon name="check" size={28} /></span>
         <h1 className="auth-h" tabIndex={-1} ref={heading}>Password updated</h1>
