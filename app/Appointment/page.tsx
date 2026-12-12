@@ -26,7 +26,8 @@ import { SubmitHandler, useForm } from "react-hook-form";
 
 const FormSchema = z.object({
   dob: z.date({
-    required_error: "A date of birth is required.",
+    // required_error: "A date of birth is required.",  (Zod 3)
+    error: "A date of birth is required.",
   }),
 });
 

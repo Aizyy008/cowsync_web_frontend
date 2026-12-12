@@ -368,7 +368,7 @@ export function Pager({ page, pages, count, noun, onPage }: { page: number; page
 /** Search box for a toolbar. Keeps its own text and reports it after a pause. */
 export function SearchBox({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder: string; label: string }) {
   const ref = useRef<HTMLInputElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined); // React 19: useRef needs an initial value
   useEffect(() => {
     if (ref.current && document.activeElement !== ref.current) ref.current.value = value;
   }, [value]);

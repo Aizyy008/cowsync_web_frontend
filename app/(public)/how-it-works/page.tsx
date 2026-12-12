@@ -12,7 +12,7 @@ import {
 } from "@/components/public/how/HowArt";
 import { GEOFENCE_STEPS, ORDER_STEPS, Story } from "@/components/public/illustrations/Stories";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: "/how-it-works" },
   title: "How it works",
   description: "How CowSync works for farmers, dairy shop owners and customers: smart collars, early alerts, fences, milk records and a marketplace for fresh dairy.",
 };

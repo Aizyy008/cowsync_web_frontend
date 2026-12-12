@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 /** Revokes the refresh token on the server (best effort) and always clears the cookies. */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: { code: "bad_origin", message: "Please reload the page and try again." } }, { status: 403 });
-  const jar = cookies();
+  const jar = await cookies(); // Next 15: cookies() is async
   const refresh = jar.get(RT)?.value;
   const access = jar.get(AT)?.value;
   if (refresh && DJANGO) {

@@ -205,7 +205,7 @@ export default function Activity() {
               cols={cols}
               onOpen={open}
               title={(r) => r.description || tidy(r.action)}
-              sub={(r) => `${r.actor} · ${fmtWhen(r.at)}`}
+              sub={(r) => [r.actor || "System", r.at ? fmtWhen(r.at) : null].filter(Boolean).join(" · ")}
               trail={(r) => <span className={`chip ${OUTCOME[r.outcome]?.chip || ""}`}>{OUTCOME[r.outcome]?.label || tidy(r.outcome)}</span>}
             />
             <Pager page={data.page} pages={data.pages} count={data.count} noun="records" onPage={(p) => url.set({ page: p })} />

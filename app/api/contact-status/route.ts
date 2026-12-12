@@ -65,7 +65,7 @@ export async function POST(req: Request) {
 export async function GET(req: Request) {
   if (!DJANGO) return err(503, "not_configured", "The CowSync server is not configured.");
   const ref = new URL(req.url).searchParams.get("ref") || "";
-  const raw = cookies().get(COOKIE)?.value || "";
+  const raw = (await cookies()).get(COOKIE)?.value || "";
   const dot = raw.indexOf(".");
   // No cookie, or a cookie for a different message: 204 tells the page to ask for the email (not an error).
   if (!REF.test(ref) || dot < 0 || raw.slice(0, dot) !== tag(ref)) return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });

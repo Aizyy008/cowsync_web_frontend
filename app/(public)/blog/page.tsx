@@ -8,7 +8,7 @@ import { BlogCover } from "@/components/public/landing/Sections";
 import { BlogEmpty, BlogError } from "@/components/public/pages/BlogStates";
 import { formatDate, getBlogs, readMinutes, type Blog } from "@/lib/api/public";
 
-export const metadata: Metadata = { title: "Blog", description: "Practical guides on herd health, milk and farm technology." };
+export const metadata: Metadata = { alternates: { canonical: "/blog" }, title: "Blog", description: "Practical guides on herd health, milk and farm technology." };
 export const revalidate = 300;
 
 export default async function BlogPage() {

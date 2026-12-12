@@ -211,7 +211,7 @@ export default function Support() {
       <div className="pagehead">
         <div>
           <h1>Support queries</h1>
-          <p>{c ? `${c.open} open · ${c.solved} solved` : "Loading the inbox…"}</p>
+          <p>{c ? `${c.open ?? 0} open · ${c.solved ?? 0} solved` : "Loading the inbox…"}</p>
         </div>
         <div className="actions">
           <ExportMenu path="admin/export/queries/" params={{ q, status }} noun="support queries" personal dateRange />

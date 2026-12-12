@@ -241,8 +241,8 @@ export function DiseasePage() {
               label="Disease findings"
               rows={data.results}
               onOpen={(f) => url.set({ open: f.id }, { resetPage: false })}
-              title={(f) => `${f.cow.label}: ${f.disease}`}
-              sub={(f) => `${f.source_text} · ${fmtWhen(f.detected_at)}`}
+              title={(f) => [f.cow.label || f.cow.tag, f.disease].filter(Boolean).join(": ") || "Finding"}
+              sub={(f) => [f.source_text, f.detected_at ? fmtWhen(f.detected_at) : null].filter(Boolean).join(" · ")}
               trail={(f) => <Sev f={f} />}
               cols={cols}
             />

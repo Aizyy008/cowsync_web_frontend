@@ -91,8 +91,28 @@
 .cs.frm .frm-kv > div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);min-width:0}
 .cs.frm .frm-kv dt{font-size:12px;color:var(--muted)}
 .cs.frm .frm-kv dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}
+/* Fact grids take their column count from how many facts they hold, so no card is left alone on a row
+   (auto-fit put 4 facts as 3 + 1 in a drawer). Vets keep their own clinic layout. */
+.cs.frm .frm-kv:not(.frm-clinic-facts):has(> :nth-child(2):last-child),
+.cs.frm .frm-kv:not(.frm-clinic-facts):has(> :nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.cs.frm .frm-kv:not(.frm-clinic-facts):has(> :nth-child(3):last-child),
+.cs.frm .frm-kv:not(.frm-clinic-facts):has(> :nth-child(5):last-child),
+.cs.frm .frm-kv:not(.frm-clinic-facts):has(> :nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:420px){
+  .cs.frm .frm-kv:not(.frm-clinic-facts):has(> :nth-child(5):last-child),
+  .cs.frm .frm-kv:not(.frm-clinic-facts):has(> :nth-child(6):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cs.frm .frm-kv:not(.frm-clinic-facts):has(> :nth-child(5):last-child) > :last-child{grid-column:1 / -1}
+}
 /* Vet clinic facts: fee, hours and address share one row when there is room, and stack on phones. */
 .cs.frm .frm-clinic-facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+/* At 1280 the drawer is ~514px, so 170px columns fit only two and Address sat alone. Fee, hours and address now
+   share one row; on phones fee and hours share a row and the address takes the full row under them. */
+.cs.frm .frm-clinic-facts:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.cs.frm .frm-clinic-facts:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:560px){
+  .cs.frm .frm-clinic-facts:has(> :nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cs.frm .frm-clinic-facts:has(> :nth-child(3):last-child) > :last-child{grid-column:1 / -1}
+}
 .cs.frm .frm-clinic-miss{margin:10px 0 0}
 .cs.frm .frm-photo{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:none;background:var(--sunk)}
 .cs.frm .frm-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}

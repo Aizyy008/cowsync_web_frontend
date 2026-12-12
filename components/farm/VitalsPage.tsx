@@ -303,7 +303,7 @@ export function VitalsPage() {
     return () => clearInterval(t);
   }, [reload]);
 
-  const sub = data ? (data.total ? `${data.online} of ${data.total} collars reporting` : "No collars yet") : "Collar readings for each cow";
+  const sub = data ? (data.total ? `${data.online ?? 0} of ${data.total} collars reporting` : "No collars yet") : "Collar readings for each cow";
   return (
     <>
       <div className="pagehead">

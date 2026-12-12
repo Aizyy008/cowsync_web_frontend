@@ -90,7 +90,7 @@ export function BlogList() {
               onOpen={(b) => router.push(`/admin/blog/${b.id}`)}
               lead={thumb}
               title={(b) => b.title}
-              sub={(b) => `${fmtDate(b.date)} · ${b.sections_count} ${b.sections_count === 1 ? "section" : "sections"}`}
+              sub={(b) => [b.date ? fmtDate(b.date) : null, b.sections_count == null ? null : `${b.sections_count} ${b.sections_count === 1 ? "section" : "sections"}`].filter(Boolean).join(" · ")}
               trail={chip}
               cols={[
                 {

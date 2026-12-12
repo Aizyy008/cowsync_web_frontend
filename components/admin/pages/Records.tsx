@@ -79,7 +79,7 @@ const farms: ResourceConfig<Farm> = {
     { key: "created", head: "Created", className: "nowrap", cell: (f) => fmtDate(f.created_at) },
     { key: "act", head: "", className: "r", cell: (f) => editBtn(`Edit ${f.name}`, () => edit(f)) },
   ],
-  list: { lead: (f) => thumb(f.image_url, "farm", "tone-herd"), title: (f) => f.name || `Farm ${f.id}`, sub: (f) => `${f.owner.name} · ${n(f.cows || 0, "cow", "cows")}` },
+  list: { lead: (f) => thumb(f.image_url, "farm", "tone-herd"), title: (f) => f.name || `Farm ${f.id}`, sub: (f) => [f.owner?.name, n(f.cows || 0, "cow", "cows")].filter(Boolean).join(" · ") },
   detailTitle: (f) => f.name || `Farm ${f.id}`,
   details: (f) => (
     <>
@@ -161,7 +161,7 @@ const shops: ResourceConfig<Shop> = {
     { key: "created", head: "Created", className: "nowrap", cell: (s) => fmtDate(s.created_at) },
     { key: "act", head: "", className: "r", cell: (s) => editBtn(`Edit ${s.name}`, () => edit(s)) },
   ],
-  list: { lead: (s) => thumb(s.image_url, "store", "tone-land"), title: (s) => s.name || `Shop ${s.id}`, sub: (s) => `${s.owner.name} · ${n(s.products, "product", "products")}`, trail: (s) => <span className={`chip ${s.status === "Open" ? "chip-ok" : ""}`}>{s.status}</span> },
+  list: { lead: (s) => thumb(s.image_url, "store", "tone-land"), title: (s) => s.name || `Shop ${s.id}`, sub: (s) => [s.owner?.name, s.products == null ? null : n(s.products, "product", "products")].filter(Boolean).join(" · ") || "No details yet", trail: (s) => <span className={`chip ${s.status === "Open" ? "chip-ok" : ""}`}>{s.status}</span> },
   detailTitle: (s) => s.name || `Shop ${s.id}`,
   details: (s) => (
     <>

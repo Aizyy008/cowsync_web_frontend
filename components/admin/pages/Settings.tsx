@@ -8,6 +8,7 @@ import { fmtDate, fmtWhen, qs, useAction, useApi, useUrlState } from "@/lib/admi
 import { password as passwordRule, PASSWORD_HINT, strength, STRENGTH_LABEL } from "@/lib/validation";
 import { useAdmin } from "../AdminShell";
 import { Avatar, Btn, DataTable, EmptyState, ErrorState, Field, ImagePick, Input, Pager, SkeletonRows } from "../ui";
+import { passwordChanged } from "@/components/console/WeakPasswordNotice";
 
 function Profile() {
   const { me, setMe } = useAdmin();
@@ -101,6 +102,7 @@ function Security() {
       try {
         await api("auth/password/change/", { method: "POST", body: { current_password: f.current, new_password: f.next } });
         setF({ current: "", next: "", confirm: "" });
+        passwordChanged();
         toast.success("Password changed", { description: "Other devices are signed out. You stay signed in here." });
       } catch (x) {
         const a = x as AdminError;

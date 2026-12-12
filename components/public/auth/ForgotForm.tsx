@@ -71,7 +71,8 @@ export default function ForgotForm() {
         {err()}
         <Field label="Username" icon="users" autoComplete="username" placeholder="e.g. ali_raza" error={fUser.formState.errors.username?.message} {...fUser.register("username")} />
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fUser.formState.isSubmitting}>{fUser.formState.isSubmitting ? "Sending code…" : "Send code"}</button>
-        <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owner or customer? Reset your password in the CowSync app.</span></p>
+        {/* Reset used to be web roles only: <span>Shop owner or customer? Reset your password in the CowSync app.</span> */}
+        <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owners and customers can reset here too.</span></p>
         <Link className="btn btn-ghost btn-block" href="/login"><Icon name="left" size={16} />Back to sign in</Link>
       </form>
     );
@@ -91,7 +92,8 @@ export default function ForgotForm() {
           }
         })}
       >
-        {head("Check your email", <>If <b>{user}</b> is a farm owner or admin account, a 6-digit code is on its way to the email on that account. It works for 5 minutes.</>)}
+        {/* {head("Check your email", <>If <b>{user}</b> is a farm owner or admin account, a 6-digit code is on its way to the email on that account. It works for 5 minutes.</>)} */}
+        {head("Check your email", <>If <b>{user}</b> has a CowSync account, a 6-digit code is on its way to the email on it. It works for 5 minutes.</>)}
         {err()}
         <Field label="Verification code" className="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" error={fCode.formState.errors.code?.message} {...fCode.register("code")} />
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fCode.formState.isSubmitting}>{fCode.formState.isSubmitting ? "Checking…" : "Verify code"}</button>
@@ -143,6 +145,7 @@ export default function ForgotForm() {
         <p>Sign in with your new password. Any other devices using the old one are signed out.</p>
       </div>
       <Link className="btn btn-primary btn-lg btn-block" href="/login">Sign in</Link>
+      <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owner or customer? Use it in the CowSync app.</span></p>
     </div>
   );
 }

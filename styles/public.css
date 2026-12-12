@@ -1391,3 +1391,13 @@
 .cs .cst-msg p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2)}
 @media (max-width:480px){.cs .cst-paper{padding:22px 18px}.cs .cst-steps time{display:block;line-height:20px}.cs .cst-steps time::before{content:none}}
 @media (prefers-reduced-motion:reduce){.cs .cst-pulse,.cs .cst-spin{animation:none}}
+
+/* Phones: the three legal documents and the three journey pills wrapped as 2 + 1, leaving the last one alone.
+   They now share one row as three equal tiles with the icon above the label. */
+@media (max-width:560px){
+  .cs .lg-docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .cs .lg-docs .legaldoc{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 8px}
+  .cs .lg-docs .legaldoc b{font-size:13px;line-height:17px}
+  .cs .how-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .cs .how-pills a{flex-direction:column;justify-content:center;height:auto;min-height:64px;padding:10px 6px;gap:4px;border-radius:16px;text-align:center;font-size:13px;line-height:17px}
+}

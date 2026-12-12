@@ -11,7 +11,9 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default function ContactStatusPage({ params }: { params: { ref: string } }) {
+// Next 14 form: export default function ContactStatusPage({ params }: { params: { ref: string } }) {
+export default async function ContactStatusPage(props: { params: Promise<{ ref: string }> }) {
+  const params = await props.params; // Next 15: params are a Promise
   const ref = decodeURIComponent(params.ref || "").slice(0, 400);
   return (
     <main className="p3">

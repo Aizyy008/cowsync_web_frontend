@@ -8,11 +8,13 @@ import { ContactArt } from "@/components/public/illustrations/Panels";
 import { Icon } from "@/components/public/Icon";
 import ContactForm from "@/components/public/pages/ContactForm";
 
-export const metadata: Metadata = { title: "Contact us", description: "Questions about collars, pricing or your account. A person replies by email within one working day." };
+export const metadata: Metadata = { alternates: { canonical: "/contact" }, title: "Contact us", description: "Questions about collars, pricing or your account. A person replies by email within one working day." };
 
 const PLAN_IDS = ["Standard", "Business"];
 
-export default function ContactPage({ searchParams }: { searchParams: { topic?: string; plan?: string; period?: string } }) {
+// Next 14 form: export default function ContactPage({ searchParams }: { searchParams: { topic?: string; plan?: string; period?: string } }) {
+export default async function ContactPage(props: { searchParams: Promise<{ topic?: string; plan?: string; period?: string }> }) {
+  const searchParams = await props.searchParams; // Next 15: searchParams are a Promise
   // Coming from a pricing card: pre-fill the topic and the plan. Only known values are used.
   const plan = PLAN_IDS.includes(searchParams.plan || "") ? searchParams.plan : undefined;
   const period = searchParams.period === "yearly" ? "yearly" : "monthly";

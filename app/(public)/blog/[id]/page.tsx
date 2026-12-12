@@ -16,15 +16,22 @@ export const revalidate = 300;
 
 const idOf = (raw: string) => (/^\d{1,9}$/.test(raw) ? Number(raw) : null);
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+// Next 14 form: export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params; // Next 15: params are a Promise
   const id = idOf(params.id);
   const b = id === null ? null : await getBlog(id).catch(() => null);
-  return b ? { title: b.title, description: b.description.slice(0, 160) } : { title: "Article" };
+  // return b ? { title: b.title, description: b.description.slice(0, 160) } : { title: "Article" };
+  return b
+    ? { title: b.title, description: b.description.slice(0, 160), alternates: { canonical: `/blog/${b.sr_no}` } }
+    : { title: "Article" };
 }
 
 const paras = (t: string) => t.split(/\n\s*\n|\r\n\s*\r\n/).map((p) => p.trim()).filter(Boolean);
 
-export default async function ArticlePage({ params }: { params: { id: string } }) {
+// Next 14 form: export default async function ArticlePage({ params }: { params: { id: string } }) {
+export default async function ArticlePage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const id = idOf(params.id);
   if (id === null) notFound();
   let blog: Blog | null = null;

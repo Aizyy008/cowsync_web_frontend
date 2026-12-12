@@ -22,7 +22,9 @@ const schema = z
     username,
     password,
     confirm_password: z.string(),
-    terms: z.literal(true, { errorMap: () => ({ message: "Please accept the terms to continue" }) }),
+    // Zod 3 form, replaced for Zod 4 (errorMap became error):
+    // terms: z.literal(true, { errorMap: () => ({ message: "Please accept the terms to continue" }) }),
+    terms: z.literal(true, { error: "Please accept the terms to continue" }),
   })
   .refine((v) => v.password === v.confirm_password, { path: ["confirm_password"], message: "Passwords don’t match" });
 type Form = z.input<typeof schema>;
