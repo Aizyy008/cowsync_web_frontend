@@ -205,6 +205,7 @@ export default function Support() {
   };
   const select = (id: number) => url.set({ open: id }, { resetPage: false });
   const c = data?.counts;
+  const inboxSolo = !!data && data.results.length === 0 && !openId;
 
   return (
     <>
@@ -221,9 +222,10 @@ export default function Support() {
         {error && !data ? (
           <ErrorState error={error} onRetry={reload} />
         ) : (
-          <div className="adm-inbox">
+          <div className={`adm-inbox${inboxSolo ? " is-solo" : ""}`}>
             <div className="adm-inbox-list">
-              <div className="toolbar" style={{ flexDirection: "column", alignItems: "stretch" }}>
+              {/* Was style={{ flexDirection: "column", alignItems: "stretch" }}: in a column, the toolbar's "flex: 1 1 220px" made the search box 220px tall. */}
+              <div className="toolbar adm-inbox-tools">
                 <SearchBox value={q} onChange={(v) => url.set({ q: v, open: null })} placeholder="Search name or message" label="Search queries" />
                 <div className="seg" role="group" aria-label="Filter by status">
                   {[
@@ -265,9 +267,12 @@ export default function Support() {
                 </>
               )}
             </div>
-            <section className="adm-qdetail" aria-label="Selected query">
-              {openId && !phone ? <Thread id={openId} onChanged={changed} onDeleted={() => (url.set({ open: null }, { resetPage: false }), changed())} /> : <EmptyState art="letter" title="Pick a query" text="Choose a message on the left to read it and reply." />}
-            </section>
+            {/* With nothing in the list, "Pick a query" beside "Inbox zero" said two things and squeezed the list; the list now fills the card. */}
+            {!inboxSolo && (
+              <section className="adm-qdetail" aria-label="Selected query">
+                {openId && !phone ? <Thread id={openId} onChanged={changed} onDeleted={() => (url.set({ open: null }, { resetPage: false }), changed())} /> : <EmptyState art="letter" title="Pick a query" text="Choose a message on the left to read it and reply." />}
+              </section>
+            )}
           </div>
         )}
       </div>

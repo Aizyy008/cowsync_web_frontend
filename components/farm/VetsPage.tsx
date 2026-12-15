@@ -215,7 +215,7 @@ export function VetsPage() {
   const url = useUrlState();
   const q = url.get("q");
   const open = Number(url.get("open")) || null;
-  const { data, error, reload } = useApi<{ results: Vet[] }>(qs("farm/vets", { q }));
+  const { data, error, loading, reload } = useApi<{ results: Vet[] }>(qs("farm/vets", { q }));
   const { me, asking, ask } = useMyPlace();
 
   const rows = useMemo(() => {
@@ -240,14 +240,29 @@ export function VetsPage() {
           </div>
         )}
       </div>
-      <div className={`frm-vets${open ? " has-open" : ""}`}>
+      {/* Whole-page states fill the page width (like Live vitals). Inside the list/detail grid they were
+          squeezed into the 400px list column with an empty space beside them. */}
+      {!open && error && !data ? (
+        <div className="card">
+          <FarmErrorState error={error} onRetry={reload} />
+        </div>
+      ) : !open && !data ? (
+        <div className="card">
+          <SkeletonRows rows={4} cols={2} />
+        </div>
+      ) : !open && !q && !loading && rows.length === 0 ? (
+        <div className="card">
+          <EmptyState art="route" title="No veterinarians listed yet" text="The CowSync team adds clinics region by region. Check back soon." />
+        </div>
+      ) : (
+      <div className={`frm-vets${open ? " has-open" : ""}${!open && rows.length === 0 ? " is-solo" : ""}`}>
         <section className="frm-vet-list" aria-label="Veterinarians">
           <SearchBox value={q} onChange={(v) => url.set({ q: v, open: null })} placeholder="Name, clinic, speciality or town" label="Search veterinarians" />
           {error && !data ? (
             <div className="card">
               <FarmErrorState error={error} onRetry={reload} />
             </div>
-          ) : !data ? (
+          ) : !data || (loading && rows.length === 0) ? (
             <div className="card">
               <SkeletonRows rows={4} cols={2} />
             </div>
@@ -285,6 +300,7 @@ export function VetsPage() {
           </div>
         )}
       </div>
+      )}
     </>
   );
 }

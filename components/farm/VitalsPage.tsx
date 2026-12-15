@@ -325,7 +325,7 @@ export function VitalsPage() {
           <EmptyState art="pulse" title="No collars on your cows" text="Each CowSync collar reads temperature, heart rate, blood oxygen and position. Collars come with your plan and are fitted by the CowSync team." />
         </div>
       ) : (
-        <div className="frm-vitals">
+        <div className={`frm-vitals${sel ? "" : " is-solo"}`}>
           <aside className="card frm-collars" aria-label="Collared cows">
             <SearchBox value={q} onChange={setQ} placeholder="Find a cow" label="Find a cow" />
             {rows.length === 0 ? (
