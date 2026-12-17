@@ -7,7 +7,8 @@ import { Icon } from "./Icon";
 export const NAV = [
   { label: "Product", href: "/#features" },
   { label: "How it works", href: "/how-it-works" },
-  { label: "Pricing", href: "/#pricing" },
+  // { label: "Pricing", href: "/#pricing" }, (back when lib/plans PRICES_ANNOUNCED is on)
+  { label: "Plans", href: "/#pricing" },
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },

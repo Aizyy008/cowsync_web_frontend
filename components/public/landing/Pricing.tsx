@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PAYMENTS_ENABLED } from "@/lib/env";
-import { PLANS, rs, shownMonthlyRs, type Period, type Plan } from "@/lib/plans";
+import { PLANS, PRICES_ANNOUNCED, rs, shownMonthlyRs, type Period, type Plan } from "@/lib/plans";
 import { Dial } from "../art";
 import { Icon } from "../Icon";
 
@@ -22,14 +22,16 @@ function PlanCard({ plan, period, busy, onBuy }: { plan: Plan; period: Period; b
         {hi && <span className="chip plain plan-badge">Most popular</span>}
       </div>
       <p className="plan-desc">{plan.desc}</p>
-      <div>
-        <span key={period} className="num plan-price m-flip">{rs(shownMonthlyRs(plan, period))}</span>
-        <span className="plan-per">{free || period === "monthly" ? "/ month" : "/ month, billed yearly"}</span>
-      </div>
+      {PRICES_ANNOUNCED && (
+        <div>
+          <span key={period} className="num plan-price m-flip">{rs(shownMonthlyRs(plan, period))}</span>
+          <span className="plan-per">{free || period === "monthly" ? "/ month" : "/ month, billed yearly"}</span>
+        </div>
+      )}
       {free ? (
         <Link className="btn btn-secondary btn-lg btn-block" href="/signup">{plan.cta}</Link>
-      ) : !PAYMENTS_ENABLED ? (
-        <Link className={`btn ${hi ? "btn-primary" : "btn-secondary"} btn-lg btn-block`} href={`/contact?topic=pricing&plan=${plan.id}&period=${period}`}>
+      ) : !PRICES_ANNOUNCED || !PAYMENTS_ENABLED ? (
+        <Link className={`btn ${hi ? "btn-primary" : "btn-secondary"} btn-lg btn-block`} href={`/contact?topic=pricing&plan=${plan.id}${PRICES_ANNOUNCED ? `&period=${period}` : ""}`}>
           {/* Was "Contact us to subscribe" on every paid card; naming the plan keeps each button distinct. */}
           <Icon name="mail" size={16} />Ask about {plan.id}
         </Link>
@@ -72,17 +74,19 @@ export default function Pricing() {
     <section id="pricing" className="wrap sec">
       <div className="sh">
         <div>
-          <span className="kicker">Pricing</span>
+          <span className="kicker">{PRICES_ANNOUNCED ? "Pricing" : "Plans"}</span>
           <h2 className="h2-3">Start with one cow.<br />Grow from there.</h2>
         </div>
         <div className="sh-right">
-          <p className="lead3 lead-sm">App and dashboard included. Collars priced per device.</p>
-          <div className="seg3" role="group" aria-label="Billing period">
+          <p className="lead3 lead-sm">
+            {PRICES_ANNOUNCED ? "App and dashboard included. Collars priced per device." : "App and dashboard included. We’ll publish prices before paid plans open."}
+          </p>
+          {PRICES_ANNOUNCED && <div className="seg3" role="group" aria-label="Billing period">
             <button className={period === "monthly" ? "on" : ""} aria-pressed={period === "monthly"} onClick={() => setPeriod("monthly")}>Monthly</button>
             <button className={period === "yearly" ? "on" : ""} aria-pressed={period === "yearly"} onClick={() => setPeriod("yearly")}>
               Yearly <span className="gold">· 2 months free</span>
             </button>
-          </div>
+          </div>}
         </div>
       </div>
       <div className="bento plans">
@@ -92,7 +96,7 @@ export default function Pricing() {
           </div>
         ))}
       </div>
-      <p className="plan-note"><Icon name="shield" size={14} />No card needed for Basic. Payments run on Stripe&apos;s secure checkout.</p>
+      {PRICES_ANNOUNCED && <p className="plan-note"><Icon name="shield" size={14} />No card needed for Basic. Payments run on Stripe&apos;s secure checkout.</p>}
     </section>
   );
 }

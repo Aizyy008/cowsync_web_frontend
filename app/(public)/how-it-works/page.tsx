@@ -27,7 +27,7 @@ const GIVES = [
   {
     id: "farmer", short: "farmers", who: "Farmer", icon: "cow", where: "Mobile app and this website",
     line: "You own the cows. CowSync watches their health and keeps your records.",
-    gets: ["Smart collars with live vitals", "Early alerts for mastitis and foot-and-mouth", "Farms, cows and milk records", "Fences, medicines and vets nearby"],
+    gets: ["Smart collars with live vitals", "Alerts when vital signs look abnormal", "Farms, cows and milk records", "Fences, medicines and vets nearby"],
   },
   {
     id: "shop-owner", short: "shop owners", who: "Dairy shop owner", icon: "store", where: "Mobile app",
@@ -133,7 +133,7 @@ export default function HowItWorks() {
               { title: "Create your farm", text: "Sign up on this website or in the app, then pin your farm on the map.", art: <ArtPin /> },
               { title: "Add cows and clip on collars", text: "Add each cow with breed, age and weight, then link a collar. No wiring to install.", art: <ArtCollars /> },
               { title: "Watch live vitals", text: "Temperature, heart rate, oxygen and movement update every five seconds.", art: <ArtVitals /> },
-              { title: "Get alerts early", text: "CowSync checks the readings for mastitis and foot-and-mouth risk and rates it low, moderate or high. A photo skin check for lumpy skin disease runs in the app.", art: <ArtSeverity />, tag: "Photo skin check returning soon" },
+              { title: "Get alerts early", text: "When a reading stays outside the normal range, CowSync tells you so you can call a vet. It does not name a disease. A photo skin check for lumpy skin disease runs in the app.", art: <ArtSeverity />, tag: "Photo skin check returning soon" },
               { title: "Fences, milk and care", text: "Draw a fence and get told when a cow leaves it. Compare milk with the expected curve, and find the right medicine and a vet nearby.", art: <ArtCare /> },
             ]}
           />

@@ -24,7 +24,8 @@ const VALUES: [string, string, string, string][] = [
 ];
 
 const MILESTONES: [string, string, string][] = [
-  ["2023", "Research", "Worked with vets and farms around Islamabad to collect and label images of lumpy skin disease, FMD and mastitis."],
+  // ["2023", "Research", "Worked with vets and farms around Islamabad to collect and label images of lumpy skin disease, FMD and mastitis."],
+  ["2023", "Research", "Visited dairy farms around Islamabad and studied why sick cows are noticed late."],
   ["2024", "First release", "Farmer, shop owner and customer apps launch with the web dashboard and the first IoT collars."],
   ["2026", "CowSync 2.0", "A new identity and a calmer, safer workspace for farmers and the operations team."],
 ];

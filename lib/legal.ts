@@ -10,7 +10,7 @@ export type Section = { id: string; title: string; blocks: Block[] };
 export type DocKey = "privacy" | "terms" | "security";
 export type LegalDoc = { key: DocKey; href: string; title: string; icon: string; blurb: string; label: string; summary: string[]; sections: Section[]; tiles?: [string, string, string, string[]][] };
 
-export const EFFECTIVE = "10 December 2026";
+export const EFFECTIVE = "17 December 2026";
 
 const PRIVACY: LegalDoc = {
   key: "privacy",
@@ -124,7 +124,8 @@ const TERMS: LegalDoc = {
   label: "12 sections",
   summary: [
     "Be 18+, give true details and keep your password private",
-    "Paid plans are billed as shown on the pricing page",
+    // "Paid plans are billed as shown on the pricing page", (back once prices are announced)
+    "Paid plans are not open yet; we publish prices before they are",
     "Alerts help you act early, but they are not a vet’s diagnosis",
     "Shops are responsible for what they sell",
     "Your farm records belong to you",
@@ -144,7 +145,8 @@ const TERMS: LegalDoc = {
     ] },
     { id: "t-plans", title: "Plans, billing and collars", blocks: [
       { ul: [
-        "Basic is free. Standard and Business are paid monthly or yearly, at the prices shown on the pricing page.",
+        // "Basic is free. Standard and Business are paid monthly or yearly, at the prices shown on the pricing page.", (back once prices are announced)
+        "Creating an account is free. Standard and Business are not open for payment yet. We will publish their prices on this website first, and you pay nothing until you choose a paid plan.",
         "We tell you before a price change. It applies from your next payment.",
         "Collars stay the property of CowSync unless you have bought them. Please look after them and return them when you leave.",
       ] },

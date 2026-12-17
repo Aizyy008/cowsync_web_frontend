@@ -6,6 +6,7 @@ import SiteFooter from "@/components/public/SiteFooter";
 import { FieldBg } from "@/components/public/art";
 import { ContactArt } from "@/components/public/illustrations/Panels";
 import { Icon } from "@/components/public/Icon";
+import { PRICES_ANNOUNCED } from "@/lib/plans";
 import ContactForm from "@/components/public/pages/ContactForm";
 
 export const metadata: Metadata = { alternates: { canonical: "/contact" }, title: "Contact us", description: "Questions about collars, pricing or your account. A person replies by email within one working day." };
@@ -18,7 +19,7 @@ export default async function ContactPage(props: { searchParams: Promise<{ topic
   // Coming from a pricing card: pre-fill the topic and the plan. Only known values are used.
   const plan = PLAN_IDS.includes(searchParams.plan || "") ? searchParams.plan : undefined;
   const period = searchParams.period === "yearly" ? "yearly" : "monthly";
-  const preset = searchParams.topic === "pricing" ? { topic: "Pricing and plans", message: plan ? `I'd like the ${plan} plan, billed ${period}. ` : "" } : undefined;
+  const preset = searchParams.topic === "pricing" ? { topic: "Pricing and plans", message: !plan ? "" : PRICES_ANNOUNCED ? `I'd like the ${plan} plan, billed ${period}. ` : `I'd like to know more about the ${plan} plan. ` } : undefined;
   return (
     <main className="p3">
       <PageHero kicker="Contact us" title="How can we help?" sub="Questions about collars, pricing or your account. A person replies by email within one working day." seed={6} h={420} />

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { chargeRs, findPlan, type Period } from '@/lib/plans';
+import { chargeRs, findPlan, PRICES_ANNOUNCED, type Period } from '@/lib/plans';
 
 // Initialise Stripe lazily so the build doesn't require STRIPE_SECRET_KEY
 // to be present at module-load time.
@@ -21,6 +21,11 @@ function siteOrigin(request: NextRequest): string {
 }
 
 export async function POST(request: NextRequest) {
+  // Checked here as well as in the page: nobody can be charged an amount that isn't final.
+  if (!PRICES_ANNOUNCED) {
+    return NextResponse.json({ error: 'Paid plans are not open yet.' }, { status: 503 });
+  }
+
   const stripe = getStripe();
   if (!stripe) {
     console.error('STRIPE_SECRET_KEY is not configured');
