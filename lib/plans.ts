@@ -41,6 +41,12 @@ export const PLANS: Plan[] = [
   },
 ];
 
+/**
+ * Prices are not decided yet (owner, 2026-12-17). While this is false no amount or billing period is shown
+ * and the checkout route refuses every request. Set the real monthlyRs values above, then turn this on.
+ */
+export const PRICES_ANNOUNCED: boolean = false;
+
 export const YEARLY_MONTHS_CHARGED = 10;
 
 export const findPlan = (id: unknown) => PLANS.find((p) => p.id === id);

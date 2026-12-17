@@ -178,7 +178,7 @@ export function Bento() {
           <div className="dlist">
             <Row>
               <span className="thumb tone-alert th32"><Icon name="pill" size={16} /></span>
-              <div className="grow"><b>Oxytetracycline</b><span className="dsub">Mastitis · high · 5 ml every 12 h</span></div>
+              <div className="grow"><b>Oxytetracycline</b><span className="dsub">Mastitis · once your vet confirms it</span></div>
             </Row>
             <Row>
               <span className="thumb tone-land th32"><Icon name="steth" size={16} /></span>
@@ -244,7 +244,7 @@ export function How() {
   const steps: [string, string, React.ReactNode][] = [
     ["Register your farm", "Sign up, pin your farm on the map and add your cows.", v1],
     ["Clip on the collars", "Readings appear in the app within a minute. No wiring to install.", v2],
-    ["Get alerts, act early", "Fever, mastitis risk and strays reach your phone, with vets close by.", v3],
+    ["Get alerts, act early", "Abnormal vital signs and strays reach your phone, with vets close by.", v3],
   ];
   return (
     <section id="how" className="wrap sec">
@@ -308,7 +308,8 @@ const FAQ: [string, string][] = [
   ["Do I need collars to use CowSync?", "No. Herd and milk records, prevention guides and the vet directory work without collars. Live vitals and fences need them."],
   ["Which phones does it work on?", "CowSync has an Android and iOS app, and a web dashboard for farm owners and admins."],
   ["Who can see my farm data?", "Your farm records are for you. Our support team only opens an account to help you. Read the privacy policy for the details."],
-  ["How do I pay?", "Basic is free. Paid plans use Stripe's secure checkout, monthly or yearly."],
+  // ["How do I pay?", "Basic is free. Paid plans use Stripe's secure checkout, monthly or yearly."], (back once prices are announced)
+  ["Do I have to pay now?", "No. Creating an account is free, and you pay nothing until you choose a paid plan."],
   ["Can I talk to someone before I sign up?", "Yes. Send us a message from the contact page and we reply within one working day."],
 ];
 

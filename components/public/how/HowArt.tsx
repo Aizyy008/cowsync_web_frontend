@@ -210,7 +210,7 @@ export function ArtSeverity() {
       ))}
       <path d="M120 40l8 14h-16z" fill={HAY} />
       <rect x={60} y={10} width={120} height={24} rx={12} fill="#3A2A0C" stroke="rgba(232,180,90,.5)" />
-      <text x={120} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#FBE3B0">Mastitis risk</text>
+      <text x={120} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#FBE3B0">Abnormal vitals</text>
     </svg>
   );
 }
