@@ -28,7 +28,9 @@ const SETTINGS: Item = { href: "/admin/settings", label: "Settings", icon: "sett
 const active = (path: string, href: string) => (href === "/admin" ? path === "/admin" : path === href || path.startsWith(href + "/"));
 
 // ---------- context: the signed-in admin and live counts ----------
-type Ctx = { me: Me; setMe: (m: Me) => void; openQueries: number; refreshCounts: () => void };
+// type Ctx = { me: Me; setMe: (m: Me) => void; openQueries: number; refreshCounts: () => void };
+/** sitePaused: the website pause switch (Settings → Website); null until loaded. */
+type Ctx = { me: Me; setMe: (m: Me) => void; openQueries: number; refreshCounts: () => void; sitePaused: boolean | null; setSitePaused: (p: boolean) => void };
 const AdminCtx = createContext<Ctx | null>(null);
 export const useAdmin = () => {
   const c = useContext(AdminCtx);
@@ -384,6 +386,7 @@ export function useCrumbs(path: string): { group: string; page: string; extra?: 
 
 function Topbar({ path }: { path: string }) {
   const c = useCrumbs(path);
+  const { sitePaused } = useAdmin();
   const [mSearch, setMSearch] = useState(false);
   const closeSearch = useCallback(() => setMSearch(false), []);
   return (
@@ -412,6 +415,12 @@ function Topbar({ path }: { path: string }) {
       <button type="button" className="iconbtn adm-msearch" aria-label="Search" onClick={() => setMSearch(true)}>
         <Icon name="search" size={20} />
       </button>
+      {/* Never forgotten: shown on every page but Settings, where the Website tab says it. */}
+      {sitePaused && !path.startsWith("/admin/settings") && (
+        <Link href="/admin/settings?tab=website" className="chip chip-warn adm-paused" title="Visitors see the launching page. Open Settings to resume.">
+          Site paused
+        </Link>
+      )}
       <span className="rolebadge adm-role" title="You are signed in as an admin">
         <Icon name="lock" size={13} />
         Admin
@@ -507,6 +516,12 @@ export default function AdminShell({ me: initial, children }: { me: Me; children
   useEffect(() => {
     refreshCounts();
   }, [refreshCounts, path]);
+  const [sitePaused, setSitePaused] = useState<boolean | null>(null);
+  useEffect(() => {
+    api<{ paused: boolean }>("admin/site/")
+      .then((d) => setSitePaused(!!d.paused))
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     // Keep the pages snappy: warm up the main sections.
     NAV.forEach((n) => router.prefetch(n.href));
@@ -523,7 +538,7 @@ export default function AdminShell({ me: initial, children }: { me: Me; children
   }, [path]);
 
   return (
-    <AdminCtx.Provider value={{ me, setMe, openQueries, refreshCounts }}>
+    <AdminCtx.Provider value={{ me, setMe, openQueries, refreshCounts, sitePaused, setSitePaused }}>
       <a href="#adm-main" className="skip">
         Skip to content
       </a>

@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import LaunchArt from "@/components/public/launching/LaunchArt";
 import ThemeSwitch from "@/components/admin/ThemeSwitch";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
@@ -7,7 +8,7 @@ import { AdminError, api, signOut, type AuditRow, type Me, type Page } from "@/l
 import { fmtDate, fmtWhen, qs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
 import { password as passwordRule, PASSWORD_HINT, strength, STRENGTH_LABEL } from "@/lib/validation";
 import { useAdmin } from "../AdminShell";
-import { Avatar, Btn, DataTable, EmptyState, ErrorState, Field, ImagePick, Input, Pager, SkeletonRows } from "../ui";
+import { Avatar, Btn, DataTable, EmptyState, ErrorState, Field, ImagePick, Input, Modal, Pager, SkeletonRows } from "../ui";
 import { passwordChanged } from "@/components/console/WeakPasswordNotice";
 
 function Profile() {
@@ -215,6 +216,8 @@ const ACTIONS: Record<string, string> = {
   export: "Exported",
   reveal_email: "Viewed the email of",
   reveal_phone: "Viewed the phone of",
+  pause_site: "Paused",
+  resume_site: "Resumed",
 };
 const TYPES = [
   { value: "", label: "Everything" },
@@ -227,6 +230,7 @@ const TYPES = [
   { value: "device", label: "Devices" },
   { value: "blog", label: "Blog" },
   { value: "query", label: "Support" },
+  { value: "site", label: "Website" },
 ];
 const say = (r: AuditRow) => `${ACTIONS[r.action] || r.action} ${r.action === "export" ? r.target_type : r.target || `${r.target_type} ${r.target_id}`}`.trim();
 
@@ -277,9 +281,127 @@ function AuditLog() {
   );
 }
 
+// ---------- website pause switch ----------
+/** "just now", "5 min ago", "yesterday" read mid-sentence; dates stay as they are. */
+const since = (iso: string | null | undefined) => {
+  const w = fmtWhen(iso);
+  return /^(Just now|Yesterday)$/.test(w) ? w.toLowerCase() : w;
+};
+
+/** What visitors see while paused: the launching page in miniature, with a link to the full page. */
+function LaunchPreview() {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // The public site's motion script is not here: honour reduced motion for the looping scene ourselves.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) box.current?.querySelector<SVGSVGElement>("svg")?.pauseAnimations();
+  }, []);
+  return (
+    <div className="card adm-set">
+      <div className="card-h">
+        <div>
+          <h3>What visitors see</h3>
+          <p>The launching page, shown at cowsync.pk while paused</p>
+        </div>
+      </div>
+      <div className="card-b" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div className="adm-launch" ref={box} aria-hidden="true">
+          <div className="adm-launch-copy">
+            <b>Something great is growing in the field.</b>
+            <span>Launching soon in Pakistan</span>
+          </div>
+          <div className="adm-launch-art">
+            <LaunchArt />
+          </div>
+        </div>
+        <div className="actions">
+          <a className="btn btn-secondary" href="/launching" target="_blank" rel="noopener">
+            Open full page
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+type SiteState = { paused: boolean; updated_at: string | null; updated_by: string };
+
+function Website() {
+  const { setSitePaused } = useAdmin();
+  const { data, setData, error, loading, reload } = useApi<SiteState>("admin/site/");
+  const [ask, setAsk] = useState(false);
+  const { busy, run } = useAction();
+  const paused = !!data?.paused;
+  const flip = () =>
+    run(async () => {
+      try {
+        const next = await api<SiteState>("admin/site/", { method: "PATCH", body: { paused: !paused } });
+        setData(next);
+        setSitePaused(next.paused);
+        setAsk(false);
+        toast.success(next.paused ? "Website paused" : "Website is live again", {
+          description: next.paused ? "Visitors now see the launching page." : "Everyone can open the full site.",
+        });
+      } catch (x) {
+        toast.error((x as AdminError).message);
+      }
+    });
+  if (error && !data) return <ErrorState error={error} onRetry={reload} />;
+  return (
+    <div className="adm-set-grid">
+      <div className="card adm-set">
+        <div className="card-h">
+          <div>
+            <h3>Website</h3>
+            <p>cowsync.pk for visitors and farmers</p>
+          </div>
+        </div>
+        <div className="card-b" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {loading && !data ? (
+            <SkeletonRows rows={2} cols={2} />
+          ) : (
+            <div className="adm-site-row">
+              <div>
+                <span className={`chip ${paused ? "chip-warn" : "chip-ok"}`}>{paused ? "Paused" : "Live"}</span>
+                <div className="cellsub" style={{ marginTop: 6 }}>
+                  {paused ? `Since ${since(data?.updated_at)}${data?.updated_by ? ` by ${data.updated_by}` : ""}` : "Everyone can open every page"}
+                </div>
+              </div>
+              <button type="button" role="switch" aria-checked={paused} aria-label="Pause website" className={`switch${paused ? " on" : ""}`} onClick={() => setAsk(true)} disabled={!data || busy} />
+            </div>
+          )}
+          <ul className="adm-site-list">
+            <li>While paused, visitors and farmers see the launching page.</li>
+            <li>You keep the admin console and can still browse the full site.</li>
+            <li>The mobile app is not affected.</li>
+          </ul>
+        </div>
+      </div>
+      <LaunchPreview />
+      <Modal
+        open={ask}
+        onClose={() => setAsk(false)}
+        busy={busy}
+        size="sm"
+        title={paused ? "Resume the website?" : "Pause the website?"}
+        desc={paused ? "The full site opens again for everyone." : "Everyone except admins sees the launching page until you resume. Search engines keep the CowSync name."}
+        footer={
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => setAsk(false)} disabled={busy}>
+              Cancel
+            </button>
+            <Btn className={paused ? "btn-primary" : "btn-danger"} busy={busy} onClick={flip}>
+              {paused ? "Resume website" : "Pause website"}
+            </Btn>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
 export default function Settings() {
   const url = useUrlState();
-  const tab = ["security", "audit"].includes(url.get("tab")) ? url.get("tab") : "profile";
+  // const tab = ["security", "audit"].includes(url.get("tab")) ? url.get("tab") : "profile";
+  const tab = ["security", "website", "audit"].includes(url.get("tab")) ? url.get("tab") : "profile";
   useEffect(() => {
     document.getElementById("adm-main")?.scrollTo?.({ top: 0 });
   }, [tab]);
@@ -288,13 +410,15 @@ export default function Settings() {
       <div className="pagehead">
         <div>
           <h1>Settings</h1>
-          <p>Your admin profile, password and the audit log</p>
+          {/* <p>Your admin profile, password and the audit log</p> */}
+          <p>Your admin profile, password, the website switch and the audit log</p>
         </div>
       </div>
-      <div className="tabs" role="tablist" aria-label="Settings sections" style={{ padding: 0 }}>
+      <div className="tabs adm-settabs" role="tablist" aria-label="Settings sections" style={{ padding: 0 }}>
         {[
           ["profile", "Profile"],
           ["security", "Password & session"],
+          ["website", "Website"],
           ["audit", "Audit log"],
         ].map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab${tab === k ? " is-active" : ""}`} onClick={() => url.set({ tab: k === "profile" ? null : k, type: null })}>
@@ -319,6 +443,8 @@ export default function Settings() {
         </div>
       ) : tab === "security" ? (
         <Security />
+      ) : tab === "website" ? (
+        <Website />
       ) : (
         <AuditLog />
       )}
