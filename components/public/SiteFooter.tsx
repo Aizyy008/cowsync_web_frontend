@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND_FULL } from "@/lib/brand";
 
 const COLS: [string, [string, string][]][] = [
   ["Product", [["Collars and vitals", "/#features"], ["Geofencing", "/#features"], ["Plans", "/#pricing"], ["How it works", "/how-it-works"]]],
@@ -17,7 +18,8 @@ export default function SiteFooter() {
               <img src="/brand/logo.svg" alt="" width={38} height={38} />
               <b>CowSync</b>
             </span>
-            <p>Yield, navigation and care for dairy farms. Collars, an app and a dashboard that work together.</p>
+            {/* <p>Yield, navigation and care for dairy farms. Collars, an app and a dashboard that work together.</p> */}
+            <p>{BRAND_FULL}. Collars, an app and a dashboard that work together.</p>
             <p className="foot-slogan">Know before it shows.</p>
           </div>
           {COLS.map(([title, items]) => (
