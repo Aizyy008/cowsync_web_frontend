@@ -236,7 +236,8 @@ function Devices() {
 type Prefs = { fence: boolean; vitals: boolean; offline: boolean; disease: boolean; milk: boolean; push: boolean; email_high: boolean };
 const RULES: { k: keyof Prefs; title: string; text: string; icon: string; tone: string }[] = [
   { k: "fence", title: "Fence breaches", text: "A cow leaves a fence or walks into a no-go zone, confirmed by a second GPS reading.", icon: "fence", tone: "tone-land" },
-  { k: "vitals", title: "Vitals out of range", text: "Temperature, heart rate or blood oxygen stays outside normal for 10 minutes.", icon: "thermo", tone: "tone-health" },
+  { k: "vitals", title: "Vitals out of range", // text: "Temperature, heart rate or blood oxygen stays outside normal for 10 minutes.",
+    text: "Temperature or heart rate stays outside normal for 10 minutes. Hot, humid days are flagged as heat stress.", icon: "thermo", tone: "tone-health" },
   { k: "offline", title: "Collar offline", text: "A collar that was reporting goes quiet for 15 minutes.", icon: "wifioff", tone: "tone-neutral" },
   { k: "disease", title: "Disease findings", text: "A collar rule or a photo check records a possible disease.", icon: "steth", tone: "tone-alert" },
   { k: "milk", title: "Milk below usual", text: "A cow's day is under 70% of her 7-day average.", icon: "milk", tone: "tone-herd" },
