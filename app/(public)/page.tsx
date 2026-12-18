@@ -4,10 +4,41 @@ import { BlogTeaser, Bento, Cta, FaqSection, How, OnTheFarm, Pricing, StatsRow }
 import { FieldBg } from "@/components/public/art";
 import SiteFooter from "@/components/public/SiteFooter";
 import { getBlogs, getStats } from "@/lib/api/public";
+import { SITE_URL } from "@/lib/env";
+import { BRAND, BRAND_DESCRIPTION, BRAND_FULL, BRAND_TITLE } from "@/lib/brand";
 
 export const metadata: Metadata = { alternates: { canonical: "/" },
-  title: { absolute: "CowSync · Know before it shows" },
-  description: "Smart collars, an app and a dashboard for dairy farms in Pakistan. Early health alerts, milk records, geofencing and a vet nearby.",
+  // title: { absolute: "CowSync · Know before it shows" },
+  // description: "Smart collars, an app and a dashboard for dairy farms in Pakistan. Early health alerts, milk records, geofencing and a vet nearby.",
+  title: { absolute: BRAND_TITLE },
+  description: BRAND_DESCRIPTION,
+};
+
+/** Tells search engines who CowSync is, so a search for the name finds this site. Facts only, no ratings or prices. */
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: BRAND,
+      alternateName: [BRAND_FULL, "Cow Sync"],
+      url: SITE_URL,
+      logo: `${SITE_URL}/brand/logo-256.png`,
+      description: BRAND_DESCRIPTION,
+      address: { "@type": "PostalAddress", addressLocality: "Islamabad", addressCountry: "PK" },
+      areaServed: { "@type": "Country", name: "Pakistan" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: BRAND,
+      alternateName: [BRAND_FULL, "Cow Sync"],
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 export const revalidate = 300;
@@ -16,6 +47,7 @@ export default async function Home() {
   const [stats, blogs] = await Promise.all([getStats(), getBlogs().catch(() => null)]);
   return (
     <main className="p3">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       <Hero />
       <div className="dk">
         <FieldBg h={5600} seed={4} />
