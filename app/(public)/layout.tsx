@@ -3,7 +3,9 @@ import { Toaster } from "sonner";
 import IntroSplash from "@/components/brand/IntroSplash";
 import Motion from "@/components/public/Motion";
 import IntroArt from "@/components/brand/IntroArt";
+import PausedBar from "@/components/public/PausedBar";
 import "@/styles/public.css";
+import "@/styles/launch.css";
 
 
 /** Runs before paint: returning visitors never see the intro flash. */
@@ -14,6 +16,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <div className={`cs ${inter.variable} ${manrope.variable}`}>
       <script dangerouslySetInnerHTML={{ __html: introGate }} />
       <a href="#main" className="skip">Skip to content</a>
+      <PausedBar />
       <IntroSplash><IntroArt /></IntroSplash>
       {children}
       <Motion />

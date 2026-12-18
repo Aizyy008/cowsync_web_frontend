@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { SITE_STATUS_TAG } from "@/lib/site-status";
 import { AT, DJANGO, fresh, isHttps, KEEP, PWWEAK, sameOrigin, setSession, type Tokens } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
@@ -109,6 +111,8 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   if (renewed) setSession(res, renewed, keep, secure);
   // A successful password change also ends the "please change your password" prompt.
   if (renewed && /^auth\/password\/change\/?$/.test(path)) res.cookies.set(PWWEAK, "", { path: "/", maxAge: 0 });
+  // The website pause switch changed (Django checked the Admin role): drop the cached status so it applies now.
+  if (req.method === "PATCH" && path === "admin/site" && upstream.ok) revalidateTag(SITE_STATUS_TAG);
   return res;
 }
 

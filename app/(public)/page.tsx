@@ -6,6 +6,7 @@ import SiteFooter from "@/components/public/SiteFooter";
 import { getBlogs, getStats } from "@/lib/api/public";
 import { SITE_URL } from "@/lib/env";
 import { BRAND, BRAND_DESCRIPTION, BRAND_FULL, BRAND_TITLE } from "@/lib/brand";
+import { ORG_JSON_LD } from "@/lib/jsonld";
 
 export const metadata: Metadata = { alternates: { canonical: "/" },
   // title: { absolute: "CowSync · Know before it shows" },
@@ -15,31 +16,33 @@ export const metadata: Metadata = { alternates: { canonical: "/" },
 };
 
 /** Tells search engines who CowSync is, so a search for the name finds this site. Facts only, no ratings or prices. */
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: BRAND,
-      alternateName: [BRAND_FULL, "Cow Sync"],
-      url: SITE_URL,
-      logo: `${SITE_URL}/brand/logo-256.png`,
-      description: BRAND_DESCRIPTION,
-      address: { "@type": "PostalAddress", addressLocality: "Islamabad", addressCountry: "PK" },
-      areaServed: { "@type": "Country", name: "Pakistan" },
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      name: BRAND,
-      alternateName: [BRAND_FULL, "Cow Sync"],
-      url: SITE_URL,
-      inLanguage: "en",
-      publisher: { "@id": `${SITE_URL}/#organization` },
-    },
-  ],
-};
+// Moved to lib/jsonld.ts (shared with the launching page):
+// const JSON_LD = {
+//   "@context": "https://schema.org",
+//   "@graph": [
+//     {
+//       "@type": "Organization",
+//       "@id": `${SITE_URL}/#organization`,
+//       name: BRAND,
+//       alternateName: [BRAND_FULL, "Cow Sync"],
+//       url: SITE_URL,
+//       logo: `${SITE_URL}/brand/logo-256.png`,
+//       description: BRAND_DESCRIPTION,
+//       address: { "@type": "PostalAddress", addressLocality: "Islamabad", addressCountry: "PK" },
+//       areaServed: { "@type": "Country", name: "Pakistan" },
+//     },
+//     {
+//       "@type": "WebSite",
+//       "@id": `${SITE_URL}/#website`,
+//       name: BRAND,
+//       alternateName: [BRAND_FULL, "Cow Sync"],
+//       url: SITE_URL,
+//       inLanguage: "en",
+//       publisher: { "@id": `${SITE_URL}/#organization` },
+//     },
+//   ],
+// };
+const JSON_LD = ORG_JSON_LD;
 
 export const revalidate = 300;
 

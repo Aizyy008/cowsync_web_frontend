@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AT, clearSession, fresh, isHttps, KEEP, peek, refreshTokens, RT, setSession } from "@/lib/server/auth";
+import { AT, clearSession, fresh, isHttps, KEEP, peek, refreshTokens, ROLE, RT, setSession } from "@/lib/server/auth";
+import { LAUNCH_PATH, OPEN_WHILE_PAUSED } from "@/lib/site-status";
 
 /**
  * Old public URLs (FE-15) redirect to the new kebab-case routes.
@@ -116,29 +117,103 @@ async function guardAdmin(req: NextRequest) {
 }
 */
 
-export function middleware(req: NextRequest) {
+/*
+ * Before the website pause switch:
+ * export function middleware(req: NextRequest) {
+ *   const { pathname, search } = req.nextUrl;
+ *   // if (pathname === "/admin" || pathname.startsWith("/admin/")) return guardAdmin(req);
+ *   if (pathname === "/admin" || pathname.startsWith("/admin/")) return guardRole(req, "Admin");
+ *   if (pathname === "/farm" || pathname.startsWith("/farm/")) return guardRole(req, "Farmer");
+ *   let to = OLD[pathname];
+ *   const blog = /^\/Myblogs\/(\d{1,9})\/?$/.exec(pathname);
+ *   if (!to && blog) to = `/blog/${blog[1]}`;
+ *   if (!to) return NextResponse.next();
+ *   const url = req.nextUrl.clone();
+ *   url.pathname = to;
+ *   url.search = search;
+ *   return NextResponse.redirect(url, 308);
+ * }
+ */
+
+// ---------- website pause switch (Admin → Settings → Website) ----------
+
+/** Last answer from /api/site-status, kept 15 s per edge instance so most requests skip the lookup. */
+let known: { paused: boolean; at: number } | null = null;
+
+async function sitePaused(req: NextRequest): Promise<boolean> {
+  if (known && Date.now() - known.at < 15_000) return known.paused;
+  try {
+    const r = await fetch(new URL("/api/site-status", req.url), { cache: "no-store", signal: AbortSignal.timeout(4000) });
+    const paused = r.ok && (await r.json())?.paused === true;
+    known = { paused, at: Date.now() };
+    return paused;
+  } catch {
+    // No answer: keep the last one, else stay live (the switch hides pages; Django still guards the data).
+    return known?.paused ?? false;
+  }
+}
+
+/**
+ * Lets a signed-in admin preview the real site while it is paused. Routing only: the public pages hold nothing
+ * private, and /admin and /farm still check the real token (guardRole, the workspace layouts and Django).
+ */
+const isAdmin = (req: NextRequest) =>
+  peek(req.cookies.get(AT)?.value)?.role === "Admin" || (req.cookies.get(ROLE)?.value === "Admin" && !!req.cookies.get(RT)?.value);
+
+const toHome = (req: NextRequest) => {
+  const url = req.nextUrl.clone();
+  url.pathname = "/";
+  url.search = "";
+  return NextResponse.redirect(url, 307);
+};
+
+/** Public pages: live → as normal. Paused → "/" shows the launching page, every other page goes to "/". */
+async function gatePublic(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  if (OPEN_WHILE_PAUSED.test(pathname)) return NextResponse.next();
+  // The launching page is only ever shown at "/"; admins may open it directly to preview it.
+  // In local development it opens directly too, so the page can be checked without pausing the real site.
+  if (pathname === LAUNCH_PATH || pathname.startsWith(LAUNCH_PATH + "/"))
+    return isAdmin(req) || process.env.NODE_ENV === "development" ? NextResponse.next() : toHome(req);
+  if (!(await sitePaused(req)) || isAdmin(req)) return NextResponse.next();
+  if (pathname !== "/") return toHome(req);
+  const url = req.nextUrl.clone();
+  url.pathname = LAUNCH_PATH;
+  return NextResponse.rewrite(url);
+}
+
+export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  // if (pathname === "/admin" || pathname.startsWith("/admin/")) return guardAdmin(req);
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return guardRole(req, "Admin");
-  if (pathname === "/farm" || pathname.startsWith("/farm/")) return guardRole(req, "Farmer");
+  if (pathname === "/farm" || pathname.startsWith("/farm/")) {
+    if (!isAdmin(req) && (await sitePaused(req))) return toHome(req);
+    return guardRole(req, "Farmer");
+  }
   let to = OLD[pathname];
   const blog = /^\/Myblogs\/(\d{1,9})\/?$/.exec(pathname);
   if (!to && blog) to = `/blog/${blog[1]}`;
-  if (!to) return NextResponse.next();
+  if (!to) return gatePublic(req);
   const url = req.nextUrl.clone();
   url.pathname = to;
   url.search = search;
   return NextResponse.redirect(url, 308);
 }
 
+/*
+ * Before the website pause switch, only the old URLs and the workspaces went through middleware:
+ * export const config = {
+ *   matcher: [
+ *     "/Login", "/Signup", "/ContactUs", "/forgotPassword", "/Myblogs/:id*",
+ *     "/AdminDashboard", "/UserRecords", "/FarmRecords", "/ShopRecords", "/MedicineRecords", "/VetDoctorRecords",
+ *     "/SubscriptionPlanRecords", "/Blogs", "/Queries", "/AdminReports", "/AdminSetting", "/AdminEditInfo",
+ *     "/FarmOwnerDashboard", "/FarmOwnerFarmRecords", "/CowRecords", "/CowMilkRecords",
+ *     "/IoTSensorDetails", "/IOTDiseaseRecord", "/CowHealthRecords", "/DiseasePreventions", "/Geofencing",
+ *     "/ContactVeterinary", "/Appointment", "/FarmerReports", "/EditProfile",
+ *     "/admin", "/admin/:path*", "/farm", "/farm/:path*",
+ *   ],
+ * };
+ */
 export const config = {
-  matcher: [
-    "/Login", "/Signup", "/ContactUs", "/forgotPassword", "/Myblogs/:id*",
-    "/AdminDashboard", "/UserRecords", "/FarmRecords", "/ShopRecords", "/MedicineRecords", "/VetDoctorRecords",
-    "/SubscriptionPlanRecords", "/Blogs", "/Queries", "/AdminReports", "/AdminSetting", "/AdminEditInfo",
-    "/FarmOwnerDashboard", "/FarmOwnerFarmRecords", "/CowRecords", "/CowMilkRecords",
-    "/IoTSensorDetails", "/IOTDiseaseRecord", "/CowHealthRecords", "/DiseasePreventions", "/Geofencing",
-    "/ContactVeterinary", "/Appointment", "/FarmerReports", "/EditProfile",
-    "/admin", "/admin/:path*", "/farm", "/farm/:path*",
-  ],
+  // Every page. Not /api, Next's own files, or anything with a file extension (images, robots.txt, sitemap.xml, icons).
+  matcher: ["/((?!api/|_next/|.*\\.[A-Za-z0-9]+$).*)"],
 };

@@ -355,3 +355,21 @@
   .cs.adm .adm-plan-grid:not(:has(> :nth-child(3):last-child)) > :last-child:nth-child(odd){grid-column:1 / -1}
 }
 @media (max-width:640px){.cs.adm .adm-plan-grid{grid-template-columns:minmax(0,1fr)}}
+/* Website pause switch: top-bar reminder and the Settings → Website card */
+.cs.adm .adm-paused{text-decoration:none;flex:none}
+.cs.adm .adm-site-row{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.cs.adm .adm-site-row > div{min-width:0;flex:1 1 220px}
+.cs.adm .adm-site-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--ink-2)}
+.cs.adm .adm-launch{border-radius:var(--r-lg);overflow:hidden;background:#022C20;color:#F3E3C3;display:flex;flex-direction:column}
+.cs.adm .adm-launch-copy{display:flex;flex-direction:column;gap:4px;padding:14px 16px 0}
+.cs.adm .adm-launch-copy b{color:#fff;font-family:var(--f-display);font-size:16px;line-height:22px}
+.cs.adm .adm-launch-copy span{font-size:12px;color:#BFF3D8;white-space:nowrap}
+.cs.adm .adm-launch-art{aspect-ratio:640/470;width:100%}
+.cs.adm .adm-launch-art svg{display:block}
+/* Four settings tabs: a 2 x 2 grid on phones so none is cut off */
+@media (max-width:560px){
+  .cs.adm .adm-settabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  .cs.adm .adm-settabs .tab{justify-content:center}
+}
+/* Phones: the reminder takes its own row under the top bar, so the page title keeps its full width */
+@media (max-width:560px){.cs.adm .adm-paused{order:99;width:100%;justify-content:center;height:28px;border-radius:8px}}
