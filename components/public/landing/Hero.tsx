@@ -22,6 +22,7 @@ function Phone() {
         </div>
         <div className="ph-live">
           <div className="ph-live-top"><span>{tr("Heart rate · live")}</span><span>{tr("every 5 s")}</span></div>
+          {/* Units stay as symbols in both languages, like °C and % on the same card ("دھڑکن فی منٹ" wrapped on phones). */}
           <b className="ph-bpm ltr">72 <small>bpm</small></b>
           <svg viewBox="0 0 206 56" width="100%" height="56" aria-hidden="true">
             <path d="M0 34H206" stroke="rgba(255,255,255,.08)" />

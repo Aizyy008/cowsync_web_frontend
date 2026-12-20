@@ -53,6 +53,10 @@ export default function config(phase) {
 
   const nextConfig = {
     poweredByHeader: false,
+    // Metadata (titles, icons) is rendered in <head> for every visitor, never streamed into <body>. Streamed metadata
+    // is moved into <head> by an inline script while React hydrates, which on the live site sometimes broke hydration
+    // (React error 418) on admin pages. Our generateMetadata only reads the language cookie, so nothing waits.
+    htmlLimitedBots: /.*/,
     // FE-08: no console output in production bundles, except errors.
     compiler: {
       removeConsole: isDev ? false : { exclude: ['error'] },

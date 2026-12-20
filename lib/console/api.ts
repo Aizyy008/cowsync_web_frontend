@@ -22,14 +22,18 @@ const FALLBACK: Record<number, string> = {
   429: tk("Too many requests. Wait a moment and try again."),
 };
 
-let refreshing: Promise<boolean> | null = null;
+// let refreshing: Promise<boolean> | null = null;
+// function refreshOnce(): Promise<boolean> { … .then((r) => r.ok).catch(() => false) … }
+// (any failure, even no network, counted as "session over" and signed the person out)
+type Renewal = "ok" | "ended" | "unavailable";
+let refreshing: Promise<Renewal> | null = null;
 
 /** One refresh at a time for the whole tab, so parallel calls never race to rotate the token. */
-function refreshOnce(): Promise<boolean> {
+function refreshOnce(): Promise<Renewal> {
   if (!refreshing) {
     refreshing = fetch("/api/auth/refresh", { method: "POST", credentials: "same-origin" })
-      .then((r) => r.ok)
-      .catch(() => false)
+      .then((r): Renewal => (r.ok ? "ok" : r.status === 401 ? "ended" : "unavailable"))
+      .catch((): Renewal => "unavailable")
       .finally(() => setTimeout(() => (refreshing = null), 0));
   }
   return refreshing;
@@ -68,7 +72,11 @@ export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
   try {
     res = await fetch(url, init);
     if (res.status === 401) {
-      if (await refreshOnce()) res = await fetch(url, init);
+      // if (await refreshOnce()) res = await fetch(url, init);
+      const renewal = await refreshOnce();
+      // The session may be fine and only the server unreachable: say so, never sign the person out for it.
+      if (renewal === "unavailable") throw new AdminError(0, OFFLINE, "offline");
+      if (renewal === "ok") res = await fetch(url, init);
       if (res.status === 401) {
         const code = await res.clone().json().then((j) => j?.error?.code).catch(() => "");
         sessionExpired(code === "account_blocked" ? "blocked" : "expired");
