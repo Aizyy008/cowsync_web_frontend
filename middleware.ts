@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AT, clearSession, fresh, isHttps, KEEP, peek, refreshTokens, ROLE, RT, setSession } from "@/lib/server/auth";
 import { LAUNCH_PATH, OPEN_WHILE_PAUSED } from "@/lib/site-status";
+import { isPublicPath, LANG_COOKIE, langFromPath, localHref, stripLang } from "@/lib/i18n";
 
 /**
  * Old public URLs (FE-15) redirect to the new kebab-case routes.
@@ -44,7 +45,8 @@ const OLD: Record<string, string> = {
 
 function toLogin(req: NextRequest, expired: boolean) {
   const url = req.nextUrl.clone();
-  url.pathname = "/login";
+  // url.pathname = "/login";
+  url.pathname = req.cookies.get(LANG_COOKIE)?.value === "ur" ? "/ur/login" : "/login";
   url.search = "";
   url.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
   if (expired) url.searchParams.set("expired", "1");
@@ -162,23 +164,61 @@ const isAdmin = (req: NextRequest) =>
 
 const toHome = (req: NextRequest) => {
   const url = req.nextUrl.clone();
-  url.pathname = "/";
+  // url.pathname = "/";
+  url.pathname = langFromPath(req.nextUrl.pathname) === "ur" || req.cookies.get(LANG_COOKIE)?.value === "ur" ? "/ur" : "/";
   url.search = "";
   return NextResponse.redirect(url, 307);
 };
 
-/** Public pages: live → as normal. Paused → "/" shows the launching page, every other page goes to "/". */
+// Before Urdu (/ur) pages:
+// /** Public pages: live → as normal. Paused → "/" shows the launching page, every other page goes to "/". */
+// async function gatePublic(req: NextRequest) {
+//   const { pathname } = req.nextUrl;
+//   if (OPEN_WHILE_PAUSED.test(pathname)) return NextResponse.next();
+//   // The launching page is only ever shown at "/"; admins may open it directly to preview it.
+//   // In local development it opens directly too, so the page can be checked without pausing the real site.
+//   if (pathname === LAUNCH_PATH || pathname.startsWith(LAUNCH_PATH + "/"))
+//     return isAdmin(req) || process.env.NODE_ENV === "development" ? NextResponse.next() : toHome(req);
+//   if (!(await sitePaused(req)) || isAdmin(req)) return NextResponse.next();
+//   if (pathname !== "/") return toHome(req);
+//   const url = req.nextUrl.clone();
+//   url.pathname = LAUNCH_PATH;
+//   return NextResponse.rewrite(url);
+// }
+//
+
+/**
+ * Someone who picked a language (cookie cs_lang, set by the language switch) and opens a public page in the other
+ * one is sent to the same page in their language. Never from Accept-Language: search engines and first visits
+ * always get exactly the URL they asked for.
+ */
+function langTwin(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  const want = req.cookies.get(LANG_COOKIE)?.value;
+  if ((want !== "en" && want !== "ur") || !isPublicPath(pathname) || langFromPath(pathname) === want) return null;
+  if (stripLang(pathname) === LAUNCH_PATH) return null;
+  const url = req.nextUrl.clone();
+  url.pathname = localHref(want, pathname);
+  url.search = search;
+  return NextResponse.redirect(url, 307);
+}
+
+/** Public pages: live → as normal. Paused → "/" (or "/ur") shows the launching page, every other page goes home. */
 async function gatePublic(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (OPEN_WHILE_PAUSED.test(pathname)) return NextResponse.next();
+  const twin = langTwin(req);
+  if (twin) return twin;
+  const ur = langFromPath(pathname) === "ur";
+  const bare = stripLang(pathname);
+  if (OPEN_WHILE_PAUSED.test(bare)) return NextResponse.next();
   // The launching page is only ever shown at "/"; admins may open it directly to preview it.
   // In local development it opens directly too, so the page can be checked without pausing the real site.
-  if (pathname === LAUNCH_PATH || pathname.startsWith(LAUNCH_PATH + "/"))
+  if (bare === LAUNCH_PATH || bare.startsWith(LAUNCH_PATH + "/"))
     return isAdmin(req) || process.env.NODE_ENV === "development" ? NextResponse.next() : toHome(req);
   if (!(await sitePaused(req)) || isAdmin(req)) return NextResponse.next();
-  if (pathname !== "/") return toHome(req);
+  if (bare !== "/") return toHome(req);
   const url = req.nextUrl.clone();
-  url.pathname = LAUNCH_PATH;
+  url.pathname = ur ? `/ur${LAUNCH_PATH}` : LAUNCH_PATH;
   return NextResponse.rewrite(url);
 }
 

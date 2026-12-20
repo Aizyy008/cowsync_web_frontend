@@ -6,6 +6,8 @@
 import { circadian, ecg, f1, hrand, levels, phyllo, wood } from "@/lib/illustration";
 import { ContourLines, Dial } from "../art";
 import { Icon } from "../Icon";
+import { tk } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n/server";
 
 const HAY = "#E8B45A";
 const MINT = "#7FD1AE";
@@ -44,14 +46,14 @@ const lem = (t: number, a: number): [number, number] => {
 
 type Node = { t: number; n: number; title: string; sub: string; icon: string; tone: string };
 export const HERD_LOOP: Node[] = [
-  { t: (5 * Math.PI) / 4, n: 1, title: "Collar reads the cow", sub: "Vitals and GPS every 5 s", icon: "cow", tone: MINT },
-  { t: (3 * Math.PI) / 4, n: 2, title: "Farmer is alerted", sub: "In the app and on the web", icon: "bell", tone: MINT },
-  { t: Math.PI, n: 3, title: "Farmer acts early", sub: "Vet, medicine or fence", icon: "steth", tone: MINT },
+  { t: (5 * Math.PI) / 4, n: 1, title: tk("Collar reads the cow"), sub: tk("Vitals and GPS every 5 s"), icon: "cow", tone: MINT },
+  { t: (3 * Math.PI) / 4, n: 2, title: tk("Farmer is alerted"), sub: tk("In the app and on the web"), icon: "bell", tone: MINT },
+  { t: Math.PI, n: 3, title: tk("Farmer acts early"), sub: tk("Vet, medicine or fence"), icon: "steth", tone: MINT },
 ];
 export const MARKET_LOOP: Node[] = [
-  { t: -Math.PI / 4, n: 1, title: "Shop lists products", sub: "Price, stock, discount codes", icon: "store", tone: HAY },
-  { t: 0, n: 2, title: "Customer orders", sub: "Pays by card or cash", icon: "cart", tone: HAY },
-  { t: Math.PI / 4, n: 3, title: "Shop delivers", sub: "Customer tracks and rates", icon: "star", tone: HAY },
+  { t: -Math.PI / 4, n: 1, title: tk("Shop lists products"), sub: tk("Price, stock, discount codes"), icon: "store", tone: HAY },
+  { t: 0, n: 2, title: tk("Customer orders"), sub: tk("Pays by card or cash"), icon: "cart", tone: HAY },
+  { t: Math.PI / 4, n: 3, title: tk("Shop delivers"), sub: tk("Customer tracks and rates"), icon: "star", tone: HAY },
 ];
 
 function lobePath(a: number, t0: number, t1: number, map: (p: [number, number]) => [number, number]) {
@@ -73,12 +75,13 @@ function NodeDot({ x, y, o }: { x: number; y: number; o: Node }) {
 }
 
 function NodeCard({ x, y, o, w = 216 }: { x: number; y: number; o: Node; w?: number }) {
+  const tr = getT();
   return (
     <g>
       <rect x={f1(x - w / 2)} y={f1(y)} width={w} height={56} rx={14} fill="#032A1F" stroke="rgba(214,240,226,.16)" />
       <g transform={`translate(${f1(x - w / 2 + 14)} ${f1(y + 17)})`} color={o.tone}><Icon name={o.icon} size={22} /></g>
-      <text x={f1(x - w / 2 + 46)} y={f1(y + 24)} fontSize={14} fontWeight={800} fill="#fff" className="svg-display">{o.title}</text>
-      <text x={f1(x - w / 2 + 46)} y={f1(y + 42)} fontSize={12} fill={MUT}>{o.sub}</text>
+      <text x={f1(x - w / 2 + 46)} y={f1(y + 24)} fontSize={14} fontWeight={800} fill="#fff" className="svg-display">{tr(o.title)}</text>
+      <text x={f1(x - w / 2 + 46)} y={f1(y + 42)} fontSize={12} fill={MUT}>{tr(o.sub)}</text>
     </g>
   );
 }
@@ -95,6 +98,7 @@ function Hub({ cx, cy, r }: { cx: number; cy: number; r: number }) {
 
 /** Wide layout (laptop and up): lobes left and right, cards outside the curve. */
 export function SystemWide() {
+  const tr = getT();
   const H = 500, cx = W / 2, cy = 250, a = 430;
   const map = ([x, y]: [number, number]): [number, number] => [cx + x, cy + y];
   const card = (o: Node) => {
@@ -105,15 +109,15 @@ export function SystemWide() {
   };
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="sys-wide" role="img" aria-labelledby="sys-t">
-      <title id="sys-t">Two loops meet at CowSync. Herd care: the collar reads the cow, the farmer is alerted and acts. Marketplace: the shop lists products, the customer orders, the shop delivers. Collar data never goes to shops or customers.</title>
+      <title id="sys-t">{tr("Two loops meet at CowSync. Herd care: the collar reads the cow, the farmer is alerted and acts. Marketplace: the shop lists products, the customer orders, the shop delivers. Collar data never goes to shops or customers.")}</title>
       <path className="mdraw" pathLength={1} d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="rgba(127,209,174,.05)" stroke="rgba(127,209,174,.28)" strokeWidth={2} />
       <path className="flow3" d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="none" stroke={MINT} strokeWidth={2.5} strokeLinecap="round" />
       <path className="mdraw" pathLength={1} d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="rgba(232,180,90,.05)" stroke="rgba(232,180,90,.28)" strokeWidth={2} />
       <path className="flow3" d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="none" stroke={HAY} strokeWidth={2.5} strokeLinecap="round" />
-      <text x={cx - 250} y={cy - 6} textAnchor="middle" fontSize={22} fontWeight={800} fill="#fff" className="svg-display">Herd care</text>
-      <text x={cx - 250} y={cy + 16} textAnchor="middle" fontSize={13} fill={MINT}>Farmers and their cows</text>
-      <text x={cx + 250} y={cy - 6} textAnchor="middle" fontSize={22} fontWeight={800} fill="#fff" className="svg-display">Marketplace</text>
-      <text x={cx + 250} y={cy + 16} textAnchor="middle" fontSize={13} fill={HAY}>Dairy shops and customers</text>
+      <text x={cx - 250} y={cy - 6} textAnchor="middle" fontSize={22} fontWeight={800} fill="#fff" className="svg-display">{tr("Herd care")}</text>
+      <text x={cx - 250} y={cy + 16} textAnchor="middle" fontSize={13} fill={MINT}>{tr("Farmers and their cows")}</text>
+      <text x={cx + 250} y={cy - 6} textAnchor="middle" fontSize={22} fontWeight={800} fill="#fff" className="svg-display">{tr("Marketplace")}</text>
+      <text x={cx + 250} y={cy + 16} textAnchor="middle" fontSize={13} fill={HAY}>{tr("Dairy shops and customers")}</text>
       {[...HERD_LOOP, ...MARKET_LOOP].map((o, k) => {
         const c = card(o);
         return (
@@ -131,17 +135,18 @@ export function SystemWide() {
 
 /** Phones: the same figure eight standing up, numbered; the steps are listed under it. */
 export function SystemTall() {
+  const tr = getT();
   const Wt = 360, H = 640, cx = 180, cy = 320, a = 290;
   const map = ([x, y]: [number, number]): [number, number] => [cx + y, cy + x]; // herd lobe on top
   return (
     <svg viewBox={`0 0 ${Wt} ${H}`} width="100%" className="sys-tall" role="img" aria-labelledby="sys-t2">
-      <title id="sys-t2">Two loops meet at CowSync. Herd care on top for farmers and their cows, the marketplace below for dairy shops and customers.</title>
+      <title id="sys-t2">{tr("Two loops meet at CowSync. Herd care on top for farmers and their cows, the marketplace below for dairy shops and customers.")}</title>
       <path className="mdraw" pathLength={1} d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="rgba(127,209,174,.05)" stroke="rgba(127,209,174,.28)" strokeWidth={2} />
       <path className="flow3" d={lobePath(a, Math.PI / 2, (3 * Math.PI) / 2, map)} fill="none" stroke={MINT} strokeWidth={2.5} strokeLinecap="round" />
       <path className="mdraw" pathLength={1} d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="rgba(232,180,90,.05)" stroke="rgba(232,180,90,.28)" strokeWidth={2} />
       <path className="flow3" d={lobePath(a, -Math.PI / 2, Math.PI / 2, map)} fill="none" stroke={HAY} strokeWidth={2.5} strokeLinecap="round" />
-      <text x={cx} y={cy - 170} textAnchor="middle" fontSize={18} fontWeight={800} fill="#fff" className="svg-display">Herd care</text>
-      <text x={cx} y={cy + 180} textAnchor="middle" fontSize={18} fontWeight={800} fill="#fff" className="svg-display">Marketplace</text>
+      <text x={cx} y={cy - 170} textAnchor="middle" fontSize={18} fontWeight={800} fill="#fff" className="svg-display">{tr("Herd care")}</text>
+      <text x={cx} y={cy + 180} textAnchor="middle" fontSize={18} fontWeight={800} fill="#fff" className="svg-display">{tr("Marketplace")}</text>
       {[...HERD_LOOP, ...MARKET_LOOP].map((o, k) => {
         const [x, y] = map(lem(o.t, a));
         return <g key={o.title} className="mpop" style={{ "--gi": k } as React.CSSProperties}><NodeDot x={x} y={y} o={o} /></g>;
@@ -168,6 +173,7 @@ export function ArtPin() {
 }
 
 export function ArtCollars() {
+  const tr = getT();
   // A collar seen from the front: an ellipse band, a sensor pod, signal arcs rising from it.
   return (
     <svg {...box}>
@@ -180,7 +186,7 @@ export function ArtCollars() {
       ))}
       <rect x={176} y={14} width={58} height={22} rx={11} fill="#032A1F" stroke="rgba(232,180,90,.4)" />
       <text x={205} y={29} textAnchor="middle" fontSize={10} fontWeight={700} fill={HAY}>CS-0117</text>
-      <text x={205} y={60} textAnchor="middle" fontSize={10} fill={MUT}>Linked</text>
+      <text x={205} y={60} textAnchor="middle" fontSize={10} fill={MUT}>{tr("Linked")}</text>
       <circle cx={205} cy={74} r={4} fill={MINT} />
     </svg>
   );
@@ -199,23 +205,25 @@ export function ArtVitals() {
 }
 
 export function ArtSeverity() {
-  const seg: [string, string][] = [["Low", MINT], ["Moderate", HAY], ["High", CORAL]];
+  const tr = getT();
+  const seg: [string, string][] = [[tk("Low"), MINT], [tk("Moderate"), HAY], [tk("High"), CORAL]];
   return (
     <svg {...box}>
       {seg.map(([t, c], k) => (
         <g key={t}>
           <rect x={12 + k * 74} y={62} width={68} height={12} rx={6} fill={c} opacity={k === 1 ? 1 : 0.35} />
-          <text x={46 + k * 74} y={94} textAnchor="middle" fontSize={11} fontWeight={k === 1 ? 700 : 500} fill={k === 1 ? "#fff" : MUT}>{t}</text>
+          <text x={46 + k * 74} y={94} textAnchor="middle" fontSize={11} fontWeight={k === 1 ? 700 : 500} fill={k === 1 ? "#fff" : MUT}>{tr(t)}</text>
         </g>
       ))}
       <path d="M120 40l8 14h-16z" fill={HAY} />
       <rect x={60} y={10} width={120} height={24} rx={12} fill="#3A2A0C" stroke="rgba(232,180,90,.5)" />
-      <text x={120} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#FBE3B0">Abnormal vitals</text>
+      <text x={120} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#FBE3B0">{tr("Abnormal vitals")}</text>
     </svg>
   );
 }
 
 export function ArtCare() {
+  const tr = getT();
   const data = wood();
   const X = (t: number) => 8 + (140 * (t - 1)) / 304;
   const Y = (v: number) => 118 - (v / 40) * 100;
@@ -226,16 +234,17 @@ export function ArtCare() {
     <svg {...box}>
       <path className="mdraw" pathLength={1} d={curve} fill="none" stroke={MINT} strokeWidth={2} />
       {data.filter((_, i) => i % 38 === 8).map(([t, v]) => <circle key={t} cx={f1(X(t))} cy={f1(Y(v * (0.93 + 0.14 * hrand(t, 7))))} r={2.8} fill={HAY} />)}
-      <text x={8} y={14} fontSize={10} fill={MUT}>Milk vs expected</text>
+      <text x={8} y={14} fontSize={10} fill={MUT}>{tr("Milk vs expected")}</text>
       {[14, 26, 38].map((r) => <circle key={r} cx={vet[0]} cy={vet[1]} r={r} fill="none" stroke="rgba(214,240,226,.14)" strokeDasharray="2 4" />)}
       {vets.map(([x, y], k) => <path key={k} d={`M${f1(x - 4)} ${f1(y)}h8M${f1(x)} ${f1(y - 4)}v8`} stroke={k === 0 ? CORAL : "rgba(240,138,126,.5)"} strokeWidth={2.2} strokeLinecap="round" />)}
       <circle cx={vet[0]} cy={vet[1]} r={5} fill={MINT} />
-      <text x={198} y={124} textAnchor="middle" fontSize={10} fill={MUT}>Vets nearby</text>
+      <text x={198} y={124} textAnchor="middle" fontSize={10} fill={MUT}>{tr("Vets nearby")}</text>
     </svg>
   );
 }
 
 export function ArtShopOpen() {
+  const tr = getT();
   // Opening hours as an arc on a 24-hour dial: 6:00 to 22:00.
   const cx = 70, cy = 65, r = 44;
   const at = (h: number) => ((h / 24) * 360 - 90) * (Math.PI / 180);
@@ -244,18 +253,19 @@ export function ArtShopOpen() {
     <svg {...box}>
       <Dial cx={cx} cy={cy} r={r} ticks={48} major={6} color="rgba(214,240,226,.28)" />
       <path d={`M${p(6)}A${r} ${r} 0 1 1 ${p(22)}`} fill="none" stroke={MINT} strokeWidth={4} strokeLinecap="round" />
-      <text x={cx} y={cy + 5} textAnchor="middle" fontSize={13} fontWeight={800} fill="#fff" className="svg-display">6 to 10</text>
+      <text x={cx} y={cy + 5} textAnchor="middle" fontSize={13} fontWeight={800} fill="#fff" className="svg-display">{tr("6 to 10")}</text>
       <rect x={136} y={34} width={88} height={26} rx={13} fill="rgba(127,209,174,.16)" stroke="rgba(127,209,174,.5)" />
       <circle cx={152} cy={47} r={4} fill={MINT} />
-      <text x={190} y={51} textAnchor="middle" fontSize={11} fontWeight={700} fill="#CFF3E2">Open now</text>
+      <text x={190} y={51} textAnchor="middle" fontSize={11} fontWeight={700} fill="#CFF3E2">{tr("Open now")}</text>
       <rect x={136} y={70} width={88} height={26} rx={13} fill="none" stroke="rgba(214,240,226,.2)" />
-      <text x={180} y={87} textAnchor="middle" fontSize={11} fill={MUT}>Closed</text>
+      <text x={180} y={87} textAnchor="middle" fontSize={11} fill={MUT}>{tr("Closed")}</text>
     </svg>
   );
 }
 
 export function ArtProducts() {
-  const items = ["Fresh milk", "Yoghurt", "Desi ghee", "Butter"];
+  const tr = getT();
+  const items = [tk("Fresh milk"), tk("Yoghurt"), tk("Desi ghee"), tk("Butter")];
   return (
     <svg {...box}>
       {items.map((t, k) => {
@@ -265,23 +275,24 @@ export function ArtProducts() {
             <rect x={x} y={y} width={108} height={46} rx={12} fill="#04392A" stroke={HAIR} />
             <circle cx={x + 20} cy={y + 24} r={10} fill="rgba(232,180,90,.18)" />
             <circle cx={x + 20} cy={y + 24} r={4} fill={k === 0 ? MINT : CREAM} />
-            <text x={x + 36} y={y + 22} fontSize={11} fontWeight={700} fill="#fff">{t}</text>
-            <text x={x + 36} y={y + 37} fontSize={10} fill={MUT}>{k === 2 ? "Out of stock" : "In stock"}</text>
+            <text x={x + 36} y={y + 22} fontSize={11} fontWeight={700} fill="#fff">{tr(t)}</text>
+            <text x={x + 36} y={y + 37} fontSize={10} fill={MUT}>{k === 2 ? tr("Out of stock") : tr("In stock")}</text>
           </g>
         );
       })}
       <g transform="rotate(-6 200 12)">
         <rect x={170} y={2} width={62} height={20} rx={10} fill={HAY} />
-        <text x={201} y={16} textAnchor="middle" fontSize={11} fontWeight={800} fill="#1E1405">10% off</text>
+        <text x={201} y={16} textAnchor="middle" fontSize={11} fontWeight={800} fill="#1E1405">{tr("10% off")}</text>
       </g>
     </svg>
   );
 }
 
-const STATUSES = ["Pending", "Processing", "Shipped", "Delivered", "Completed"];
+const STATUSES = [tk("Pending"), tk("Processing"), tk("Shipped"), tk("Delivered"), tk("Completed")];
 
 /** Order status nodes on one sine; `at` is the current step. */
 export function ArtTrack({ at = 2, stars = false }: { at?: number; stars?: boolean }) {
+  const tr = getT();
   const n = STATUSES.length;
   const xs = STATUSES.map((_, k) => 20 + (k * 200) / (n - 1));
   const y = (x: number) => sineY(x, 240, stars ? 44 : 60, 12, 1, -0.4);
@@ -294,7 +305,7 @@ export function ArtTrack({ at = 2, stars = false }: { at?: number; stars?: boole
         <g key={k} className="mpop" style={{ "--gi": k } as React.CSSProperties}>
           {k === at && <circle className="pulse3" cx={x} cy={f1(y(x))} r={8} fill="none" stroke={HAY} strokeWidth={2} />}
           <circle cx={x} cy={f1(y(x))} r={k === at ? 7 : 5} fill={k < at ? MINT : k === at ? HAY : "#032A1F"} stroke={k > at ? "rgba(214,240,226,.35)" : "none"} strokeWidth={1.5} />
-          {(k === 0 || k === at || (k === n - 1 && at < n - 2)) && <text x={x} y={f1(y(x) + 24)} textAnchor="middle" fontSize={10} fontWeight={k === at ? 700 : 500} fill={k === at ? "#fff" : MUT}>{STATUSES[k]}</text>}
+          {(k === 0 || k === at || (k === n - 1 && at < n - 2)) && <text x={x} y={f1(y(x) + 24)} textAnchor="middle" fontSize={10} fontWeight={k === at ? 700 : 500} fill={k === at ? "#fff" : MUT}>{tr(STATUSES[k])}</text>}
         </g>
       ))}
       {stars && [0, 1, 2, 3, 4].map((k) => <path key={k} d={star(80 + k * 20, 108, 8)} fill={k < 4 ? HAY : "none"} stroke={HAY} strokeWidth={1.2} />)}
@@ -303,7 +314,9 @@ export function ArtTrack({ at = 2, stars = false }: { at?: number; stars?: boole
 }
 
 export function ArtLedger() {
-  const months = ["J", "F", "M", "A", "M", "J"];
+  // Month initials mean nothing in Urdu script; month numbers read the same in both.
+  // const months = ["J", "F", "M", "A", "M", "J"];
+  const months = getLang() === "ur" ? ["1", "2", "3", "4", "5", "6"] : ["J", "F", "M", "A", "M", "J"];
   return (
     <svg {...box}>
       {[20, 50, 80, 110].map((y) => <path key={y} d={`M8 ${y}H232`} stroke="rgba(214,240,226,.07)" />)}
@@ -323,6 +336,7 @@ export function ArtLedger() {
 }
 
 export function ArtNearby() {
+  const tr = getT();
   const me: [number, number] = [120, 66];
   const shops = phyllo(me[0], me[1], 10, 15, 0.62).slice(1);
   const near = shops[1];
@@ -333,33 +347,35 @@ export function ArtNearby() {
       {shops.map(([x, y], k) => <rect key={k} x={f1(x - 5)} y={f1(y - 5)} width={10} height={10} rx={3} fill={k === 1 ? HAY : "rgba(243,227,195,.55)"} />)}
       <circle className="pulse3" cx={me[0]} cy={me[1]} r={7} fill="none" stroke={MINT} strokeWidth={2} />
       <circle cx={me[0]} cy={me[1]} r={5.5} fill={MINT} />
-      <text x={8} y={122} fontSize={10} fill={MUT}>Shops near you, closest first</text>
+      <text x={8} y={122} fontSize={10} fill={MUT}>{tr("Shops near you, closest first")}</text>
     </svg>
   );
 }
 
 export function ArtCart() {
-  const rows: [string, string][] = [["Fresh milk", "× 2"], ["Yoghurt", "× 1"], ["Desi ghee", "× 1"]];
+  const tr = getT();
+  const rows: [string, string][] = [[tk("Fresh milk"), "× 2"], [tk("Yoghurt"), "× 1"], [tk("Desi ghee"), "× 1"]];
   return (
     <svg {...box}>
       {rows.map(([t, q], k) => (
         <g key={t}>
           <rect x={8} y={8 + k * 30} width={150} height={24} rx={8} fill="#04392A" stroke={HAIR} />
           <circle cx={22} cy={20 + k * 30} r={4} fill={CREAM} />
-          <text x={34} y={24 + k * 30} fontSize={11} fontWeight={600} fill="#fff">{t}</text>
+          <text x={34} y={24 + k * 30} fontSize={11} fontWeight={600} fill="#fff">{tr(t)}</text>
           <text x={150} y={24 + k * 30} textAnchor="end" fontSize={11} fill={MUT}>{q}</text>
         </g>
       ))}
       <rect x={8} y={100} width={150} height={24} rx={12} fill="none" stroke={HAY} strokeDasharray="4 3" />
-      <text x={83} y={116} textAnchor="middle" fontSize={11} fontWeight={700} fill={HAY}>Discount code applied</text>
+      <text x={83} y={116} textAnchor="middle" fontSize={11} fontWeight={700} fill={HAY}>{tr("Discount code applied")}</text>
       <path d={star(200, 50, 18)} fill="none" stroke="rgba(214,240,226,.35)" strokeWidth={1.2} />
       <path d="M200 92c-10-8-16-13-16-19a8 8 0 0 1 16-2a8 8 0 0 1 16 2c0 6-6 11-16 19z" fill={CORAL} opacity={0.85} />
-      <text x={200} y={118} textAnchor="middle" fontSize={10} fill={MUT}>Wishlist</text>
+      <text x={200} y={118} textAnchor="middle" fontSize={10} fill={MUT}>{tr("Wishlist")}</text>
     </svg>
   );
 }
 
 export function ArtPay() {
+  const tr = getT();
   return (
     <svg {...box}>
       <defs>
@@ -371,10 +387,10 @@ export function ArtPay() {
       </g>
       <rect x={22} y={34} width={22} height={16} rx={3} fill={HAY} />
       <text x={22} y={86} fontSize={11} fontWeight={700} fill="#fff" letterSpacing={2}>•••• 4242</text>
-      <text x={74} y={122} textAnchor="middle" fontSize={10} fill={MUT}>Card, by Stripe</text>
-      <text x={160} y={60} textAnchor="middle" fontSize={12} fontWeight={700} fill={MUT}>or</text>
+      <text x={74} y={122} textAnchor="middle" fontSize={10} fill={MUT}>{tr("Card, by Stripe")}</text>
+      <text x={160} y={60} textAnchor="middle" fontSize={12} fontWeight={700} fill={MUT}>{tr("or")}</text>
       {[0, 1, 2].map((k) => <ellipse key={k} cx={198} cy={84 - k * 9} rx={20} ry={6} fill={k === 2 ? HAY : "rgba(232,180,90,.55)"} stroke="#022C20" />)}
-      <text x={198} y={122} textAnchor="middle" fontSize={10} fill={MUT}>Cash on delivery</text>
+      <text x={198} y={122} textAnchor="middle" fontSize={10} fill={MUT}>{tr("Cash on delivery")}</text>
     </svg>
   );
 }
@@ -391,6 +407,7 @@ const beat = (u: number) =>
 /** Farmer: one cow's day as a polar chart. Inner ring is body temperature (circadian),
  *  outer ring is the heartbeat, hours run clockwise from midnight at the top. */
 export function PortraitFarmer() {
+  const tr = getT();
   const cx = 190, cy = 130;
   const pt = (h: number, r: number) => {
     const a = (h / 24) * 2 * Math.PI - Math.PI / 2;
@@ -424,7 +441,7 @@ export function PortraitFarmer() {
       <circle className="pulse3" cx={f1(fever[0])} cy={f1(fever[1])} r={6} fill="none" stroke={CORAL} strokeWidth={2} />
       <circle cx={f1(fever[0])} cy={f1(fever[1])} r={4.5} fill={CORAL} />
       <text x={cx} y={cy - 2} textAnchor="middle" fontSize={20} fontWeight={800} fill="#fff" className="svg-display">24 h</text>
-      <text x={cx} y={cy + 16} textAnchor="middle" fontSize={10} fill={MUT}>one cow, one day</text>
+      <text x={cx} y={cy + 16} textAnchor="middle" fontSize={10} fill={MUT}>{tr("one cow, one day")}</text>
     </svg>
   );
 }
@@ -438,7 +455,8 @@ export function PortraitShop() {
     const p = (a: number, rr: number) => `${f1(cx + rr * Math.cos(a))} ${f1(cy + rr * Math.sin(a))}`;
     return `M${p(a0, 22)}L${p(a0, r)}A${f1(r)} ${f1(r)} 0 0 1 ${p(a1, r)}L${p(a1, 22)}A22 22 0 0 0 ${p(a0, 22)}Z`;
   };
-  const months = "JFMAMJJASOND".split("");
+  // const months = "JFMAMJJASOND".split("");
+  const months = getLang() === "ur" ? Array.from({ length: 12 }, (_, k) => String(k + 1)) : "JFMAMJJASOND".split("");
   return (
     <svg {...big}>
       {[50, 80, 110].map((r) => <circle key={r} cx={cx} cy={cy} r={r} fill="none" stroke="rgba(214,240,226,.08)" />)}

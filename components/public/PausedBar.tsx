@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Only for a signed-in admin while the website is paused: a slim bar saying visitors see the launching page.
@@ -8,6 +9,7 @@ import { useEffect, useState } from "react";
  */
 export default function PausedBar() {
   const path = usePathname();
+  const t = useT();
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     if (!/(?:^|;\s*)cs_role=Admin(?:;|$)/.test(document.cookie)) return;
@@ -21,8 +23,8 @@ export default function PausedBar() {
   if (!paused) return null;
   return (
     <div className="paused-bar" role="status">
-      <span>Paused: visitors see the launching page.</span>
-      <a href="/admin/settings?tab=website">Manage</a>
+      <span>{t("Paused: visitors see the launching page.")}</span>
+      <a href="/admin/settings?tab=website">{t("Manage")}</a>
     </div>
   );
 }

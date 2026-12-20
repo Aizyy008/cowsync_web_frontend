@@ -10,13 +10,15 @@ import { resetConfirm, resetRequest, resetVerify, WebAuthError } from "@/lib/api
 import { password, PASSWORD_HINT, strength, STRENGTH_LABEL, username } from "@/lib/validation";
 import { Icon } from "../Icon";
 import Field from "./Field";
+import { tk } from "@/lib/i18n";
+import { useHref, useT } from "@/lib/i18n/client";
 
 const RESEND_AFTER = 30;
 /** How long the first busy label shows before the next one (the server looks up the account, then emails). */
 const STAGE_MS = 900;
 const userSchema = z.object({ username });
-const codeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, "Enter the 6 digits from the email") });
-const pwSchema = z.object({ password, confirm: z.string() }).refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords don’t match" });
+const codeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, tk("Enter the 6 digits from the email")) });
+const pwSchema = z.object({ password, confirm: z.string() }).refine((v) => v.password === v.confirm, { path: ["confirm"], message: tk("Passwords don’t match") });
 
 type Step = "user" | "code" | "new" | "done";
 
@@ -26,21 +28,24 @@ type Step = "user" | "code" | "new" | "done";
  * The labels say the same for every username, so they never reveal whether an account exists.
  */
 function Busy({ stages }: { stages: string[] }) {
+  const t = useT();
   const [i, setI] = useState(0);
   useEffect(() => {
     if (i >= stages.length - 1) return;
-    const t = setTimeout(() => setI(i + 1), STAGE_MS);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setI(i + 1), STAGE_MS);
+    return () => clearTimeout(timer);
   }, [i, stages.length]);
   return (
     <span className="btn-busy">
       <span className="spin" aria-hidden="true" />
-      <span key={i} className="btn-stage">{stages[i]}</span>
+      <span key={i} className="btn-stage">{t(stages[i])}</span>
     </span>
   );
 }
 
 export default function ForgotForm() {
+  const t = useT();
+  const href = useHref();
   const [step, setStep] = useState<Step>("user");
   const [user, setUser] = useState("");
   // const [email, setEmail] = useState("");
@@ -62,8 +67,8 @@ export default function ForgotForm() {
   }, [step]);
   useEffect(() => {
     if (wait <= 0) return;
-    const t = setTimeout(() => setWait(wait - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
   }, [wait]);
 
   const fUser = useForm<z.infer<typeof userSchema>>({ resolver: zodResolver(userSchema) });
@@ -72,7 +77,7 @@ export default function ForgotForm() {
   const pw = fPw.watch("password") || "";
   const sc = strength(pw);
 
-  const fail = (e: unknown) => setError((e as Error).message || "That didn’t work. Please try again.");
+  const fail = (e: unknown) => setError(t((e as Error).message || "That didn’t work. Please try again."));
 
   // /** The server answers the same way for every username, so nobody can probe which accounts exist. */
   /** The server now says when there is no account (owner's call), so only real accounts reach the code step.
@@ -104,16 +109,16 @@ export default function ForgotForm() {
     return (
       // Each step has its own key so React gives it fresh inputs (the code box used to keep the typed username).
       <form key="user" className="auth-stack" noValidate onSubmit={fUser.handleSubmit((v) => sendCode(v.username.trim()))}>
-        {head("Reset your password", "Enter your username. We’ll email a 6-digit code to the address on your account.")}
+        {head(t("Reset your password"), t("Enter your username. We’ll email a 6-digit code to the address on your account."))}
         {err()}
-        <Field label="Username" icon="users" autoComplete="username" placeholder="e.g. ali_raza" error={fUser.formState.errors.username?.message} {...fUser.register("username")} />
+        <Field label={t("Username")} icon="users" autoComplete="username" placeholder={t("e.g. ali_raza")} dir="ltr" error={fUser.formState.errors.username?.message} {...fUser.register("username")} />
         {/* <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fUser.formState.isSubmitting}>{fUser.formState.isSubmitting ? "Sending code…" : "Send code"}</button> */}
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fUser.formState.isSubmitting} aria-busy={fUser.formState.isSubmitting} aria-live="polite">
-          {fUser.formState.isSubmitting ? <Busy stages={["Checking your account…", "Sending your code…"]} /> : "Send code"}
+          {fUser.formState.isSubmitting ? <Busy stages={[tk("Checking your account…"), tk("Sending your code…")]} /> : t("Send code")}
         </button>
         {/* Reset used to be web roles only: <span>Shop owner or customer? Reset your password in the CowSync app.</span> */}
-        <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owners and customers can reset here too.</span></p>
-        <Link className="btn btn-ghost btn-block" href="/login"><Icon name="left" size={16} />Back to sign in</Link>
+        <p className="auth-app"><Icon name="phone2" size={16} /><span>{t("Shop owners and customers can reset here too.")}</span></p>
+        <Link className="btn btn-ghost btn-block" href={href("/login")}><Icon name="left" size={16} />{t("Back to sign in")}</Link>
       </form>
     );
 
@@ -135,15 +140,20 @@ export default function ForgotForm() {
       >
         {/* {head("Check your email", <>If <b>{user}</b> is a farm owner or admin account, a 6-digit code is on its way to the email on that account. It works for 5 minutes.</>)} */}
         {/* {head("Check your email", <>If <b>{user}</b> has a CowSync account, a 6-digit code is on its way to the email on it. It works for 5 minutes.</>)} */}
-        {head("Check your email", <>We’ve emailed a 6-digit code to the address on <b>{user}</b>’s account. It works for 5 minutes.</>)}
+        {/* {head("Check your email", <>We’ve emailed a 6-digit code to the address on <b>{user}</b>’s account. It works for 5 minutes.</>)} */}
+        {head(t("Check your email"), (() => {
+          // The username goes into its slot in the translated sentence.
+          const [a, b = ""] = t("We’ve emailed a 6-digit code to the address on {user}’s account. It works for 5 minutes.").split("{user}");
+          return <>{a}<b className="ltr">{user}</b>{b}</>;
+        })())}
         {err()}
-        <Field label="Verification code" className="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" error={fCode.formState.errors.code?.message} {...fCode.register("code")} />
+        <Field label={t("Verification code")} className="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" dir="ltr" error={fCode.formState.errors.code?.message} {...fCode.register("code")} />
         {/* <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fCode.formState.isSubmitting}>{fCode.formState.isSubmitting ? "Checking…" : "Verify code"}</button> */}
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fCode.formState.isSubmitting || resending} aria-busy={fCode.formState.isSubmitting} aria-live="polite">
-          {fCode.formState.isSubmitting ? <Busy stages={["Checking your code…"]} /> : "Verify code"}
+          {fCode.formState.isSubmitting ? <Busy stages={[tk("Checking your code…")]} /> : t("Verify code")}
         </button>
         <div className="auth-row">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setError(null); setStep("user"); }}>Use a different account</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setError(null); setStep("user"); }}>{t("Use a different account")}</button>
           {/* <button type="button" className="btn btn-ghost btn-sm auth-link" disabled={wait > 0} onClick={() => sendCode(user)}>
             {wait > 0 ? `Resend in ${wait}s` : "Resend code"}
           </button> */}
@@ -159,10 +169,10 @@ export default function ForgotForm() {
               setResending(false);
             }}
           >
-            {resending ? <Busy stages={["Sending a new code…"]} /> : wait > 0 ? `Resend in ${wait}s` : "Resend code"}
+            {resending ? <Busy stages={[tk("Sending a new code…")]} /> : wait > 0 ? t("Resend in {n}s", { n: wait }) : t("Resend code")}
           </button>
         </div>
-        <div className="lockline"><Icon name="shield" size={14} />CowSync will never ask for this code by phone or WhatsApp.</div>
+        <div className="lockline"><Icon name="shield" size={14} />{t("CowSync will never ask for this code by phone or WhatsApp.")}</div>
       </form>
     );
 
@@ -183,19 +193,19 @@ export default function ForgotForm() {
           }
         })}
       >
-        {head("Choose a new password", `For ${user}.`)}
+        {head(t("Choose a new password"), t("For {user}.", { user }))}
         {err()}
-        <Field label="New password" icon="lock" secret autoComplete="new-password" error={fPw.formState.errors.password?.message} {...fPw.register("password")} />
+        <Field label={t("New password")} icon="lock" secret autoComplete="new-password" dir="ltr" error={fPw.formState.errors.password?.message} {...fPw.register("password")} />
         <div className="meter-wrap">
           <div className="meter" aria-hidden="true">
             {[1, 2, 3, 4].map((k) => <span key={k} className={sc >= k ? (sc < 3 ? `on${Math.min(k, 2)}` : "on3") : ""} />)}
           </div>
-          <span className="hint">Strength: <b>{STRENGTH_LABEL[sc]}</b> · {PASSWORD_HINT}</span>
+          <span className="hint">{t("Strength:")} <b>{t(STRENGTH_LABEL[sc])}</b> · {t(PASSWORD_HINT)}</span>
         </div>
-        <Field label="Confirm password" icon="lock" secret autoComplete="new-password" error={fPw.formState.errors.confirm?.message} {...fPw.register("confirm")} />
+        <Field label={t("Confirm password")} icon="lock" secret autoComplete="new-password" dir="ltr" error={fPw.formState.errors.confirm?.message} {...fPw.register("confirm")} />
         {/* <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fPw.formState.isSubmitting}>{fPw.formState.isSubmitting ? "Updating…" : "Update password"}</button> */}
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={fPw.formState.isSubmitting} aria-busy={fPw.formState.isSubmitting} aria-live="polite">
-          {fPw.formState.isSubmitting ? <Busy stages={["Updating your password…"]} /> : "Update password"}
+          {fPw.formState.isSubmitting ? <Busy stages={[tk("Updating your password…")]} /> : t("Update password")}
         </button>
       </form>
     );
@@ -204,11 +214,11 @@ export default function ForgotForm() {
     <div key="done" className="auth-stack">
       <div className="empty">
         <span className="ill"><Icon name="check" size={28} /></span>
-        <h1 className="auth-h" tabIndex={-1} ref={heading}>Password updated</h1>
-        <p>Sign in with your new password. Any other devices using the old one are signed out.</p>
+        <h1 className="auth-h" tabIndex={-1} ref={heading}>{t("Password updated")}</h1>
+        <p>{t("Sign in with your new password. Any other devices using the old one are signed out.")}</p>
       </div>
-      <Link className="btn btn-primary btn-lg btn-block" href="/login">Sign in</Link>
-      <p className="auth-app"><Icon name="phone2" size={16} /><span>Shop owner or customer? Use it in the CowSync app.</span></p>
+      <Link className="btn btn-primary btn-lg btn-block" href={href("/login")}>{t("Sign in")}</Link>
+      <p className="auth-app"><Icon name="phone2" size={16} /><span>{t("Shop owner or customer? Use it in the CowSync app.")}</span></p>
     </div>
   );
 }

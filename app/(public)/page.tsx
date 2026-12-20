@@ -7,13 +7,15 @@ import { getBlogs, getStats } from "@/lib/api/public";
 import { SITE_URL } from "@/lib/env";
 import { BRAND, BRAND_DESCRIPTION, BRAND_FULL, BRAND_TITLE } from "@/lib/brand";
 import { ORG_JSON_LD } from "@/lib/jsonld";
+import { i18nMeta } from "@/lib/i18n/meta";
 
-export const metadata: Metadata = { alternates: { canonical: "/" },
+// export const metadata: Metadata = { alternates: { canonical: "/" },
+export const metadata: Metadata = i18nMeta("en", "/", {
   // title: { absolute: "CowSync · Know before it shows" },
   // description: "Smart collars, an app and a dashboard for dairy farms in Pakistan. Early health alerts, milk records, geofencing and a vet nearby.",
   title: { absolute: BRAND_TITLE },
   description: BRAND_DESCRIPTION,
-};
+});
 
 /** Tells search engines who CowSync is, so a search for the name finds this site. Facts only, no ratings or prices. */
 // Moved to lib/jsonld.ts (shared with the launching page):

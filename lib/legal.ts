@@ -106,7 +106,8 @@ const PRIVACY: LegalDoc = {
     ] },
     { id: "p-children", title: "Children", blocks: [{ p: "CowSync accounts are for people aged 18 and over." }] },
     { id: "p-cookies", title: "Cookies and local storage", blocks: [
-      { p: "The website uses only what it needs to work: a session token that keeps you signed in, a few account details for the dashboard, and a note that you have seen the welcome animation. We do not use advertising or cross-site tracking cookies. You can clear them in your browser at any time; you will then be signed out." },
+      // { p: "The website uses only what it needs to work: a session token that keeps you signed in, a few account details for the dashboard, and a note that you have seen the welcome animation. We do not use advertising or cross-site tracking cookies. You can clear them in your browser at any time; you will then be signed out." },
+      { p: "The website uses only what it needs to work: a session token that keeps you signed in, a few account details for the dashboard, the language you picked, and a note that you have seen the welcome animation. We do not use advertising or cross-site tracking cookies. You can clear them in your browser at any time; you will then be signed out." },
     ] },
     { id: "p-changes", title: "Changes to this policy", blocks: [
       { p: "If we make a significant change, we will tell you in the app and by email before it takes effect. The date at the top shows the current version." },

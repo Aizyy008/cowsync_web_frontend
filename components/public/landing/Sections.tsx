@@ -6,6 +6,8 @@ import { ContourLines, Dial, Fence, Herd, Topo } from "../art";
 import { Icon } from "../Icon";
 import Faq from "./Faq";
 import Pricing from "./Pricing";
+import { fmtNumber, tk } from "@/lib/i18n";
+import { getHref, getLang, getT } from "@/lib/i18n/server";
 
 const MUT = "#A9C3B7";
 const HAIR = "rgba(214,240,226,.12)";
@@ -24,15 +26,18 @@ function SectionHead({ kicker, title, right }: { kicker: string; title: React.Re
 
 // ---------- stats (live from the API; a figure is hidden if the API can't answer) ----------
 export function StatsRow({ stats }: { stats: Stats }) {
-  const fmt = (n: number) => n.toLocaleString("en-PK");
+  const tr = getT();
+  // const fmt = (n: number) => n.toLocaleString("en-PK");
+  const lang = getLang();
+  const fmt = (n: number) => fmtNumber(lang, n);
   const items: [string, string, number | null][] = [];
-  if (stats.farms !== null) items.push([fmt(stats.farms), "farms registered on CowSync", stats.farms]);
-  if (stats.cows !== null) items.push([fmt(stats.cows), "cows with digital records", stats.cows]);
-  if (stats.farmers !== null) items.push([fmt(stats.farmers), "farmers joined in the last 6 months", stats.farmers]);
-  items.push(["5 s", "between collar readings", null]);
+  if (stats.farms !== null) items.push([fmt(stats.farms), tr("farms registered on CowSync"), stats.farms]);
+  if (stats.cows !== null) items.push([fmt(stats.cows), tr("cows with digital records"), stats.cows]);
+  if (stats.farmers !== null) items.push([fmt(stats.farmers), tr("farmers joined in the last 6 months"), stats.farmers]);
+  items.push([tr("5 s"), tr("between collar readings"), null]);
   return (
-    <section className="wrap stats-sec" aria-label="CowSync in numbers">
-      <p className="stats-lead">Built in Islamabad for dairy farms across Pakistan</p>
+    <section className="wrap stats-sec" aria-label={tr("CowSync in numbers")}>
+      <p className="stats-lead">{tr("Built in Islamabad for dairy farms across Pakistan")}</p>
       <div className="stats3" style={{ gridTemplateColumns: `repeat(${items.length},minmax(0,1fr))` }}>
         {items.map(([v, k, n], i) => (
           <div key={k}>
@@ -63,6 +68,7 @@ function Tile({ span, kicker, title, text, cls = "", children }: { span: number;
 }
 
 function WoodChart() {
+  const tr = getT();
   const w = 340, h = 190, L = 28, T = 10, B = 24, R = 16, ymax = 40;
   const data = wood();
   const X = (t: number) => L + ((w - L - R) * (t - 1)) / 304;
@@ -72,15 +78,15 @@ function WoodChart() {
   const peak = data.reduce((a, b) => (b[1] > a[1] ? b : a));
   const obs = data.filter((_, i) => i >= 8 && (i - 8) % 24 === 0);
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label="Lactation curve: expected litres per day over 305 days, with recorded milkings">
+    <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label={tr("Lactation curve: expected litres per day over 305 days, with recorded milkings")}>
       {[0, 10, 20, 30, 40].map((g) => (
         <g key={g}>
           <path d={`M${L} ${f1(Y(g))}H${w - R}`} stroke="rgba(214,240,226,.10)" />
           <text x={L - 6} y={f1(Y(g) + 4)} textAnchor="end" fontSize={10} fill="#93B0A3">{g}</text>
         </g>
       ))}
-      {([[1, "Day 1", "start"], [100, "100", "middle"], [200, "200", "middle"], [305, "305", "end"]] as const).map(([d, lab, a]) => (
-        <text key={d} x={f1(X(d))} y={h - 6} textAnchor={a} fontSize={10} fill="#93B0A3">{lab}</text>
+      {([[1, tk("Day 1"), "start"], [100, "100", "middle"], [200, "200", "middle"], [305, "305", "end"]] as const).map(([d, lab, a]) => (
+        <text key={d} x={f1(X(d))} y={h - 6} textAnchor={a} fontSize={10} fill="#93B0A3">{d === 1 ? tr(lab) : lab}</text>
       ))}
       <path d={area} fill="#7FD1AE" opacity={0.08} />
       <path className="mdraw" pathLength={1} d={curve} fill="none" stroke="#7FD1AE" strokeWidth={2.5} />
@@ -90,17 +96,18 @@ function WoodChart() {
       <path d={`M${f1(X(peak[0]))} ${f1(Y(peak[1]))}V${f1(Y(0))}`} stroke="#DDEBE4" strokeDasharray="3 3" opacity={0.35} />
       <circle cx={f1(X(peak[0]))} cy={f1(Y(peak[1]))} r={5} fill="#032A1F" stroke="#7FD1AE" strokeWidth={2.5} />
       <rect x={f1(X(peak[0]) + 8)} y={f1(Y(peak[1]) - 26)} width={118} height={22} rx={6} fill="#E8B45A" />
-      <text x={f1(X(peak[0]) + 16)} y={f1(Y(peak[1]) - 11)} fontSize={11} fontWeight={700} fill="#1E1405">Peak {peak[1].toFixed(1)} L · day {peak[0]}</text>
+      <text x={f1(X(peak[0]) + 16)} y={f1(Y(peak[1]) - 11)} fontSize={11} fontWeight={700} fill="#1E1405">{tr("Peak {l} L · day {d}", { l: peak[1].toFixed(1), d: peak[0] })}</text>
     </svg>
   );
 }
 
 function ScanArt() {
+  const tr = getT();
   // A computed "photo": a contour field with a cow mark and scan brackets.
   const hills: [number, number, number, number][] = [[150, 110, 1.1, 70], [40, 30, 0.6, 50], [260, 190, 0.7, 60]];
   return (
     <div className="scan">
-      <svg viewBox="0 0 300 210" width="100%" height="210" role="img" aria-label="Photo skin check: a cow flagged for lumpy skin disease">
+      <svg viewBox="0 0 300 210" width="100%" height="210" role="img" aria-label={tr("Photo skin check: a cow flagged for lumpy skin disease")}>
         <rect width={300} height={210} fill="#0A3527" />
         <ContourLines w={300} h={210} hills={hills} levels={levels(12, 0.1, 0.09)} step={8} strong="rgba(214,240,226,.20)" weak="rgba(214,240,226,.08)" />
         {Array.from({ length: 14 }, (_, k) => (
@@ -114,15 +121,16 @@ function ScanArt() {
         <circle className="pulse3" cx={172} cy={96} r={7} fill="none" stroke="#E8B45A" strokeWidth={2} />
         <path d="M96 52h-14v14M204 52h14v14M96 168h-14v-14M204 168h14v-14" stroke="#E8B45A" strokeWidth={3} fill="none" strokeLinecap="round" />
       </svg>
-      <span className="chip scan-chip"><span className="livedot" style={{ background: "#C98416" }} />Lumpy skin · flagged</span>
+      <span className="chip scan-chip"><span className="livedot" style={{ background: "#C98416" }} />{tr("Lumpy skin · flagged")}</span>
     </div>
   );
 }
 
 function MapArt() {
+  const tr = getT();
   const hills: [number, number, number, number][] = [[120, 90, 1.0, 70], [330, 160, 1.1, 90], [240, 300, 0.7, 110]];
   return (
-    <svg viewBox="0 0 460 240" width="100%" role="img" aria-label="Map: a fence around 16 cows, one cow outside" className="map-art">
+    <svg viewBox="0 0 460 240" width="100%" role="img" aria-label={tr("Map: a fence around 16 cows, one cow outside")} className="map-art">
       {contours(terrain(hills), 460, 240, levels(12, 0.1, 0.1), 12).map((p, k) => (
         <path key={k} d={p.d} fill="none" stroke={`rgba(214,240,226,${k % 4 === 0 ? 0.16 : 0.07})`} />
       ))}
@@ -131,8 +139,8 @@ function MapArt() {
       <circle className="pulse3" cx={360} cy={74} r={8} fill="none" stroke="#F08A7E" strokeWidth={2} />
       <circle cx={360} cy={74} r={5} fill="#F08A7E" />
       <rect x={298} y={90} width={124} height={22} rx={11} fill="#3A1712" stroke="rgba(240,138,126,.5)" />
-      <text x={360} y={105} textAnchor="middle" fontSize={11} fontWeight={600} fill="#FBD3CD">CS-0117 · 42 m out</text>
-      <text x={14} y={226} fontSize={10} fill="#93B0A3">Area 6.9 ha · perimeter 1,077 m</text>
+      <text x={360} y={105} textAnchor="middle" fontSize={11} fontWeight={600} fill="#FBD3CD">{tr("CS-0117 · 42 m out")}</text>
+      <text x={14} y={226} fontSize={10} fill="#93B0A3">{tr("Area 6.9 ha · perimeter 1,077 m")}</text>
     </svg>
   );
 }
@@ -140,68 +148,69 @@ function MapArt() {
 const Row = ({ children }: { children: React.ReactNode }) => <div className="drow">{children}</div>;
 
 export function Bento() {
+  const tr = getT();
   const big = ecg(640, 150, 4.2, 100, 78);
   return (
     <section id="features" className="wrap sec">
       <SectionHead
-        kicker="The platform"
-        title={<>One collar. One app.<br />Everything your herd tells you.</>}
-        right={<p className="lead3 lead-sm sh-note">Records, health, land and sales were four notebooks. Now they are one place that warns you first.</p>}
+        kicker={tr("The platform")}
+        title={<>{tr("One collar. One app.")}<br />{tr("Everything your herd tells you.")}</>}
+        right={<p className="lead3 lead-sm sh-note">{tr("Records, health, land and sales were four notebooks. Now they are one place that warns you first.")}</p>}
       />
       <div className="bento">
-        <Tile span={7} cls="glow" kicker="Live vitals" title="Every heartbeat, every five seconds" text="Fever, stress and low oxygen raise an alert on your phone, often before a cow looks unwell.">
+        <Tile span={7} cls="glow" kicker={tr("Live vitals")} title={tr("Every heartbeat, every five seconds")} text={tr("Fever, stress and low oxygen raise an alert on your phone, often before a cow looks unwell.")}>
           <svg viewBox="0 0 640 150" width="100%" aria-hidden="true">
             {[10, 38, 66, 94, 122].map((y) => <path key={y} d={`M0 ${y}H640`} stroke="rgba(255,255,255,.06)" />)}
             <path className="mdraw" pathLength={1} d={big} fill="none" stroke="rgba(127,209,174,.22)" strokeWidth={2} />
             <path className="ecg3" d={big} fill="none" stroke="#7FD1AE" strokeWidth={2.5} strokeLinejoin="round" style={{ strokeDasharray: 1600, animationDuration: "8s" }} />
           </svg>
           <div className="vitals">
-            {[["Heart rate", "72 bpm"], ["Temperature", "38.6°C"], ["Oxygen", "97%"], ["Activity", "Grazing"]].map(([k, v]) => (
-              <div key={k}><span>{k}</span><b>{v}</b></div>
+            {[[tk("Heart rate"), "72 bpm"], [tk("Temperature"), "38.6°C"], [tk("Oxygen"), "97%"], [tk("Activity"), tk("Grazing")]].map(([k, v]) => (
+              <div key={k}><span>{tr(k)}</span><b className={k === "Activity" ? undefined : "ltr"}>{tr(v)}</b></div>
             ))}
           </div>
         </Tile>
-        <Tile span={5} kicker="Geofencing" title="Fences you draw with a finger" text="Tap the corners on the map. If a cow walks out, you know within seconds, with distance and direction.">
+        <Tile span={5} kicker={tr("Geofencing")} title={tr("Fences you draw with a finger")} text={tr("Tap the corners on the map. If a cow walks out, you know within seconds, with distance and direction.")}>
           <MapArt />
         </Tile>
-        <Tile span={4} kicker="AI skin check" title="Point, shoot, know" text="Photograph a cow. The app flags lumpy skin disease with a confidence score.">
+        <Tile span={4} kicker={tr("AI skin check")} title={tr("Point, shoot, know")} text={tr("Photograph a cow. The app flags lumpy skin disease with a confidence score.")}>
           <ScanArt />
         </Tile>
-        <Tile span={4} kicker="Milk records" title="Your herd’s lactation, modelled" text="Each milking is compared with the expected curve, so a drop stands out in days, not weeks.">
+        <Tile span={4} kicker={tr("Milk records")} title={tr("Your herd’s lactation, modelled")} text={tr("Each milking is compared with the expected curve, so a drop stands out in days, not weeks.")}>
           <WoodChart />
           <div className="legend">
-            <span><i className="lg-line" />Expected (Wood’s model)</span>
-            <span><i className="lg-dot" />Recorded</span>
+            <span><i className="lg-line" />{tr("Expected (Wood’s model)")}</span>
+            <span><i className="lg-dot" />{tr("Recorded")}</span>
           </div>
         </Tile>
-        <Tile span={4} kicker="Prevention and vets" title="The right medicine, a vet nearby" text="Treatments by disease and severity, and vets near your farm.">
+        <Tile span={4} kicker={tr("Prevention and vets")} title={tr("The right medicine, a vet nearby")} text={tr("Treatments by disease and severity, and vets near your farm.")}>
           <div className="dlist">
             <Row>
               <span className="thumb tone-alert th32"><Icon name="pill" size={16} /></span>
-              <div className="grow"><b>Oxytetracycline</b><span className="dsub">Mastitis · once your vet confirms it</span></div>
+              <div className="grow"><b lang="en">Oxytetracycline</b>{/* i18n-ignore: a medicine name */}<span className="dsub">{tr("Mastitis · once your vet confirms it")}</span></div>
             </Row>
             <Row>
               <span className="thumb tone-land th32"><Icon name="steth" size={16} /></span>
-              <div className="grow"><b>Vets near you</b><span className="dsub">Sorted by distance from your farm</span></div>
+              <div className="grow"><b>{tr("Vets near you")}</b><span className="dsub">{tr("Sorted by distance from your farm")}</span></div>
             </Row>
           </div>
         </Tile>
-        <Tile span={6} kicker="Marketplace" title="Sell milk to the families nearby" text="Dairy shops list products. Customers order fresh milk, ghee and yoghurt from the CowSync app.">
+        <Tile span={6} kicker={tr("Marketplace")} title={tr("Sell milk to the families nearby")} text={tr("Dairy shops list products. Customers order fresh milk, ghee and yoghurt from the CowSync app.")}>
           <div>
-            {[["milk", "Fresh milk", "From a dairy shop near you"], ["store", "Desi ghee", "Listed by local shops"], ["milk", "Yoghurt", "Order in the app"]].map(([i, n, s]) => (
+            {[["milk", tk("Fresh milk"), tk("From a dairy shop near you")], ["store", tk("Desi ghee"), tk("Listed by local shops")], ["milk", tk("Yoghurt"), tk("Order in the app")]].map(([i, n, s]) => (
               <div key={n} className="shoprow">
                 <span className="thumb tone-land th36"><Icon name={i} size={17} /></span>
-                <div className="grow"><b>{n}</b><span className="dsub">{s}</span></div>
+                <div className="grow"><b>{tr(n)}</b><span className="dsub">{tr(s)}</span></div>
               </div>
             ))}
           </div>
         </Tile>
-        <Tile span={6} cls="glow" kicker="Your data" title="Your farm, your records" text="Your herd, milk and health records belong to you. Download them as reports whenever you need them.">
+        <Tile span={6} cls="glow" kicker={tr("Your data")} title={tr("Your farm, your records")} text={tr("Your herd, milk and health records belong to you. Download them as reports whenever you need them.")}>
           <div>
-            {([["lock", "Signed-in access to your farm records"], ["download", "Reports you can download any time"], ["shield", "Payments handled by Stripe"]] as const).map(([i, t]) => (
+            {([["lock", tk("Signed-in access to your farm records")], ["download", tk("Reports you can download any time")], ["shield", tk("Payments handled by Stripe")]] as const).map(([i, t]) => (
               <div key={t} className="privrow">
                 <span className="priv-ic"><Icon name={i} size={18} /></span>
-                <span className="grow">{t}</span>
+                <span className="grow">{tr(t)}</span>
               </div>
             ))}
           </div>
@@ -213,6 +222,8 @@ export function Bento() {
 
 // ---------- how it works: nodes on one sine path, centred over the 4-column cells ----------
 export function How() {
+  const tr = getT();
+  const href = getHref();
   const W3 = 1184, G = 16, COLW = (1184 - 11 * G) / 12;
   const colx = (c: number) => c * (COLW + G);
   const xs = [0, 1, 2].map((k) => colx(4 * k) + (4 * COLW + 3 * G) / 2);
@@ -242,13 +253,13 @@ export function How() {
     </svg>
   );
   const steps: [string, string, React.ReactNode][] = [
-    ["Register your farm", "Sign up, pin your farm on the map and add your cows.", v1],
-    ["Clip on the collars", "Readings appear in the app within a minute. No wiring to install.", v2],
-    ["Get alerts, act early", "Abnormal vital signs and strays reach your phone, with vets close by.", v3],
+    [tk("Register your farm"), tk("Sign up, pin your farm on the map and add your cows."), v1],
+    [tk("Clip on the collars"), tk("Readings appear in the app within a minute. No wiring to install."), v2],
+    [tk("Get alerts, act early"), tk("Abnormal vital signs and strays reach your phone, with vets close by."), v3],
   ];
   return (
     <section id="how" className="wrap sec">
-      <SectionHead kicker="How it works" title="Up and running in an afternoon" right={<Link className="sh-link" href="/how-it-works">See the full walkthrough<Icon name="right" size={16} /></Link>} />
+      <SectionHead kicker={tr("How it works")} title={tr("Up and running in an afternoon")} right={<Link className="sh-link" href={href("/how-it-works")}>{tr("See the full walkthrough")}<Icon name="right" size={16} /></Link>} />
       <svg viewBox={`0 0 ${W3} 80`} width="100%" height="80" aria-hidden="true" className="how-wave" data-m="fade">
         <path className="mfade" d={wave} fill="none" stroke="rgba(232,180,90,.5)" strokeWidth={2} strokeDasharray="2 7" strokeLinecap="round" />
         {xs.map((x, k) => (
@@ -263,8 +274,8 @@ export function How() {
         {steps.map(([t, d, v], k) => (
           <li key={t} className="tile span4 how-tile">
             {v}
-            <h3><span className="sr">Step {k + 1}: </span>{t}</h3>
-            <p>{d}</p>
+            <h3><span className="sr">{tr("Step {n}:", { n: k + 1 })} </span>{tr(t)}</h3>
+            <p>{tr(d)}</p>
           </li>
         ))}
       </ol>
@@ -274,6 +285,7 @@ export function How() {
 
 // ---------- on the farm (scenarios, not testimonials) ----------
 export function OnTheFarm() {
+  const tr = getT();
   const small = (icon: string, tone: string, title: string, text: string) => (
     <figure className="tile scen">
       <span className={`thumb tone-${tone} th40`}><Icon name={icon} size={18} /></span>
@@ -283,20 +295,20 @@ export function OnTheFarm() {
   );
   return (
     <section className="wrap sec">
-      <SectionHead kicker="On the farm" title="What changes on day one" />
+      <SectionHead kicker={tr("On the farm")} title={tr("What changes on day one")} />
       <div className="bento">
         <figure className="tile scen-big span7">
           <svg className="topo" viewBox="0 0 680 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
             <Dial cx={640} cy={400} r={150} ticks={90} major={9} color="rgba(232,180,90,.25)" />
             <Dial cx={640} cy={400} r={210} ticks={120} major={12} color="rgba(232,180,90,.14)" className="ring3 rev" />
           </svg>
-          <span className="scen-time">02:14</span>
-          <p className="scen-quote">A fever at night reaches your phone before the morning milking, so the vet can come early.</p>
-          <figcaption><Icon name="thermo" size={16} />Live vitals · alerts in seconds</figcaption>
+          <span className="scen-time ltr">02:14</span>
+          <p className="scen-quote">{tr("A fever at night reaches your phone before the morning milking, so the vet can come early.")}</p>
+          <figcaption><Icon name="thermo" size={16} />{tr("Live vitals · alerts in seconds")}</figcaption>
         </figure>
         <div className="span5 scen-col">
-          {small("camera", "health", "Lumpy skin, caught early", "A photo flags the disease before nodules spread, so the cow is separated the same day.")}
-          {small("fence", "land", "The fence counts the herd", "No more evening head counts. A stray is reported with distance and direction.")}
+          {small("camera", "health", tr("Lumpy skin, caught early"), tr("A photo flags the disease before nodules spread, so the cow is separated the same day."))}
+          {small("fence", "land", tr("The fence counts the herd"), tr("No more evening head counts. A stray is reported with distance and direction."))}
         </div>
       </div>
     </section>
@@ -305,26 +317,29 @@ export function OnTheFarm() {
 
 // ---------- FAQ ----------
 const FAQ: [string, string][] = [
-  ["Do I need collars to use CowSync?", "No. Herd and milk records, prevention guides and the vet directory work without collars. Live vitals and fences need them."],
-  ["Which phones does it work on?", "CowSync has an Android and iOS app, and a web dashboard for farm owners and admins."],
-  ["Who can see my farm data?", "Your farm records are for you. Our support team only opens an account to help you. Read the privacy policy for the details."],
+  [tk("Do I need collars to use CowSync?"), tk("No. Herd and milk records, prevention guides and the vet directory work without collars. Live vitals and fences need them.")],
+  [tk("Which phones does it work on?"), tk("CowSync has an Android and iOS app, and a web dashboard for farm owners and admins.")],
+  [tk("Who can see my farm data?"), tk("Your farm records are for you. Our support team only opens an account to help you. Read the privacy policy for the details.")],
   // ["How do I pay?", "Basic is free. Paid plans use Stripe's secure checkout, monthly or yearly."], (back once prices are announced)
-  ["Do I have to pay now?", "No. Creating an account is free, and you pay nothing until you choose a paid plan."],
-  ["Can I talk to someone before I sign up?", "Yes. Send us a message from the contact page and we reply within one working day."],
+  [tk("Do I have to pay now?"), tk("No. Creating an account is free, and you pay nothing until you choose a paid plan.")],
+  [tk("Can I talk to someone before I sign up?"), tk("Yes. Send us a message from the contact page and we reply within one working day.")],
 ];
 
 export function FaqSection() {
+  const tr = getT();
+  const href = getHref();
   return (
     <section className="wrap sec">
       <div className="bento faq-grid">
         <div className="span5 faq-intro">
-          <span className="kicker">Questions</span>
-          <h2 className="h2-3 faq-title">Asked on every farm visit</h2>
-          <p className="lead3 lead-sm">Can’t find yours? We reply within one working day.</p>
-          <Link className="btn btn-secondary btn-lg self-start" href="/contact"><Icon name="mail" size={18} />Ask us</Link>
+          <span className="kicker">{tr("Questions")}</span>
+          <h2 className="h2-3 faq-title">{tr("Asked on every farm visit")}</h2>
+          <p className="lead3 lead-sm">{tr("Can’t find yours? We reply within one working day.")}</p>
+          <Link className="btn btn-secondary btn-lg self-start" href={href("/contact")}><Icon name="mail" size={18} />{tr("Ask us")}</Link>
         </div>
         <div className="faq-col">
-          <Faq items={FAQ} />
+          {/* <Faq items={FAQ} /> */}
+          <Faq items={FAQ.map(([q, a]) => [tr(q), tr(a)] as [string, string])} />
         </div>
       </div>
     </section>
@@ -333,16 +348,19 @@ export function FaqSection() {
 
 // ---------- blog teaser ----------
 export function BlogTeaser({ blogs }: { blogs: Blog[] | null }) {
+  const tr = getT();
+  const href = getHref();
   if (!blogs || blogs.length === 0) return null;
   return (
     <section className="wrap sec">
-      <SectionHead kicker="Field notes" title="Guides from vets and farmers" right={<Link className="btn btn-secondary" href="/blog">All articles<Icon name="right" size={16} /></Link>} />
+      <SectionHead kicker={tr("Field notes")} title={tr("Guides from vets and farmers")} right={<Link className="btn btn-secondary" href={href("/blog")}>{tr("All articles")}<Icon name="right" size={16} /></Link>} />
       <div className="bento">
         {blogs.slice(0, 3).map((b, i) => (
-          <Link key={b.sr_no} href={`/blog/${b.sr_no}`} className="tile span4 post-card">
+          <Link key={b.sr_no} href={href(`/blog/${b.sr_no}`)} className="tile span4 post-card">
             <BlogCover blog={b} seed={i} />
-            <span className="post-meta">{readMinutes(b)} min read</span>
-            <h3>{b.title}</h3>
+            <span className="post-meta">{tr("{n} min read", { n: readMinutes(b) })}</span>
+            {/* Posts are written in English. */}
+            <h3 lang="en" dir="ltr">{b.title}</h3>
           </Link>
         ))}
       </div>
@@ -369,6 +387,8 @@ export function BlogCover({ blog, seed = 0, className = "post-img" }: { blog: Bl
 
 // ---------- CTA ----------
 export function Cta() {
+  const tr = getT();
+  const href = getHref();
   return (
     <section className="wrap sec cta-sec">
       <div className="cta-box">
@@ -379,11 +399,11 @@ export function Cta() {
           <Herd cx={960} cy={205} n={18} c={17} />
         </svg>
         <div className="cta-copy">
-          <h2 className="h2-3">Bring your herd online this week</h2>
-          <p className="lead3 lead-sm">Free for your first cow. Set up in an afternoon, with a person on the phone if you want one.</p>
+          <h2 className="h2-3">{tr("Bring your herd online this week")}</h2>
+          <p className="lead3 lead-sm">{tr("Free for your first cow. Set up in an afternoon, with a person on the phone if you want one.")}</p>
           <div className="actions">
-            <Link className="btn btn-hay btn-lg" href="/signup">Create a farm account</Link>
-            <Link className="btn btn-ghostdark btn-lg" href="/contact"><Icon name="phone2" size={18} />Talk to us</Link>
+            <Link className="btn btn-hay btn-lg" href={href("/signup")}>{tr("Create a farm account")}</Link>
+            <Link className="btn btn-ghostdark btn-lg" href={href("/contact")}><Icon name="phone2" size={18} />{tr("Talk to us")}</Link>
           </div>
         </div>
       </div>

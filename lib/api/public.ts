@@ -4,6 +4,7 @@
  * - every request has a timeout;
  * - errors become short, human messages (UX-03); raw server text is never shown.
  */
+import { fmtDate, tk, type Lang } from "@/lib/i18n";
 import { API_BASE } from "@/lib/env";
 
 export { API_BASE };
@@ -15,14 +16,14 @@ export class ApiError extends Error {
 }
 
 const HUMAN: Record<number, string> = {
-  0: "We can't reach CowSync right now. Check your connection and try again.",
-  400: "Some details look wrong. Check the form and try again.",
-  401: "Your username or password is not right.",
-  403: "This account can't do that. Contact support if you think this is a mistake.",
-  404: "We couldn't find that.",
-  409: "That already exists.",
-  429: "Too many attempts. Wait a minute and try again.",
-  500: "Something went wrong on our side. Try again in a minute.",
+  0: tk("We can't reach CowSync right now. Check your connection and try again."),
+  400: tk("Some details look wrong. Check the form and try again."),
+  401: tk("Your username or password is not right."),
+  403: tk("This account can't do that. Contact support if you think this is a mistake."),
+  404: tk("We couldn't find that."),
+  409: tk("That already exists."),
+  429: tk("Too many attempts. Wait a minute and try again."),
+  500: tk("Something went wrong on our side. Try again in a minute."),
 };
 
 export const humanError = (status: number) => HUMAN[status] || HUMAN[status >= 500 ? 500 : 400];
@@ -110,7 +111,9 @@ export const readMinutes = (b: Blog) => {
   return Math.max(1, Math.round(words / 200));
 };
 
-export const formatDate = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-};
+// export const formatDate = (iso: string) => {
+//   const d = new Date(iso);
+//   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+// };
+/** "17 December 2026", or the same date in Urdu. Empty for a missing or bad date. */
+export const formatDate = (iso: string, lang: Lang = "en") => fmtDate(lang, iso, { day: "numeric", month: "long", year: "numeric" });

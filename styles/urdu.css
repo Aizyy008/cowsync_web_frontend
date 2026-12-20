@@ -1,0 +1,91 @@
+/*
+ * Urdu (right to left). Layout mirrors through logical properties (margin-inline-start, inset-inline-end, ...)
+ * written in the other stylesheets; this file only holds what is different about Urdu text itself.
+ * Fonts: Naskh for text and controls, Nastaliq for big public headings. Latin inside Urdu (CowSync, numbers,
+ * codes) falls through to Inter, because the Urdu fonts carry the Arabic-script subset only.
+ */
+[lang="ur"] {
+  --f-ui: var(--font-naskh), var(--font-inter), "Inter", system-ui, sans-serif;
+  --f-display: var(--font-naskh), var(--font-manrope), "Manrope", var(--font-inter), system-ui, sans-serif;
+  --f-urdu-head: var(--font-nastaliq), var(--font-naskh), var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--f-ui);
+  /* Arabic script needs room above and below; tight Latin letter spacing breaks joined letters. */
+  letter-spacing: 0;
+}
+[lang="ur"] :where(h1, h2, h3, h4, b, strong, button, .btn, input, select, textarea, label) {
+  letter-spacing: 0;
+}
+/* Back in English inside an Urdu page: blog post bodies, code, e-mail addresses. */
+[lang="ur"] [lang="en"] {
+  --f-ui: var(--font-inter), "Inter", system-ui, sans-serif;
+  --f-display: var(--font-manrope), "Manrope", var(--font-inter), system-ui, sans-serif;
+  font-family: var(--f-ui);
+}
+
+/* Arrows and chevrons that mean "forward" or "back" point the other way in right to left. */
+[dir="rtl"] .rtl-flip,
+[dir="rtl"] [data-rtl-flip] {
+  transform: scaleX(-1);
+}
+/* Things that stay left to right inside Urdu: numbers with units, times, codes, charts and maps. */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir="rtl"] .ltr-block {
+  direction: ltr;
+}
+
+/* ---------- language switch (components/i18n/LangSwitch.tsx) ---------- */
+/* Public header: one link, in the other language, always in view. */
+.cs .langsw-link{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #DCE3DE;background:#fff;color:#14201A;text-decoration:none;font-size:14px;font-weight:600;line-height:1;white-space:nowrap}
+.cs .langsw-link:hover{background:#F2F4F0}
+.cs .langsw-link.dark{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:#fff}
+.cs .langsw-link.dark:hover{background:rgba(255,255,255,.12)}
+.cs .langsw-link:focus-visible{outline:2px solid #E8B45A;outline-offset:2px}
+/* System Arabic font for the one word "اردو" on English pages, so English visitors never download the Urdu font. */
+.cs .langsw-link[lang="ur"] span{font-family:system-ui,"Segoe UI","Noto Naskh Arabic",Tahoma,sans-serif;font-size:15px;line-height:1.2}
+.cs .langsw-link[lang="en"] span{font-family:var(--font-inter),"Inter",system-ui,sans-serif}
+@media (max-width:900px){
+  .cs .nav3 .langsw-link{margin-inline-start:auto}
+  .cs .nav3 .langsw-link ~ .menu-btn{margin-inline-start:0}
+}
+@media (max-width:360px){.cs .nav3 .in{gap:12px}}
+
+/* The small nudge on a link's trailing arrow goes the reading way. */
+@media (hover:hover){
+  .cs[dir="rtl"] a:hover>.i:last-child:not(:first-child){transform:translateX(-3px)}
+  .cs[dir="rtl"] a:hover>.i.rtl-flip:last-child:not(:first-child){transform:translateX(-3px) scaleX(-1)}
+}
+
+/*
+ * Drawings keep their own geometry in Urdu: SVG text is anchored by x, and "start" would mean the right end of
+ * the text in right to left, pushing labels out of the picture. Urdu words inside still read right to left.
+ */
+.cs[dir="rtl"] svg{direction:ltr}
+
+/* Reveal motion comes in from the reading side. */
+@media (min-width:901px){
+  .cs[dir="rtl"] .rv:not(.rv-in)[data-m="left"]{transform:translateX(28px)}
+  .cs[dir="rtl"] .rv:not(.rv-in)[data-m="right"]{transform:translateX(-28px)}
+}
+
+/* The reading bar fills from the start of the line. */
+.cs[dir="rtl"] .m-progress{transform-origin:100% 50%}
+
+/* Sign-in pages: logo and language switch on one row. */
+.cs .auth-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+
+/* Direction-dependent motion and positions that logical properties cannot express. */
+.cs[dir="rtl"] .select{background-position:17px 18px,12px 18px}
+.cs[dir="rtl"] .ic-bar i{transform-origin:right}
+.cs[dir="rtl"] .auth-scene.s-login[data-on="false"]{transform:translateX(90px)}
+.cs[dir="rtl"] .auth-scene.s-signup[data-on="false"],.cs[dir="rtl"] .auth-scene.s-forgot[data-on="false"]{transform:translateX(-90px)}
+.cs[dir="rtl"] .auth-pane.p-login[data-on="false"]{transform:translateX(40px)}
+.cs[dir="rtl"] .auth-pane.p-signup[data-on="false"],.cs[dir="rtl"] .auth-pane.p-forgot[data-on="false"]{transform:translateX(-40px)}
+@media (min-width:901px){
+  .cs[dir="rtl"] .auth.sw.is-signup .auth-sweep::before,.cs[dir="rtl"] .auth.sw.is-forgot .auth-sweep::before{transform:translate(-100%,-50%)}
+  .cs[dir="rtl"] .auth.sw.is-signup .authside,.cs[dir="rtl"] .auth.sw.is-forgot .authside{transform:translateX(-100%)}
+  .cs[dir="rtl"] .auth.sw.is-signup .auth-main,.cs[dir="rtl"] .auth.sw.is-forgot .auth-main{transform:translateX(100%)}
+}
+@media (max-width:1100px){.cs[dir="rtl"] .phone-pos{transform-origin:bottom left}}

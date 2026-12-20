@@ -2,6 +2,8 @@
  * Sign-in and password reset for the web, through our own server routes. Tokens are set as httpOnly
  * cookies by the server and never reach this code.
  */
+import { tk } from "@/lib/i18n";
+
 export type WebUser = { id: number; username: string; first_name: string; last_name: string; full_name: string; role: string; image_url: string | null };
 
 export class WebAuthError extends Error {
@@ -10,7 +12,8 @@ export class WebAuthError extends Error {
   }
 }
 
-const OFFLINE = "We can't reach CowSync right now. Check your connection and try again.";
+// Messages are marked for translation (tk); the screen that shows them passes them through t().
+const OFFLINE = tk("We can't reach CowSync right now. Check your connection and try again.");
 
 async function post<T>(url: string, body: unknown): Promise<T> {
   let r: Response;
@@ -22,7 +25,7 @@ async function post<T>(url: string, body: unknown): Promise<T> {
   const d = await r.json().catch(() => null);
   if (!r.ok) {
     const e = d?.error;
-    const msg = r.status === 429 ? "Too many attempts. Wait a minute and try again." : (typeof e?.message === "string" && e.message) || (r.status >= 500 ? "Something went wrong on our side. Try again in a minute." : "That didn't work. Please try again.");
+    const msg = r.status === 429 ? tk("Too many attempts. Wait a minute and try again.") : (typeof e?.message === "string" && e.message) || (r.status >= 500 ? tk("Something went wrong on our side. Try again in a minute.") : tk("That didn't work. Please try again."));
     throw new WebAuthError(r.status, e?.code || "error", msg, e?.fields || {});
   }
   return d as T;
