@@ -531,6 +531,8 @@
 .cs .gold{color:#E8B45A}
 .cs .svg-display{font-family:var(--f-display)}
 .cs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* A table ignores width:1px and leaked its hidden rows past a phone's edge; as a block it stays 1px. */
+.cs table.sr{display:block;margin:0;padding:0;border:0;clip-path:inset(50%)}
 .cs .skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:1000;background:#fff;color:#022C20;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}
 .cs .skip:focus{top:12px;box-shadow:var(--sh-2)}
 .cs a:focus-visible,.cs button:focus-visible,.cs input:focus-visible,.cs textarea:focus-visible,.cs select:focus-visible,.cs [tabindex]:focus-visible{outline:3px solid #E8B45A;outline-offset:2px}

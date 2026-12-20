@@ -20,8 +20,9 @@ export function saveLang(lang: Lang) {
  * language, to the same page in that language; the cookie remembers the choice for the next visit.
  * "toggle" (signed-in workspaces): one URL, so both languages are shown, the choice is saved and the page is
  * rendered again on the server.
+ * "button" (workspace top bar): one button, written in the other language, that switches like "toggle".
  */
-export default function LangSwitch({ mode = "link", className = "", dark = false }: { mode?: "link" | "toggle"; className?: string; dark?: boolean }) {
+export default function LangSwitch({ mode = "link", className = "", dark = false }: { mode?: "link" | "toggle" | "button"; className?: string; dark?: boolean }) {
   const lang = useLang();
   const t = useT();
   const path = usePathname() || "/";
@@ -53,22 +54,37 @@ export default function LangSwitch({ mode = "link", className = "", dark = false
     );
   }
 
+  const choose = (l: Lang) => {
+    if (l === lang) return;
+    saveLang(l);
+    start(() => router.refresh());
+  };
+
+  if (mode === "button") {
+    const other: Lang = lang === "ur" ? "en" : "ur";
+    return (
+      <button type="button" className={`${cls} langsw-btn`} lang={other} aria-label={`${t("Language")}: ${NAME[other]}`} aria-busy={busy || undefined} disabled={busy} onClick={() => choose(other)}>
+        <Icon name="globe" size={16} />
+        <span>{NAME[other]}</span>
+      </button>
+    );
+  }
+
   return (
-    <div className={cls} role="radiogroup" aria-label={t("Language")} aria-busy={busy || undefined}>
+    <div
+      className={cls}
+      role="radiogroup"
+      aria-label={t("Language")}
+      aria-busy={busy || undefined}
+      onKeyDown={(e) => {
+        // Two choices: any arrow key moves to the other one, as native radios do.
+        if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+        e.preventDefault();
+        choose(lang === "ur" ? "en" : "ur");
+      }}
+    >
       {LANGS.map((l) => (
-        <button
-          key={l}
-          type="button"
-          role="radio"
-          lang={l}
-          aria-checked={l === lang}
-          disabled={busy}
-          onClick={() => {
-            if (l === lang) return;
-            saveLang(l);
-            start(() => router.refresh());
-          }}
-        >
+        <button key={l} type="button" role="radio" lang={l} aria-checked={l === lang} tabIndex={l === lang ? 0 : -1} disabled={busy} onClick={() => choose(l)}>
           {NAME[l]}
         </button>
       ))}

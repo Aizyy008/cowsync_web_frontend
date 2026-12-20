@@ -3,10 +3,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/public/Icon";
 import { EmptyState, SearchBox, SkeletonRows } from "@/components/console/ui";
-import { fmtWhen, useApi, useUrlState } from "@/lib/console/hooks";
+import { useApi, useUrlState } from "@/lib/console/hooks";
 import { useFarm } from "./FarmShell";
 import { CollarBadge, FarmErrorState } from "./bits";
 import type { Collar } from "@/lib/farm/api";
+import { tk } from "@/lib/i18n";
+import { useFmt, useT } from "@/lib/i18n/client";
 
 type Field = "temperature" | "heart_rate" | "oxygen_saturation" | "humidity";
 const FIELDS: Field[] = ["temperature", "heart_rate", "oxygen_saturation", "humidity"];
@@ -37,9 +39,9 @@ const SPAN: Record<Field, [number, number]> = { temperature: [36.5, 41], heart_r
 const fmt = (f: Field, v: number) => (f === "temperature" ? v.toFixed(1) : Math.round(v).toString());
 
 const REASON: Record<string, string> = {
-  firebase: "Live collar data isn't connected yet, so this shows the last reading CowSync stored.",
-  no_path: "This collar hasn't been linked to its data feed yet. Ask CowSync support to finish the setup.",
-  error: "The collar feed didn't answer just now. Showing the last stored reading; it retries every 10 seconds.",
+  firebase: tk("Live collar data isn't connected yet, so this shows the last reading CowSync stored."),
+  no_path: tk("This collar hasn't been linked to its data feed yet. Ask CowSync support to finish the setup."),
+  error: tk("The collar feed didn't answer just now. Showing the last stored reading; it retries every 10 seconds."),
 };
 
 // The half-dial was replaced on 18 Dec 2026 by LiveVital (a live line per vital). Kept for reference.
@@ -111,6 +113,9 @@ type Pt = { t: number; v: number };
 
 /** A live card per vital: the value now, and a line of its recent readings that moves on as new ones arrive. */
 function LiveVital({ f, v, r, state, note, pts, at }: { f: Field; v: number | null; r: Range; state: string | null; note?: string; pts: Pt[]; at: string | null }) {
+  const tr = useT();
+  const fm = useFmt();
+  const name = tr(r.name);
   const [ref, W] = useWidth<HTMLDivElement>(80);
   const verdict = !NO_VERDICT.includes(f);
   const bad = verdict && (state === "low" || state === "high");
@@ -131,15 +136,15 @@ function LiveVital({ f, v, r, state, note, pts, at }: { f: Field; v: number | nu
         <span className="thumb tone-health" aria-hidden="true">
           <Icon name={ICON[f]} size={16} />
         </span>
-        <b>{r.name}</b>
+        <b>{name}</b>
       </div>
-      <div className="frm-live-v">
+      <div className="frm-live-v ltr">
         <b>{v == null ? "–" : fmt(f, v)}</b>
-        <span>{r.unit}</span>
+        <span>{tr(r.unit)}</span>
       </div>
       <div ref={ref} className="frm-live-line">
         {pts.length >= 2 ? (
-          <svg width={W} height={H} role="img" aria-label={`${r.name}, last ${pts.length} readings${at ? `, latest ${fmtWhen(at)}` : ""}`}>
+          <svg width={W} height={H} role="img" aria-label={at ? tr("{name}, last {n} readings, latest {when}", { name, n: pts.length, when: fm.when(at) }) : tr("{name}, last {n} readings", { name, n: pts.length })}>
             <defs>
               <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0" stopColor={tone} stopOpacity=".22" />
@@ -155,11 +160,11 @@ function LiveVital({ f, v, r, state, note, pts, at }: { f: Field; v: number | nu
             <circle cx={X(last.t)} cy={Y(last.v)} r="3.5" fill={tone} stroke="var(--surface)" strokeWidth="1.5" />
           </svg>
         ) : (
-          <p className="muted small">{v == null ? "No line yet" : "Line starts after the next reading"}</p>
+          <p className="muted small">{v == null ? tr("No line yet") : tr("Line starts after the next reading")}</p>
         )}
       </div>
       <p className="frm-dial-r">
-        {v == null ? "Not measured" : note ? note : bad ? `${state === "high" ? "Above" : "Below"} normal (${r.low} to ${r.high})` : `Normal ${r.low} to ${r.high}`}
+        {v == null ? tr("Not measured") : note ? note : bad ? (state === "high" ? tr("Above normal ({low} to {high})", { low: r.low, high: r.high }) : tr("Below normal ({low} to {high})", { low: r.low, high: r.high })) : tr("Normal {low} to {high}", { low: r.low, high: r.high })}
       </p>
     </div>
   );
@@ -167,6 +172,8 @@ function LiveVital({ f, v, r, state, note, pts, at }: { f: Field; v: number | nu
 
 /** One vital over time, with the normal band behind the line. */
 function Trend({ h, f, r }: { h: History; f: Field; r: Range }) {
+  const tr = useT();
+  const fm = useFmt();
   const [ref, W] = useWidth<HTMLDivElement>();
   const [hi, setHi] = useState<number | null>(null);
   const pts = h.points.filter((p) => p[f] != null).map((p) => ({ t: new Date(p.t).getTime(), v: p[f] as number }));
@@ -174,7 +181,7 @@ function Trend({ h, f, r }: { h: History; f: Field; r: Range }) {
   if (pts.length < 2)
     return (
       <div ref={ref} className="frm-trend-empty">
-        <p className="muted">Not enough readings in this window to draw a line.</p>
+        <p className="muted">{tr("Not enough readings in this window to draw a line.")}</p>
       </div>
     );
   const t0 = Date.now() - h.hours * 3600e3, t1 = Date.now();
@@ -185,7 +192,8 @@ function Trend({ h, f, r }: { h: History; f: Field; r: Range }) {
   const Y = (v: number) => PT + (1 - (v - y0) / (y1 - y0)) * (H - PT - PB);
   const d = pts.map((p, k) => `${k ? "L" : "M"}${X(p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(" ");
   const ticks = h.hours <= 24 ? 4 : 7;
-  const tl = (t: number) => (h.hours <= 24 ? new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
+  // const tl = (t: number) => (h.hours <= 24 ? new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
+  const tl = (t: number) => (h.hours <= 24 ? fm.time(new Date(t).toISOString(), { hour: "2-digit", minute: "2-digit", hour12: false }) : fm.date(new Date(t).toISOString(), { day: "numeric", month: "short" }));
   const p = hi != null ? pts[hi] : null;
   return (
     <div ref={ref} className="frm-trend">
@@ -193,7 +201,7 @@ function Trend({ h, f, r }: { h: History; f: Field; r: Range }) {
         width={W}
         height={H}
         role="img"
-        aria-label={`${r.name} over the last ${h.hours} hours, ${pts.length} readings`}
+        aria-label={tr("{name} over the last {h} hours, {n} readings", { name: tr(r.name), h: h.hours, n: pts.length })}
         onMouseLeave={() => setHi(null)}
         onMouseMove={(e) => {
           const x = e.clientX - (e.currentTarget.getBoundingClientRect().left || 0);
@@ -228,10 +236,10 @@ function Trend({ h, f, r }: { h: History; f: Field; r: Range }) {
       </svg>
       {p && (
         <div className="frm-tip" style={{ left: Math.min(W - 150, Math.max(0, X(p.t) - 70)) }}>
-          <b>
-            {fmt(f, p.v)} {r.unit}
+          <b className="ltr">
+            {fmt(f, p.v)} {tr(r.unit)}
           </b>
-          <span>{new Date(p.t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+          <span>{fm.dateTime(new Date(p.t).toISOString(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
         </div>
       )}
     </div>
@@ -239,6 +247,8 @@ function Trend({ h, f, r }: { h: History; f: Field; r: Range }) {
 }
 
 function CowVitals({ id }: { id: number }) {
+  const tr = useT();
+  const fm = useFmt();
   const { data, error, reload } = useApi<Vitals>(`farm/cows/${id}/vitals`);
   const [hours, setHours] = useState(24);
   const [field, setField] = useState<Field>("temperature");
@@ -277,32 +287,32 @@ function CowVitals({ id }: { id: number }) {
         <div style={{ minWidth: 0 }}>
           <h2>{data.cow.label}</h2>
           <p className="muted">
-            {data.cow.breed} · {data.cow.farm}
+            {tr(data.cow.breed)} · {data.cow.farm}
           </p>
         </div>
         <div className="frm-vit-meta">
           <CollarBadge collar={data.collar} pill />
-          {rd?.recorded_at && <span className="muted small">Reading {fmtWhen(rd.recorded_at)}</span>}
+          {rd?.recorded_at && <span className="muted small">{tr("Reading {when}", { when: fm.when(rd.recorded_at) })}</span>}
           <Link className="btn btn-secondary btn-sm" href={`/farm/cows?open=${data.cow.id}`}>
-            Cow profile
+            {tr("Cow profile")}
           </Link>
         </div>
       </div>
       {data.reason === "no_collar" ? (
         <div className="card">
-          <EmptyState art="pulse" title="No collar on this cow" text="Collars are fitted by CowSync with your plan. Once one is assigned, its readings appear here every few seconds." />
+          <EmptyState art="pulse" title={tr("No collar on this cow")} text={tr("Collars are fitted by CowSync with your plan. Once one is assigned, its readings appear here every few seconds.")} />
         </div>
       ) : (
         <>
           {notice && (
             <div className="alert alert-info">
               <Icon name="info" size={16} />
-              <span>{notice}</span>
+              <span>{tr(notice)}</span>
             </div>
           )}
           {!rd ? (
             <div className="card">
-              <EmptyState art="pulse" title="No readings yet" text="The collar hasn't sent anything CowSync could store. Check it is charged and within range of the barn." />
+              <EmptyState art="pulse" title={tr("No readings yet")} text={tr("The collar hasn't sent anything CowSync could store. Check it is charged and within range of the barn.")} />
             </div>
           ) : (
             <>
@@ -316,7 +326,7 @@ function CowVitals({ id }: { id: number }) {
                     state={rd[`${f}_state`]}
                     pts={series[f]}
                     at={rd.recorded_at}
-                    note={rd.experimental?.includes(f) ? "Experimental, not used for alerts" : f === "temperature" && rd.heat_stress ? "Hot and humid: heat stress likely" : undefined}
+                    note={rd.experimental?.includes(f) ? tr("Experimental, not used for alerts") : f === "temperature" && rd.heat_stress ? tr("Hot and humid: heat stress likely") : undefined}
                   />
                 ))}
               </div>
@@ -326,8 +336,8 @@ function CowVitals({ id }: { id: number }) {
                     <Icon name="cow" size={16} />
                   </span>
                   <div>
-                    <span className="muted small">Posture</span>
-                    <b>{data.posture === "lying" ? "Lying down" : data.posture === "standing" ? "Standing" : "Unknown"}</b>
+                    <span className="muted small">{tr("Posture")}</span>
+                    <b>{data.posture === "lying" ? tr("Lying down") : data.posture === "standing" ? tr("Standing") : tr("Unknown")}</b>
                   </div>
                 </div>
                 <div className="card frm-mini">
@@ -335,8 +345,8 @@ function CowVitals({ id }: { id: number }) {
                     <Icon name="compass" size={16} />
                   </span>
                   <div>
-                    <span className="muted small">Moving at</span>
-                    <b>{rd.speed != null && rd.speed > 0 ? `${rd.speed.toFixed(1)} m/s` : "Still"}</b>
+                    <span className="muted small">{tr("Moving at")}</span>
+                    <b>{rd.speed != null && rd.speed > 0 ? <span className="ltr">{rd.speed.toFixed(1)} m/s</span> : tr("Still")}</b>
                   </div>
                 </div>
                 <div className="card frm-mini">
@@ -344,13 +354,13 @@ function CowVitals({ id }: { id: number }) {
                     <Icon name="pin" size={16} />
                   </span>
                   <div>
-                    <span className="muted small">Position</span>
+                    <span className="muted small">{tr("Position")}</span>
                     {rd.position ? (
                       <Link className="frm-link" href="/farm/geofence">
-                        On the fence map
+                        {tr("On the fence map")}
                       </Link>
                     ) : (
-                      <b>No GPS fix</b>
+                      <b>{tr("No GPS fix")}</b>
                     )}
                   </div>
                 </div>
@@ -359,19 +369,19 @@ function CowVitals({ id }: { id: number }) {
           )}
           <section className="card frm-vit-hist" aria-labelledby="frm-hist-h">
             <div className="frm-side-h">
-              <h3 id="frm-hist-h">History</h3>
-              <div className="seg3" role="radiogroup" aria-label="Window" style={{ width: "auto" }}>
+              <h3 id="frm-hist-h">{tr("History")}</h3>
+              <div className="seg3" role="radiogroup" aria-label={tr("Window")} style={{ width: "auto" }}>
                 {[6, 24, 72, 168].map((hh) => (
                   <button key={hh} type="button" role="radio" aria-checked={hours === hh} className={hours === hh ? "on" : ""} onClick={() => setHours(hh)}>
-                    {hh < 48 ? `${hh} h` : `${hh / 24} days`}
+                    {hh < 48 ? tr("{h} h", { h: hh }) : tr("{d} days", { d: hh / 24 })}
                   </button>
                 ))}
               </div>
             </div>
-            <div className="frm-tabs" role="group" aria-label="Vital">
+            <div className="frm-tabs" role="group" aria-label={tr("Vital")}>
               {FIELDS.map((f) => (
                 <button key={f} type="button" className={`chipbtn${field === f ? " on" : ""}`} aria-pressed={field === f} onClick={() => setField(f)}>
-                  {data.ranges[f].name}
+                  {tr(data.ranges[f].name)}
                 </button>
               ))}
             </div>
@@ -384,6 +394,8 @@ function CowVitals({ id }: { id: number }) {
 }
 
 export function VitalsPage() {
+  const tr = useT();
+  const fm = useFmt();
   const { ctx, scope } = useFarm();
   const url = useUrlState();
   const { data, error, reload } = useApi<CollarList>("farm/collars");
@@ -400,12 +412,12 @@ export function VitalsPage() {
     return () => clearInterval(t);
   }, [reload]);
 
-  const sub = data ? (data.total ? `${data.online ?? 0} of ${data.total} collars reporting` : "No collars yet") : "Collar readings for each cow";
+  const sub = data ? (data.total ? tr("{n} of {total} collars reporting", { n: data.online ?? 0, total: data.total }) : tr("No collars yet")) : tr("Collar readings for each cow");
   return (
     <>
       <div className="pagehead">
         <div>
-          <h1>Live vitals</h1>
+          <h1>{tr("Live vitals")}</h1>
           <p className="muted">{sub}</p>
         </div>
       </div>
@@ -419,15 +431,15 @@ export function VitalsPage() {
         </div>
       ) : data.total === 0 ? (
         <div className="card">
-          <EmptyState art="pulse" title="No collars on your cows" text="Each CowSync collar reads temperature, heart rate, blood oxygen and position. Collars come with your plan and are fitted by the CowSync team." />
+          <EmptyState art="pulse" title={tr("No collars on your cows")} text={tr("Each CowSync collar reads temperature, heart rate, blood oxygen and position. Collars come with your plan and are fitted by the CowSync team.")} />
         </div>
       ) : (
         <div className={`frm-vitals${sel ? "" : " is-solo"}`}>
-          <aside className="card frm-collars" aria-label="Collared cows">
-            <SearchBox value={q} onChange={setQ} placeholder="Find a cow" label="Find a cow" />
+          <aside className="card frm-collars" aria-label={tr("Collared cows")}>
+            <SearchBox value={q} onChange={setQ} placeholder={tr("Find a cow")} label={tr("Find a cow")} />
             {rows.length === 0 ? (
               <p className="muted frm-hint" style={{ padding: "12px 4px" }}>
-                No collared cow matches.
+                {tr("No collared cow matches.")}
               </p>
             ) : (
               <ul>
@@ -436,9 +448,9 @@ export function VitalsPage() {
                     <button type="button" className={`frm-collar-row${r.cow.id === sel ? " on" : ""}`} aria-current={r.cow.id === sel ? "true" : undefined} onClick={() => url.set({ cow: r.cow.id }, { resetPage: false })}>
                       <span className="frm-fence-main">
                         <b>{r.cow.label}</b>
-                        <span className="muted">{r.recorded_at ? fmtWhen(r.recorded_at) : "No reading yet"}</span>
+                        <span className="muted">{r.recorded_at ? fm.when(r.recorded_at) : tr("No reading yet")}</span>
                       </span>
-                      {r.out_of_range > 0 ? <span className="chip tone-alert">{r.out_of_range} out of range</span> : <CollarBadge collar={r.collar} />}
+                      {r.out_of_range > 0 ? <span className="chip tone-alert">{tr("{n} out of range", { n: r.out_of_range })}</span> : <CollarBadge collar={r.collar} />}
                     </button>
                   </li>
                 ))}

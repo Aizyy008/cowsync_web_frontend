@@ -45,14 +45,20 @@ export function fmtDate(lang: Lang, d: DateIn, opts: Intl.DateTimeFormatOptions 
   return Number.isNaN(x.getTime()) ? "" : x.toLocaleDateString(localeOf(lang), opts);
 }
 
+/** Urdu clocks are 24-hour: the browsers' Urdu data writes AM/PM in English letters inside Urdu text. */
+const clockOpts = (lang: Lang, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptions =>
+  lang === "ur" && opts.hour ? { ...opts, hour12: undefined, hourCycle: "h23" } : opts;
+
 export function fmtTime(lang: Lang, d: DateIn, opts: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" }) {
   const x = toDate(d);
-  return Number.isNaN(x.getTime()) ? "" : x.toLocaleTimeString(localeOf(lang), opts);
+  // return Number.isNaN(x.getTime()) ? "" : x.toLocaleTimeString(localeOf(lang), opts);
+  return Number.isNaN(x.getTime()) ? "" : x.toLocaleTimeString(localeOf(lang), clockOpts(lang, opts));
 }
 
 export function fmtDateTime(lang: Lang, d: DateIn, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) {
   const x = toDate(d);
-  return Number.isNaN(x.getTime()) ? "" : x.toLocaleString(localeOf(lang), opts);
+  // return Number.isNaN(x.getTime()) ? "" : x.toLocaleString(localeOf(lang), opts);
+  return Number.isNaN(x.getTime()) ? "" : x.toLocaleString(localeOf(lang), clockOpts(lang, opts));
 }
 
 // ---------- public URLs ----------

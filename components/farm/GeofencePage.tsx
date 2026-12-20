@@ -5,25 +5,33 @@ import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import EmptyArt from "@/components/console/EmptyArt";
 import { Btn, Drawer, EmptyState, Field, Modal, SkeletonRows } from "@/components/console/ui";
-import { fmtDate, fmtWhen, qs, useApi, useUrlState } from "@/lib/console/hooks";
+import { qs, useApi, useUrlState } from "@/lib/console/hooks";
 import { useFarm } from "./FarmShell";
 import { FarmErrorState } from "./bits";
 import { geocode, mapsConfigured, MapView, type Dot, type LatLng, type Shape } from "./map/GoogleMap";
-import { acresText, areaText, lengthText, MAX_CORNERS, metrics, shapeProblem } from "@/lib/farm/geo";
-import { api, ConsoleError, minutesText, plural, type Fence, type FenceDetail, type FenceKind, type FenceList } from "@/lib/farm/api";
+import { acresText as acresEn, areaText as areaEn, lengthText as lengthEn, MAX_CORNERS, metrics, shapeProblem } from "@/lib/farm/geo";
+import { useFmt, useT } from "@/lib/i18n/client";
+import { api, ConsoleError, type Fence, type FenceDetail, type FenceKind, type FenceList } from "@/lib/farm/api";
 
 type DraftState = { editId: number | null; farm: string; name: string; kind: FenceKind; path: LatLng[]; undo: LatLng[][] };
 
 const fencePoints = (f: Fence): LatLng[] => (f.polygon && f.polygon.length ? f.polygon : [f.centre]);
 const circleRadius = (f: Fence) => Math.sqrt(Math.max(0, f.area) / Math.PI);
 
+/** Area, length and time in the page language. */
+function useGeoFmt() {
+  const f = useFmt();
+  return { ...f, areaText: (m2: number) => areaEn(m2, f.lang), acresText: (m2: number) => acresEn(m2, f.lang), lengthText: (m: number) => lengthEn(m, f.lang), minutesText: f.mins };
+}
+
 function KindSeg({ value, onChange }: { value: FenceKind; onChange: (k: FenceKind) => void }) {
+  const tr = useT();
   return (
-    <div className="seg3 frm-kind" role="radiogroup" aria-label="Type">
+    <div className="seg3 frm-kind" role="radiogroup" aria-label={tr("Type")}>
       {(
         [
-          ["keep_in", "Keep cows in", "fence"],
-          ["keep_out", "No-go zone", "ban"],
+          ["keep_in", tr("Keep cows in"), "fence"],
+          ["keep_out", tr("No-go zone"), "ban"],
         ] as const
       ).map(([k, label, icon]) => (
         <button key={k} type="button" role="radio" aria-checked={value === k} className={value === k ? "on" : ""} onClick={() => onChange(k)}>
@@ -57,6 +65,8 @@ function DrawPanel({
   onCancel: () => void;
   onFind: (q: string) => void;
 }) {
+  const tr = useT();
+  const { areaText, acresText, lengthText } = useGeoFmt();
   const m = metrics(d.path);
   const problem = d.path.length >= 3 ? shapeProblem(d.path) : null;
   const [q, setQ] = useState("");
@@ -65,17 +75,17 @@ function DrawPanel({
   return (
     <div className="card frm-draw" aria-live="polite">
       <div className="frm-side-h">
-        <h2>{d.editId ? "Edit fence" : "New fence"}</h2>
+        <h2>{d.editId ? tr("Edit fence") : tr("New fence")}</h2>
       </div>
       <ol className="frm-draw-steps">
-        <li className={d.path.length >= 3 ? "done" : ""}>Tap the map at each corner of the field, in order around it.</li>
-        <li>Drag a corner to move it, or drag a midpoint to add one.</li>
+        <li className={d.path.length >= 3 ? "done" : ""}>{tr("Tap the map at each corner of the field, in order around it.")}</li>
+        <li>{tr("Drag a corner to move it, or drag a midpoint to add one.")}</li>
       </ol>
       {!d.editId && farms.length > 1 && (
-        <Field label="Farm" required error={errs.farm}>
+        <Field label={tr("Farm")} required error={errs.farm}>
           {(id, db) => (
             <select id={id} aria-describedby={db} className="input" value={d.farm} onChange={(e) => setD((x) => ({ ...x, farm: e.target.value }))}>
-              <option value="">Choose a farm</option>
+              <option value="">{tr("Choose a farm")}</option>
               {farms.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.name}
@@ -85,11 +95,11 @@ function DrawPanel({
           )}
         </Field>
       )}
-      <Field label="Name" required error={errs.name}>
-        {(id, db) => <input id={id} aria-describedby={db} className="input" maxLength={80} placeholder="e.g. North paddock" value={d.name} onChange={(e) => setD((x) => ({ ...x, name: e.target.value }))} />}
+      <Field label={tr("Name")} required error={errs.name}>
+        {(id, db) => <input id={id} aria-describedby={db} className="input" maxLength={80} placeholder={tr("e.g. North paddock")} value={d.name} onChange={(e) => setD((x) => ({ ...x, name: e.target.value }))} />}
       </Field>
       <KindSeg value={d.kind} onChange={(kind) => setD((x) => ({ ...x, kind }))} />
-      <p className="frm-hint">{d.kind === "keep_out" ? "An alert is raised when a cow walks into this area, such as a pond, road or crop." : "An alert is raised when a cow leaves this area."}</p>
+      <p className="frm-hint">{d.kind === "keep_out" ? tr("An alert is raised when a cow walks into this area, such as a pond, road or crop.") : tr("An alert is raised when a cow leaves this area.")}</p>
 
       <form
         className="frm-find"
@@ -100,55 +110,55 @@ function DrawPanel({
         }}
       >
         <label className="sr" htmlFor="frm-find-q">
-          Find a place on the map
+          {tr("Find a place on the map")}
         </label>
-        <input id="frm-find-q" className="input" placeholder="Find a village or town" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button type="submit" className="btn btn-secondary btn-sm" aria-label="Find on the map">
+        <input id="frm-find-q" className="input" placeholder={tr("Find a village or town")} value={q} onChange={(e) => setQ(e.target.value)} />
+        <button type="submit" className="btn btn-secondary btn-sm" aria-label={tr("Find on the map")}>
           <Icon name="search" size={15} />
         </button>
       </form>
 
       <dl className="frm-figs">
         <div>
-          <dt>Corners</dt>
-          <dd>
+          <dt>{tr("Corners")}</dt>
+          <dd className="ltr">
             {d.path.length}
             <small> / {MAX_CORNERS}</small>
           </dd>
         </div>
         <div>
-          <dt>Area</dt>
+          <dt>{tr("Area")}</dt>
           <dd>{m.area ? areaText(m.area) : "–"}</dd>
           {m.area > 0 && <small>{acresText(m.area)}</small>}
         </div>
         <div>
-          <dt>Perimeter</dt>
+          <dt>{tr("Perimeter")}</dt>
           <dd>{m.perimeter ? lengthText(m.perimeter) : "–"}</dd>
         </div>
       </dl>
       {(problem || errs.polygon) && (
         <div className="alert alert-warn" role="alert">
           <Icon name="alert" size={16} />
-          <span>{errs.polygon || problem}</span>
+          <span>{errs.polygon ? tr(errs.polygon) : problem ? tr(problem, { n: MAX_CORNERS }) : null}</span>
         </div>
       )}
-      <p className="frm-hint">Alerts allow {Math.round(margin)} m for GPS drift and wait for a second reading before telling you.</p>
+      <p className="frm-hint">{tr("Alerts allow {m} m for GPS drift and wait for a second reading before telling you.", { m: Math.round(margin) })}</p>
       <div className="frm-draw-tools">
         <button type="button" className="btn btn-secondary btn-sm" onClick={undo} disabled={!d.undo.length}>
           <Icon name="refresh" size={15} />
-          Undo
+          {tr("Undo")}
         </button>
         <button type="button" className="btn btn-secondary btn-sm" onClick={clear} disabled={!d.path.length}>
           <Icon name="x" size={15} />
-          Clear
+          {tr("Clear")}
         </button>
       </div>
       <div className="frm-draw-f">
         <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy}>
-          Cancel
+          {tr("Cancel")}
         </button>
         <Btn busy={busy} onClick={onSave} disabled={d.path.length < 3 || !!problem}>
-          {d.editId ? "Save changes" : "Save fence"}
+          {d.editId ? tr("Save changes") : tr("Save fence")}
         </Btn>
       </div>
     </div>
@@ -156,6 +166,8 @@ function DrawPanel({
 }
 
 function FenceDrawer({ id, canEdit, onClose, onEdit, onDeleted }: { id: number | null; canEdit: boolean; onClose: () => void; onEdit: (f: Fence) => void; onDeleted: () => void }) {
+  const tr = useT();
+  const { areaText, acresText, lengthText, minutesText, when: fmtWhen, date: fmtDate, num } = useGeoFmt();
   const { data, error, reload } = useApi<FenceDetail>(id ? `farm/fences/${id}` : null);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -166,11 +178,11 @@ function FenceDrawer({ id, canEdit, onClose, onEdit, onDeleted }: { id: number |
     setBusy(true);
     try {
       await api(`farm/fences/${f.id}`, { method: "DELETE" });
-      toast.success(`${f.name} deleted`);
+      toast.success(tr("{name} deleted", { name: f.name }));
       setConfirm(false);
       onDeleted();
     } catch (e) {
-      toast.error(e instanceof ConsoleError ? e.message : "Couldn't delete the fence.");
+      toast.error(tr(e instanceof ConsoleError ? e.message : "Couldn't delete the fence."));
     } finally {
       setBusy(false);
     }
@@ -180,18 +192,18 @@ function FenceDrawer({ id, canEdit, onClose, onEdit, onDeleted }: { id: number |
       <Drawer
         open={id !== null}
         onClose={onClose}
-        label={f ? f.name : "Fence"}
+        label={f ? f.name : tr("Fence")}
         footer={
           f && (
             <>
               <button type="button" className="btn btn-soft-danger" onClick={() => setConfirm(true)}>
                 <Icon name="trash" size={15} />
-                Delete
+                {tr("Delete")}
               </button>
               {canEdit && (
                 <button type="button" className="btn btn-primary" onClick={() => onEdit(f)}>
                   <Icon name="pen" size={15} />
-                  {f.shape === "circle" ? "Redraw as corners" : "Edit shape"}
+                  {f.shape === "circle" ? tr("Redraw as corners") : tr("Edit shape")}
                 </button>
               )}
             </>
@@ -212,68 +224,68 @@ function FenceDrawer({ id, canEdit, onClose, onEdit, onDeleted }: { id: number |
                 <h2>{f.name}</h2>
                 <p className="muted">
                   {f.farm.name}
-                  {f.kind === "keep_out" && " · No-go zone"}
+                  {f.kind === "keep_out" && ` · ${tr("No-go zone")}`}
                 </p>
               </div>
             </div>
             {f.shape === "circle" && (
               <div className="alert alert-info">
                 <Icon name="info" size={16} />
-                <span>Set up in the app as a circle from its centre and area. Redraw it with corners for exact alerts along the real field edge.</span>
+                <span>{tr("Set up in the app as a circle from its centre and area. Redraw it with corners for exact alerts along the real field edge.")}</span>
               </div>
             )}
             <dl className="frm-kv">
               <div>
-                <dt>Area</dt>
+                <dt>{tr("Area")}</dt>
                 <dd>
                   {areaText(f.area)} <small className="muted">({acresText(f.area)})</small>
                 </dd>
               </div>
               <div>
-                <dt>Perimeter</dt>
+                <dt>{tr("Perimeter")}</dt>
                 <dd>{f.perimeter ? lengthText(f.perimeter) : "–"}</dd>
               </div>
               {f.polygon && (
                 <div>
-                  <dt>Corners</dt>
-                  <dd>{f.polygon.length}</dd>
+                  <dt>{tr("Corners")}</dt>
+                  <dd>{num(f.polygon.length)}</dd>
                 </div>
               )}
               {f.cows_inside != null && (
                 <div>
-                  <dt>{f.kind === "keep_out" ? "Cows in the zone" : "Cows inside"}</dt>
-                  <dd>{f.cows_inside}</dd>
+                  <dt>{f.kind === "keep_out" ? tr("Cows in the zone") : tr("Cows inside")}</dt>
+                  <dd>{num(f.cows_inside)}</dd>
                 </div>
               )}
               <div>
-                <dt>Centre</dt>
-                <dd className="frm-num">
+                <dt>{tr("Centre")}</dt>
+                <dd className="frm-num ltr">
                   {f.centre.lat.toFixed(5)}, {f.centre.lng.toFixed(5)}
                 </dd>
               </div>
               <div>
-                <dt>Last changed</dt>
+                <dt>{tr("Last changed")}</dt>
                 <dd>{fmtDate(f.updated_at || f.created_at)}</dd>
               </div>
             </dl>
 
-            <h4>Last {h.days} days</h4>
+            <h4>{tr("Last {n} days", { n: h.days })}</h4>
             <div className="frm-histstats">
               <div>
-                <b>{h.breaches}</b>
-                <span>{h.breaches === 1 ? "breach" : "breaches"}</span>
+                <b>{num(h.breaches)}</b>
+                <span>{h.breaches === 1 ? tr("breach") : tr("breaches")}</span>
               </div>
               <div>
-                <b>{h.cows}</b>
-                <span>{h.cows === 1 ? "cow involved" : "cows involved"}</span>
+                <b>{num(h.cows)}</b>
+                <span>{h.cows === 1 ? tr("cow involved") : tr("cows involved")}</span>
               </div>
               <div>
                 <b>{h.median_minutes_to_return == null ? "–" : minutesText(h.median_minutes_to_return)}</b>
-                <span>typical time to return</span>
+                <span>{tr("typical time to return")}</span>
               </div>
             </div>
             {h.recent.length === 0 ? (
-              <p className="muted frm-hint">No cow has crossed this line in that time.</p>
+              <p className="muted frm-hint">{tr("No cow has crossed this line in that time.")}</p>
             ) : (
               <ul className="frm-events">
                 {h.recent.map((e) => (
@@ -283,10 +295,10 @@ function FenceDrawer({ id, canEdit, onClose, onEdit, onDeleted }: { id: number |
                       <b>{e.cow.label || e.cow.tag}</b>
                       <span className="muted">
                         {fmtWhen(e.start)}
-                        {e.metres != null && ` · ${e.metres} m`}
+                        {e.metres != null && ` · ${lengthText(e.metres)}`}
                       </span>
                     </div>
-                    <span className="frm-ev-dur">{e.open ? "Still out" : minutesText(e.minutes)}</span>
+                    <span className="frm-ev-dur">{e.open ? tr("Still out") : minutesText(e.minutes)}</span>
                   </li>
                 ))}
               </ul>
@@ -299,16 +311,16 @@ function FenceDrawer({ id, canEdit, onClose, onEdit, onDeleted }: { id: number |
         onClose={() => !busy && setConfirm(false)}
         alert
         busy={busy}
-        title={f ? `Delete ${f.name}?` : "Delete fence?"}
-        desc="Every cow on this farm is checked again against the fences that remain. Its breach history stays in your alerts."
+        title={f ? tr("Delete {name}?", { name: f.name }) : tr("Delete fence?")}
+        desc={tr("Every cow on this farm is checked again against the fences that remain. Its breach history stays in your alerts.")}
         size="sm"
         footer={
           <>
             <button type="button" className="btn btn-secondary" onClick={() => setConfirm(false)} disabled={busy}>
-              Keep it
+              {tr("Keep it")}
             </button>
             <Btn className="btn-danger" busy={busy} onClick={remove}>
-              Delete
+              {tr("Delete")}
             </Btn>
           </>
         }
@@ -318,6 +330,8 @@ function FenceDrawer({ id, canEdit, onClose, onEdit, onDeleted }: { id: number |
 }
 
 export function GeofencePage() {
+  const tr = useT();
+  const { areaText, acresText, minutesText, plural } = useGeoFmt();
   const { ctx, scope } = useFarm();
   const { get, set } = useUrlState();
   const { data, error, reload } = useApi<FenceList>(qs("farm/fences", { farm: scope }));
@@ -380,10 +394,10 @@ export function GeofencePage() {
           at: { lat: p.lat, lng: p.lng },
           tone: out ? "alert" : p.stale ? "stale" : "ok",
           pulse: !p.stale,
-          label: p.stale ? `${name}, last seen ${minutesText(p.age_min)} ago` : out ? `${name}, outside now` : name,
+          label: p.stale ? tr("{name}, last seen {time} ago", { name, time: minutesText(p.age_min) }) : out ? tr("{name}, outside now", { name }) : name,
         };
       }),
-    [data, outside],
+    [data, outside, tr, minutesText],
   );
 
   // Frame everything the first time data arrives for this farm scope.
@@ -404,7 +418,7 @@ export function GeofencePage() {
   const find = async (q: string) => {
     const p = await geocode(q).catch(() => null);
     if (p) setFitReq({ key: `find:${q}:${Date.now()}`, points: [p] });
-    else toast.error("We couldn't find that place. Try the nearest town.");
+    else toast.error(tr("We couldn't find that place. Try the nearest town."));
   };
 
   const start = (f?: Fence) => {
@@ -429,23 +443,23 @@ export function GeofencePage() {
   const save = async () => {
     if (!draft) return;
     const e: Record<string, string> = {};
-    if (!draft.editId && !draft.farm) e.farm = "Choose one of your farms.";
-    if (!draft.name.trim()) e.name = "Give the fence a name.";
+    if (!draft.editId && !draft.farm) e.farm = tr("Choose one of your farms.");
+    if (!draft.name.trim()) e.name = tr("Give the fence a name.");
     const problem = shapeProblem(draft.path);
-    if (problem) e.polygon = problem;
+    if (problem) e.polygon = tr(problem, { n: MAX_CORNERS });
     setErrs(e);
     if (Object.keys(e).length) return;
     setBusy(true);
     const body = { name: draft.name.trim(), kind: draft.kind, polygon: draft.path.map((p) => ({ lat: +p.lat.toFixed(7), lng: +p.lng.toFixed(7) })), ...(draft.editId ? {} : { farm: Number(draft.farm) }) };
     try {
       const f = await api<Fence>(draft.editId ? `farm/fences/${draft.editId}` : "farm/fences", { method: draft.editId ? "PATCH" : "POST", body });
-      toast.success(draft.editId ? `${f.name} updated` : `${f.name} saved. Cows are checked against it now.`);
+      toast.success(draft.editId ? tr("{name} updated", { name: f.name }) : tr("{name} saved. Cows are checked against it now.", { name: f.name }));
       setDraftState(null);
       reload();
       set({ open: f.id }, { resetPage: false });
     } catch (err) {
       if (err instanceof ConsoleError && Object.keys(err.fields).length) setErrs(err.fields);
-      else toast.error(err instanceof ConsoleError ? err.message : "Couldn't save the fence.");
+      else toast.error(tr(err instanceof ConsoleError ? err.message : "Couldn't save the fence."));
     } finally {
       setBusy(false);
     }
@@ -460,23 +474,23 @@ export function GeofencePage() {
 
   const placed = data?.positions.filter((p) => !p.stale).length ?? 0;
   const sub = !data
-    ? "Virtual fences for your fields"
+    ? tr("Virtual fences for your fields")
     : breaches.length
-      ? `${plural(fences.length, "fence")} · ${plural(breaches.length, "cow")} outside now`
-      : `${plural(fences.length, "fence")} · ${placed ? `${plural(placed, "cow")} on the map` : "no live positions"}`;
+      ? `${plural(fences.length, "fence")} · ${tr("{cows} outside now", { cows: plural(breaches.length, "cow") })}`
+      : `${plural(fences.length, "fence")} · ${placed ? tr("{cows} on the map", { cows: plural(placed, "cow") }) : tr("no live positions")}`;
 
   return (
     <>
       <div className="pagehead">
         <div>
-          <h1>Geofencing</h1>
+          <h1>{tr("Geofencing")}</h1>
           <p className="muted">{sub}</p>
         </div>
         {mapOk && !drawing && farms.length > 0 && (
           <div className="actions">
             <button type="button" className="btn btn-primary" onClick={() => start()}>
               <Icon name="plus" size={16} />
-              Draw a fence
+              {tr("Draw a fence")}
             </button>
           </div>
         )}
@@ -489,7 +503,7 @@ export function GeofencePage() {
       ) : (
         <div className={`frm-geo ${drawing ? "is-drawing" : ""}`}>
           <MapView
-            label={drawing ? "Map. Tap to add a fence corner." : "Map of your fences and cows"}
+            label={drawing ? tr("Map. Tap to add a fence corner.") : tr("Map of your fences and cows")}
             satellite
             shapes={shapes}
             draft={mapDraft}
@@ -503,15 +517,15 @@ export function GeofencePage() {
             fallback={
               <div className="frm-mapoff">
                 <EmptyArt kind="foldmap" />
-                <h2>The map isn&apos;t available</h2>
-                <p className="muted">Fences, breaches and cow positions are still checked and listed here. Drawing a fence needs the map.</p>
+                <h2>{tr("The map isn't available")}</h2>
+                <p className="muted">{tr("Fences, breaches and cow positions are still checked and listed here. Drawing a fence needs the map.")}</p>
               </div>
             }
           >
-            {drawing && draft!.path.length === 0 && <div className="frm-map-tip">Tap the first corner of the field</div>}
+            {drawing && draft!.path.length === 0 && <div className="frm-map-tip">{tr("Tap the first corner of the field")}</div>}
           </MapView>
 
-          <aside className="frm-geo-side" aria-label={drawing ? "Fence details" : "Fences and breaches"}>
+          <aside className="frm-geo-side" aria-label={drawing ? tr("Fence details") : tr("Fences and breaches")}>
             {drawing ? (
               <DrawPanel d={draft!} setD={setD} farms={farms} errs={errs} busy={busy} margin={data?.margin ?? 10} onSave={save} onCancel={() => setDraftState(null)} onFind={find} />
             ) : !data ? (
@@ -523,13 +537,13 @@ export function GeofencePage() {
                 {!data.collar_data && data.positions.length === 0 && (
                   <div className="alert alert-info">
                     <Icon name="info" size={16} />
-                    <span>Collar positions aren&apos;t connected yet, so cows aren&apos;t on the map. Fences are saved and checked as soon as collars report.</span>
+                    <span>{tr("Collar positions aren't connected yet, so cows aren't on the map. Fences are saved and checked as soon as collars report.")}</span>
                   </div>
                 )}
                 {breaches.length > 0 && (
                   <section className="card frm-breaches" aria-labelledby="frm-br-h">
                     <div className="frm-side-h">
-                      <h2 id="frm-br-h">Outside now</h2>
+                      <h2 id="frm-br-h">{tr("Outside now")}</h2>
                       <span className="chip tone-alert">{breaches.length}</span>
                     </div>
                     <ul>
@@ -539,11 +553,11 @@ export function GeofencePage() {
                           <div className="frm-br-main">
                             <b>{b.cow.label || b.cow.tag}</b>
                             <span>{b.body}</span>
-                            <small className="muted">For {minutesText(b.minutes_outside)}</small>
+                            <small className="muted">{tr("For {time}", { time: minutesText(b.minutes_outside) })}</small>
                           </div>
                           {b.cow.id && (
-                            <Link className="btn btn-secondary btn-sm" href={`/farm/cows?open=${b.cow.id}`} aria-label={`Open ${b.cow.label || b.cow.tag}`}>
-                              Open
+                            <Link className="btn btn-secondary btn-sm" href={`/farm/cows?open=${b.cow.id}`} aria-label={tr("Open {name}", { name: b.cow.label || b.cow.tag })}>
+                              {tr("Open")}
                             </Link>
                           )}
                         </li>
@@ -553,13 +567,13 @@ export function GeofencePage() {
                 )}
                 <section className="card frm-fences" aria-labelledby="frm-fn-h">
                   <div className="frm-side-h">
-                    <h2 id="frm-fn-h">Fences</h2>
-                    {fences.length > 0 && <span className="muted">{areaText(fences.filter((f) => f.kind !== "keep_out").reduce((t, f) => t + f.area, 0))} fenced</span>}
+                    <h2 id="frm-fn-h">{tr("Fences")}</h2>
+                    {fences.length > 0 && <span className="muted">{tr("{area} fenced", { area: areaText(fences.filter((f) => f.kind !== "keep_out").reduce((t, f) => t + f.area, 0)) })}</span>}
                   </div>
                   {farms.length === 0 ? (
-                    <EmptyState art="paddock" title="Add a farm first" text={<>Fences belong to a farm. <Link className="frm-link" href="/farm/farms?new=1">Add your farm</Link>, then draw its fields here.</>} />
+                    <EmptyState art="paddock" title={tr("Add a farm first")} text={<>{tr("Fences belong to a farm.")} <Link className="frm-link" href="/farm/farms?new=1">{tr("Add your farm")}</Link>{tr(", then draw its fields here.")}</>} />
                   ) : fences.length === 0 ? (
-                    <EmptyState art="paddock" title="No fences yet" text="Draw one around each field. You'll get an alert when a collared cow leaves it or walks into a no-go zone." />
+                    <EmptyState art="paddock" title={tr("No fences yet")} text={tr("Draw one around each field. You'll get an alert when a collared cow leaves it or walks into a no-go zone.")} />
                   ) : (
                     <ul className="frm-fence-list">
                       {fences.map((f) => (
@@ -569,12 +583,12 @@ export function GeofencePage() {
                             <span className="frm-fence-main">
                               <b>{f.name}</b>
                               <span className="muted">
-                                {[!scope && farms.length > 1 ? f.farm.name : null, f.kind === "keep_out" ? "No-go zone" : null, f.shape === "circle" ? "Circle from the app" : null].filter(Boolean).join(" · ") || acresText(f.area)}
+                                {[!scope && farms.length > 1 ? f.farm.name : null, f.kind === "keep_out" ? tr("No-go zone") : null, f.shape === "circle" ? tr("Circle from the app") : null].filter(Boolean).join(" · ") || acresText(f.area)}
                               </span>
                             </span>
                             <span className="frm-fence-n">
                               <b>{areaText(f.area)}</b>
-                              <small className="muted">{f.cows_inside == null ? "" : f.kind === "keep_out" ? `${f.cows_inside} in zone` : `${f.cows_inside} inside`}</small>
+                              <small className="muted">{f.cows_inside == null ? "" : f.kind === "keep_out" ? tr("{n} in zone", { n: f.cows_inside }) : tr("{n} inside", { n: f.cows_inside })}</small>
                             </span>
                           </button>
                         </li>

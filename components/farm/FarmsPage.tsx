@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import { Btn, DataTable, EmptyState, Field, ImagePick, Modal, SkeletonRows, type Col } from "@/components/console/ui";
-import { fmtDate, useApi, useUrlState } from "@/lib/console/hooks";
+import { useApi, useUrlState } from "@/lib/console/hooks";
 import { useFarm } from "./FarmShell";
 import { FarmErrorState } from "./bits";
-import { api, ConsoleError, litresText, plural, type Farm } from "@/lib/farm/api";
+import { api, ConsoleError, type Farm } from "@/lib/farm/api";
+import { useFmt, useT } from "@/lib/i18n/client";
 
 /** A cover drawn from the farm's id (two seeded hills as contour lines), so each farm without a photo looks its own. */
 function FarmCover({ id }: { id: number }) {
@@ -38,6 +39,7 @@ function FarmCover({ id }: { id: number }) {
 type Draft = { name: string; location: string; image: File | null };
 
 function FarmForm({ open, farm, onClose, onSaved }: { open: boolean; farm: Farm | null; onClose: () => void; onSaved: (f: Farm) => void }) {
+  const tr = useT();
   const [d, setD] = useState<Draft>({ name: "", location: "", image: null });
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -49,8 +51,8 @@ function FarmForm({ open, farm, onClose, onSaved }: { open: boolean; farm: Farm 
   }, [open, farm]);
   const save = async () => {
     const e: Record<string, string> = {};
-    if (!d.name.trim()) e.name = "Farm name is required.";
-    if (!d.location.trim()) e.location = "Location is required.";
+    if (!d.name.trim()) e.name = tr("Farm name is required.");
+    if (!d.location.trim()) e.location = tr("Location is required.");
     setErrs(e);
     if (Object.keys(e).length) return;
     const form = new FormData();
@@ -60,13 +62,13 @@ function FarmForm({ open, farm, onClose, onSaved }: { open: boolean; farm: Farm 
     setBusy(true);
     try {
       const f = await api<Farm>(farm ? `farm/farms/${farm.id}/` : "farm/farms/", { method: farm ? "PATCH" : "POST", form });
-      toast.success(farm ? "Farm updated" : "Farm added", { description: f.name });
+      toast.success(farm ? tr("Farm updated") : tr("Farm added"), { description: f.name });
       onSaved(f);
       onClose();
     } catch (err) {
       const x = err as ConsoleError;
       if (Object.keys(x.fields || {}).length) setErrs(x.fields);
-      else toast.error(x.message);
+      else toast.error(tr(x.message));
     } finally {
       setBusy(false);
     }
@@ -76,15 +78,15 @@ function FarmForm({ open, farm, onClose, onSaved }: { open: boolean; farm: Farm 
       open={open}
       onClose={onClose}
       busy={busy}
-      title={farm ? "Edit farm" : "Add a farm"}
-      desc={farm ? farm.name : "Its name and where it is. You can add cows to it next."}
+      title={farm ? tr("Edit farm") : tr("Add a farm")}
+      desc={farm ? farm.name : tr("Its name and where it is. You can add cows to it next.")}
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
-            Cancel
+            {tr("Cancel")}
           </button>
           <Btn busy={busy} onClick={() => void save()}>
-            {farm ? "Save changes" : "Add farm"}
+            {farm ? tr("Save changes") : tr("Add farm")}
           </Btn>
         </>
       }
@@ -97,13 +99,13 @@ function FarmForm({ open, farm, onClose, onSaved }: { open: boolean; farm: Farm 
           void save();
         }}
       >
-        <Field label="Farm name" required full error={errs.name}>
-          {(id, desc) => <input id={id} className={`input${errs.name ? " is-invalid" : ""}`} aria-describedby={desc} value={d.name} maxLength={200} onChange={(e) => setD({ ...d, name: e.target.value })} placeholder="e.g. Barakah Dairy Farm" data-autofocus />}
+        <Field label={tr("Farm name")} required full error={errs.name}>
+          {(id, desc) => <input id={id} className={`input${errs.name ? " is-invalid" : ""}`} aria-describedby={desc} value={d.name} maxLength={200} onChange={(e) => setD({ ...d, name: e.target.value })} placeholder={tr("e.g. Barakah Dairy Farm")} data-autofocus />}
         </Field>
-        <Field label="Location" required full error={errs.location} hint="Town or area, so you can tell your farms apart">
-          {(id, desc) => <input id={id} className={`input${errs.location ? " is-invalid" : ""}`} aria-describedby={desc} value={d.location} maxLength={500} onChange={(e) => setD({ ...d, location: e.target.value })} placeholder="e.g. Chak Shahzad, Islamabad" />}
+        <Field label={tr("Location")} required full error={errs.location} hint={tr("Town or area, so you can tell your farms apart")}>
+          {(id, desc) => <input id={id} className={`input${errs.location ? " is-invalid" : ""}`} aria-describedby={desc} value={d.location} maxLength={500} onChange={(e) => setD({ ...d, location: e.target.value })} placeholder={tr("e.g. Chak Shahzad, Islamabad")} />}
         </Field>
-        <ImagePick label="Photo (optional)" value={d.image} current={farm?.image_url} error={errs.image} onChange={(f, err) => (setD({ ...d, image: f }), setErrs({ ...errs, image: err || "" }))} />
+        <ImagePick label={tr("Photo (optional)")} value={d.image} current={farm?.image_url} error={errs.image} onChange={(f, err) => (setD({ ...d, image: f }), setErrs({ ...errs, image: err || "" }))} />
         <button type="submit" hidden />
       </form>
     </Modal>
@@ -111,6 +113,8 @@ function FarmForm({ open, farm, onClose, onSaved }: { open: boolean; farm: Farm 
 }
 
 function DeleteFarm({ farm, onClose, onDeleted }: { farm: Farm | null; onClose: () => void; onDeleted: () => void }) {
+  const tr = useT();
+  const f = useFmt();
   const [typed, setTyped] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -121,16 +125,16 @@ function DeleteFarm({ farm, onClose, onDeleted }: { farm: Farm | null; onClose: 
   if (!farm) return null;
   const match = typed.trim().toLowerCase() === farm.name.trim().toLowerCase();
   const del = async () => {
-    if (!match) return setErr("Type the farm's name exactly as shown.");
+    if (!match) return setErr(tr("Type the farm's name exactly as shown."));
     setBusy(true);
     try {
       await api(`farm/farms/${farm.id}/?confirm=${encodeURIComponent(typed.trim())}`, { method: "DELETE" });
-      toast.success("Farm deleted", { description: farm.name });
+      toast.success(tr("Farm deleted"), { description: farm.name });
       onDeleted();
       onClose();
     } catch (e) {
       const x = e as ConsoleError;
-      setErr(x.fields?.confirm || x.message);
+      setErr(tr(x.fields?.confirm || x.message));
     } finally {
       setBusy(false);
     }
@@ -142,15 +146,15 @@ function DeleteFarm({ farm, onClose, onDeleted }: { farm: Farm | null; onClose: 
       size="sm"
       onClose={onClose}
       busy={busy}
-      title={`Delete ${farm.name}?`}
-      desc="This can't be undone."
+      title={tr("Delete {name}?", { name: farm.name })}
+      desc={tr("This can't be undone.")}
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
-            Keep farm
+            {tr("Keep farm")}
           </button>
           <Btn busy={busy} className="btn-danger" onClick={() => void del()} disabled={!match}>
-            Delete farm
+            {tr("Delete farm")}
           </Btn>
         </>
       }
@@ -158,14 +162,20 @@ function DeleteFarm({ farm, onClose, onDeleted }: { farm: Farm | null; onClose: 
       <div className="alert alert-bad">
         <Icon name="alert" size={18} />
         <div>
-          <b>Everything on this farm goes with it</b>
+          <b>{tr("Everything on this farm goes with it")}</b>
           <p>
-            {farm.cows ? `${plural(farm.cows, "cow")}, their milk records, health findings and collar links` : "Its records"}
-            {farm.fences ? ` and ${plural(farm.fences, "geofence")}` : ""} will be deleted.
+            {/* One sentence per case, so Urdu keeps its own word order. */}
+            {farm.cows && farm.fences
+              ? tr("{cows}, their milk records, health findings and collar links and {fences} will be deleted.", { cows: f.plural(farm.cows, "cow"), fences: f.plural(farm.fences, "geofence") })
+              : farm.cows
+                ? tr("{cows}, their milk records, health findings and collar links will be deleted.", { cows: f.plural(farm.cows, "cow") })
+                : farm.fences
+                  ? tr("Its records and {fences} will be deleted.", { fences: f.plural(farm.fences, "geofence") })
+                  : tr("Its records will be deleted.")}
           </p>
         </div>
       </div>
-      <Field label={`Type “${farm.name}” to confirm`} error={err}>
+      <Field label={tr("Type “{name}” to confirm", { name: farm.name })} error={err}>
         {(id, desc) => (
           <input
             id={id}
@@ -184,6 +194,10 @@ function DeleteFarm({ farm, onClose, onDeleted }: { farm: Farm | null; onClose: 
 }
 
 export default function FarmsPage() {
+  const tr = useT();
+  const fm = useFmt();
+  const plural = fm.plural;
+  const litresText = fm.litres;
   const { refresh: refreshCtx } = useFarm();
   const { get, set } = useUrlState();
   const view = get("view", "cards") === "table" ? "table" : "cards";
@@ -216,7 +230,7 @@ export default function FarmsPage() {
   const cols: Col<Farm>[] = [
     {
       key: "name",
-      head: "Farm",
+      head: tr("Farm"),
       cell: (f) => (
         <div className="frm-cowcell">
           {f.image_url ? (
@@ -234,21 +248,21 @@ export default function FarmsPage() {
         </div>
       ),
     },
-    { key: "cows", head: "Cows", className: "r", cell: (f) => <span className="frm-num">{f.cows}</span> },
-    { key: "milk", head: "Milk this month", className: "r", cell: (f) => <span className="frm-num">{litresText(f.milk_this_month)}</span> },
-    { key: "fences", head: "Fences", className: "r", cell: (f) => <span className="frm-num">{f.fences}</span> },
-    { key: "added", head: "Added", cell: (f) => <span className="nowrap">{fmtDate(f.created_at)}</span> },
+    { key: "cows", head: tr("Cows"), className: "r", cell: (f) => <span className="frm-num">{fm.num(f.cows)}</span> },
+    { key: "milk", head: tr("Milk this month"), className: "r", cell: (f) => <span className="frm-num">{litresText(f.milk_this_month)}</span> },
+    { key: "fences", head: tr("Fences"), className: "r", cell: (f) => <span className="frm-num">{fm.num(f.fences)}</span> },
+    { key: "added", head: tr("Added"), cell: (f) => <span className="nowrap">{fm.date(f.created_at)}</span> },
     {
       key: "act",
       head: "",
       className: "r",
       cell: (f) => (
         <div className="adm-row-actions">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setForm({ open: true, farm: f })} aria-label={`Edit ${f.name}`}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setForm({ open: true, farm: f })} aria-label={tr("Edit {name}", { name: f.name })}>
             <Icon name="pen" size={15} />
-            Edit
+            {tr("Edit")}
           </button>
-          <button type="button" className="btn btn-soft-danger btn-sm" onClick={() => setDel(f)} aria-label={`Delete ${f.name}`}>
+          <button type="button" className="btn btn-soft-danger btn-sm" onClick={() => setDel(f)} aria-label={tr("Delete {name}", { name: f.name })}>
             <Icon name="trash" size={15} />
           </button>
         </div>
@@ -260,23 +274,23 @@ export default function FarmsPage() {
     <>
       <div className="pagehead">
         <div>
-          <h1>Farms</h1>
-          <p className="muted">{data ? `${plural(farms.length, "farm")} · ${plural(totalCows, "cow")}` : "Your farms and what's on them"}</p>
+          <h1>{tr("Farms")}</h1>
+          <p className="muted">{data ? `${plural(farms.length, "farm")} · ${plural(totalCows, "cow")}` : tr("Your farms and what's on them")}</p>
         </div>
         <div className="actions">
           {farms.length > 0 && (
-            <div className="seg3" role="radiogroup" aria-label="Layout" style={{ width: "auto" }}>
+            <div className="seg3" role="radiogroup" aria-label={tr("Layout")} style={{ width: "auto" }}>
               {(["cards", "table"] as const).map((v) => (
                 <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? "on" : ""} onClick={() => set({ view: v === "cards" ? null : v }, { resetPage: false })}>
                   <Icon name={v === "cards" ? "grid" : "menu"} size={15} />
-                  <span className="sr">{v === "cards" ? "Cards" : "Table"}</span>
+                  <span className="sr">{v === "cards" ? tr("Cards") : tr("Table")}</span>
                 </button>
               ))}
             </div>
           )}
           <button type="button" className="btn btn-primary" onClick={() => setForm({ open: true, farm: null })}>
             <Icon name="plus" size={16} />
-            Add a farm
+            {tr("Add a farm")}
           </button>
         </div>
       </div>
@@ -291,7 +305,7 @@ export default function FarmsPage() {
         </div>
       ) : farms.length === 0 ? (
         <div className="card">
-          <EmptyState art="pasture" title="No farms yet" text="Add a farm with its name and location. Cows, milk records and fences all belong to a farm." />
+          <EmptyState art="pasture" title={tr("No farms yet")} text={tr("Add a farm with its name and location. Cows, milk records and fences all belong to a farm.")} />
         </div>
       ) : view === "cards" ? (
         <div className="frm-farms">
@@ -313,28 +327,28 @@ export default function FarmsPage() {
                 </div>
                 <dl>
                   <div>
-                    <dt>Cows</dt>
-                    <dd>{f.cows}</dd>
+                    <dt>{tr("Cows")}</dt>
+                    <dd>{fm.num(f.cows)}</dd>
                   </div>
                   <div>
-                    <dt>Milk this month</dt>
+                    <dt>{tr("Milk this month")}</dt>
                     <dd>{litresText(f.milk_this_month)}</dd>
                   </div>
                   <div>
-                    <dt>Fences</dt>
-                    <dd>{f.fences}</dd>
+                    <dt>{tr("Fences")}</dt>
+                    <dd>{fm.num(f.fences)}</dd>
                   </div>
                 </dl>
                 <div className="actions">
                   <Link className="btn btn-secondary btn-sm" href={`/farm/cows?farm=${f.id}`}>
                     <Icon name="cow" size={15} />
-                    View cows
+                    {tr("View cows")}
                   </Link>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setForm({ open: true, farm: f })} aria-label={`Edit ${f.name}`}>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setForm({ open: true, farm: f })} aria-label={tr("Edit {name}", { name: f.name })}>
                     <Icon name="pen" size={15} />
-                    Edit
+                    {tr("Edit")}
                   </button>
-                  <button type="button" className="btn btn-soft-danger btn-sm" onClick={() => setDel(f)} aria-label={`Delete ${f.name}`} style={{ marginLeft: "auto" }}>
+                  <button type="button" className="btn btn-soft-danger btn-sm" onClick={() => setDel(f)} aria-label={tr("Delete {name}", { name: f.name })} style={{ marginInlineStart: "auto" }}>
                     <Icon name="trash" size={15} />
                   </button>
                 </div>
@@ -347,7 +361,7 @@ export default function FarmsPage() {
           <DataTable
             rows={farms}
             cols={cols}
-            label="Your farms"
+            label={tr("Your farms")}
             onOpen={(f) => setForm({ open: true, farm: f })}
             title={(f) => f.name}
             sub={(f) => `${f.location} · ${plural(f.cows, "cow")}`}
@@ -357,7 +371,7 @@ export default function FarmsPage() {
       )}
       {loading && data && (
         <span className="sr" role="status">
-          Updating
+          {tr("Updating")}
         </span>
       )}
       <FarmForm open={form.open} farm={form.farm} onClose={closeForm} onSaved={changed} />

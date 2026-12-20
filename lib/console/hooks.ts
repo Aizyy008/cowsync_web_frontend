@@ -2,6 +2,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AdminError, api } from "./api";
+import { tk } from "@/lib/i18n";
 
 /**
  * Loads one API path. Keeps the previous data while a new path loads, so tables never flash empty.
@@ -25,7 +26,7 @@ export function useApi<T>(path: string | null) {
       })
       .catch((e) => {
         if ((e as Error)?.name === "AbortError") return;
-        setError(e instanceof AdminError ? e : new AdminError(0, "Something went wrong. Please try again."));
+        setError(e instanceof AdminError ? e : new AdminError(0, tk("Something went wrong. Please try again.")));
       })
       .finally(() => {
         if (!ctrl.signal.aborted) setLoading(false);

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/public/Icon";
+import { useT } from "@/lib/i18n/client";
 
 const COOKIE = "cs_pwweak";
 export const PW_CHANGED_EVENT = "cs:pw-changed";
@@ -22,6 +23,7 @@ export function passwordChanged() {
 }
 
 export default function WeakPasswordNotice({ settingsHref }: { settingsHref: string }) {
+  const tr = useT();
   const [weak, setWeak] = useState(false);
   const path = usePathname() || "";
   const tab = useSearchParams()?.get("tab");
@@ -37,10 +39,10 @@ export default function WeakPasswordNotice({ settingsHref }: { settingsHref: str
     <div className="alert alert-warn adm-offline adm-pwweak" role="status">
       <Icon name="lock" size={18} />
       <div>
-        <b>Your password is older than our current rule</b>
+        <b>{tr("Your password is older than our current rule")}</b>
         <p>
-          Pick a stronger one to keep this account safe.{" "}
-          <Link href={settingsHref}>Update it in Security settings</Link>
+          {tr("Pick a stronger one to keep this account safe.")}{" "}
+          <Link href={settingsHref}>{tr("Update it in Security settings")}</Link>
         </p>
       </div>
     </div>

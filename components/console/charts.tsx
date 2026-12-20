@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { MonthValue } from "@/lib/console/api";
+import { localeOf, type Lang } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n/client";
 
 const H = 220;
 
@@ -24,9 +26,9 @@ const PR = 16;
 const PT = 14;
 const PB = 28;
 
-const monthLabel = (iso: string, long = false) => {
+const monthLabel = (iso: string, long = false, lang: Lang = "en") => {
   const d = new Date(iso + (iso.length === 10 ? "T00:00:00" : ""));
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-GB", long ? { month: "long", year: "numeric" } : { month: "short" });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(localeOf(lang), long ? { month: "long", year: "numeric" } : { month: "short" });
 };
 
 /** Axis top = 4 whole steps of 1, 2 or 5 times a power of ten, so every tick is a whole, friendly number. */
@@ -72,11 +74,13 @@ function Frame({ W, max, labels, children, onLeave, label }: { W: number; max: n
 
 /** Screen readers get the numbers as a table. */
 function SrTable({ series, unit }: { series: Series[]; unit: string }) {
+  const tr = useT();
+  const lang = useLang();
   return (
     <table className="sr">
       <thead>
         <tr>
-          <th scope="col">Month</th>
+          <th scope="col">{tr("Month")}</th>
           {series.map((s) => (
             <th key={s.name} scope="col">
               {s.name}
@@ -87,7 +91,7 @@ function SrTable({ series, unit }: { series: Series[]; unit: string }) {
       <tbody>
         {series[0]?.data.map((d, i) => (
           <tr key={d.month}>
-            <th scope="row">{monthLabel(d.month, true)}</th>
+            <th scope="row">{monthLabel(d.month, true, lang)}</th>
             {series.map((s) => (
               <td key={s.name}>
                 {Math.round(s.data[i]?.value || 0).toLocaleString("en-US")} {unit}
@@ -101,6 +105,7 @@ function SrTable({ series, unit }: { series: Series[]; unit: string }) {
 }
 
 export function LineChart({ series, unit, label, area = true }: { series: Series[]; unit: string; label: string; area?: boolean }) {
+  const lang = useLang();
   const [hi, setHi] = useState<number | null>(null);
   const [ref, W] = useWidth();
   const n = series[0]?.data.length || 0;
@@ -111,7 +116,7 @@ export function LineChart({ series, unit, label, area = true }: { series: Series
   const step = n > 1 ? iw / (n - 1) : iw;
   const X = (i: number) => PL + i * step;
   const Y = (v: number) => PT + (1 - v / max) * ih;
-  const labels = series[0].data.map((d) => monthLabel(d.month));
+  const labels = series[0].data.map((d) => monthLabel(d.month, false, lang));
   return (
     <div className="adm-chart" ref={ref}>
       <Frame W={W} max={max} labels={labels} onLeave={() => setHi(null)} label={label}>
@@ -134,7 +139,7 @@ export function LineChart({ series, unit, label, area = true }: { series: Series
       </Frame>
       {hi !== null && (
         <div className="tip" style={{ left: `${(X(hi) / W) * 100}%`, top: `${(Y(Math.max(...series.map((s) => s.data[hi]?.value || 0))) / H) * 100}%` }}>
-          {monthLabel(series[0].data[hi].month, true)}
+          {monthLabel(series[0].data[hi].month, true, lang)}
           {series.map((s) => (
             <span key={s.name} className="adm-tip-row">
               <i style={{ background: s.color }} />
@@ -150,6 +155,7 @@ export function LineChart({ series, unit, label, area = true }: { series: Series
 }
 
 export function BarChart({ series, unit, label, money = false }: { series: Series; unit: string; label: string; money?: boolean }) {
+  const lang = useLang();
   const [hi, setHi] = useState<number | null>(null);
   const [ref, W] = useWidth();
   const n = series.data.length;
@@ -163,7 +169,7 @@ export function BarChart({ series, unit, label, money = false }: { series: Serie
   const fmt = (v: number) => (money ? `Rs ${Math.round(v).toLocaleString("en-US")}` : `${Math.round(v).toLocaleString("en-US")} ${unit}`);
   return (
     <div className="adm-chart" ref={ref}>
-      <Frame W={W} max={max} labels={series.data.map((d) => monthLabel(d.month))} onLeave={() => setHi(null)} label={label}>
+      <Frame W={W} max={max} labels={series.data.map((d) => monthLabel(d.month, false, lang))} onLeave={() => setHi(null)} label={label}>
         {series.data.map((d, i) => {
           const hgt = (d.value / max) * ih;
           const x = Math.min(Math.max(X(i) - bw / 2, PL - bw / 2), W - PR - bw / 2);
@@ -175,7 +181,7 @@ export function BarChart({ series, unit, label, money = false }: { series: Serie
       </Frame>
       {hi !== null && (
         <div className="tip" style={{ left: `${(X(hi) / W) * 100}%`, top: `${((H - PB - (series.data[hi].value / max) * ih) / H) * 100}%` }}>
-          {monthLabel(series.data[hi].month, true)} · <b>{fmt(series.data[hi].value)}</b>
+          {monthLabel(series.data[hi].month, true, lang)} · <b>{fmt(series.data[hi].value)}</b>
         </div>
       )}
       <SrTable series={[series]} unit={money ? "rupees" : unit} />
@@ -186,19 +192,20 @@ export function BarChart({ series, unit, label, money = false }: { series: Serie
 export const ROLE_COLORS: Record<string, string> = { Customer: "var(--s2)", Farmer: "var(--s1)", "Shop Owner": "var(--s3)", Admin: "var(--s4)" };
 
 export function RoleSplit({ byRole }: { byRole: Record<string, number> }) {
+  const tr = useT();
   const order = ["Farmer", "Customer", "Shop Owner", "Admin"];
   const total = order.reduce((a, r) => a + (byRole[r] || 0), 0);
   const name: Record<string, string> = { Farmer: "Farmers", Customer: "Customers", "Shop Owner": "Shop owners", Admin: "Admins" };
   return (
     <div className="adm-split">
-      <div className="adm-split-bar" role="img" aria-label={order.map((r) => `${name[r]}: ${byRole[r] || 0}`).join(", ")}>
+      <div className="adm-split-bar" role="img" aria-label={order.map((r) => `${tr(name[r])}: ${byRole[r] || 0}`).join(", ")}>
         {total === 0 ? <span style={{ width: "100%", background: "var(--sunk)" }} /> : order.map((r) => (byRole[r] ? <span key={r} style={{ width: `${((byRole[r] || 0) / total) * 100}%`, background: ROLE_COLORS[r] }} /> : null))}
       </div>
       <ul>
         {order.map((r) => (
           <li key={r}>
             <i style={{ background: ROLE_COLORS[r] }} />
-            <span>{name[r]}</span>
+            <span>{tr(name[r])}</span>
             <b className="num">{(byRole[r] || 0).toLocaleString("en-US")}</b>
             <span className="small muted num">{total ? Math.round(((byRole[r] || 0) / total) * 100) : 0}%</span>
           </li>
