@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { Icon } from "@/components/public/Icon";
 import type { Dashboard as D } from "@/lib/admin/api";
-import { fmtNum, fmtRs, fmtWhen, useApi } from "@/lib/admin/hooks";
+// import { fmtNum, fmtRs, fmtWhen, useApi } from "@/lib/admin/hooks";
+import { useApi } from "@/lib/admin/hooks";
+import { useFmt, useT } from "@/lib/i18n/client";
 import { LineChart, RoleSplit } from "../charts";
 import { useAdmin } from "../AdminShell";
 import { Avatar, EmptyState, ErrorState } from "../ui";
@@ -26,15 +28,20 @@ const pct = (v: number) => `${Math.round(v)}%`;
 
 export default function Dashboard() {
   const { me } = useAdmin();
+  const tr = useT();
+  const f = useFmt();
+  const fmtNum = f.num;
+  const fmtRs = f.rs;
   const { data: d, error, reload } = useApi<D>("admin/dashboard/");
-  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  // const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const today = f.date(new Date().toISOString(), { weekday: "long", day: "numeric", month: "long" });
 
   if (error && !d)
     return (
       <>
         <div className="pagehead">
           <div>
-            <h1>Platform overview</h1>
+            <h1>{tr("Platform overview")}</h1>
           </div>
         </div>
         <div className="card">
@@ -44,26 +51,26 @@ export default function Dashboard() {
     );
 
   const attention: string[] = [];
-  if (d?.queries.open) attention.push(`${d.queries.open} support ${d.queries.open === 1 ? "query is" : "queries are"} waiting for a reply`);
-  if (d?.users.blocked) attention.push(`${d.users.blocked} blocked ${d.users.blocked === 1 ? "account" : "accounts"} to review`);
+  // if (d?.queries.open) attention.push(`${d.queries.open} support ${d.queries.open === 1 ? "query is" : "queries are"} waiting for a reply`);
+  // if (d?.users.blocked) attention.push(`${d.users.blocked} blocked ${d.users.blocked === 1 ? "account" : "accounts"} to review`);
+  if (d?.queries.open) attention.push(tr(d.queries.open === 1 ? "{n} support query is waiting for a reply" : "{n} support queries are waiting for a reply", { n: fmtNum(d.queries.open) }));
+  if (d?.users.blocked) attention.push(tr(d.users.blocked === 1 ? "{n} blocked account to review" : "{n} blocked accounts to review", { n: fmtNum(d.users.blocked) }));
 
   return (
     <>
       <div className="pagehead">
         <div>
-          <h1>Platform overview</h1>
-          <p>
-            {today} · welcome back, {me.first_name || me.username}
-          </p>
+          <h1>{tr("Platform overview")}</h1>
+          <p>{tr("{today} · welcome back, {name}", { today, name: me.first_name || me.username })}</p>
         </div>
         <div className="actions">
           <Link className="btn btn-secondary" href="/admin/reports">
             <Icon name="download" size={16} />
-            Export
+            {tr("Export")}
           </Link>
           <Link className="btn btn-primary" href="/admin/users">
             <Icon name="users" size={16} />
-            Manage users
+            {tr("Manage users")}
           </Link>
         </div>
       </div>
@@ -72,18 +79,16 @@ export default function Dashboard() {
         <div className="alert alert-warn" style={{ alignItems: "center" }}>
           <Icon name="alert" size={18} />
           <div style={{ flex: 1 }}>
-            <b>
-              {attention.length} {attention.length === 1 ? "thing needs" : "things need"} attention
-            </b>
+            <b>{tr(attention.length === 1 ? "{n} thing needs attention" : "{n} things need attention", { n: attention.length })}</b>
             <p>{attention.join(" · ")}</p>
           </div>
           {d.queries.open > 0 ? (
             <Link className="btn btn-secondary btn-sm" href="/admin/support">
-              Open queries
+              {tr("Open queries")}
             </Link>
           ) : (
             <Link className="btn btn-secondary btn-sm" href="/admin/users?tab=blocked">
-              Review
+              {tr("Review")}
             </Link>
           )}
         </div>
@@ -97,17 +102,17 @@ export default function Dashboard() {
             <Stat
               icon="users"
               tone="tone-health"
-              label="Users"
+              label={tr("Users")}
               value={fmtNum(d.users.total)}
               sub={
                 <span className={d.users.today ? "trend up" : ""}>
-                  {d.users.today ? <Icon name="trend" size={14} className="nofill" /> : null}+{fmtNum(d.users.today)} today · +{fmtNum(d.users.this_month)} this month
+                  {d.users.today ? <Icon name="trend" size={14} className="nofill" /> : null}{tr("+{a} today · +{b} this month", { a: fmtNum(d.users.today), b: fmtNum(d.users.this_month) })}
                 </span>
               }
             />
-            <Stat icon="farm" tone="tone-herd" label="Farms" value={fmtNum(d.farms)} sub={`${fmtNum(d.cows)} cows recorded`} />
-            <Stat icon="store" tone="tone-land" label="Shops" value={fmtNum(d.shops)} sub={`${fmtNum(d.shops_open)} open now`} />
-            <Stat icon="layers" tone="tone-ins" label="Active subscriptions" value={fmtNum(d.subscriptions.active)} sub={`${fmtNum(d.devices_sold)} collars sold · ${fmtRs(d.revenue)}`} />
+            <Stat icon="farm" tone="tone-herd" label={tr("Farms")} value={fmtNum(d.farms)} sub={tr(d.cows === 1 ? "{n} cow recorded" : "{n} cows recorded", { n: fmtNum(d.cows) })} />
+            <Stat icon="store" tone="tone-land" label={tr("Shops")} value={fmtNum(d.shops)} sub={tr("{n} open now", { n: fmtNum(d.shops_open) })} />
+            <Stat icon="layers" tone="tone-ins" label={tr("Active subscriptions")} value={fmtNum(d.subscriptions.active)} sub={tr("{n} collars sold · {money}", { n: fmtNum(d.devices_sold), money: fmtRs(d.revenue) })} />
           </>
         )}
       </div>
@@ -116,21 +121,21 @@ export default function Dashboard() {
         <div className="card">
           <div className="card-h">
             <div>
-              <h3>New users</h3>
-              <p>Sign-ups per month · hover for values</p>
+              <h3>{tr("New users")}</h3>
+              <p>{tr("Sign-ups per month · hover for values")}</p>
             </div>
             <Link className="btn btn-ghost btn-sm" href="/admin/reports">
-              Report
+              {tr("Report")}
               <Icon name="right" size={14} className="nofill" />
             </Link>
           </div>
-          <div className="card-b">{d ? <LineChart series={[{ name: "New users", color: "var(--s2)", data: d.signups }]} unit="new users" label="New users per month, last 6 months" /> : <div className="sk" style={{ height: 200 }} />}</div>
+          <div className="card-b">{d ? <LineChart series={[{ name: tr("New users"), color: "var(--s2)", data: d.signups }]} unit={tr("new users")} label={tr("New users per month, last 6 months")} /> : <div className="sk" style={{ height: 200 }} />}</div>
         </div>
         <div className="card">
           <div className="card-h">
             <div>
-              <h3>Users by role</h3>
-              <p>{d ? `${fmtNum(d.users.total)} accounts` : "Loading…"}</p>
+              <h3>{tr("Users by role")}</h3>
+              <p>{d ? tr(d.users.total === 1 ? "{n} account" : "{n} accounts", { n: fmtNum(d.users.total) }) : tr("Loading…")}</p>
             </div>
           </div>
           <div className="card-b">{d ? <RoleSplit byRole={d.users.by_role} /> : <div className="sk" style={{ height: 160 }} />}</div>
@@ -141,11 +146,11 @@ export default function Dashboard() {
         <div className="card" style={{ overflow: "hidden" }}>
           <div className="card-h">
             <div>
-              <h3>Latest support queries</h3>
-              <p>Newest messages from the contact page</p>
+              <h3>{tr("Latest support queries")}</h3>
+              <p>{tr("Newest messages from the contact page")}</p>
             </div>
             <Link className="btn btn-ghost btn-sm" href="/admin/support">
-              Inbox
+              {tr("Inbox")}
               <Icon name="right" size={14} className="nofill" />
             </Link>
           </div>
@@ -154,17 +159,17 @@ export default function Dashboard() {
               <div className="sk" style={{ height: 120 }} />
             </div>
           ) : d.queries.latest.length === 0 ? (
-            <EmptyState art="letter" title="No support queries yet" text="When a farmer or visitor writes in, it lands here first." />
+            <EmptyState art="letter" title={tr("No support queries yet")} text={tr("When a farmer or visitor writes in, it lands here first.")} />
           ) : (
             <ul className="list">
               {d.queries.latest.map((q) => (
                 <li key={q.id} className="row">
-                  <Avatar name={q.name || "Visitor"} />
+                  <Avatar name={q.name || tr("Visitor")} />
                   <Link className="adm-mi" href={`/admin/support?open=${q.id}`} style={{ textDecoration: "none", color: "inherit" }}>
-                    <b>{q.name || "Visitor"}</b>
-                    <span className="small muted">{q.message}</span>
+                    <b>{q.name || tr("Visitor")}</b>
+                    <span className="small muted" dir="auto">{q.message}</span>
                   </Link>
-                  <span className={`chip ${q.status === "S" ? "chip-ok" : "chip-info"}`}>{q.status === "S" ? "Solved" : "Open"}</span>
+                  <span className={`chip ${q.status === "S" ? "chip-ok" : "chip-info"}`}>{q.status === "S" ? tr("Solved") : tr("Open")}</span>
                 </li>
               ))}
             </ul>
@@ -173,13 +178,14 @@ export default function Dashboard() {
         <div className="card">
           <div className="card-h">
             <div>
-              <h3>Server</h3>
-              <p>{d ? `Measured ${fmtWhen(d.generated_at).toLowerCase()}` : "Loading…"}</p>
+              <h3>{tr("Server")}</h3>
+              {/* <p>{d ? `Measured ${fmtWhen(d.generated_at).toLowerCase()}` : "Loading…"}</p> */}
+              <p>{d ? tr("Measured {when}", { when: f.lang === "en" ? f.when(d.generated_at).toLowerCase() : f.when(d.generated_at) }) : tr("Loading…")}</p>
             </div>
             {d?.system && (
               <span className="synced">
                 <span className="livedot" />
-                {d.system.cpu < 85 && d.system.memory < 90 ? "Healthy" : "Busy"}
+                {d.system.cpu < 85 && d.system.memory < 90 ? tr("Healthy") : tr("Busy")}
               </span>
             )}
           </div>
@@ -188,9 +194,9 @@ export default function Dashboard() {
               <div className="sk" style={{ height: 120 }} />
             ) : d.system ? (
               [
-                ["CPU", d.system.cpu, "var(--brand-600)"],
-                ["Memory", d.system.memory, "var(--s2)"],
-                ["Disk", d.system.disk, "var(--s4)"],
+                [tr("CPU"), d.system.cpu, "var(--brand-600)"],
+                [tr("Memory"), d.system.memory, "var(--s2)"],
+                [tr("Disk"), d.system.disk, "var(--s4)"],
               ].map(([k, v, c]) => (
                 <div key={k as string}>
                   <div className="adm-sys-row">
@@ -203,7 +209,7 @@ export default function Dashboard() {
                 </div>
               ))
             ) : (
-              <p className="muted">Server usage isn&apos;t available on this host.</p>
+              <p className="muted">{tr("Server usage isn't available on this host.")}</p>
             )}
           </div>
         </div>

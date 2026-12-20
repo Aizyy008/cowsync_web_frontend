@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
+// import type { Metadata } from "next";
+import { tk } from "@/lib/i18n";
+import { titled } from "@/lib/i18n/server";
 import { notFound } from "next/navigation";
 import { BlogEditor } from "@/components/admin/pages/Blog";
 
-export const metadata: Metadata = { title: "Edit post" };
+// export const metadata: Metadata = { title: "Edit post" };
+export const generateMetadata = () => titled(tk("Edit post"));
 
 // Next 14 form: export default function Page({ params }: { params: { id: string } }) {
 export default async function Page(props: { params: Promise<{ id: string }> }) {

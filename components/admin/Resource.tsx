@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import { AdminError, api, type Page } from "@/lib/admin/api";
 import { qs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
+import { tk } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n/client";
 import type { ArtKind } from "./EmptyArt";
 import { ExportMenu } from "./ExportMenu";
 import PinPicker from "./PinPicker";
@@ -24,6 +26,7 @@ export type FormField = {
   max?: number;
 };
 
+/** Every text in a config arrives already in the reader's language (the pages build their config with tr). */
 export type ResourceConfig<T extends { id: number }> = {
   path: string; // e.g. "admin/farms/"
   noun: string; // "farm"
@@ -59,6 +62,8 @@ export type ResourceConfig<T extends { id: number }> = {
 };
 
 function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onSaved }: { cfg: ResourceConfig<T>; editing: T | null; open: boolean; onClose: () => void; onSaved: (r: T) => void }) {
+  const tr = useT();
+  const lang = useLang();
   const blank = Object.fromEntries(cfg.fields.map((f) => [f.name, ""]));
   const [v, setV] = useState<Record<string, string>>(blank);
   const [img, setImg] = useState<File | null>(null);
@@ -79,10 +84,11 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
       const e: Record<string, string> = {};
       for (const f of fields) {
         const val = (v[f.name] || "").trim();
-        if (f.required && !val) e[f.name] = `Enter ${f.label.toLowerCase()}.`;
-        else if (f.kind === "number" && val && !/^\d+(\.\d{1,2})?$/.test(val)) e[f.name] = "Enter a number, like 1500.";
-        else if (f.kind === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) e[f.name] = "Enter a valid email address.";
-        else if (f.kind === "pin" && val && !/^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(val)) e[f.name] = "Tap the map, or type latitude, longitude.";
+        // if (f.required && !val) e[f.name] = `Enter ${f.label.toLowerCase()}.`;
+        if (f.required && !val) e[f.name] = tr("Enter {what}.", { what: lang === "en" ? f.label.toLowerCase() : f.label });
+        else if (f.kind === "number" && val && !/^\d+(\.\d{1,2})?$/.test(val)) e[f.name] = tk("Enter a number, like 1500.");
+        else if (f.kind === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) e[f.name] = tk("Enter a valid email address.");
+        else if (f.kind === "pin" && val && !/^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(val)) e[f.name] = tk("Tap the map, or type latitude, longitude.");
       }
       setErrs(e);
       if (Object.keys(e).length) return;
@@ -100,7 +106,7 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
         payload[f.name] = val;
       });
       if (editing && !Object.keys(payload).length && !img) {
-        toast("Nothing changed");
+        toast(tr("Nothing changed"));
         return onClose();
       }
       let body: unknown;
@@ -112,7 +118,8 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
       } else body = payload;
       try {
         const saved = await api<T>(editing ? `${cfg.path}${editing.id}/` : cfg.path, { method: editing ? "PATCH" : "POST", body, form });
-        toast.success(editing ? "Changes saved" : `${cfg.noun[0].toUpperCase()}${cfg.noun.slice(1)} added`, { description: "Recorded in the audit log." });
+        // toast.success(editing ? "Changes saved" : `${cfg.noun[0].toUpperCase()}${cfg.noun.slice(1)} added`, { description: "Recorded in the audit log." });
+        toast.success(editing ? tr("Changes saved") : lang === "en" ? `${cfg.noun[0].toUpperCase()}${cfg.noun.slice(1)} added` : tr("{noun} added", { noun: cfg.noun }), { description: tr("Recorded in the audit log.") });
         onSaved(saved);
       } catch (x) {
         const a = x as AdminError;
@@ -127,7 +134,7 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
     if (f.kind === "select")
       return (
         <select className="select" {...common}>
-          <option value="">Select…</option>
+          <option value="">{tr("Select…")}</option>
           {f.options?.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
@@ -147,10 +154,10 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
       footer={
         <>
           <button type="button" className="btn btn-secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {tr("Cancel")}
           </button>
           <Btn busy={busy} onClick={submit}>
-            {editing ? "Save changes" : cfg.addLabel}
+            {editing ? tr("Save changes") : cfg.addLabel}
           </Btn>
         </>
       }
@@ -160,7 +167,7 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
         <div className="alert alert-bad" role="alert">
           <Icon name="alert" size={18} />
           <div>
-            <p>{top}</p>
+            <p>{tr(top)}</p>
           </div>
         </div>
       )}
@@ -178,6 +185,7 @@ function FormDialog<T extends { id: number }>({ cfg, editing, open, onClose, onS
 
 export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: ResourceConfig<T> }) {
   const url = useUrlState();
+  const tr = useT();
   const q = url.get("q");
   const page = Math.max(1, parseInt(url.get("page", "1"), 10) || 1);
   const filterVals = Object.fromEntries((cfg.filters || []).map((f) => [f.key, url.get(f.key)]));
@@ -216,7 +224,7 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
       </div>
       <div className="card" style={{ overflow: "hidden" }}>
         <div className="toolbar">
-          <SearchBox value={q} onChange={(val) => url.set({ q: val })} placeholder={cfg.searchPlaceholder} label={`Search ${cfg.plural}`} />
+          <SearchBox value={q} onChange={(val) => url.set({ q: val })} placeholder={cfg.searchPlaceholder} label={tr("Search {what}", { what: cfg.plural })} />
           {cfg.filters?.map((f) => (
             <select key={f.key} className="select" aria-label={f.label} value={filterVals[f.key]} onChange={(e) => url.set({ [f.key]: e.target.value })}>
               {f.options.map((o) => (
@@ -227,7 +235,7 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
             </select>
           ))}
           {cfg.sorts && (
-            <select className="select" aria-label="Sort" value={sort} onChange={(e) => url.set({ sort: e.target.value })}>
+            <select className="select" aria-label={tr("Sort")} value={sort} onChange={(e) => url.set({ sort: e.target.value })}>
               {cfg.sorts.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -256,7 +264,7 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
           <SkeletonRows />
         ) : data.results.length === 0 ? (
           filtered ? (
-            <EmptyState art="search" title={`No matching ${cfg.plural}`} text="Try other words, or clear the filters." action={<button type="button" className="btn btn-secondary" onClick={() => url.set({ q: null, ...Object.fromEntries((cfg.filters || []).map((f) => [f.key, null])) })}>Clear filters</button>} />
+            <EmptyState art="search" title={tr("No matching {what}", { what: cfg.plural })} text={tr("Try other words, or clear the filters.")} action={<button type="button" className="btn btn-secondary" onClick={() => url.set({ q: null, ...Object.fromEntries((cfg.filters || []).map((f) => [f.key, null])) })}>{tr("Clear filters")}</button>} />
           ) : (
             // The header already has the Add button; repeating it here showed two "Add farm" buttons.
             // <EmptyState art={cfg.art} title={cfg.emptyTitle} text={cfg.emptyText} action={<button type="button" className="btn btn-secondary" onClick={() => setForm({ open: true, editing: null })}><Icon name="plus" size={16} />{cfg.addLabel}</button>} />
@@ -277,15 +285,15 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
         footer={
           cur ? (
             <>
-              <button type="button" className="btn btn-ghost" style={{ color: "var(--bad)", marginRight: "auto" }} onClick={() => (setDelErr(""), setDel(cur))}>
+              <button type="button" className="btn btn-ghost" style={{ color: "var(--bad)", marginInlineEnd: "auto" }} onClick={() => (setDelErr(""), setDel(cur))}>
                 <Icon name="trash" size={16} />
-                Remove
+                {tr("Remove")}
               </button>
               {cfg.detailActions?.(cur)}
               {cfg.canEdit !== false && (
                 <button type="button" className="btn btn-primary" onClick={() => edit(cur)}>
                   <Icon name="pen" size={16} />
-                  Edit
+                  {tr("Edit")}
                 </button>
               )}
             </>
@@ -313,12 +321,12 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
         size="sm"
         busy={busy}
         onClose={() => setDel(null)}
-        title={del ? `Remove ${cfg.detailTitle(del)}?` : "Remove"}
+        title={del ? tr("Remove {name}?", { name: cfg.detailTitle(del) }) : tr("Remove")}
         desc={del ? cfg.deleteText(del) : ""}
         footer={
           <>
             <button type="button" className="btn btn-secondary" onClick={() => setDel(null)} disabled={busy}>
-              Cancel
+              {tr("Cancel")}
             </button>
             <Btn
               className="btn-danger"
@@ -328,7 +336,7 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
                   if (!del) return;
                   try {
                     await api(`${cfg.path}${del.id}/`, { method: "DELETE" });
-                    toast.success(`${cfg.detailTitle(del)} was removed`, { description: "Recorded in the audit log." });
+                    toast.success(tr("{name} was removed", { name: cfg.detailTitle(del) }), { description: tr("Recorded in the audit log.") });
                     setDel(null);
                     url.set({ open: null }, { resetPage: false });
                     reload();
@@ -338,7 +346,7 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
                 })
               }
             >
-              Remove
+              {tr("Remove")}
             </Btn>
           </>
         }
@@ -347,7 +355,7 @@ export default function ResourcePage<T extends { id: number }>({ cfg }: { cfg: R
           <div className="alert alert-bad" role="alert">
             <Icon name="alert" size={18} />
             <div>
-              <p>{delErr}</p>
+              <p>{tr(delErr)}</p>
             </div>
           </div>
         ) : null}

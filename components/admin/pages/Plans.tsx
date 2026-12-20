@@ -3,25 +3,31 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import { AdminError, api, type Device, type Page, type Plan } from "@/lib/admin/api";
-import { fmtNum, fmtRs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
+// import { fmtNum, fmtRs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
+import { useAction, useApi, useUrlState } from "@/lib/admin/hooks";
+import { tk } from "@/lib/i18n";
+import { useFmt, useT } from "@/lib/i18n/client";
 import { Btn, DataTable, EmptyState, ErrorState, Field, Input, Modal, SkeletonRows } from "../ui";
 
 const PLAN_NAMES = [
-  { value: "BP", label: "Basic" },
-  { value: "SP", label: "Standard" },
-  { value: "GP", label: "Gold" },
-  { value: "PP", label: "Platinum" },
+  { value: "BP", label: tk("Basic") },
+  { value: "SP", label: tk("Standard") },
+  { value: "GP", label: tk("Gold") },
+  { value: "PP", label: tk("Platinum") },
 ];
 const STATUS = [
-  { value: "A", label: "Active" },
-  { value: "I", label: "Inactive" },
-  { value: "R", label: "Expired" },
+  { value: "A", label: tk("Active") },
+  { value: "I", label: tk("Inactive") },
+  { value: "R", label: tk("Expired") },
 ];
-const statusChip = (s: string, name: string) => <span className={`chip ${s === "A" ? "chip-ok" : s === "R" ? "chip-bad" : ""}`}>{name}</span>;
+// const statusChip = (s: string, name: string) => <span className={`chip ${s === "A" ? "chip-ok" : s === "R" ? "chip-bad" : ""}`}>{name}</span>;
+const statusChip = (s: string, name: string) => <span className={`chip ${s === "A" ? "chip-ok" : s === "R" ? "chip-bad" : ""}`}>{name}</span>; // name arrives translated
 
 type PlanForm = { plan: string; price: string; duration: string; status: string; device: string };
 
 function PlanDialog({ open, editing, devices, onClose, onSaved }: { open: boolean; editing: Plan | null; devices: Device[]; onClose: () => void; onSaved: () => void }) {
+  const tr = useT();
+  const fm = useFmt();
   const blank: PlanForm = { plan: "", price: "", duration: "M", status: "A", device: "" };
   const [f, setF] = useState<PlanForm>(blank);
   const [errs, setErrs] = useState<Record<string, string>>({});
@@ -38,14 +44,14 @@ function PlanDialog({ open, editing, devices, onClose, onSaved }: { open: boolea
   const submit = () =>
     run(async () => {
       const e: Record<string, string> = {};
-      if (!f.plan) e.plan = "Choose a plan name.";
-      if (!/^\d{1,9}$/.test(f.price.trim())) e.price = "Enter the price in rupees, like 20000.";
-      if (!f.device) e.device = "Choose the collar this plan includes.";
+      if (!f.plan) e.plan = tk("Choose a plan name.");
+      if (!/^\d{1,9}$/.test(f.price.trim())) e.price = tk("Enter the price in rupees, like 20000.");
+      if (!f.device) e.device = tk("Choose the collar this plan includes.");
       setErrs(e);
       if (Object.keys(e).length) return;
       try {
         await api(editing ? `admin/plans/${editing.id}/` : "admin/plans/", { method: editing ? "PATCH" : "POST", body: { ...f, price: f.price.trim() } });
-        toast.success(editing ? "Plan saved" : "Plan added", { description: "Recorded in the audit log." });
+        toast.success(editing ? tr("Plan saved") : tr("Plan added"), { description: tr("Recorded in the audit log.") });
         onSaved();
       } catch (x) {
         const a = x as AdminError;
@@ -58,15 +64,15 @@ function PlanDialog({ open, editing, devices, onClose, onSaved }: { open: boolea
       open={open}
       onClose={onClose}
       busy={busy}
-      title={editing ? `Edit ${editing.plan_name}` : "New plan"}
-      desc={editing ? (editing.subscribers ? `${fmtNum(editing.subscribers)} ${editing.subscribers === 1 ? "farmer is" : "farmers are"} on this plan.` : "Nobody is on this plan yet.") : "Plans show on the pricing page and in the app."}
+      title={editing ? tr("Edit {name}", { name: tr(editing.plan_name) }) : tr("New plan")}
+      desc={editing ? (editing.subscribers ? tr(editing.subscribers === 1 ? "{n} farmer is on this plan." : "{n} farmers are on this plan.", { n: fm.num(editing.subscribers) }) : tr("Nobody is on this plan yet.")) : tr("Plans show on the pricing page and in the app.")}
       footer={
         <>
           <button type="button" className="btn btn-secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {tr("Cancel")}
           </button>
           <Btn busy={busy} onClick={submit}>
-            {editing ? "Save plan" : "Add plan"}
+            {editing ? tr("Save plan") : tr("Add plan")}
           </Btn>
         </>
       }
@@ -75,52 +81,52 @@ function PlanDialog({ open, editing, devices, onClose, onSaved }: { open: boolea
         <div className="alert alert-bad" role="alert">
           <Icon name="alert" size={18} />
           <div>
-            <p>{top}</p>
+            <p>{tr(top)}</p>
           </div>
         </div>
       )}
       <div className="form-grid">
-        <Field label="Plan" required error={errs.plan}>
+        <Field label={tr("Plan")} required error={errs.plan}>
           {(id, d) => (
             <select id={id} aria-describedby={d} className="select" value={f.plan} onChange={set("plan")}>
-              <option value="">Select…</option>
+              <option value="">{tr("Select…")}</option>
               {PLAN_NAMES.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {tr(o.label)}
                 </option>
               ))}
             </select>
           )}
         </Field>
-        <Field label="Price (Rs)" required error={errs.price}>
-          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!errs.price} inputMode="numeric" maxLength={9} value={f.price} onChange={set("price")} placeholder="e.g. 20000" />}
+        <Field label={tr("Price (Rs)")} required error={errs.price}>
+          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!errs.price} inputMode="numeric" maxLength={9} value={f.price} onChange={set("price")} placeholder={tr("e.g. 20000")} dir="ltr" />}
         </Field>
-        <Field label="Billing" error={errs.duration}>
+        <Field label={tr("Billing")} error={errs.duration}>
           {(id, d) => (
             <select id={id} aria-describedby={d} className="select" value={f.duration} onChange={set("duration")}>
-              <option value="M">Monthly</option>
-              <option value="Y">Yearly</option>
+              <option value="M">{tr("Monthly")}</option>
+              <option value="Y">{tr("Yearly")}</option>
             </select>
           )}
         </Field>
-        <Field label="Status" error={errs.status}>
+        <Field label={tr("Status")} error={errs.status}>
           {(id, d) => (
             <select id={id} aria-describedby={d} className="select" value={f.status} onChange={set("status")}>
               {STATUS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {tr(o.label)}
                 </option>
               ))}
             </select>
           )}
         </Field>
-        <Field label="Collar" required full error={errs.device} hint={devices.length ? undefined : "Add an IoT device first, on the IoT devices tab."}>
+        <Field label={tr("Collar")} required full error={errs.device} hint={devices.length ? undefined : tk("Add an IoT device first, on the IoT devices tab.")}>
           {(id, d) => (
             <select id={id} aria-describedby={d} className="select" value={f.device} onChange={set("device")} disabled={!devices.length}>
-              <option value="">Select…</option>
+              <option value="">{tr("Select…")}</option>
               {devices.map((dv) => (
                 <option key={dv.id} value={dv.id}>
-                  {dv.name} · {fmtRs(dv.price)}
+                  {dv.name} · {fm.rs(dv.price)}
                 </option>
               ))}
             </select>
@@ -132,6 +138,7 @@ function PlanDialog({ open, editing, devices, onClose, onSaved }: { open: boolea
 }
 
 function DeviceDialog({ open, editing, onClose, onSaved }: { open: boolean; editing: Device | null; onClose: () => void; onSaved: () => void }) {
+  const tr = useT();
   const [f, setF] = useState({ sensor_type: "", sensor_working: "", device_price: "" });
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [top, setTop] = useState("");
@@ -146,14 +153,14 @@ function DeviceDialog({ open, editing, onClose, onSaved }: { open: boolean; edit
   const submit = () =>
     run(async () => {
       const e: Record<string, string> = {};
-      if (!f.sensor_type.trim()) e.sensor_type = "Enter the device name.";
-      if (!f.sensor_working.trim()) e.sensor_working = "Say what it measures.";
-      if (!/^\d+(\.\d{1,2})?$/.test(f.device_price.trim())) e.device_price = "Enter the price in rupees, like 4500.";
+      if (!f.sensor_type.trim()) e.sensor_type = tk("Enter the device name.");
+      if (!f.sensor_working.trim()) e.sensor_working = tk("Say what it measures.");
+      if (!/^\d+(\.\d{1,2})?$/.test(f.device_price.trim())) e.device_price = tk("Enter the price in rupees, like 4500.");
       setErrs(e);
       if (Object.keys(e).length) return;
       try {
         await api(editing ? `admin/devices/${editing.id}/` : "admin/devices/", { method: editing ? "PATCH" : "POST", body: { sensor_type: f.sensor_type.trim(), sensor_working: f.sensor_working.trim(), device_price: f.device_price.trim() } });
-        toast.success(editing ? "Device saved" : "Device added", { description: "Recorded in the audit log." });
+        toast.success(editing ? tr("Device saved") : tr("Device added"), { description: tr("Recorded in the audit log.") });
         onSaved();
       } catch (x) {
         const a = x as AdminError;
@@ -166,15 +173,15 @@ function DeviceDialog({ open, editing, onClose, onSaved }: { open: boolean; edit
       open={open}
       onClose={onClose}
       busy={busy}
-      title={editing ? `Edit ${editing.name}` : "Add IoT device"}
-      desc={editing ? undefined : "A collar or sensor that plans can include."}
+      title={editing ? tr("Edit {name}", { name: editing.name }) : tr("Add IoT device")}
+      desc={editing ? undefined : tr("A collar or sensor that plans can include.")}
       footer={
         <>
           <button type="button" className="btn btn-secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {tr("Cancel")}
           </button>
           <Btn busy={busy} onClick={submit}>
-            {editing ? "Save device" : "Add device"}
+            {editing ? tr("Save device") : tr("Add device")}
           </Btn>
         </>
       }
@@ -183,19 +190,19 @@ function DeviceDialog({ open, editing, onClose, onSaved }: { open: boolean; edit
         <div className="alert alert-bad" role="alert">
           <Icon name="alert" size={18} />
           <div>
-            <p>{top}</p>
+            <p>{tr(top)}</p>
           </div>
         </div>
       )}
       <div className="form-grid">
-        <Field label="Device name" required error={errs.sensor_type}>
-          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!errs.sensor_type} maxLength={200} value={f.sensor_type} onChange={set("sensor_type")} placeholder="e.g. Collar G2" />}
+        <Field label={tr("Device name")} required error={errs.sensor_type}>
+          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!errs.sensor_type} maxLength={200} value={f.sensor_type} onChange={set("sensor_type")} placeholder={tr("e.g. Collar G2")} />}
         </Field>
-        <Field label="Price (Rs)" required error={errs.device_price}>
-          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!errs.device_price} inputMode="decimal" maxLength={12} value={f.device_price} onChange={set("device_price")} placeholder="e.g. 4500" />}
+        <Field label={tr("Price (Rs)")} required error={errs.device_price}>
+          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!errs.device_price} inputMode="decimal" maxLength={12} value={f.device_price} onChange={set("device_price")} placeholder={tr("e.g. 4500")} dir="ltr" />}
         </Field>
-        <Field label="What it measures" required full error={errs.sensor_working}>
-          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!errs.sensor_working} maxLength={500} value={f.sensor_working} onChange={set("sensor_working")} placeholder="e.g. Temperature, heart rate and location" />}
+        <Field label={tr("What it measures")} required full error={errs.sensor_working}>
+          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!errs.sensor_working} maxLength={500} value={f.sensor_working} onChange={set("sensor_working")} placeholder={tr("e.g. Temperature, heart rate and location")} />}
         </Field>
       </div>
     </Modal>
@@ -204,6 +211,10 @@ function DeviceDialog({ open, editing, onClose, onSaved }: { open: boolean; edit
 
 export default function Plans() {
   const url = useUrlState();
+  const tr = useT();
+  const fm = useFmt();
+  const fmtNum = fm.num;
+  const fmtRs = fm.rs;
   const tab = url.get("tab") === "devices" ? "devices" : "plans";
   const plans = useApi<Page<Plan>>("admin/plans/?page_size=100");
   const devices = useApi<Page<Device>>("admin/devices/?page_size=100");
@@ -218,30 +229,30 @@ export default function Plans() {
     <>
       <div className="pagehead">
         <div>
-          <h1>Plans & devices</h1>
-          <p>Subscription plans, the collars they include and who uses them</p>
+          <h1>{tr("Plans & devices")}</h1>
+          <p>{tr("Subscription plans, the collars they include and who uses them")}</p>
         </div>
         <div className="actions">
           {tab === "plans" ? (
             <button type="button" className="btn btn-primary" onClick={() => setPlanForm({ open: true, editing: null })}>
               <Icon name="plus" size={16} />
-              New plan
+              {tr("New plan")}
             </button>
           ) : (
             <button type="button" className="btn btn-primary" onClick={() => setDevForm({ open: true, editing: null })}>
               <Icon name="plus" size={16} />
-              Add device
+              {tr("Add device")}
             </button>
           )}
         </div>
       </div>
       <div className="card" style={{ overflow: "hidden" }}>
-        <div className="tabs" role="tablist" aria-label="Plans or devices">
+        <div className="tabs" role="tablist" aria-label={tr("Plans or devices")}>
           <button type="button" role="tab" aria-selected={tab === "plans"} className={`tab${tab === "plans" ? " is-active" : ""}`} onClick={() => url.set({ tab: null })}>
-            Subscription plans {plans.data && <span className="n">{plans.data.count}</span>}
+            {tr("Subscription plans")} {plans.data && <span className="n">{fmtNum(plans.data.count)}</span>}
           </button>
           <button type="button" role="tab" aria-selected={tab === "devices"} className={`tab${tab === "devices" ? " is-active" : ""}`} onClick={() => url.set({ tab: "devices" })}>
-            IoT devices {devices.data && <span className="n">{devices.data.count}</span>}
+            {tr("IoT devices")} {devices.data && <span className="n">{fmtNum(devices.data.count)}</span>}
           </button>
         </div>
         {tab === "plans" ? (
@@ -250,35 +261,35 @@ export default function Plans() {
           ) : !plans.data ? (
             <SkeletonRows rows={4} />
           ) : plans.data.results.length === 0 ? (
-            <EmptyState art="plans" title="No plans yet" text={devList.length ? "Create the plans farmers can subscribe to." : "First add a collar on the IoT devices tab, then create plans that include it."} />
+            <EmptyState art="plans" title={tr("No plans yet")} text={devList.length ? tr("Create the plans farmers can subscribe to.") : tr("First add a collar on the IoT devices tab, then create plans that include it.")} />
           ) : (
             /* Old: <div className="grid g4 adm-card-pad"> left the third plan alone on a row on tablets and phones. */
             <div className="grid g4 adm-card-pad adm-plan-grid">
               {plans.data.results.map((p) => (
                 <div key={p.id} className="card adm-plan">
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <h3>{p.plan_name}</h3>
-                    {statusChip(p.status, p.status_name)}
+                    <h3>{tr(p.plan_name)}</h3>
+                    {statusChip(p.status, tr(p.status_name))}
                   </div>
                   <span className="price num">
-                    {fmtRs(p.price)} <small>/ {p.duration === "M" ? "month" : "year"}</small>
+                    {fmtRs(p.price)} <small>/ {p.duration === "M" ? tr("month") : tr("year")}</small>
                   </span>
                   <dl>
-                    <dt>Collar</dt>
+                    <dt>{tr("Collar")}</dt>
                     <dd>{p.device.name}</dd>
-                    <dt>Subscribers</dt>
+                    <dt>{tr("Subscribers")}</dt>
                     <dd className="num">{fmtNum(p.subscribers)}</dd>
-                    <dt>Collars sold</dt>
+                    <dt>{tr("Collars sold")}</dt>
                     <dd className="num">{fmtNum(p.devices_sold)}</dd>
                   </dl>
                   <div className="actions">
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPlanForm({ open: true, editing: p })} aria-label={`Edit ${p.plan_name}, ${p.duration_name}`}>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPlanForm({ open: true, editing: p })} aria-label={tr("Edit {name}, {billing}", { name: tr(p.plan_name), billing: tr(p.duration_name) })}>
                       <Icon name="pen" size={15} />
-                      Edit
+                      {tr("Edit")}
                     </button>
-                    <button type="button" className="btn btn-ghost btn-sm" style={{ color: "var(--bad)" }} aria-label={`Remove ${p.plan_name}, ${p.duration_name}`} onClick={() => (setDelErr(""), setDel({ kind: "plan", id: p.id, name: `${p.plan_name} (${p.duration_name})` }))}>
+                    <button type="button" className="btn btn-ghost btn-sm" style={{ color: "var(--bad)" }} aria-label={tr("Remove {name}, {billing}", { name: tr(p.plan_name), billing: tr(p.duration_name) })} onClick={() => (setDelErr(""), setDel({ kind: "plan", id: p.id, name: `${tr(p.plan_name)} (${tr(p.duration_name)})` }))}>
                       <Icon name="trash" size={15} />
-                      Remove
+                      {tr("Remove")}
                     </button>
                   </div>
                 </div>
@@ -290,39 +301,39 @@ export default function Plans() {
         ) : !devices.data ? (
           <SkeletonRows rows={4} />
         ) : devList.length === 0 ? (
-          <EmptyState art="devices" title="No IoT devices yet" text="Add the collars and sensors CowSync sells. Plans are built on them." />
+          <EmptyState art="devices" title={tr("No IoT devices yet")} text={tr("Add the collars and sensors CowSync sells. Plans are built on them.")} />
         ) : (
           <DataTable
-            label="IoT devices"
+            label={tr("IoT devices")}
             rows={devList}
             title={(d) => d.name}
-            sub={(d) => `${fmtRs(d.price)} · in ${d.plans} ${d.plans === 1 ? "plan" : "plans"}`}
+            sub={(d) => `${fmtRs(d.price)} · ${tr("in {plans}", { plans: fm.plural(d.plans, "plan") })}`}
             lead={() => (
               <span className="thumb tone-ins">
                 <Icon name="radio" size={18} />
               </span>
             )}
             trail={(d) => (
-              <button type="button" className="iconbtn" aria-label={`Edit ${d.name}`} onClick={() => setDevForm({ open: true, editing: d })}>
+              <button type="button" className="iconbtn" aria-label={tr("Edit {name}", { name: d.name })} onClick={() => setDevForm({ open: true, editing: d })}>
                 <Icon name="pen" size={16} />
               </button>
             )}
             cols={[
-              { key: "name", head: "Device", cell: (d) => (<span className="cellflex"><span className="thumb tone-ins" style={{ width: 32, height: 32 }}><Icon name="radio" size={16} /></span><b>{d.name}</b></span>) },
-              { key: "m", head: "What it measures", cell: (d) => <span className="clip">{d.measures || "–"}</span> },
-              { key: "price", head: "Price", className: "r nowrap num", cell: (d) => fmtRs(d.price) },
-              { key: "plans", head: "Used in plans", className: "r num", cell: (d) => fmtNum(d.plans) },
+              { key: "name", head: tr("Device"), cell: (d) => (<span className="cellflex"><span className="thumb tone-ins" style={{ width: 32, height: 32 }}><Icon name="radio" size={16} /></span><b>{d.name}</b></span>) },
+              { key: "m", head: tr("What it measures"), cell: (d) => <span className="clip">{d.measures || "–"}</span> },
+              { key: "price", head: tr("Price"), className: "r nowrap num", cell: (d) => fmtRs(d.price) },
+              { key: "plans", head: tr("Used in plans"), className: "r num", cell: (d) => fmtNum(d.plans) },
               {
                 key: "act",
                 head: "",
                 className: "r",
                 cell: (d) => (
                   <div className="adm-row-actions">
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDevForm({ open: true, editing: d })} aria-label={`Edit ${d.name}`}>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDevForm({ open: true, editing: d })} aria-label={tr("Edit {name}", { name: d.name })}>
                       <Icon name="pen" size={15} />
-                      Edit
+                      {tr("Edit")}
                     </button>
-                    <button type="button" className="btn btn-ghost btn-sm" style={{ color: "var(--bad)" }} onClick={() => (setDelErr(""), setDel({ kind: "device", id: d.id, name: d.name }))} aria-label={`Remove ${d.name}`}>
+                    <button type="button" className="btn btn-ghost btn-sm" style={{ color: "var(--bad)" }} onClick={() => (setDelErr(""), setDel({ kind: "device", id: d.id, name: d.name }))} aria-label={tr("Remove {name}", { name: d.name })}>
                       <Icon name="trash" size={15} />
                     </button>
                   </div>
@@ -341,12 +352,12 @@ export default function Plans() {
         size="sm"
         busy={busy}
         onClose={() => setDel(null)}
-        title={del ? `Remove ${del.name}?` : "Remove"}
-        desc={del?.kind === "plan" ? "Farmers can no longer choose it. If anyone is subscribed, it can't be removed: set it to Inactive instead." : "If a plan includes this device, it can't be removed."}
+        title={del ? tr("Remove {name}?", { name: del.name }) : tr("Remove")}
+        desc={del?.kind === "plan" ? tr("Farmers can no longer choose it. If anyone is subscribed, it can't be removed: set it to Inactive instead.") : tr("If a plan includes this device, it can't be removed.")}
         footer={
           <>
             <button type="button" className="btn btn-secondary" onClick={() => setDel(null)} disabled={busy}>
-              Cancel
+              {tr("Cancel")}
             </button>
             <Btn
               className="btn-danger"
@@ -356,7 +367,7 @@ export default function Plans() {
                   if (!del) return;
                   try {
                     await api(`admin/${del.kind === "plan" ? "plans" : "devices"}/${del.id}/`, { method: "DELETE" });
-                    toast.success(`${del.name} was removed`, { description: "Recorded in the audit log." });
+                    toast.success(tr("{name} was removed", { name: del.name }), { description: tr("Recorded in the audit log.") });
                     setDel(null);
                     (del.kind === "plan" ? plans : devices).reload();
                   } catch (e) {
@@ -365,7 +376,7 @@ export default function Plans() {
                 })
               }
             >
-              Remove
+              {tr("Remove")}
             </Btn>
           </>
         }
@@ -374,7 +385,7 @@ export default function Plans() {
           <div className="alert alert-bad" role="alert">
             <Icon name="alert" size={18} />
             <div>
-              <p>{delErr}</p>
+              <p>{tr(delErr)}</p>
             </div>
           </div>
         ) : null}
