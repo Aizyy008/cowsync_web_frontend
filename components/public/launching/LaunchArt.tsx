@@ -7,6 +7,7 @@
 import { Dial } from "@/components/public/art";
 import { Anim, C, Contours, Cow, Person, Phone, Signal, Tween } from "@/components/public/illustrations/kit";
 import { ecg, f1, hrand, wideFence } from "@/lib/illustration";
+import { getT } from "@/lib/i18n/server";
 
 const W = 640;
 const H = 470;
@@ -59,10 +60,11 @@ function Barn() {
 
 /** The phone the herd reports to: one collar's live card. */
 function LiveCard() {
+  const tr = getT();
   const sw = 108;
   return (
     <Phone x={470} y={34} w={122} h={226}>
-      <text x={4} y={14} fill={C.lo} fontSize={9}>Collar 0142 · Noori</text>
+      <text x={4} y={14} fill={C.lo} fontSize={9}>{tr("Collar 0142 · Noori")}</text>
       <text x={4} y={44} fill={C.cream} fontSize={24} fontWeight={700}>
         38.6<tspan fontSize={11} fill={C.lo}> °C</tspan>
       </text>
@@ -78,7 +80,7 @@ function LiveCard() {
       <circle cx={15} cy={142} r={3.6} fill={C.mint}>
         <Tween values="1;.3;1" dur={1.6} />
       </circle>
-      <text x={24} y={146} fill={C.mintT} fontSize={9.5} fontWeight={600}>Healthy · in fence</text>
+      <text x={24} y={146} fill={C.mintT} fontSize={9.5} fontWeight={600}>{tr("Healthy · in fence")}</text>
       {/* mini map: the fence and three dots */}
       <rect x={2} y={162} width={sw - 4} height={34} rx={6} fill="rgba(255,255,255,.05)" />
       <path d={wideFence(54, 179, 36, 11)} fill="rgba(232,180,90,.1)" stroke={C.hay} strokeWidth={1} strokeDasharray="3 3" />

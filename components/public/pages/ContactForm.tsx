@@ -9,20 +9,26 @@ import { z } from "zod";
 import { sendContact, WebAuthError } from "@/lib/api/webauth";
 import { Icon } from "../Icon";
 import Field from "../auth/Field";
+import { tk } from "@/lib/i18n";
+import { useHref, useLang, useT } from "@/lib/i18n/client";
 
 // Loaded only after a successful send, so the animation never weighs on the contact page itself.
 const MessageSentAnimation = dynamic(() => import("./MessageSentAnimation"), { ssr: false, loading: () => <span className="sent-anim" /> });
 
-const TOPICS = ["Collars and devices", "Pricing and plans", "My account", "Report a problem", "Book a farm visit"];
+// The topic is sent in English (the support inbox reads it); only its label is translated.
+const TOPICS = [tk("Collars and devices"), tk("Pricing and plans"), tk("My account"), tk("Report a problem"), tk("Book a farm visit")];
 const schema = z.object({
-  name: z.string().trim().min(2, "Enter your name").max(80, "Use 80 characters or fewer"),
-  email: z.string().trim().max(100, "Use 100 characters or fewer").email("Enter a valid email so we can reply"),
-  topic: z.string().min(1, "Choose a topic"),
-  message: z.string().trim().min(10, "Write a short message (10 characters or more)").max(900, "Keep it under 900 characters"),
+  name: z.string().trim().min(2, tk("Enter your name")).max(80, tk("Use 80 characters or fewer")),
+  email: z.string().trim().max(100, tk("Use 100 characters or fewer")).email(tk("Enter a valid email so we can reply")),
+  topic: z.string().min(1, tk("Choose a topic")),
+  message: z.string().trim().min(10, tk("Write a short message (10 characters or more)")).max(900, tk("Keep it under 900 characters")),
 });
 type Form = z.infer<typeof schema>;
 
 export default function ContactForm({ preset }: { preset?: { topic: string; message: string } }) {
+  const t = useT();
+  const lang = useLang();
+  const href = useHref();
   // const [sent, setSent] = useState(false);
   const [sent, setSent] = useState<{ first: string; email: string; topic: string } | null>(null);
   const doneHeading = useRef<HTMLHeadingElement>(null);
@@ -44,10 +50,10 @@ export default function ContactForm({ preset }: { preset?: { topic: string; mess
       setSent({ first: f.name.trim().split(/\s+/)[0], email: f.email.trim(), topic: f.topic });
     } catch (err) {
       const x = err as WebAuthError;
-      if (x.status === 429) return setError("You’ve sent several messages in the last hour. Please wait a while before sending another.");
+      if (x.status === 429) return setError(t("You’ve sent several messages in the last hour. Please wait a while before sending another."));
       const known = (["name", "email", "topic", "message"] as const).filter((k) => x.fields?.[k]);
       known.forEach((k) => setFieldError(k, { message: x.fields[k] }));
-      setError(known.length ? "Check the highlighted fields." : x.message);
+      setError(known.length ? t("Check the highlighted fields.") : t(x.message));
     }
   };
 
@@ -70,51 +76,58 @@ export default function ContactForm({ preset }: { preset?: { topic: string; mess
         <div className="sent-art" aria-hidden="true">
           <MessageSentAnimation />
         </div>
-        <h2 ref={doneHeading} tabIndex={-1}>Message sent</h2>
-        <p className="sent-lead">Thanks, {sent.first}. We have your message about <b>{sent.topic.toLowerCase()}</b>.</p>
+        <h2 ref={doneHeading} tabIndex={-1}>{t("Message sent")}</h2>
+        {/* <p className="sent-lead">Thanks, {sent.first}. We have your message about <b>{sent.topic.toLowerCase()}</b>.</p> */}
+        {/* Word order differs by language, so the topic goes into its slot in the translated sentence. */}
+        {(() => {
+          const [before, after = ""] = t("Thanks, {name}. We have your message about {topic}.", { name: sent.first }).split("{topic}");
+          return <p className="sent-lead">{before}<b>{lang === "ur" ? t(sent.topic) : sent.topic.toLowerCase()}</b>{after}</p>;
+        })()}
         <ol className="sent-steps">
-          <li className="is-done"><span className="sent-dot" aria-hidden="true"><Icon name="check" size={14} /></span><div><b>Received</b><span>It’s in the CowSync support inbox.</span></div></li>
-          <li><span className="sent-dot" aria-hidden="true">2</span><div><b>Read by our team</b><span>A person, not a bot, looks at it.</span></div></li>
-          <li><span className="sent-dot" aria-hidden="true">3</span><div><b>Answered by email</b><span>Sent to <span className="sent-mail">{sent.email.split("@")[0]}@<wbr />{sent.email.split("@").slice(1).join("@")}</span>Check spam if you don’t see it.</span></div></li>
+          <li className="is-done"><span className="sent-dot" aria-hidden="true"><Icon name="check" size={14} /></span><div><b>{t("Received")}</b><span>{t("It’s in the CowSync support inbox.")}</span></div></li>
+          <li><span className="sent-dot" aria-hidden="true">2</span><div><b>{t("Read by our team")}</b><span>{t("A person, not a bot, looks at it.")}</span></div></li>
+          <li><span className="sent-dot" aria-hidden="true">3</span><div><b>{t("Answered by email")}</b><span>{t("Sent to")} <span className="sent-mail ltr">{sent.email.split("@")[0]}@<wbr />{sent.email.split("@").slice(1).join("@")}</span>{t("Check spam if you don’t see it.")}</span></div></li>
         </ol>
         <div className="sent-actions">
-          <button className="btn btn-secondary" onClick={() => { reset({ name: watch("name"), email: watch("email"), topic: "", message: "" }); setSent(null); }}>Send another</button>
-          <Link className="btn btn-primary" href="/">Back to home</Link>
+          <button className="btn btn-secondary" onClick={() => { reset({ name: watch("name"), email: watch("email"), topic: "", message: "" }); setSent(null); }}>{t("Send another")}</button>
+          <Link className="btn btn-primary" href={href("/")}>{t("Back to home")}</Link>
         </div>
       </div>
     );
 
   return (
     <form className="contact-form" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2>Send a message</h2>
-      {error && <div className="alert alert-bad" role="alert"><Icon name="alert" size={18} /><div><b>Your message wasn’t sent</b><p>{error}</p></div></div>}
+      <h2>{t("Send a message")}</h2>
+      {error && <div className="alert alert-bad" role="alert"><Icon name="alert" size={18} /><div><b>{t("Your message wasn’t sent")}</b><p>{error}</p></div></div>}
       <div className="hp" aria-hidden="true">
-        <label htmlFor="c-website">Leave this empty</label>
+        <label htmlFor="c-website">{t("Leave this empty")}</label>
         <input id="c-website" ref={trap} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
       <div className="form-grid">
-        <Field label="Full name" autoComplete="name" placeholder="e.g. Ali Raza" error={e.name?.message} {...register("name")} />
-        <Field label="Email" type="email" autoComplete="email" placeholder="name@example.com" error={e.email?.message} {...register("email")} />
+        <Field label={t("Full name")} autoComplete="name" placeholder={t("e.g. Ali Raza")} error={e.name?.message} {...register("name")} />
+        {/* An email address is written left to right in any language. */}
+        <Field label={t("Email")} type="email" autoComplete="email" placeholder="name@example.com" dir="ltr" error={e.email?.message} {...register("email")} />
         <div className="field full">
-          <label className="label" htmlFor="c-topic">Topic</label>
+          <label className="label" htmlFor="c-topic">{t("Topic")}</label>
           <select id="c-topic" className={`select${e.topic ? " is-invalid" : ""}`} aria-invalid={!!e.topic} aria-describedby={e.topic ? "c-topic-err" : undefined} {...register("topic")}>
-            <option value="">Choose a topic</option>
-            {TOPICS.map((t) => <option key={t}>{t}</option>)}
+            <option value="">{t("Choose a topic")}</option>
+            {/* {TOPICS.map((t) => <option key={t}>{t}</option>)} */}
+            {TOPICS.map((x) => <option key={x} value={x}>{t(x)}</option>)}
           </select>
-          {e.topic && <span className="err" id="c-topic-err" role="alert"><Icon name="alert" size={14} />{e.topic.message}</span>}
+          {e.topic && <span className="err" id="c-topic-err" role="alert"><Icon name="alert" size={14} />{t(e.topic.message || "")}</span>}
         </div>
         <div className="field full">
-          <label className="label" htmlFor="c-msg">Message</label>
-          <textarea id="c-msg" rows={6} className={`textarea${e.message ? " is-invalid" : ""}`} placeholder="Tell us what you need" aria-invalid={!!e.message} aria-describedby={`c-msg-count${e.message ? " c-msg-err" : ""}`} {...register("message")} />
+          <label className="label" htmlFor="c-msg">{t("Message")}</label>
+          <textarea id="c-msg" rows={6} className={`textarea${e.message ? " is-invalid" : ""}`} placeholder={t("Tell us what you need")} aria-invalid={!!e.message} aria-describedby={`c-msg-count${e.message ? " c-msg-err" : ""}`} {...register("message")} />
           <div className="msg-foot">
-            {e.message ? <span className="err" id="c-msg-err" role="alert"><Icon name="alert" size={14} />{e.message.message}</span> : <span />}
-            <span className="hint" id="c-msg-count">{len} / 900</span>
+            {e.message ? <span className="err" id="c-msg-err" role="alert"><Icon name="alert" size={14} />{t(e.message.message || "")}</span> : <span />}
+            <span className="hint ltr" id="c-msg-count">{len} / 900</span>
           </div>
         </div>
       </div>
-      <div className="lockline"><Icon name="lock" size={14} />We use these details only to reply to you. Don’t include passwords or payment details.</div>
+      <div className="lockline"><Icon name="lock" size={14} />{t("We use these details only to reply to you. Don’t include passwords or payment details.")}</div>
       <button className="btn btn-primary btn-lg self-start" type="submit" disabled={formState.isSubmitting} aria-busy={formState.isSubmitting}>
-        <Icon name="send" size={16} />{formState.isSubmitting ? "Sending…" : "Send message"}
+        <Icon name="send" size={16} />{formState.isSubmitting ? t("Sending…") : t("Send message")}
       </button>
     </form>
   );

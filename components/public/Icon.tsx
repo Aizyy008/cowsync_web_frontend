@@ -77,13 +77,16 @@ const P: Record<string, ReactElement> = {
 };
 const NOFILL = new Set(["activity", "cart", "chart", "check", "down", "download", "eyeoff", "gauge", "history", "left", "logout", "menu", "more", "o2", "plus", "radio", "refresh", "right", "search", "settings", "steth", "trend", "trenddown", "upload", "wifioff", "x"]);
 
+/** Icons that point forward or back: mirrored in right to left (styles/urdu.css, .rtl-flip). */
+const FLIP = new Set(["right", "left", "logout", "send"]);
+
 export type IconName = keyof typeof P;
 
 export function Icon({ name, size = 18, className = "", style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
   const body = P[name];
   if (!body) return null;
   return (
-    <svg className={`i${NOFILL.has(name) ? " nofill" : ""}${className ? " " + className : ""}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={style}>
+    <svg className={`i${NOFILL.has(name) ? " nofill" : ""}${FLIP.has(name) ? " rtl-flip" : ""}${className ? " " + className : ""}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={style}>
       {body}
     </svg>
   );

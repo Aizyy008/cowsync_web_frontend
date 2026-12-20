@@ -7,5 +7,5 @@ export const SITE_STATUS_TAG = "site-status";
 /** The internal page "/" is rewritten to while paused. */
 export const LAUNCH_PATH = "/launching";
 
-/** Paths that keep working while paused (besides /api, /_next and files, which middleware never sees). */
+/** Paths that keep working while paused (besides /api, /_next and files, which middleware never sees). Tested on the path without /ur. */
 export const OPEN_WHILE_PAUSED = /^\/(admin|login|forgot-password)(\/|$)/;

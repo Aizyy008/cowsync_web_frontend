@@ -8,6 +8,7 @@ import { ContourLines, Sparks, Topo } from "../art";
 import { Icon } from "../Icon";
 // import { LoginArt, SignupArt } from "../illustrations/Panels";
 import { ForgotArt, LoginArt, SignupArt } from "../illustrations/Panels";
+import { getT } from "@/lib/i18n/server";
 
 export const LoginBackdrop = () => <Topo w={720} h={1000} hills={[[600, 160, 1.1, 150], [120, 860, 1, 180]]} levels={levels(12, 0.1, 0.09)} />;
 export const ForgotBackdrop = () => <Topo w={720} h={1000} hills={[[180, 140, 1, 160], [600, 620, 1.1, 170], [260, 900, 0.8, 140]]} levels={levels(12, 0.1, 0.09)} />;
@@ -21,6 +22,7 @@ const mapHerd = herd(508, 214, 16, 11);
 /** Sign in, "your herd, live": the monitor a farmer lands on. A collar's heart rate and
  *  temperature, and the geofence map with every cow inside. */
 export function LoginScene() {
+  const tr = getT();
   return (
     <>
       <div className="auth-art" aria-hidden="true">
@@ -31,43 +33,43 @@ export function LoginScene() {
           <rect x={20} y={24} width={366} height={170} rx={16} {...CARD} />
           <circle cx={44} cy={50} r={5} fill="#3DD68C" className="pulse3" />
           <circle cx={44} cy={50} r={4} fill="#3DD68C" />
-          <text x={58} y={55} fill={T.lo} fontSize={13}>Daisy · Collar 0142</text>
-          <text x={362} y={58} fill={T.hi} fontSize={26} fontWeight={700} textAnchor="end">72<tspan fontSize={13} fill={T.lo}> bpm</tspan></text>
+          <text x={58} y={55} fill={T.lo} fontSize={13}>{tr("Daisy · Collar 0142")}</text>
+          <text x={362} y={58} fill={T.hi} fontSize={26} fontWeight={700} textAnchor="end">72<tspan fontSize={13} fill={T.lo}>{tr(" bpm")}</tspan></text>
           <g transform="translate(36 78)">
             <path className="ecg3" d={ecg(334, 96, 3)} fill="none" stroke="#F08A7E" strokeWidth={2} strokeLinejoin="round" />
           </g>
           {/ * temperature * /}
           <rect x={20} y={208} width={366} height={168} rx={16} {...CARD} />
-          <text x={36} y={238} fill={T.lo} fontSize={13}>Body temperature · 24 h</text>
+          <text x={36} y={238} fill={T.lo} fontSize={13}>{tr("Body temperature · 24 h")}</text>
           <text x={362} y={240} fill={T.hi} fontSize={26} fontWeight={700} textAnchor="end">38.6<tspan fontSize={13} fill={T.lo}> °C</tspan></text>
           <rect x={36} y={276} width={334} height={52} rx={6} fill="rgba(61,214,140,.08)" />
           <g transform="translate(36 262)">
             <path d={circadian(334, 80)} fill="none" stroke="#E8B45A" strokeWidth={2} strokeLinecap="round" />
           </g>
           <text x={36} y={362} fill={T.lo} fontSize={11}>00:00</text>
-          <text x={370} y={362} fill={T.lo} fontSize={11} textAnchor="end">now</text>
+          <text x={370} y={362} fill={T.lo} fontSize={11} textAnchor="end">{tr("now")}</text>
           {/ * geofence map * /}
           <rect x={400} y={24} width={220} height={352} rx={16} {...CARD} />
           <svg x={400} y={24} width={220} height={352} viewBox="400 24 220 352">
             <ContourLines w={640} h={400} hills={mapHills} levels={levels(10, 0.1, 0.09)} step={14} strong="rgba(214,240,226,.16)" weak="rgba(214,240,226,.07)" />
           </svg>
-          <text x={416} y={55} fill={T.lo} fontSize={13}>North paddock</text>
+          <text x={416} y={55} fill={T.lo} fontSize={13}>{tr("North paddock")}</text>
           <path d={wideFence(508, 214, 82, 96)} className="fence3" />
           {mapHerd.map((o, k) => <circle key={k} cx={f1(o.x)} cy={f1(o.y)} r={f1(o.r)} fill="#F3E3C3" />)}
           <rect x={416} y={334} width={188} height={28} rx={14} fill="rgba(61,214,140,.14)" />
           <circle cx={432} cy={348} r={4} fill="#3DD68C" />
-          <text x={444} y={352} fill="#BFF3D8" fontSize={12} fontWeight={600}>16 of 16 inside the fence</text>
+          <text x={444} y={352} fill="#BFF3D8" fontSize={12} fontWeight={600}>{tr("16 of 16 inside the fence")}</text>
         </svg>
         */}
       </div>
       <div className="auth-pitch">
-        <h2>Your herd’s health, records and fences in one calm place.</h2>
+        <h2>{tr("Your herd’s health, records and fences in one calm place.")}</h2>
         <ul>
           {/* Repeated the who-chips and app line under the form, switched off:
           <li><Icon name="users" size={18} />Farm owners and admins sign in here. Shop owners and customers use the app.</li> */}
-          <li><Icon name="phone2" size={18} />One sign-in for the web dashboard and the app</li>
-          <li><Icon name="mail" size={18} />Password reset by a code sent to your email</li>
-          <li><Icon name="shield" size={18} />Payments handled by Stripe</li>
+          <li><Icon name="phone2" size={18} />{tr("One sign-in for the web dashboard and the app")}</li>
+          <li><Icon name="mail" size={18} />{tr("Password reset by a code sent to your email")}</li>
+          <li><Icon name="shield" size={18} />{tr("Payments handled by Stripe")}</li>
         </ul>
         {/* Same link sits under the form, so it is not repeated here: <Link className="auth-cta" href="/signup">New to CowSync? Create an account<Icon name="right" size={16} /></Link> */}
       </div>
@@ -85,6 +87,7 @@ const ROUTE = "M110 150 C 180 90, 250 210, 320 150 S 460 90, 530 150";
 
 /** Sign up, "set up in three steps": what a new farm actually does after creating an account. */
 export function SignupScene() {
+  const tr = getT();
   return (
     <>
       <div className="auth-art auth-art-new" aria-hidden="true">
@@ -121,16 +124,16 @@ export function SignupScene() {
           <circle cx={552} cy={112} r={5} fill="#F08A7E" />
           {/ * footer chip * /}
           <rect x={204} y={318} width={232} height={34} rx={17} fill="rgba(61,214,140,.14)" />
-          <text x={320} y={340} fill="#BFF3D8" fontSize={13} fontWeight={600} textAnchor="middle">Free to start · about 10 minutes</text>
+          <text x={320} y={340} fill="#BFF3D8" fontSize={13} fontWeight={600} textAnchor="middle">{tr("Free to start · about 10 minutes")}</text>
         </svg>
         */}
       </div>
       <div className="auth-pitch">
-        <h2>Set up your farm in minutes.</h2>
+        <h2>{tr("Set up your farm in minutes.")}</h2>
         <ul>
-          <li><Icon name="leaf" size={18} />Start free and upgrade when your herd grows</li>
-          <li><Icon name="phone2" size={18} />Works on the web dashboard and the CowSync app</li>
-          <li><Icon name="shield" size={18} />Your farm data stays yours</li>
+          <li><Icon name="leaf" size={18} />{tr("Start free and upgrade when your herd grows")}</li>
+          <li><Icon name="phone2" size={18} />{tr("Works on the web dashboard and the CowSync app")}</li>
+          <li><Icon name="shield" size={18} />{tr("Your farm data stays yours")}</li>
         </ul>
         {/* Same link sits under the form, so it is not repeated here: <Link className="auth-cta" href="/login">Already have an account? Sign in<Icon name="right" size={16} /></Link> */}
       </div>
@@ -140,11 +143,12 @@ export function SignupScene() {
 
 /** Password reset: the code arrives, the key turns the padlock (same art and line the old reset page used). */
 export function ForgotScene() {
+  const tr = getT();
   return (
     <>
       <div className="auth-art fp-art" aria-hidden="true"><ForgotArt /></div>
       <div className="auth-pitch">
-        <h2>Locked out? You’ll be back on your farm in a few minutes.</h2>
+        <h2>{tr("Locked out? You’ll be back on your farm in a few minutes.")}</h2>
       </div>
     </>
   );

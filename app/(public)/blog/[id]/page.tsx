@@ -11,6 +11,8 @@ import { BlogCover } from "@/components/public/landing/Sections";
 import { BlogError } from "@/components/public/pages/BlogStates";
 import ShareButtons from "@/components/public/pages/ShareButtons";
 import { formatDate, getBlog, getBlogs, readMinutes, type Blog } from "@/lib/api/public";
+import { i18nMeta } from "@/lib/i18n/meta";
+import { getHref, getLang, getT } from "@/lib/i18n/server";
 
 export const revalidate = 300;
 
@@ -22,9 +24,10 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
   const id = idOf(params.id);
   const b = id === null ? null : await getBlog(id).catch(() => null);
   // return b ? { title: b.title, description: b.description.slice(0, 160) } : { title: "Article" };
-  return b
-    ? { title: b.title, description: b.description.slice(0, 160), alternates: { canonical: `/blog/${b.sr_no}` } }
-    : { title: "Article" };
+  // return b
+  //   ? { title: b.title, description: b.description.slice(0, 160), alternates: { canonical: `/blog/${b.sr_no}` } }
+  //   : { title: "Article" };
+  return b ? i18nMeta("en", `/blog/${b.sr_no}`, { title: b.title, description: b.description.slice(0, 160) }) : { title: "Article" };
 }
 
 const paras = (t: string) => t.split(/\n\s*\n|\r\n\s*\r\n/).map((p) => p.trim()).filter(Boolean);
@@ -42,6 +45,9 @@ export default async function ArticlePage(props: { params: Promise<{ id: string 
     failed = true;
   }
   if (!failed && !blog) notFound();
+  const t = getT();
+  const lang = getLang();
+  const href = getHref(lang);
   const related = blog ? ((await getBlogs().catch(() => [])) as Blog[]).filter((b) => b.sr_no !== blog!.sr_no).slice(0, 3) : [];
 
   return (
@@ -58,13 +64,14 @@ export default async function ArticlePage(props: { params: Promise<{ id: string 
             <div className="wrap blog-list"><BlogError /></div>
           ) : (
             <article>
+              {/* The page around the post follows the reader's language; the post itself is written in English. */}
               <header id="main" className="wrap reader-head">
                 <div className="bento center">
                   <div className="span7 reader-intro">
-                    <Link className="btn btn-ghost btn-sm back" href="/blog"><Icon name="left" size={16} />All articles</Link>
-                    <h1 className="reader-title">{blog.title}</h1>
-                    {blog.description && <p className="reader-lead">{blog.description}</p>}
-                    <span className="reader-meta"><Icon name="calendar" size={14} />{formatDate(blog.date)} · {readMinutes(blog)} min read</span>
+                    <Link className="btn btn-ghost btn-sm back" href={href("/blog")}><Icon name="left" size={16} />{t("All articles")}</Link>
+                    <h1 className="reader-title" lang="en" dir="ltr">{blog.title}</h1>
+                    {blog.description && <p className="reader-lead" lang="en" dir="ltr">{blog.description}</p>}
+                    <span className="reader-meta"><Icon name="calendar" size={14} />{formatDate(blog.date, lang)} · {t("{n} min read", { n: readMinutes(blog) })}</span>
                   </div>
                   <div className="span5"><BlogCover blog={blog} className="reader-img" /></div>
                 </div>
@@ -74,15 +81,15 @@ export default async function ArticlePage(props: { params: Promise<{ id: string 
                   <aside className="span3 reader-side">
                     {blog.sections.length > 1 && (
                       <>
-                        <span className="kicker">On this page</span>
-                        <nav aria-label="Article sections" className="toc">
+                        <span className="kicker">{t("On this page")}</span>
+                        <nav aria-label={t("Article sections")} className="toc" lang="en" dir="ltr">
                           {blog.sections.map((s, k) => s.heading && <a key={k} href={`#s${k + 1}`}>{s.heading}</a>)}
                         </nav>
                       </>
                     )}
                     <ShareButtons title={blog.title} />
                   </aside>
-                  <div className="span6 reader-text">
+                  <div className="span6 reader-text" lang="en" dir="ltr">
                     {blog.sections.length === 0 && paras(blog.description).map((p, k) => <p key={k}>{p}</p>)}
                     {blog.sections.map((s, k) => (
                       <section key={k} id={`s${k + 1}`}>
@@ -90,30 +97,30 @@ export default async function ArticlePage(props: { params: Promise<{ id: string 
                         {paras(s.content).map((p, j) => <p key={j}>{p}</p>)}
                       </section>
                     ))}
-                    <div className="reader-foot">
-                      <span>General guidance, not a diagnosis. Ask your vet about your herd.</span>
+                    <div className="reader-foot" lang={lang} dir={lang === "ur" ? "rtl" : "ltr"}>
+                      <span>{t("General guidance, not a diagnosis. Ask your vet about your herd.")}</span>
                       <ShareButtons title={blog.title} />
                     </div>
                   </div>
                   <aside className="span3 reader-side">
                     <div className="tile glow rail-cta">
-                      <span className="kicker">With CowSync</span>
-                      <b>Get the warning before a cow looks unwell</b>
+                      <span className="kicker">{t("With CowSync")}</span>
+                      <b>{t("Get the warning before a cow looks unwell")}</b>
                       <svg viewBox="0 0 220 60" width="100%" aria-hidden="true"><path d={ecg(220, 60, 2, 40, 30)} fill="none" stroke="#7FD1AE" strokeWidth={2} /></svg>
-                      <Link className="btn btn-hay btn-block" href="/signup">Start free</Link>
+                      <Link className="btn btn-hay btn-block" href={href("/signup")}>{t("Start free")}</Link>
                     </div>
                   </aside>
                 </div>
               </div>
               {related.length > 0 && (
                 <section className="wrap reader-more" aria-labelledby="more-h">
-                  <div className="sh"><div><span className="kicker">Keep reading</span><h2 className="h2-3 more-h" id="more-h">More from the field</h2></div></div>
+                  <div className="sh"><div><span className="kicker">{t("Keep reading")}</span><h2 className="h2-3 more-h" id="more-h">{t("More from the field")}</h2></div></div>
                   <div className="bento">
                     {related.map((b, i) => (
-                      <Link key={b.sr_no} href={`/blog/${b.sr_no}`} className="tile span4 post-card">
+                      <Link key={b.sr_no} href={href(`/blog/${b.sr_no}`)} className="tile span4 post-card">
                         <BlogCover blog={b} seed={i + 1} />
-                        <span className="post-meta">{formatDate(b.date)} · {readMinutes(b)} min read</span>
-                        <h3>{b.title}</h3>
+                        <span className="post-meta">{formatDate(b.date, lang)} · {t("{n} min read", { n: readMinutes(b) })}</span>
+                        <h3 lang="en" dir="ltr">{b.title}</h3>
                       </Link>
                     ))}
                   </div>

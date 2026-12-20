@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getBlogs } from "@/lib/api/public";
 import { SITE_URL } from "@/lib/env";
+import { localHref } from "@/lib/i18n";
 
 export const revalidate = 3600;
 
@@ -15,15 +16,39 @@ const PAGES: { path: string; priority: number; freq: MetadataRoute.Sitemap[numbe
   { path: "/terms", priority: 0.3, freq: "yearly" },
 ];
 
-/** Public pages plus every live blog post. If the API is down, the static pages are still listed. */
+// Before Urdu pages (English only):
+// /** Public pages plus every live blog post. If the API is down, the static pages are still listed. */
+// export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+//   const now = new Date();
+//   const base: MetadataRoute.Sitemap = PAGES.map((p) => ({ url: `${SITE_URL}${p.path === "/" ? "" : p.path}`, lastModified: now, changeFrequency: p.freq, priority: p.priority }));
+//   const posts = await getBlogs().catch(() => []);
+//   return base.concat(
+//     posts.map((b) => {
+//       const d = b.date ? new Date(b.date) : now;
+//       return { url: `${SITE_URL}/blog/${b.sr_no}`, lastModified: Number.isNaN(d.getTime()) ? now : d, changeFrequency: "monthly" as const, priority: 0.6 };
+//     }),
+//   );
+// }
+
+const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
+
+/** One entry per language for a page, each listing both, so search engines pair the English and Urdu pages. */
+function both(path: string, rest: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">): MetadataRoute.Sitemap {
+  const en = abs(localHref("en", path));
+  const ur = abs(localHref("ur", path));
+  const alternates = { languages: { en, ur, "x-default": en } };
+  return [{ url: en, alternates, ...rest }, { url: ur, alternates, ...rest }];
+}
+
+/** Public pages plus every live blog post, in English and Urdu. If the API is down, the static pages are still listed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const base: MetadataRoute.Sitemap = PAGES.map((p) => ({ url: `${SITE_URL}${p.path === "/" ? "" : p.path}`, lastModified: now, changeFrequency: p.freq, priority: p.priority }));
+  const base = PAGES.flatMap((p) => both(p.path, { lastModified: now, changeFrequency: p.freq, priority: p.priority }));
   const posts = await getBlogs().catch(() => []);
   return base.concat(
-    posts.map((b) => {
+    posts.flatMap((b) => {
       const d = b.date ? new Date(b.date) : now;
-      return { url: `${SITE_URL}/blog/${b.sr_no}`, lastModified: Number.isNaN(d.getTime()) ? now : d, changeFrequency: "monthly" as const, priority: 0.6 };
+      return both(`/blog/${b.sr_no}`, { lastModified: Number.isNaN(d.getTime()) ? now : d, changeFrequency: "monthly", priority: 0.6 });
     }),
   );
 }

@@ -4,12 +4,15 @@
  */
 import { dial, ecg, f1, herd, hrand, wideFence, wood } from "@/lib/illustration";
 import { Anim, C, Contours, Cow, Person, Phone, Signal, Tween } from "./kit";
+import { tk } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 
 const svgProps = (vb: string, still: number, aspect = "xMidYMid meet") =>
   ({ viewBox: vb, width: "100%", height: "100%", preserveAspectRatio: aspect, "aria-hidden": true, fontFamily: "inherit", "data-smil": "", "data-still": still }) as const;
 
 // ---------- sign in: farmer at the laptop, herd live on screen ----------
 export function LoginArt() {
+  const tr = getT();
   const fx = 517, fy = 176;
   const h = herd(fx, fy, 12, 8.5, 2.6);
   return (
@@ -19,7 +22,7 @@ export function LoginArt() {
       <rect x={314} y={92} width={272} height={168} rx={6} fill={C.deep} />
       <path d="M276 274 h348 l-14 22 h-320 z" fill={C.cream} />
       <rect x={430} y={276} width={40} height={5} rx={2.5} fill="rgba(2,44,32,.35)" />
-      <text x={326} y={112} fill={C.lo} fontSize={10}>Collar 0142</text>
+      <text x={326} y={112} fill={C.lo} fontSize={10}>{tr("Collar 0142")}</text>
       <path d={ecg(120, 60, 2.4)} transform="translate(326 124)" fill="none" stroke={C.coral} strokeWidth={1.8} className="ecg3" />
       {/* heart rate changes every few seconds */}
       {["72", "74", "71"].map((v, k) => (
@@ -32,7 +35,7 @@ export function LoginArt() {
       <circle cx={340} cy={233} r={4} fill={C.mint}>
         <Tween values="1;.3;1" dur={1.6} />
       </circle>
-      <text x={350} y={237} fill={C.mintT} fontSize={10} fontWeight={600}>All 12 healthy</text>
+      <text x={350} y={237} fill={C.mintT} fontSize={10} fontWeight={600}>{tr("All 12 healthy")}</text>
       <rect x={460} y={104} width={114} height={144} rx={8} fill="rgba(255,255,255,.04)" />
       <path d={wideFence(fx, fy, 44, 50)} className="fence3" />
       {h.map((o, k) => (
@@ -60,11 +63,12 @@ export function LoginArt() {
 
 // ---------- sign up: a new farm joins the network ----------
 export function SignupArt() {
+  const tr = getT();
   const cx = 300, cy = 176;
   const nodes: { a: number; r: number; label: string; kind: "farm" | "cow" | "shop" }[] = [
-    { a: -150, r: 128, label: "Farms", kind: "farm" },
-    { a: -30, r: 128, label: "Herds", kind: "cow" },
-    { a: 90, r: 100, label: "Shops", kind: "shop" },
+    { a: -150, r: 128, label: tk("Farms"), kind: "farm" },
+    { a: -30, r: 128, label: tk("Herds"), kind: "cow" },
+    { a: 90, r: 100, label: tk("Shops"), kind: "shop" },
   ];
   const pos = (a: number, r: number): [number, number] => [cx + r * Math.cos((a * Math.PI) / 180), cy + r * 0.82 * Math.sin((a * Math.PI) / 180)];
   const nf: [number, number] = [548, 108];
@@ -112,7 +116,7 @@ export function SignupArt() {
             {n.kind === "farm" && <path d="M-14 10 v-14 l14 -11 l14 11 v14 z M-5 10 v-9 h10 v9" fill="none" stroke={C.cream} strokeWidth={2.4} strokeLinejoin="round" />}
             {n.kind === "cow" && <g transform="scale(.5) translate(-6 26)"><Cow uid="signup" x={0} y={0} seed={9} move={false} /></g>}
             {n.kind === "shop" && <g><path d="M-15 -6 h30 l-4 -9 h-22 z" fill={C.hay} /><rect x={-13} y={-6} width={26} height={18} rx={2} fill="none" stroke={C.cream} strokeWidth={2.2} /><rect x={-4} y={2} width={8} height={10} fill={C.cream} /></g>}
-            <text x={0} y={48} fill={C.lo} fontSize={11.5} textAnchor="middle">{n.label}</text>
+            <text x={0} y={48} fill={C.lo} fontSize={11.5} textAnchor="middle">{tr(n.label)}</text>
           </g>
         );
       })}
@@ -126,7 +130,7 @@ export function SignupArt() {
           <circle cx={24} cy={-24} r={11} fill={C.mint} />
           <path d="M24 -30 v12 M18 -24 h12" stroke={C.deep} strokeWidth={2.6} strokeLinecap="round" />
         </g>
-        <text x={0} y={54} fill={C.cream} fontSize={12} fontWeight={700} textAnchor="middle">Your farm</text>
+        <text x={0} y={54} fill={C.cream} fontSize={12} fontWeight={700} textAnchor="middle">{tr("Your farm")}</text>
       </g>
       <path d="M60 384 H580" stroke="rgba(214,240,226,.14)" />
       {/* the growth curve draws itself, holds, and draws again */}
@@ -144,6 +148,7 @@ export function SignupArt() {
 
 // ---------- forgot password: the emailed code is the key (640 x 300) ----------
 export function ForgotArt() {
+  const tr = getT();
   const digits = ["4", "8", "1", "9", "0", "6"];
   // const keyPath = "M252 150 C 300 112, 360 120, 420 150"; (ended beside the lock, not at the keyhole)
   // Padlock: shackle top y 130 (open), body y 168-224, keyhole (472, 190). Its centre is (472, 177).
@@ -168,7 +173,7 @@ export function ForgotArt() {
         <circle cx={126} cy={21} r={3.5} fill={C.mint}>
           <Tween values="1;.3;1" dur={1.4} />
         </circle>
-        <text x={2} y={62} fill={C.lo} fontSize={10}>Your code</text>
+        <text x={2} y={62} fill={C.lo} fontSize={10}>{tr("Your code")}</text>
         {digits.map((d, k) => (
           <g key={k}>
             <rect x={k * 23} y={72} width={19} height={28} rx={5} fill={C.deep} stroke="rgba(232,180,90,.6)" />
@@ -178,9 +183,9 @@ export function ForgotArt() {
             </text>
           </g>
         ))}
-        <text x={2} y={124} fill={C.lo} fontSize={9.5}>Works for 5 minutes</text>
+        <text x={2} y={124} fill={C.lo} fontSize={9.5}>{tr("Works for 5 minutes")}</text>
         <rect x={0} y={170} width={136} height={30} rx={15} fill={C.hay} />
-        <text x={68} y={189} fill={C.deep} fontSize={11} fontWeight={800} textAnchor="middle">Enter code</text>
+        <text x={68} y={189} fill={C.deep} fontSize={11} fontWeight={800} textAnchor="middle">{tr("Enter code")}</text>
       </Phone>
       <path d={keyPath} fill="none" stroke="rgba(232,180,90,.45)" strokeWidth={1.8} className="flow3" />
       {/* the key travels from the code to the lock */}

@@ -1,3 +1,4 @@
+// i18n-ignore-file: retired; only app/(public)/forgot-password/page.retired.txt used it. No live page reaches it.
 import Link from "next/link";
 import { levels } from "@/lib/illustration";
 import { Dial, Topo } from "../art";

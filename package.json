@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "i18n:check": "node scripts/i18n-check.mjs public",
     "vercel:login": "npx --yes vercel@latest login",
     "vercel:link": "npx --yes vercel@latest link",
     "env:pull": "npx --yes vercel@latest env pull .env.local --environment=development"
@@ -17,6 +18,8 @@
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/noto-naskh-arabic": "^5.3.1",
+    "@fontsource/noto-nastaliq-urdu": "^5.3.1",
     "@hookform/resolvers": "^5.9.2",
     "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.3.11",

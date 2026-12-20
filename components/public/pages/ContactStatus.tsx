@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
+import { fmtDateTime, tk, type Lang } from "@/lib/i18n";
+import { useHref, useLang, useT } from "@/lib/i18n/client";
 
 type Step = { key: "received" | "read" | "answered" | "solved"; label: string; done: boolean; at: string | null };
 type Status = {
@@ -14,20 +16,32 @@ type Status = {
 };
 
 const NOTE: Record<Step["key"], string> = {
-  received: "It's in the CowSync support inbox.",
-  read: "A person from our team has opened it.",
-  answered: "We replied to the email you wrote from.",
-  solved: "We've marked this as done. Write again any time.",
+  received: tk("It's in the CowSync support inbox."),
+  read: tk("A person from our team has opened it."),
+  answered: tk("We replied to the email you wrote from."),
+  solved: tk("We've marked this as done. Write again any time."),
+};
+/** Step names by key, so they show in the reader's language (the server sends English labels). */
+const LABEL: Record<Step["key"], string> = {
+  received: tk("Received"),
+  read: tk("Read by our team"),
+  answered: tk("Answered by email"),
+  solved: tk("Solved"),
 };
 const POLL_MS = 10000;
 
-const when = (iso: string | null) => {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-};
+// const when = (iso: string | null) => {
+//   if (!iso) return "";
+//   const d = new Date(iso);
+//   return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+// };
+const when = (iso: string | null, lang: Lang = "en") => (iso ? fmtDateTime(lang, iso) : "");
 
 export default function ContactStatus({ refToken }: { refToken: string }) {
+  const t = useT();
+  const lang = useLang();
+  const href = useHref();
+  const label = (s: Step) => (LABEL[s.key] ? t(LABEL[s.key]) : s.label);
   const [phase, setPhase] = useState<"checking" | "ask" | "show">("checking");
   const [data, setData] = useState<Status | null>(null);
   const [email, setEmail] = useState("");
@@ -45,11 +59,12 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
     const done = s.steps.filter((x) => x.done).map((x) => x.key).join(",") + `|${s.replies.length}`;
     if (announce && last.current && last.current !== done) {
       const step = [...s.steps].reverse().find((x) => x.done);
-      setLive(`Status updated: ${step ? step.label : "changed"}.`);
+      // setLive(`Status updated: ${step ? step.label : "changed"}.`);
+      setLive(step ? t("Status updated: {step}.", { step: LABEL[step.key] ? t(LABEL[step.key]) : step.label }) : t("Status updated."));
     }
     last.current = done;
     setData(s);
-  }, []);
+  }, [t]);
 
   const poll = useCallback(
     async (announce: boolean) => {
@@ -59,7 +74,7 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
         if (res.status === 304) return;
         if (res.status === 204) {
           etag.current = null;
-          if (shown.current) setError("For your privacy, please confirm your email again.");
+          if (shown.current) setError(t("For your privacy, please confirm your email again."));
           setPhase("ask");
           return;
         }
@@ -71,7 +86,7 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
         setOffline(true);
       }
     },
-    [q, accept],
+    [q, accept, t],
   );
 
   // First visit: a saved confirmation opens the status straight away; otherwise ask for the email.
@@ -108,7 +123,7 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
     e.preventDefault();
     setError("");
     const value = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setError("Enter the email address you wrote from.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setError(t("Enter the email address you wrote from."));
     setBusy(true);
     try {
       const res = await fetch("/api/contact-status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: refToken, email: value }) });
@@ -118,12 +133,12 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
         accept(body as Status, false);
         setPhase("show");
       } else if (res.status === 429) {
-        setError(body?.error?.message || "Too many tries. Please wait an hour and try again.");
+        setError(t(body?.error?.message || "Too many tries. Please wait an hour and try again."));
       } else {
-        setError(body?.error?.message || "That email doesn't match this message, or the link has expired.");
+        setError(t(body?.error?.message || "That email doesn't match this message, or the link has expired."));
       }
     } catch {
-      setError("We can't reach CowSync right now. Check your connection and try again.");
+      setError(t("We can't reach CowSync right now. Check your connection and try again."));
     } finally {
       setBusy(false);
     }
@@ -133,7 +148,7 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
     return (
       <div className="cst-wait" role="status">
         <span className="cst-spin" aria-hidden="true" />
-        Opening your message…
+        {t("Opening your message…")}
       </div>
     );
 
@@ -143,8 +158,8 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
         <span className="cst-ico" aria-hidden="true">
           <Icon name="lock" size={20} />
         </span>
-        <h2>Confirm it&apos;s you</h2>
-        <p className="muted">Enter the email you wrote to us from. We only show a message to the person who sent it.</p>
+        <h2>{t("Confirm it’s you")}</h2>
+        <p className="muted">{t("Enter the email you wrote to us from. We only show a message to the person who sent it.")}</p>
         {error && (
           <div className="alert alert-bad" role="alert">
             <Icon name="alert" size={18} />
@@ -154,14 +169,14 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
           </div>
         )}
         <div className="field">
-          <label className="label" htmlFor="cst-email">Email</label>
-          <input id="cst-email" className={`input${error ? " is-invalid" : ""}`} type="email" inputMode="email" autoComplete="email" maxLength={100} value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!error} required />
+          <label className="label" htmlFor="cst-email">{t("Email")}</label>
+          <input id="cst-email" dir="ltr" className={`input${error ? " is-invalid" : ""}`} type="email" inputMode="email" autoComplete="email" maxLength={100} value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!error} required />
         </div>
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy} aria-busy={busy}>
-          {busy ? "Checking…" : "Show status"}
+          {busy ? t("Checking…") : t("Show status")}
         </button>
         <p className="small muted cst-foot">
-          Link not working? <Link href="/contact">Send us a new message</Link>.
+          {t("Link not working?")} <Link href={href("/contact")}>{t("Send us a new message")}</Link>{lang === "ur" ? "۔" : "."}
         </p>
       </form>
     );
@@ -176,11 +191,12 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
         {/* The timeline below already names the current step; a chip with the same word repeated it.
         <span className={`chip ${data.status === "solved" ? "chip-ok" : "chip-info"}`}>{current?.label || "Received"}</span> */}
         <h2 ref={heading} tabIndex={-1}>
-          {data.name ? `Hi ${data.name}, here's your message` : "Here's your message"}
+          {/* {data.name ? `Hi ${data.name}, here's your message` : "Here's your message"} */}
+          {data.name ? t("Hi {name}, here’s your message", { name: data.name }) : t("Here’s your message")}
         </h2>
         <span className="small muted cst-live">
           <span className={`cst-pulse${offline ? " is-off" : ""}`} aria-hidden="true" />
-          {offline ? "Offline, retrying" : "Updates live"}
+          {offline ? t("Offline, retrying") : t("Updates live")}
         </span>
       </div>
       <ol className="sent-steps cst-steps">
@@ -191,29 +207,31 @@ export default function ContactStatus({ refToken }: { refToken: string }) {
             </span>
             <div>
               <b>
-                {s.label}
-                {s.done && s.at && <time dateTime={s.at}>{when(s.at)}</time>}
+                {label(s)}
+                {s.done && s.at && <time dateTime={s.at}>{when(s.at, lang)}</time>}
               </b>
-              <span>{s.done ? NOTE[s.key] : "Not yet"}</span>
+              <span>{s.done ? t(NOTE[s.key]) : t("Not yet")}</span>
             </div>
           </li>
         ))}
       </ol>
       {data.replies.length > 0 && (
-        <section className="cst-replies" aria-label="Our replies">
+        <section className="cst-replies" aria-label={t("Our replies")}>
           {data.replies.map((r, i) => (
             <div key={i} className="cst-reply">
               <span className="small muted">
-                CowSync support{r.at ? ` · ${when(r.at)}` : ""}
+                {t("CowSync support")}{r.at ? ` · ${when(r.at, lang)}` : ""}
               </span>
-              <p>{r.text}</p>
+              {/* Replies are written by a person, usually in English; the browser picks the direction per paragraph. */}
+              <p dir="auto">{r.text}</p>
             </div>
           ))}
         </section>
       )}
       <details className="cst-msg">
-        <summary>Your message{data.topic ? ` about ${data.topic.toLowerCase()}` : ""}</summary>
-        <p>{data.message}</p>
+        {/* <summary>Your message{data.topic ? ` about ${data.topic.toLowerCase()}` : ""}</summary> */}
+        <summary>{data.topic ? t("Your message about {topic}", { topic: lang === "ur" ? t(data.topic) : data.topic.toLowerCase() }) : t("Your message")}</summary>
+        <p dir="auto">{data.message}</p>
       </details>
     </div>
   );

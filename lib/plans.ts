@@ -3,6 +3,8 @@
  * Prices are whole Pakistani rupees per month. Yearly billing charges 10 months
  * (two months free). Stripe takes PKR in paisa, so the route multiplies by 100.
  */
+import { tk } from "@/lib/i18n";
+
 export type PlanId = "Basic" | "Standard" | "Business";
 export type Period = "monthly" | "yearly";
 
@@ -19,25 +21,25 @@ export const PLANS: Plan[] = [
   {
     id: "Basic",
     monthlyRs: 0,
-    desc: "Try CowSync on one cow",
-    features: ["1 collar for one cow", "Temperature, humidity and movement", "Herd and milk records", "1 week of guided setup", "Email support"],
-    // cta: "Start free",  // same words as the header button on the same page
-    cta: "Create a free account",
+    desc: tk("Try CowSync on one cow"),
+    features: [tk("1 collar for one cow"), tk("Temperature, humidity and movement"), tk("Herd and milk records"), tk("1 week of guided setup"), tk("Email support")],
+    // cta: tk("Start free"),  // same words as the header button on the same page
+    cta: tk("Create a free account"),
   },
   {
     id: "Standard",
     monthlyRs: 20000,
-    desc: "For a growing herd",
-    features: ["Up to 50 cows with collars", "GPS location and live fences", "Photo skin check", "3 months of guided setup", "Priority support"],
-    cta: "Choose Standard",
+    desc: tk("For a growing herd"),
+    features: [tk("Up to 50 cows with collars"), tk("GPS location and live fences"), tk("Photo skin check"), tk("3 months of guided setup"), tk("Priority support")],
+    cta: tk("Choose Standard"),
     popular: true,
   },
   {
     id: "Business",
     monthlyRs: 50000,
-    desc: "For large and multi-farm operations",
-    features: ["Up to 100 cows with collars", "Heart rate and oxygen sensors", "Unlimited history and exports", "6 months of guided setup", "A named account manager"],
-    cta: "Choose Business",
+    desc: tk("For large and multi-farm operations"),
+    features: [tk("Up to 100 cows with collars"), tk("Heart rate and oxygen sensors"), tk("Unlimited history and exports"), tk("6 months of guided setup"), tk("A named account manager")],
+    cta: tk("Choose Business"),
   },
 ];
 

@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { BRAND_FULL } from "@/lib/brand";
+import { localHref, tk } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n/server";
 
 const COLS: [string, [string, string][]][] = [
-  ["Product", [["Collars and vitals", "/#features"], ["Geofencing", "/#features"], ["Plans", "/#pricing"], ["How it works", "/how-it-works"]]],
-  ["Company", [["About", "/about"], ["Blog", "/blog"], ["Contact", "/contact"]]],
-  ["Account", [["Sign in", "/login"], ["Create a farm", "/signup"], ["Forgot password", "/forgot-password"]]],
-  ["Legal", [["Terms of use", "/terms"], ["Privacy policy", "/privacy"], ["Data and security", "/security"]]],
+  [tk("Product"), [[tk("Collars and vitals"), "/#features"], [tk("Geofencing"), "/#features"], [tk("Plans"), "/#pricing"], [tk("How it works"), "/how-it-works"]]],
+  [tk("Company"), [[tk("About"), "/about"], [tk("Blog"), "/blog"], [tk("Contact"), "/contact"]]],
+  [tk("Account"), [[tk("Sign in"), "/login"], [tk("Create a farm"), "/signup"], [tk("Forgot password"), "/forgot-password"]]],
+  [tk("Legal"), [[tk("Terms of use"), "/terms"], [tk("Privacy policy"), "/privacy"], [tk("Data and security"), "/security"]]],
 ];
 
 export default function SiteFooter() {
+  const t = getT();
+  const lang = getLang();
   return (
     <footer className="foot3">
       <div className="wrap foot-in">
@@ -19,21 +23,23 @@ export default function SiteFooter() {
               <b>CowSync</b>
             </span>
             {/* <p>Yield, navigation and care for dairy farms. Collars, an app and a dashboard that work together.</p> */}
-            <p>{BRAND_FULL}. Collars, an app and a dashboard that work together.</p>
-            <p className="foot-slogan">Know before it shows.</p>
+            {/* <p>{BRAND_FULL}. Collars, an app and a dashboard that work together.</p> */}
+            {/* The full name stays English in both languages: it is what the letters of CowSync stand for. */}
+            <p><span lang="en" dir="ltr">{BRAND_FULL}</span>. {t("Collars, an app and a dashboard that work together.")}</p>
+            <p className="foot-slogan">{t("Know before it shows.")}</p>
           </div>
           {COLS.map(([title, items]) => (
-            <nav key={title} aria-label={title} className="foot-col">
-              <b>{title}</b>
+            <nav key={title} aria-label={t(title)} className="foot-col">
+              <b>{t(title)}</b>
               {items.map(([n, h]) => (
-                <Link key={n} href={h}>{n}</Link>
+                <Link key={n} href={localHref(lang, h)}>{t(n)}</Link>
               ))}
             </nav>
           ))}
         </div>
         <div className="foot-bar">
-          <span>© {new Date().getFullYear()} CowSync. All rights reserved.</span>
-          <span>Made in Islamabad, Pakistan</span>
+          <span>{t("© {year} CowSync. All rights reserved.", { year: new Date().getFullYear() })}</span>
+          <span>{t("Made in Islamabad, Pakistan")}</span>
         </div>
       </div>
     </footer>
