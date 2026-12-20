@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import type { Lactation } from "@/lib/farm/api";
+import { useFmt, useT } from "@/lib/i18n/client";
 
 const H = 200;
 const PL = 40;
@@ -31,6 +32,8 @@ const day = (iso: string) => new Date(iso + "T00:00:00").getTime();
  * y = a·t^b·e^(−ct) (t = days since the first record) drawn as a dashed line when the server could fit it.
  */
 export default function LactationChart({ points, curve }: { points: { date: string; litres: number }[]; curve: Lactation | null }) {
+  const tr = useT();
+  const fm = useFmt();
   const [ref, W] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
   const end = useMemo(() => (points.length ? day(points[points.length - 1].date) : Date.now()), [points]);
@@ -51,14 +54,14 @@ export default function LactationChart({ points, curve }: { points: { date: stri
   const months: { ms: number; label: string }[] = [];
   for (let k = 0; k < 90; k++) {
     const d = new Date(start + k * DAY);
-    if (d.getDate() === 1) months.push({ ms: d.getTime(), label: d.toLocaleDateString("en-GB", { month: "short" }) });
+    if (d.getDate() === 1) months.push({ ms: d.getTime(), label: fm.date(d.toISOString(), { month: "short" }) });
   }
   const line = exp.filter((e) => e.v != null).map((e, i) => `${i ? "L" : "M"}${x(e.ms).toFixed(1)} ${y(e.v as number).toFixed(1)}`).join(" ");
   const hp = hover != null ? points[hover] : null;
   const total = points.reduce((t, p) => t + p.litres, 0);
   return (
     <div className="frm-lact" ref={ref}>
-      <svg className="viz" viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`Milk per day for the last 90 days, ${Math.round(total)} litres in total${curve ? ", with the expected yield line" : ""}`} onMouseLeave={() => setHover(null)}>
+      <svg className="viz" viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={curve ? tr("Milk per day for the last 90 days, {n} litres in total, with the expected yield line", { n: fm.num(total) }) : tr("Milk per day for the last 90 days, {n} litres in total", { n: fm.num(total) })} onMouseLeave={() => setHover(null)}>
         {ticks.map((t) => (
           <g key={t}>
             <line className="grid-l" x1={PL} x2={W - PR} y1={y(t)} y2={y(t)} />
@@ -82,9 +85,9 @@ export default function LactationChart({ points, curve }: { points: { date: stri
       </svg>
       {hp && (
         <div className="tip" style={{ left: `${(x(day(hp.date)) / W) * 100}%`, top: 4, transform: "translateX(-50%)" }}>
-          <span>{new Date(hp.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
-          <b>{hp.litres} L</b>
-          {curve && expected(day(hp.date)) != null && <span>Expected {(expected(day(hp.date)) as number).toFixed(1)} L</span>}
+          <span>{fm.date(hp.date + "T00:00:00", { day: "numeric", month: "short" })}</span>
+          <b>{fm.litres(hp.litres)}</b>
+          {curve && expected(day(hp.date)) != null && <span>{tr("Expected {amount}", { amount: fm.litres(expected(day(hp.date)) as number) })}</span>}
         </div>
       )}
     </div>

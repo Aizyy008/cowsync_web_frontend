@@ -2,6 +2,8 @@
  * Fence maths for live figures while drawing. Mirrors the server (cowsync_web_backend
  * personalized_profile/v1/farm/geo.py), which stays the authority: it recomputes and validates on save.
  */
+import { fmtNumber, tk, type Lang } from "@/lib/i18n";
+
 export type LatLng = { lat: number; lng: number };
 
 const R = 6371008.8;
@@ -51,8 +53,10 @@ function orient(p: number[], q: number[], r: number[]) {
 
 /** The first problem that would stop the server saving this shape, in the same words, or null. */
 export function shapeProblem(pts: LatLng[]): string | null {
-  if (pts.length < 3) return "A fence needs at least 3 corners.";
-  if (pts.length > MAX_CORNERS) return `A fence can have at most ${MAX_CORNERS} corners.`;
+  // English keys: the page shows them through tr(), with {n} filled in.
+  if (pts.length < 3) return tk("A fence needs at least 3 corners.");
+  // if (pts.length > MAX_CORNERS) return `A fence can have at most ${MAX_CORNERS} corners.`;
+  if (pts.length > MAX_CORNERS) return tk("A fence can have at most {n} corners.");
   const { xy } = project(pts);
   const n = xy.length;
   for (let i = 0; i < n; i++)
@@ -60,14 +64,21 @@ export function shapeProblem(pts: LatLng[]): string | null {
       if (j === i || j === (i + 1) % n || i === (j + 1) % n) continue;
       const a = xy[i], b = xy[(i + 1) % n], c = xy[j], d = xy[(j + 1) % n];
       const o = [orient(a, b, c), orient(a, b, d), orient(c, d, a), orient(c, d, b)];
-      if (o[0] !== o[1] && o[2] !== o[3] && !o.includes(0)) return "The fence lines cross. Draw the corners in order around the field.";
+      if (o[0] !== o[1] && o[2] !== o[3] && !o.includes(0)) return tk("The fence lines cross. Draw the corners in order around the field.");
     }
-  if (metrics(pts).area < MIN_AREA) return "The fence is too small. Draw it around the whole field.";
+  if (metrics(pts).area < MIN_AREA) return tk("The fence is too small. Draw it around the whole field.");
   return null;
 }
 
-export const areaText = (m2: number) =>
-  m2 >= 10000 ? `${(m2 / 10000).toLocaleString("en-US", { maximumFractionDigits: 2 })} ha` : `${Math.round(m2).toLocaleString("en-US")} m²`;
+// export const areaText = (m2: number) =>
+//   m2 >= 10000 ? `${(m2 / 10000).toLocaleString("en-US", { maximumFractionDigits: 2 })} ha` : `${Math.round(m2).toLocaleString("en-US")} m²`;
+// export const acresText = (m2: number) => `${(m2 / 4046.856).toLocaleString("en-US", { maximumFractionDigits: 2 })} acres`;
+// export const lengthText = (m: number) => (m >= 1000 ? `${(m / 1000).toLocaleString("en-US", { maximumFractionDigits: 2 })} km` : `${Math.round(m).toLocaleString("en-US")} m`);
+// Units in the page language. English output is unchanged.
+const n2 = (lang: Lang, n: number) => fmtNumber(lang, n, { maximumFractionDigits: 2 });
+export const areaText = (m2: number, lang: Lang = "en") =>
+  m2 >= 10000 ? `${n2(lang, m2 / 10000)} ${lang === "ur" ? "ہیکٹر" : "ha"}` : `${fmtNumber(lang, Math.round(m2))} ${lang === "ur" ? "مربع میٹر" : "m²"}`;
 /** Pakistani farmers count land in acres and kanals too. */
-export const acresText = (m2: number) => `${(m2 / 4046.856).toLocaleString("en-US", { maximumFractionDigits: 2 })} acres`;
-export const lengthText = (m: number) => (m >= 1000 ? `${(m / 1000).toLocaleString("en-US", { maximumFractionDigits: 2 })} km` : `${Math.round(m).toLocaleString("en-US")} m`);
+export const acresText = (m2: number, lang: Lang = "en") => `${n2(lang, m2 / 4046.856)} ${lang === "ur" ? "ایکڑ" : "acres"}`;
+export const lengthText = (m: number, lang: Lang = "en") =>
+  m >= 1000 ? `${n2(lang, m / 1000)} ${lang === "ur" ? "کلومیٹر" : "km"}` : `${fmtNumber(lang, Math.round(m))} ${lang === "ur" ? "میٹر" : "m"}`;

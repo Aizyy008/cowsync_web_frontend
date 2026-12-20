@@ -3,6 +3,7 @@ import { forwardRef, useEffect, useId, useRef, useState, type ReactNode } from "
 import { Icon } from "@/components/public/Icon";
 import type { AdminError } from "@/lib/console/api";
 import { initials } from "@/lib/console/hooks";
+import { useFmt, useT } from "@/lib/i18n/client";
 import EmptyArt, { type ArtKind } from "./EmptyArt";
 
 // ---------- dialog ----------
@@ -33,6 +34,7 @@ export function Modal({
   alert?: boolean;
   busy?: boolean;
 }) {
+  const tr = useT();
   const box = useRef<HTMLDivElement>(null);
   const id = useId();
   const closeRef = useRef(onClose);
@@ -90,7 +92,7 @@ export function Modal({
             <h2 id={`${id}-t`}>{title}</h2>
             {desc && <p>{desc}</p>}
           </div>
-          <button type="button" className="iconbtn" aria-label="Close dialog" onClick={onClose} disabled={busy}>
+          <button type="button" className="iconbtn" aria-label={tr("Close dialog")} onClick={onClose} disabled={busy}>
             <Icon name="x" size={18} />
           </button>
         </div>
@@ -103,6 +105,7 @@ export function Modal({
 
 /** Side panel for record details. Phones get it full screen. */
 export function Drawer({ open, onClose, label, children, footer }: { open: boolean; onClose: () => void; label: string; children: ReactNode; footer?: ReactNode }) {
+  const tr = useT();
   const box = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -128,7 +131,7 @@ export function Drawer({ open, onClose, label, children, footer }: { open: boole
   return (
     <div className="drawer-wrap adm-drawer-wrap" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <aside ref={box} className="drawer adm-drawer" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
-        <button type="button" className="iconbtn adm-drawer-x" aria-label="Close" onClick={onClose}>
+        <button type="button" className="iconbtn adm-drawer-x" aria-label={tr("Close")} onClick={onClose}>
           <Icon name="x" size={18} />
         </button>
         <div className="adm-drawer-b">{children}</div>
@@ -143,6 +146,8 @@ type FieldProps = { label: string; error?: string; hint?: ReactNode; required?: 
 
 export function Field({ label, error, hint, required, full, children }: FieldProps) {
   const id = useId();
+  const tr = useT(); // messages are English keys or already-translated server text; both read right
+  const hintText = typeof hint === "string" ? tr(hint) : hint;
   const desc = error ? `${id}-e` : hint ? `${id}-h` : undefined;
   return (
     <div className={`field${full ? " full" : ""}`}>
@@ -154,11 +159,11 @@ export function Field({ label, error, hint, required, full, children }: FieldPro
       {error ? (
         <span className="err" id={`${id}-e`} role="alert">
           <Icon name="alert" size={14} />
-          {error}
+          {tr(error)}
         </span>
       ) : hint ? (
         <span className="hint" id={`${id}-h`}>
-          {hint}
+          {hintText}
         </span>
       ) : null}
     </div>
@@ -185,9 +190,10 @@ export function Avatar({ name, src, size = "sm", tone }: { name: string; src?: s
 }
 
 export function RoleChip({ role }: { role: string }) {
+  const tr = useT();
   return (
     <span className={`chip plain ${ROLE_TONE[role] || "tone-neutral"}`} style={{ background: "var(--t-bg)", color: "var(--t)" }}>
-      {roleLabel(role)}
+      {tr(roleLabel(role))}
     </span>
   );
 }
@@ -220,22 +226,24 @@ export function EmptyState({ art, title, text, action }: { art: ArtKind; title: 
 
 export function ErrorState({ error, onRetry }: { error: AdminError; onRetry: () => void }) {
   const offline = error.status === 0;
+  const tr = useT();
   return (
     <div className="empty adm-empty" role="alert">
       <EmptyArt kind={offline ? "offline" : "error"} />
-      <h3>{offline ? "Can't reach the server" : "This didn't load"}</h3>
-      <p>{error.message}</p>
+      <h3>{offline ? tr("Can't reach the server") : tr("This didn't load")}</h3>
+      <p>{tr(error.message)}</p>
       <button type="button" className="btn btn-secondary" onClick={onRetry}>
         <Icon name="refresh" size={16} />
-        Try again
+        {tr("Try again")}
       </button>
     </div>
   );
 }
 
 export function SkeletonRows({ rows = 6, cols = 5 }: { rows?: number; cols?: number }) {
+  const tr = useT();
   return (
-    <div className="adm-skel" role="status" aria-label="Loading">
+    <div className="adm-skel" role="status" aria-label={tr("Loading")}>
       {Array.from({ length: rows }).map((_, r) => (
         <div className="adm-skel-row" key={r}>
           <span className="sk adm-skel-av" />
@@ -274,6 +282,7 @@ export function DataTable<T extends { id: number | string }>({
   lead?: (row: T) => ReactNode;
   label: string;
 }) {
+  const tr = useT();
   return (
     <>
       <div className="tblwrap adm-tbl">
@@ -283,7 +292,7 @@ export function DataTable<T extends { id: number | string }>({
             <tr>
               {cols.map((c) => (
                 <th key={c.key} scope="col" className={c.className} style={c.width ? { width: c.width } : undefined}>
-                  {c.head || <span className="sr">Actions</span>}
+                  {c.head || <span className="sr">{tr("Actions")}</span>}
                 </th>
               ))}
             </tr>
@@ -341,22 +350,30 @@ export function Pager({ page, pages, count, noun, onPage }: { page: number; page
   const nums: number[] = [];
   const lo = Math.max(1, Math.min(page - 2, pages - 4));
   for (let i = lo; i <= Math.min(pages, lo + 4); i++) nums.push(i);
+  return <PagerNav {...{ page, pages, count, noun, onPage, from, to, nums }} />;
+}
+
+function PagerNav({ page, pages, count, noun, onPage, from, to, nums }: { page: number; pages: number; count: number; noun: string; onPage: (p: number) => void; from: number; to: number; nums: number[] }) {
+  const tr = useT();
+  const f = useFmt();
+  const what = tr(noun);
   return (
-    <nav className="pager" aria-label={`${noun} pages`}>
+    <nav className="pager" aria-label={tr("{noun} pages", { noun: what })}>
       <span>
-        {from.toLocaleString("en-US")} to {to.toLocaleString("en-US")} of {count.toLocaleString("en-US")} {noun}
+        {/* {from.toLocaleString("en-US")} to {to.toLocaleString("en-US")} of {count.toLocaleString("en-US")} {noun} */}
+        {tr("{from} to {to} of {count} {noun}", { from: f.num(from), to: f.num(to), count: f.num(count), noun: what })}
       </span>
       {pages > 1 && (
         <div className="pg">
-          <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          <button type="button" aria-label={tr("Previous page")} disabled={page <= 1} onClick={() => onPage(page - 1)}>
             ‹
           </button>
           {nums.map((n) => (
-            <button type="button" key={n} className={n === page ? "on" : ""} aria-label={`Page ${n}`} aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}>
+            <button type="button" key={n} className={n === page ? "on" : ""} aria-label={tr("Page {n}", { n })} aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}>
               {n}
             </button>
           ))}
-          <button type="button" aria-label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+          <button type="button" aria-label={tr("Next page")} disabled={page >= pages} onClick={() => onPage(page + 1)}>
             ›
           </button>
         </div>
@@ -403,6 +420,7 @@ export function ImagePick({ value, current, onChange, label, error }: { value: F
     return () => URL.revokeObjectURL(url);
   }, [value]);
   const src = value ? preview : current;
+  const tr = useT();
   return (
     <div className="field full">
       <span className="label" id={`${id}-l`}>
@@ -420,7 +438,7 @@ export function ImagePick({ value, current, onChange, label, error }: { value: F
         <div className="adm-pick-txt">
           <label className="btn btn-secondary btn-sm" htmlFor={id}>
             <Icon name="upload" size={15} />
-            {src ? "Replace image" : "Choose image"}
+            {src ? tr("Replace image") : tr("Choose image")}
           </label>
           <input
             id={id}
@@ -432,16 +450,16 @@ export function ImagePick({ value, current, onChange, label, error }: { value: F
               const f = e.target.files?.[0] || null;
               e.target.value = "";
               if (!f) return;
-              if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) return onChange(null, "Use a JPG, PNG or WebP image.");
-              if (f.size > 5 * 1024 * 1024) return onChange(null, "Use an image under 5 MB.");
+              if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) return onChange(null, tr("Use a JPG, PNG or WebP image."));
+              if (f.size > 5 * 1024 * 1024) return onChange(null, tr("Use an image under 5 MB."));
               onChange(f);
             }}
           />
-          <span className="hint">JPG, PNG or WebP, up to 5 MB</span>
+          <span className="hint">{tr("JPG, PNG or WebP, up to 5 MB")}</span>
           {error && (
             <span className="err" role="alert">
               <Icon name="alert" size={14} />
-              {error}
+              {tr(error)}
             </span>
           )}
         </div>

@@ -2,6 +2,7 @@ import { revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SITE_STATUS_TAG } from "@/lib/site-status";
+import { LANG_COOKIE, parseLang } from "@/lib/i18n";
 import { AT, DJANGO, fresh, isHttps, KEEP, PWWEAK, sameOrigin, setSession, type Tokens } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
@@ -56,9 +57,11 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   let renewed: Tokens | null = null;
 
   const search = new URL(req.url).search;
+  // Django answers messages in the language the person chose on this site (cs_lang), never the browser's guess.
+  const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const target = `${DJANGO}/api/v1/${path}/${search}`;
   const send = (token?: string) => {
-    const h: Record<string, string> = { Accept: req.headers.get("accept") || "application/json" };
+    const h: Record<string, string> = { Accept: req.headers.get("accept") || "application/json", "Accept-Language": lang };
     const ct = req.headers.get("content-type");
     if (ct) h["Content-Type"] = ct;
     if (token && !isPublic) h.Authorization = `Bearer ${token}`;

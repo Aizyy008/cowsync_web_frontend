@@ -15,8 +15,12 @@ import ts from "typescript";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const AREAS = {
   public: { dirs: ["app/(public)", "components/public", "components/brand", "components/i18n", "lib/plans.ts", "lib/api/webauth.ts", "lib/api/public.ts", "lib/validation.ts"], css: ["styles/public.css", "styles/launch.css"], dicts: ["common", "public"] },
-  farm: { dirs: ["app/farm", "components/farm"], css: ["styles/farm.css", "styles/map.css"], dicts: ["common", "farm"] },
-  admin: { dirs: ["app/admin", "components/admin", "components/console"], css: ["styles/admin.css", "styles/console-theme.css"], dicts: ["common", "admin"] },
+  // farm: { dirs: ["app/farm", "components/farm"], css: ["styles/farm.css", "styles/map.css"], dicts: ["common", "farm"] },
+  // admin: { dirs: ["app/admin", "components/admin", "components/console"], css: ["styles/admin.css", "styles/console-theme.css"], dicts: ["common", "admin"] },
+  // The console kit and its styles are shared by both workspaces, so they have an area (and a catalogue) of their own.
+  console: { dirs: ["components/console", "lib/console", "components/i18n"], css: ["styles/admin.css", "styles/console-theme.css"], dicts: ["common", "console"] },
+  farm: { dirs: ["app/farm", "components/farm", "lib/farm"], css: ["styles/farm.css", "styles/map.css"], dicts: ["common", "console", "farm"] },
+  admin: { dirs: ["app/admin", "components/admin"], css: [], dicts: ["common", "console", "admin"] },
 };
 const args = process.argv.slice(2);
 const want = args.filter((a) => AREAS[a]);
@@ -79,7 +83,15 @@ for (const area of areas) {
       if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ["t", "tk", "tr"].includes(n.expression.text) && n.arguments[0]) {
         const a = n.arguments[0];
         if ((ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a)) && !dict.has(a.text) && !ignored(ln)) missing.set(a.text, `${file}:${ln + 1}`);
+        n.arguments.slice(1).forEach(visit); // tr("{x}", { x: tr("…") }): check the nested keys too
         return; // the key itself is not English left behind
+      }
+      // f.plural(n, "cow", "cows"): both nouns are catalogue keys.
+      if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === "plural") {
+        for (const a of n.arguments.slice(1))
+          if ((ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a)) && !dict.has(a.text) && !ignored(ln)) missing.set(a.text, `${file}:${ln + 1}`);
+        if (n.arguments.length === 2 && ts.isStringLiteral(n.arguments[1]) && !dict.has(n.arguments[1].text + "s") && !ignored(ln)) missing.set(n.arguments[1].text + "s", `${file}:${ln + 1}`);
+        return;
       }
       if (ts.isJsxText(n)) {
         const s = n.text.replace(/\s+/g, " ").trim();

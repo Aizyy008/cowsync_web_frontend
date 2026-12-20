@@ -4,19 +4,22 @@
  * token from the httpOnly cookie. Errors come back as AdminError with a short message that is safe to show.
  */
 
+import { tk } from "@/lib/i18n";
+
+/* Messages here are English keys: screens show them through tr(e.message), and the server already sends Urdu when asked. */
 export class AdminError extends Error {
   constructor(public status: number, message: string, public code = "error", public fields: Record<string, string> = {}) {
     super(message);
   }
 }
 
-const OFFLINE = "You're offline or the CowSync server can't be reached. Check your connection and try again.";
+const OFFLINE = tk("You're offline or the CowSync server can't be reached. Check your connection and try again.");
 const FALLBACK: Record<number, string> = {
-  403: "You don't have access to that.",
-  404: "We couldn't find that. It may have been removed.",
-  409: "That can't be done right now.",
-  413: "That file is too large. Use an image under 5 MB.",
-  429: "Too many requests. Wait a moment and try again.",
+  403: tk("You don't have access to that."),
+  404: tk("We couldn't find that. It may have been removed."),
+  409: tk("That can't be done right now."),
+  413: tk("That file is too large. Use an image under 5 MB."),
+  429: tk("Too many requests. Wait a moment and try again."),
 };
 
 let refreshing: Promise<boolean> | null = null;
@@ -69,7 +72,7 @@ export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
       if (res.status === 401) {
         const code = await res.clone().json().then((j) => j?.error?.code).catch(() => "");
         sessionExpired(code === "account_blocked" ? "blocked" : "expired");
-        throw new AdminError(401, "Your session has ended. Taking you to sign in…", "session_expired");
+        throw new AdminError(401, tk("Your session has ended. Taking you to sign in…"), "session_expired");
       }
     }
   } catch (e) {
@@ -87,7 +90,7 @@ export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
   const e = data?.error;
   throw new AdminError(
     res.status,
-    (typeof e?.message === "string" && e.message) || FALLBACK[res.status] || "Something went wrong on our side. Please try again.",
+    (typeof e?.message === "string" && e.message) || FALLBACK[res.status] || tk("Something went wrong on our side. Please try again."),
     e?.code || "error",
     e?.fields || {},
   );

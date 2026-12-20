@@ -4,10 +4,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import { type Col, DataTable, Drawer, EmptyState, Pager, SearchBox, SkeletonRows, Btn } from "@/components/console/ui";
-import { fmtDate, fmtWhen, qs, useApi, useUrlState } from "@/lib/console/hooks";
+import { qs, useApi, useUrlState } from "@/lib/console/hooks";
 import { useFarm } from "./FarmShell";
 import { FarmErrorState } from "./bits";
 import { api, ConsoleError, type Page } from "@/lib/farm/api";
+import { tk } from "@/lib/i18n";
+import { useFmt, useT } from "@/lib/i18n/client";
 
 type Finding = {
   id: number;
@@ -29,17 +31,20 @@ type Summary = { open: number; open_high: number; open_moderate: number; resolve
 
 const SEV_CHIP: Record<Finding["severity"], string> = { H: "chip-bad", M: "chip-warn", L: "chip-ok" };
 const SOURCES = [
-  { v: "", label: "All", key: "all" as const },
-  { v: "collar", label: "Collar rule", key: "collar" as const },
-  { v: "photo", label: "Photo AI", key: "photo" as const },
-  { v: "manual", label: "Entered by hand", key: null },
+  { v: "", label: tk("All"), key: "all" as const },
+  { v: "collar", label: tk("Collar rule"), key: "collar" as const },
+  { v: "photo", label: tk("Photo AI"), key: "photo" as const },
+  { v: "manual", label: tk("Entered by hand"), key: null },
 ];
 
 function Sev({ f }: { f: Finding }) {
-  return <span className={`chip ${SEV_CHIP[f.severity] || ""}`}>{f.severity_text || "Unknown"}</span>;
+  const tr = useT();
+  return <span className={`chip ${SEV_CHIP[f.severity] || ""}`}>{tr(f.severity_text || "Unknown")}</span>;
 }
 
 function FindingDrawer({ id, onClose, onChanged }: { id: number | null; onClose: () => void; onChanged: () => void }) {
+  const tr = useT();
+  const fm = useFmt();
   const { data, setData, error, reload } = useApi<Finding>(id ? `farm/findings/${id}` : null);
   const [busy, setBusy] = useState(false);
   const f = data && data.id === id ? data : null;
@@ -49,10 +54,10 @@ function FindingDrawer({ id, onClose, onChanged }: { id: number | null; onClose:
     try {
       const next = await api<Finding>(`farm/findings/${f.id}`, { method: "PATCH", body: { status: f.status === "open" ? "resolved" : "open" } });
       setData({ ...f, ...next });
-      toast.success(next.status === "resolved" ? "Marked resolved" : "Reopened");
+      toast.success(next.status === "resolved" ? tr("Marked resolved") : tr("Reopened"));
       onChanged();
     } catch (e) {
-      toast.error(e instanceof ConsoleError ? e.message : "Couldn't update it.");
+      toast.error(tr(e instanceof ConsoleError ? e.message : "Couldn't update it."));
     } finally {
       setBusy(false);
     }
@@ -61,16 +66,16 @@ function FindingDrawer({ id, onClose, onChanged }: { id: number | null; onClose:
     <Drawer
       open={id !== null}
       onClose={onClose}
-      label={f ? `${f.disease}, ${f.cow.label}` : "Finding"}
+      label={f ? `${tr(f.disease)}${fm.lang === "ur" ? "،" : ","} ${f.cow.label}` : tr("Finding")}
       footer={
         f && (
           <>
             <Link className="btn btn-secondary" href={`/farm/prevention?disease=${encodeURIComponent(f.code)}&severity=${f.severity}`}>
               <Icon name="pill" size={15} />
-              Prevention
+              {tr("Prevention")}
             </Link>
             <Btn className={f.status === "open" ? "btn-primary" : "btn-secondary"} busy={busy} onClick={toggle}>
-              {f.status === "open" ? "Mark resolved" : "Reopen"}
+              {f.status === "open" ? tr("Mark resolved") : tr("Reopen")}
             </Btn>
           </>
         )
@@ -87,16 +92,16 @@ function FindingDrawer({ id, onClose, onChanged }: { id: number | null; onClose:
               <Icon name="steth" size={18} />
             </span>
             <div style={{ minWidth: 0 }}>
-              <h2>{f.disease}</h2>
+              <h2>{tr(f.disease)}</h2>
               <div className="chips">
                 <Sev f={f} />
-                <span className={`chip ${f.status === "open" ? "tone-alert" : "chip-ok"}`}>{f.status === "open" ? "Open" : "Resolved"}</span>
+                <span className={`chip ${f.status === "open" ? "tone-alert" : "chip-ok"}`}>{f.status === "open" ? tr("Open") : tr("Resolved")}</span>
               </div>
             </div>
           </div>
           <dl className="frm-kv">
             <div>
-              <dt>Cow</dt>
+              <dt>{tr("Cow")}</dt>
               <dd>
                 <Link className="frm-link" href={`/farm/cows?open=${f.cow.id}`}>
                   {f.cow.label}
@@ -104,41 +109,41 @@ function FindingDrawer({ id, onClose, onChanged }: { id: number | null; onClose:
               </dd>
             </div>
             <div>
-              <dt>Found by</dt>
-              <dd>{f.source_text}</dd>
+              <dt>{tr("Found by")}</dt>
+              <dd>{tr(f.source_text)}</dd>
             </div>
             {f.confidence != null && (
               <div>
-                <dt>Model confidence</dt>
+                <dt>{tr("Model confidence")}</dt>
                 <dd>{Math.round(f.confidence * (f.confidence <= 1 ? 100 : 1))}%</dd>
               </div>
             )}
             <div>
-              <dt>Detected</dt>
-              <dd>{fmtWhen(f.detected_at)}</dd>
+              <dt>{tr("Detected")}</dt>
+              <dd>{fm.when(f.detected_at)}</dd>
             </div>
             {f.resolved_at && (
               <div>
-                <dt>Resolved</dt>
-                <dd>{fmtDate(f.resolved_at)}</dd>
+                <dt>{tr("Resolved")}</dt>
+                <dd>{fm.date(f.resolved_at)}</dd>
               </div>
             )}
           </dl>
           {f.description && (
             <section className="adm-sec">
-              <h4>About</h4>
+              <h4>{tr("About")}</h4>
               <p>{f.description}</p>
             </section>
           )}
           {f.symptoms && (
             <section className="adm-sec">
-              <h4>Signs to look for</h4>
+              <h4>{tr("Signs to look for")}</h4>
               <p>{f.symptoms}</p>
             </section>
           )}
           <div className="alert alert-warn">
             <Icon name="alert" size={16} />
-            <span>A rule-based or AI finding, not a diagnosis. Confirm with a veterinarian before treating.</span>
+            <span>{tr("A rule-based or AI finding, not a diagnosis. Confirm with a veterinarian before treating.")}</span>
           </div>
         </>
       )}
@@ -147,6 +152,9 @@ function FindingDrawer({ id, onClose, onChanged }: { id: number | null; onClose:
 }
 
 export function DiseasePage() {
+  const tr = useT();
+  const fm = useFmt();
+  const fmtWhen = fm.when;
   const { scope, refresh } = useFarm();
   const url = useUrlState();
   const source = url.get("source");
@@ -160,20 +168,20 @@ export function DiseasePage() {
   const filtered = !!(source || severity || q || status !== "open");
 
   const cols: Col<Finding>[] = [
-    { key: "cow", head: "Cow", cell: (f) => <b style={{ fontWeight: 600 }}>{f.cow.label}</b> },
-    { key: "disease", head: "Finding", cell: (f) => f.disease },
-    { key: "sev", head: "Severity", cell: (f) => <Sev f={f} /> },
-    { key: "src", head: "Found by", cell: (f) => f.source_text },
-    { key: "when", head: "Detected", className: "nowrap", cell: (f) => fmtWhen(f.detected_at) },
-    { key: "status", head: "Status", cell: (f) => <span className={`chip ${f.status === "open" ? "tone-alert" : "chip-ok"}`}>{f.status === "open" ? "Open" : "Resolved"}</span> },
+    { key: "cow", head: tr("Cow"), cell: (f) => <b style={{ fontWeight: 600 }}>{f.cow.label}</b> },
+    { key: "disease", head: tr("Finding"), cell: (f) => tr(f.disease) },
+    { key: "sev", head: tr("Severity"), cell: (f) => <Sev f={f} /> },
+    { key: "src", head: tr("Found by"), cell: (f) => tr(f.source_text) },
+    { key: "when", head: tr("Detected"), className: "nowrap", cell: (f) => fmtWhen(f.detected_at) },
+    { key: "status", head: tr("Status"), cell: (f) => <span className={`chip ${f.status === "open" ? "tone-alert" : "chip-ok"}`}>{f.status === "open" ? tr("Open") : tr("Resolved")}</span> },
   ];
 
   return (
     <>
       <div className="pagehead">
         <div>
-          <h1>Disease records</h1>
-          <p className="muted">Findings from collars, photo checks and your own records</p>
+          <h1>{tr("Disease records")}</h1>
+          <p className="muted">{tr("Findings from collars, photo checks and your own records")}</p>
         </div>
       </div>
 
@@ -182,10 +190,10 @@ export function DiseasePage() {
           ? [0, 1, 2, 3].map((k) => <div key={k} className="card sk adm-statsk" />)
           : (
               [
-                ["Open", sum.open, "steth", "tone-health", "Findings still being followed up"],
-                ["Urgent", sum.open_high, "alert", "tone-alert", sum.open_high ? "High severity, call your vet" : "No high-severity finding"],
-                ["Resolved this month", sum.resolved_this_month, "check", "tone-brand", "Closed since the 1st"],
-                ["Days to resolve", sum.median_days_to_resolve ?? "–", "clock", "tone-neutral", "Typical, from detection to resolved"],
+                [tr("Open"), sum.open, "steth", "tone-health", tr("Findings still being followed up")],
+                [tr("Urgent"), sum.open_high, "alert", "tone-alert", sum.open_high ? tr("High severity, call your vet") : tr("No high-severity finding")],
+                [tr("Resolved this month"), sum.resolved_this_month, "check", "tone-brand", tr("Closed since the 1st")],
+                [tr("Days to resolve"), sum.median_days_to_resolve ?? "–", "clock", "tone-neutral", tr("Typical, from detection to resolved")],
               ] as const
             ).map(([k, v, icon, tone, hint]) => (
               <div key={k} className="card stat">
@@ -201,10 +209,10 @@ export function DiseasePage() {
             ))}
       </div>
 
-      <div className="frm-tabs" role="group" aria-label="Found by" style={{ margin: "14px 0 12px" }}>
+      <div className="frm-tabs" role="group" aria-label={tr("Found by")} style={{ margin: "14px 0 12px" }}>
         {SOURCES.map((s) => (
           <button key={s.v} type="button" className={`chipbtn${source === s.v ? " on" : ""}`} aria-pressed={source === s.v} onClick={() => url.set({ source: s.v || null })}>
-            {s.label}
+            {tr(s.label)}
             {sum && s.key ? <span className="frm-num"> {sum[s.key]}</span> : null}
           </button>
         ))}
@@ -212,17 +220,17 @@ export function DiseasePage() {
 
       <div className="card" style={{ overflow: "hidden" }}>
         <div className="toolbar frm-filters">
-          <SearchBox value={q} onChange={(v) => url.set({ q: v })} placeholder="Cow tag or name" label="Search findings" />
-          <select className="select" aria-label="Status" value={status} onChange={(e) => url.set({ status: e.target.value === "open" ? null : e.target.value })}>
-            <option value="open">Open</option>
-            <option value="resolved">Resolved</option>
-            <option value="all">Open and resolved</option>
+          <SearchBox value={q} onChange={(v) => url.set({ q: v })} placeholder={tr("Cow tag or name")} label={tr("Search findings")} />
+          <select className="select" aria-label={tr("Status")} value={status} onChange={(e) => url.set({ status: e.target.value === "open" ? null : e.target.value })}>
+            <option value="open">{tr("Open")}</option>
+            <option value="resolved">{tr("Resolved")}</option>
+            <option value="all">{tr("Open and resolved")}</option>
           </select>
-          <select className="select" aria-label="Severity" value={severity} onChange={(e) => url.set({ severity: e.target.value })}>
-            <option value="">Any severity</option>
-            <option value="H">High</option>
-            <option value="M">Moderate</option>
-            <option value="L">Low</option>
+          <select className="select" aria-label={tr("Severity")} value={severity} onChange={(e) => url.set({ severity: e.target.value })}>
+            <option value="">{tr("Any severity")}</option>
+            <option value="H">{tr("High")}</option>
+            <option value="M">{tr("Moderate")}</option>
+            <option value="L">{tr("Low")}</option>
           </select>
         </div>
         {error && !data ? (
@@ -232,21 +240,21 @@ export function DiseasePage() {
         ) : data.results.length === 0 ? (
           <EmptyState
             art="cells"
-            title={filtered ? "Nothing matches" : "No open findings"}
-            text={filtered ? "Try another status or severity, or clear the search." : "When a collar rule or a photo check flags a possible disease, it is listed here so you can follow it up with your vet."}
+            title={filtered ? tr("Nothing matches") : tr("No open findings")}
+            text={filtered ? tr("Try another status or severity, or clear the search.") : tr("When a collar rule or a photo check flags a possible disease, it is listed here so you can follow it up with your vet.")}
           />
         ) : (
           <div style={{ opacity: loading ? 0.6 : 1 }} aria-busy={loading}>
             <DataTable
-              label="Disease findings"
+              label={tr("Disease findings")}
               rows={data.results}
               onOpen={(f) => url.set({ open: f.id }, { resetPage: false })}
-              title={(f) => [f.cow.label || f.cow.tag, f.disease].filter(Boolean).join(": ") || "Finding"}
-              sub={(f) => [f.source_text, f.detected_at ? fmtWhen(f.detected_at) : null].filter(Boolean).join(" · ")}
+              title={(f) => [f.cow.label || f.cow.tag, f.disease && tr(f.disease)].filter(Boolean).join(": ") || tr("Finding")}
+              sub={(f) => [f.source_text && tr(f.source_text), f.detected_at ? fmtWhen(f.detected_at) : null].filter(Boolean).join(" · ")}
               trail={(f) => <Sev f={f} />}
               cols={cols}
             />
-            <Pager page={data.page} pages={data.pages} count={data.count} noun="findings" onPage={(p) => url.set({ page: p }, { resetPage: false })} />
+            <Pager page={data.page} pages={data.pages} count={data.count} noun={tr("findings")} onPage={(p) => url.set({ page: p }, { resetPage: false })} />
           </div>
         )}
       </div>

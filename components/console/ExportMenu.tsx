@@ -4,13 +4,15 @@ import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import { AdminError, download } from "@/lib/console/api";
 import { qs } from "@/lib/console/hooks";
+import { tk } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
 
 export type ExportFormat = "csv" | "xlsx" | "pdf";
 
 const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
-  { id: "xlsx", label: "Excel", hint: "Sortable sheet with filters" },
-  { id: "pdf", label: "PDF", hint: "Branded report to print or share" },
-  { id: "csv", label: "CSV", hint: "Plain data for any tool" },
+  { id: "xlsx", label: "Excel", hint: tk("Sortable sheet with filters") },
+  { id: "pdf", label: "PDF", hint: tk("Branded report to print or share") },
+  { id: "csv", label: "CSV", hint: tk("Plain data for any tool") },
 ];
 
 type Props = {
@@ -35,7 +37,10 @@ type Props = {
  * One export control for every list: CSV, Excel or PDF of the current view.
  * The server builds the file and checks permissions; this only asks for it through the proxy.
  */
-export function ExportMenu({ path, params = {}, noun, dateRange, personal, label = "Export", className = "btn-secondary btn-sm", up }: Props) {
+export function ExportMenu({ path, params = {}, noun, dateRange, personal, label: labelIn, className = "btn-secondary btn-sm", up }: Props) {
+  const tr = useT();
+  const label = labelIn ?? tr("Export");
+  const what = tr(noun);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const [from, setFrom] = useState("");
@@ -83,7 +88,11 @@ export function ExportMenu({ path, params = {}, noun, dateRange, personal, label
     const r = btn.current?.getBoundingClientRect();
     if (r && !up && window.innerWidth > 640) {
       const room = window.innerHeight - r.bottom;
-      setPos(room < 300 && r.top > room ? { position: "fixed", bottom: window.innerHeight - r.top + 6, top: "auto", right: Math.max(12, window.innerWidth - r.right) } : { position: "fixed", top: r.bottom + 6, right: Math.max(12, window.innerWidth - r.right) });
+      // setPos(room < 300 && r.top > room ? { position: "fixed", bottom: window.innerHeight - r.top + 6, top: "auto", right: Math.max(12, window.innerWidth - r.right) } : { position: "fixed", top: r.bottom + 6, right: Math.max(12, window.innerWidth - r.right) });
+      // The menu lines up with the button's end edge: the right edge in English, the left edge in Urdu.
+      const rtl = btn.current ? getComputedStyle(btn.current).direction === "rtl" : false;
+      const side: React.CSSProperties = rtl ? { left: Math.max(12, r.left), right: "auto" } : { right: Math.max(12, window.innerWidth - r.right) };
+      setPos(room < 300 && r.top > room ? { position: "fixed", bottom: window.innerHeight - r.top + 6, top: "auto", ...side } : { position: "fixed", top: r.bottom + 6, ...side });
     } else setPos(undefined);
     setOpen(true);
   };
@@ -96,11 +105,11 @@ export function ExportMenu({ path, params = {}, noun, dateRange, personal, label
       const q = { ...params, format: fmt, ...(dateRange ? { from: from || undefined, to: to || undefined } : {}) };
       const name = path.replace(/^admin\/(export\/)?|\/$/g, "").replace(/\//g, "-") || "export";
       await download(qs(path, q), `cowsync-${name}.${fmt}`);
-      toast.success(`${FORMATS.find((f) => f.id === fmt)?.label} file ready`, {
-        description: personal ? "It has personal data. Store it safely and delete it when done." : "The download is recorded in the activity log.",
+      toast.success(tr("{format} file ready", { format: FORMATS.find((f) => f.id === fmt)?.label ?? "" }), {
+        description: personal ? tr("It has personal data. Store it safely and delete it when done.") : tr("The download is recorded in the activity log."),
       });
     } catch (e) {
-      toast.error((e as AdminError).message || "The export failed. Please try again.");
+      toast.error(tr((e as AdminError).message || "The export failed. Please try again."));
     } finally {
       setBusy(null);
     }
@@ -125,33 +134,33 @@ export function ExportMenu({ path, params = {}, noun, dateRange, personal, label
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={busy ? `Preparing ${noun} export` : `${label} ${noun}`}
+        aria-label={busy ? tr("Preparing {noun} export", { noun: what }) : `${label} ${what}`}
         disabled={!!busy}
         aria-busy={!!busy}
         onClick={toggle}
       >
         <Icon name="download" size={15} />
-        {busy ? "Preparing…" : label}
+        {busy ? tr("Preparing…") : label}
         {!busy && <Icon name="down" size={14} />}
       </button>
       {open && (
-        <div className={`pop adm-xpop${up ? " is-up" : ""}`} style={pos} id={menuId} role="menu" aria-label={`Export ${noun}`} onKeyDown={onMenuKey}
+        <div className={`pop adm-xpop${up ? " is-up" : ""}`} style={pos} id={menuId} role="menu" aria-label={tr("Export {noun}", { noun: what })} onKeyDown={onMenuKey}
           onBlur={(e) => {
             // Tabbing out of the menu closes it; moving between the dates and the formats does not.
             if (!box.current?.contains(e.relatedTarget as Node)) close(false);
           }}
         >
           {dateRange && (
-            <div className="adm-xrange" role="group" aria-label="Date range (optional)">
+            <div className="adm-xrange" role="group" aria-label={tr("Date range (optional)")}>
               <label>
-                <span>From</span>
+                <span>{tr("From")}</span>
                 <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
               </label>
               <label>
-                <span>To</span>
+                <span>{tr("To")}</span>
                 <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
               </label>
-              {badRange && <p className="adm-xerr" role="alert">The start date is after the end date.</p>}
+              {badRange && <p className="adm-xerr" role="alert">{tr("The start date is after the end date.")}</p>}
             </div>
           )}
           {FORMATS.map((f, i) => (
@@ -169,7 +178,7 @@ export function ExportMenu({ path, params = {}, noun, dateRange, personal, label
               <span className={`adm-xfmt fmt-${f.id}`} aria-hidden="true">{f.id === "xlsx" ? "XLS" : f.id.toUpperCase()}</span>
               <span>
                 <b>{f.label}</b>
-                <small>{f.hint}</small>
+                <small>{tr(f.hint)}</small>
               </span>
             </button>
           ))}

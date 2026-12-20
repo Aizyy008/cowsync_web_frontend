@@ -6,34 +6,39 @@ import EmptyArt from "@/components/console/EmptyArt";
 import { Field, Modal } from "@/components/console/ui";
 import { useFarm } from "./FarmShell";
 import { api, ConsoleError, UNITS, type Collar, type Cow, type Milk, type Session, type Unit } from "@/lib/farm/api";
+import { tk } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
 
 export function FarmErrorState({ error, onRetry }: { error: ConsoleError; onRetry: () => void }) {
+  const tr = useT();
   const offline = error.status === 0;
   return (
     <div className="empty adm-empty" role="alert">
       <EmptyArt kind="gate" />
-      <h3>{offline ? "Can't reach the server" : "This didn't load"}</h3>
-      <p>{error.message}</p>
+      <h3>{offline ? tr("Can't reach the server") : tr("This didn't load")}</h3>
+      <p>{tr(error.message)}</p>
       <button type="button" className="btn btn-secondary" onClick={onRetry}>
         <Icon name="refresh" size={16} />
-        Try again
+        {tr("Try again")}
       </button>
     </div>
   );
 }
 
-const COLLAR_TEXT: Record<Collar["state"], string> = { online: "Online", offline: "Offline", never: "Not reporting yet", none: "No collar" };
+const COLLAR_TEXT: Record<Collar["state"], string> = { online: tk("Online"), offline: tk("Offline"), never: tk("Not reporting yet"), none: tk("No collar") };
 export function CollarBadge({ collar, pill }: { collar: Collar; pill?: boolean }) {
+  const tr = useT();
   return (
     <span className={`frm-collar ${collar.state}${pill ? " frm-collar-pill" : ""}`} title={collar.name || undefined}>
       <i aria-hidden="true" />
-      {COLLAR_TEXT[collar.state]}
+      {tr(COLLAR_TEXT[collar.state])}
     </span>
   );
 }
 
 export function HealthChip({ health }: { health: "healthy" | "unhealthy" }) {
-  return <span className={`chip ${health === "healthy" ? "chip-ok" : "chip-bad"}`}>{health === "healthy" ? "Healthy" : "Unhealthy"}</span>;
+  const tr = useT();
+  return <span className={`chip ${health === "healthy" ? "chip-ok" : "chip-bad"}`}>{health === "healthy" ? tr("Healthy") : tr("Unhealthy")}</span>;
 }
 
 export function CowThumb({ cow, size = 36 }: { cow: Pick<Cow, "image_url" | "health">; size?: number }) {
@@ -47,6 +52,7 @@ export function CowThumb({ cow, size = 36 }: { cow: Pick<Cow, "image_url" | "hea
   );
 }
 
+/* Screens format days and times with useFmt().day and .clock, which follow the page language. fmtDay and fmtTime stay for old callers. */
 /** Today in the farmer's own calendar (the browser's), as YYYY-MM-DD. */
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const fmtDay = (iso: string | null | undefined, withYear = false) => {
@@ -105,6 +111,7 @@ export function MilkForm({
   formId?: string;
   onBusy?: (b: boolean) => void;
 }) {
+  const tr = useT();
   const { scope } = useFarm();
   const { cows, many } = useCowOptions(scope);
   const blank = (): MilkDraft => ({ cow: "", session: defaultSession(), amount: "", unit: "litres", date: localDay(), time: "" });
@@ -127,43 +134,43 @@ export function MilkForm({
 
   const save = async () => {
     const e: Record<string, string> = {};
-    if (!d.cow.trim()) e.cow = "Choose a cow.";
+    if (!d.cow.trim()) e.cow = tr("Choose a cow.");
     const amt = Number(d.amount);
-    if (!d.amount.trim() || !Number.isFinite(amt) || amt <= 0) e.amount = "Enter the amount collected.";
-    if (!d.date) e.date = "Choose the day.";
-    else if (d.date > localDay()) e.date = "The date can't be in the future.";
+    if (!d.amount.trim() || !Number.isFinite(amt) || amt <= 0) e.amount = tr("Enter the amount collected.");
+    if (!d.date) e.date = tr("Choose the day.");
+    else if (d.date > localDay()) e.date = tr("The date can't be in the future.");
     setErrs(e);
     if (Object.keys(e).length) return;
     setBusy(true);
     try {
       const body = { cow: d.cow.trim(), session: d.session, amount: amt, unit: d.unit, date: d.date, ...(d.time ? { time: d.time } : {}) };
       const m = await api<Milk>(edit ? `farm/milk/${edit.id}/` : "farm/milk/", { method: edit ? "PATCH" : "POST", body });
-      toast.success(edit ? "Record updated" : "Milk recorded", { description: `${m.cow.tag} · ${m.session === "evening" ? "Evening" : "Morning"} · ${m.amount} ${m.unit_text}` });
+      toast.success(edit ? tr("Record updated") : tr("Milk recorded"), { description: `${m.cow.tag} · ${m.session === "evening" ? tr("Evening") : tr("Morning")} · ${m.amount} ${tr(m.unit_text)}` });
       if (!edit) setD((p) => ({ ...blank(), session: p.session, unit: p.unit, date: p.date }));
       onSaved(m);
     } catch (err) {
       const x = err as ConsoleError;
       if (x.status === 409 && x.code === "duplicate") {
-        setDup({ id: Number(x.fields.existing_id) || 0, message: x.message });
+        setDup({ id: Number(x.fields.existing_id) || 0, message: tr(x.message) });
       } else if (Object.keys(x.fields || {}).length) {
         setErrs(x.fields);
-      } else toast.error(x.message || "The record wasn't saved. Try again.");
+      } else toast.error(tr(x.message || "The record wasn't saved. Try again."));
     } finally {
       setBusy(false);
     }
   };
 
   const cowField = (
-    <Field label="Cow" required error={errs.cow} hint={many ? "Type the tag, like CS-0042" : undefined}>
+    <Field label={tr("Cow")} required error={errs.cow} hint={many ? tr("Type the tag, like CS-0042") : undefined}>
       {(id, desc) =>
         many || (cows && cows.length === 0) ? (
           <input id={id} className={`input${errs.cow ? " is-invalid" : ""}`} aria-describedby={desc} value={d.cow} onChange={(e) => set("cow", e.target.value)} placeholder="CS-0042" maxLength={20} list={many ? "frm-cowlist" : undefined} autoComplete="off" />
         ) : (
           <select id={id} className={`select${errs.cow ? " is-invalid" : ""}`} aria-describedby={desc} value={d.cow} onChange={(e) => set("cow", e.target.value)} disabled={!cows}>
-            <option value="">{cows ? "Choose a cow" : "Loading cows…"}</option>
+            <option value="">{cows ? tr("Choose a cow") : tr("Loading cows…")}</option>
             {cows?.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.label} · {c.breed}
+                {c.label} · {tr(c.breed)}
               </option>
             ))}
           </select>
@@ -172,12 +179,12 @@ export function MilkForm({
     </Field>
   );
   const sessionField = (
-    <Field label="Session" error={errs.session}>
+    <Field label={tr("Session")} error={errs.session}>
       {(id) => (
-        <div className="seg3" role="radiogroup" id={id} aria-label="Session">
+        <div className="seg3" role="radiogroup" id={id} aria-label={tr("Session")}>
           {(["morning", "evening"] as Session[]).map((s) => (
             <button key={s} type="button" role="radio" aria-checked={d.session === s} className={d.session === s ? "on" : ""} onClick={() => set("session", s)}>
-              {s === "morning" ? "Morning" : "Evening"}
+              {s === "morning" ? tr("Morning") : tr("Evening")}
             </button>
           ))}
         </div>
@@ -185,14 +192,14 @@ export function MilkForm({
     </Field>
   );
   const amountField = (
-    <Field label="Amount" required error={errs.amount || errs.unit}>
+    <Field label={tr("Amount")} required error={errs.amount || errs.unit}>
       {(id, desc) => (
         <div className="frm-amount">
           <input id={id} className={`input${errs.amount ? " is-invalid" : ""}`} aria-describedby={desc} inputMode="decimal" type="number" min="0.1" step="0.1" value={d.amount} onChange={(e) => set("amount", e.target.value)} placeholder="0.0" />
-          <select className="select" aria-label="Unit" value={d.unit} onChange={(e) => set("unit", e.target.value)}>
+          <select className="select" aria-label={tr("Unit")} value={d.unit} onChange={(e) => set("unit", e.target.value)}>
             {UNITS.map((u) => (
               <option key={u.value} value={u.value}>
-                {u.short}
+                {tr(u.short)}
               </option>
             ))}
           </select>
@@ -201,12 +208,12 @@ export function MilkForm({
     </Field>
   );
   const dateField = (
-    <Field label="Date" error={errs.date}>
+    <Field label={tr("Date")} error={errs.date}>
       {(id, desc) => <input id={id} type="date" className={`input${errs.date ? " is-invalid" : ""}`} aria-describedby={desc} value={d.date} min={minDay} max={localDay()} onChange={(e) => set("date", e.target.value)} />}
     </Field>
   );
   const timeField = (
-    <Field label="Time" error={errs.time} hint={compact ? undefined : "Optional"}>
+    <Field label={tr("Time")} error={errs.time} hint={compact ? undefined : tr("Optional")}>
       {(id, desc) => <input id={id} type="time" className={`input${errs.time ? " is-invalid" : ""}`} aria-describedby={desc} value={d.time} onChange={(e) => set("time", e.target.value)} />}
     </Field>
   );
@@ -214,12 +221,12 @@ export function MilkForm({
     <div className="alert alert-warn" role="alert">
       <Icon name="info" size={18} />
       <div>
-        <b>Already recorded</b>
+        <b>{tr("Already recorded")}</b>
         <p>{dup.message}</p>
       </div>
       {onOpenExisting && dup.id > 0 && (
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenExisting(dup.id, d.cow.trim(), d.date)}>
-          Open it
+          {tr("Open it")}
         </button>
       )}
     </div>
@@ -251,7 +258,7 @@ export function MilkForm({
         {timeField}
         <button type="submit" className={`btn btn-primary${busy ? " is-loading" : ""}`} disabled={busy}>
           <Icon name="plus" size={16} />
-          Save
+          {tr("Save")}
         </button>
         {dup && <div style={{ gridColumn: "1/-1" }}>{dupNote}</div>}
         {datalist}
@@ -280,21 +287,22 @@ export function MilkForm({
 }
 
 export function MilkDialog({ open, onClose, edit, onSaved, onOpenExisting }: { open: boolean; onClose: () => void; edit?: Milk | null; onSaved: (m: Milk) => void; onOpenExisting?: (id: number, cow: string, date: string) => void }) {
+  const tr = useT();
   const [busy, setBusy] = useState(false);
   return (
     <Modal
       open={open}
       onClose={onClose}
       busy={busy}
-      title={edit ? "Edit milk record" : "Log milk"}
-      desc={edit ? `${edit.cow.tag}${edit.cow.name ? ` · ${edit.cow.name}` : ""}` : "One cow, one milking. You can edit it later."}
+      title={edit ? tr("Edit milk record") : tr("Log milk")}
+      desc={edit ? `${edit.cow.tag}${edit.cow.name ? ` · ${edit.cow.name}` : ""}` : tr("One cow, one milking. You can edit it later.")}
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
-            Cancel
+            {tr("Cancel")}
           </button>
           <button type="submit" form="frm-milkform" className={`btn btn-primary${busy ? " is-loading" : ""}`} disabled={busy}>
-            {edit ? "Save changes" : "Save record"}
+            {edit ? tr("Save changes") : tr("Save record")}
           </button>
         </>
       }
