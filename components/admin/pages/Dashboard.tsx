@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/components/public/Icon";
 import type { Dashboard as D } from "@/lib/admin/api";
 // import { fmtNum, fmtRs, fmtWhen, useApi } from "@/lib/admin/hooks";
-import { useApi } from "@/lib/admin/hooks";
+import { useApi, useMounted } from "@/lib/admin/hooks";
 import { useFmt, useT } from "@/lib/i18n/client";
 import { LineChart, RoleSplit } from "../charts";
 import { useAdmin } from "../AdminShell";
@@ -34,7 +34,10 @@ export default function Dashboard() {
   const fmtRs = f.rs;
   const { data: d, error, reload } = useApi<D>("admin/dashboard/");
   // const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-  const today = f.date(new Date().toISOString(), { weekday: "long", day: "numeric", month: "long" });
+  // const today = f.date(new Date().toISOString(), { weekday: "long", day: "numeric", month: "long" });
+  // Today in the admin's own time zone, only in the browser (the server's UTC day differs after midnight in Pakistan).
+  const mounted = useMounted();
+  const today = mounted ? f.date(new Date().toISOString(), { weekday: "long", day: "numeric", month: "long" }) : "";
 
   if (error && !d)
     return (
@@ -61,7 +64,8 @@ export default function Dashboard() {
       <div className="pagehead">
         <div>
           <h1>{tr("Platform overview")}</h1>
-          <p>{tr("{today} · welcome back, {name}", { today, name: me.first_name || me.username })}</p>
+          {/* <p>{tr("{today} · welcome back, {name}", { today, name: me.first_name || me.username })}</p> */}
+          <p>{today ? tr("{today} · welcome back, {name}", { today, name: me.first_name || me.username }) : tr("Welcome back, {name}", { name: me.first_name || me.username })}</p>
         </div>
         <div className="actions">
           <Link className="btn btn-secondary" href="/admin/reports">

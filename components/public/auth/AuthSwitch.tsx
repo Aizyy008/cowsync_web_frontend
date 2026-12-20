@@ -103,7 +103,8 @@ export default function AuthSwitch({ loginBg, signupBg, loginScene, signupScene,
           <div className="auth-scene s-signup" data-on={signup} {...off(!signup)}>{signupScene}</div>
           <div className="auth-scene s-forgot" data-on={forgot} {...off(!forgot)}>{forgotScene}</div>
         </div>
-        <p className="auth-legal">
+        {/* The year can differ between the UTC server and a browser in Pakistan for a few hours at New Year. */}
+        <p className="auth-legal" suppressHydrationWarning>
           {/* i18n-ignore */}© {new Date().getFullYear()} CowSync · <Link href={href("/privacy")}>{t("Privacy")}</Link> · <Link href={href("/terms")}>{t("Terms")}</Link>
         </p>
       </aside>

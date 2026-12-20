@@ -667,4 +667,6 @@ export const UR_ADMIN_ONLY: Dict = {
   "{n} cow recorded": "{n} گائے درج",
   "{n} account": "{n} اکاؤنٹ",
   "{n} order": "{n} آرڈر",
+  // Dashboard greeting while the date is not drawn yet (it follows the admin's own time zone).
+  "Welcome back, {name}": "خوش آمدید، {name}",
 };

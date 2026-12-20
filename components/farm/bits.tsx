@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useToday } from "@/lib/console/hooks";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import EmptyArt from "@/components/console/EmptyArt";
@@ -115,9 +116,19 @@ export function MilkForm({
   const { scope } = useFarm();
   const { cows, many } = useCowOptions(scope);
   const blank = (): MilkDraft => ({ cow: "", session: defaultSession(), amount: "", unit: "litres", date: localDay(), time: "" });
+  // const [d, setD] = useState<MilkDraft>(() =>
+  //   edit ? { cow: String(edit.cow.id), session: edit.session || "morning", amount: String(edit.amount), unit: edit.unit, date: edit.date || localDay(), time: edit.time || "" } : blank(),
+  // );
+  // The day and the morning/evening default come from the farmer's own clock, so they are filled in after the page
+  // loads in the browser (the server's UTC clock is up to 5 hours behind Pakistan and gave the wrong day or session).
   const [d, setD] = useState<MilkDraft>(() =>
-    edit ? { cow: String(edit.cow.id), session: edit.session || "morning", amount: String(edit.amount), unit: edit.unit, date: edit.date || localDay(), time: edit.time || "" } : blank(),
+    edit ? { cow: String(edit.cow.id), session: edit.session || "morning", amount: String(edit.amount), unit: edit.unit, date: edit.date || "", time: edit.time || "" } : { ...blank(), session: "morning", date: "" },
   );
+  const today = useToday();
+  useEffect(() => {
+    if (!today) return;
+    setD((p) => (p.date ? p : { ...p, date: today, ...(edit ? {} : { session: defaultSession() }) }));
+  }, [today, edit]);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [dup, setDup] = useState<{ id: number; message: string } | null>(null);
   const [busy, setBusyState] = useState(false);
@@ -130,7 +141,8 @@ export function MilkForm({
     setErrs((e) => ({ ...e, [k]: "" }));
     setDup(null);
   };
-  const minDay = useMemo(() => localDay(new Date(Date.now() - 365 * 864e5)), []);
+  // const minDay = useMemo(() => localDay(new Date(Date.now() - 365 * 864e5)), []);
+  const minDay = useMemo(() => (today ? localDay(new Date(Date.now() - 365 * 864e5)) : undefined), [today]);
 
   const save = async () => {
     const e: Record<string, string> = {};
@@ -209,7 +221,7 @@ export function MilkForm({
   );
   const dateField = (
     <Field label={tr("Date")} error={errs.date}>
-      {(id, desc) => <input id={id} type="date" className={`input${errs.date ? " is-invalid" : ""}`} aria-describedby={desc} value={d.date} min={minDay} max={localDay()} onChange={(e) => set("date", e.target.value)} />}
+      {(id, desc) => <input id={id} type="date" className={`input${errs.date ? " is-invalid" : ""}`} aria-describedby={desc} value={d.date} min={minDay} max={today || undefined} onChange={(e) => set("date", e.target.value)} />}
     </Field>
   );
   const timeField = (

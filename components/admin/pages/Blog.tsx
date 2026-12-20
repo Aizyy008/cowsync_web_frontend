@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import { AdminError, api, type Blog, type Page } from "@/lib/admin/api";
 // import { fmtDate, qs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
-import { qs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
+import { localToday, qs, useAction, useApi, useToday, useUrlState } from "@/lib/admin/hooks";
 import { tk } from "@/lib/i18n";
 import { useFmt, useT } from "@/lib/i18n/client";
 import { Btn, DataTable, EmptyState, ErrorState, Field, ImagePick, Input, Modal, Pager, SearchBox, SkeletonRows } from "../ui";
@@ -194,7 +194,13 @@ export function BlogEditor({ id }: { id: number | null }) {
   const { data, error, reload } = useApi<Blog>(id ? `admin/blogs/${id}/` : null);
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  // const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  // A new post is dated today in the admin's own calendar (toISOString gave the UTC day, a day behind after midnight).
+  const [date, setDate] = useState("");
+  const today = useToday();
+  useEffect(() => {
+    if (today && !id) setDate((p) => p || today);
+  }, [today, id]);
   const [live, setLive] = useState(true);
   const [secs, setSecs] = useState<Sec[]>([{ key: seq++, heading: "", content: "" }]);
   const [cover, setCover] = useState<File | null>(null);
@@ -209,7 +215,8 @@ export function BlogEditor({ id }: { id: number | null }) {
     loaded.current = true;
     setTitle(data.title);
     setDesc(data.description);
-    setDate((data.date || "").slice(0, 10) || new Date().toISOString().slice(0, 10));
+    // setDate((data.date || "").slice(0, 10) || new Date().toISOString().slice(0, 10));
+    setDate((data.date || "").slice(0, 10) || localToday());
     setLive(data.is_active);
     setSecs((data.sections || []).length ? data.sections!.map((s) => ({ key: seq++, ...s })) : [{ key: seq++, heading: "", content: "" }]);
   }, [data]);

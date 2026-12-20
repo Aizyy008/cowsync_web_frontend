@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import { Btn, DataTable, EmptyState, Modal, Pager, SearchBox, SkeletonRows, type Col } from "@/components/console/ui";
-import { qs, useApi, useUrlState } from "@/lib/console/hooks";
+import { qs, useApi, useToday, useUrlState } from "@/lib/console/hooks";
 import { tk } from "@/lib/i18n";
 import { useFmt, useT } from "@/lib/i18n/client";
 import { api, ConsoleError, download, type ImportPreview, type Milk, type MilkSummary, type Page } from "@/lib/farm/api";
@@ -283,6 +283,7 @@ export default function MilkPage() {
   const [edit, setEdit] = useState<Milk | null>(null);
   const [del, setDel] = useState<Milk | null>(null);
   const [busy, setBusy] = useState(false);
+  const today = useToday(); // date picker limits in the farmer's own calendar (see useToday)
   const importOpen = get("import") === "1";
   const badRange = !!(from && to && from > to);
 
@@ -538,11 +539,11 @@ export default function MilkPage() {
               )}
               <label className="adm-datef">
                 {tr("From")}
-                <input type="date" value={from} max={to || localDay()} aria-invalid={badRange || undefined} onChange={(e) => set({ from: e.target.value })} />
+                <input type="date" value={from} max={to || today || undefined} aria-invalid={badRange || undefined} onChange={(e) => set({ from: e.target.value })} />
               </label>
               <label className="adm-datef">
                 {tr("To")}
-                <input type="date" value={to} min={from || undefined} max={localDay()} aria-invalid={badRange || undefined} onChange={(e) => set({ to: e.target.value })} />
+                <input type="date" value={to} min={from || undefined} max={today || undefined} aria-invalid={badRange || undefined} onChange={(e) => set({ to: e.target.value })} />
               </label>
               {cow && (
                 <button type="button" className="chipbtn on" onClick={() => set({ cow: null })} aria-label={tr("Showing {cow} only. Show all cows", { cow })}>
