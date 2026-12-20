@@ -1,5 +1,7 @@
 /* Launching page (shown at "/" while the website is paused). Scoped under .cs .lx. */
-.cs .lx{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#F3E3C3;
+/* .cs .lx{min-height:100vh;min-height:100svh;display:flex; ... (100svh left a white strip below once a phone hid its address bar) */
+/* Fills the screen as it is right now (dvh follows the phone's address bar); older browsers use the lines before it. */
+.cs .lx{min-height:100vh;min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;color:#F3E3C3;
   background:radial-gradient(1200px 700px at 78% 40%,rgba(61,214,140,.10),transparent 60%),radial-gradient(900px 600px at 0% 100%,rgba(232,180,90,.08),transparent 60%),var(--brand-900)}
 .cs .lx-top{display:flex;align-items:center;gap:10px;padding:20px clamp(20px,4vw,48px)}
 .cs .lx-top img{width:40px;height:40px;flex:none}
@@ -26,3 +28,13 @@
 /* Admin-only reminder on public pages while the website is paused */
 .cs .paused-bar{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:#E8B45A;color:#2B1C00;font-size:13px;font-weight:600;text-align:center}
 .cs .paused-bar a{color:#2B1C00;text-decoration:underline;white-space:nowrap}
+
+/* The page behind the launching screen is the same dark green, so a phone that stretches, bounces or hides its
+   address bar never shows the light site background (body bg-[#EAEEFE]) below it. Only while this page is shown. */
+html:has(.cs .lx),html:has(.cs .lx) body{background:#022C20}
+html:has(.cs .lx){overscroll-behavior-y:none}
+/* Small phones: a little less space around the logo and between lines, so the page fits a 360 x 740 screen. */
+@media (max-width:420px){
+  .cs .lx-top{padding-top:14px;padding-bottom:10px}
+  .cs .lx-copy{gap:12px}
+}

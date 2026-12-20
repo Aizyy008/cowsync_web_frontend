@@ -21,7 +21,9 @@
 .cs.adm .topbar{position:sticky;top:0;z-index:40;flex-wrap:nowrap;gap:10px}
 .cs.adm .adm-top-brand{display:none}
 .cs.adm .crumbs{min-width:0;white-space:nowrap;overflow:hidden}
-.cs.adm .crumbs b{overflow:hidden;text-overflow:ellipsis}
+/* .cs.adm .crumbs b{overflow:hidden;text-overflow:ellipsis} */
+/* The page name is never shortened; the search box is what gives way (see the tablet rules). */
+.cs.adm .crumbs{flex:none}
 .cs.adm .adm-crumb-link{color:var(--muted);text-decoration:none}
 .cs.adm .adm-crumb-link:hover{color:var(--ink);text-decoration:underline}
 .cs.adm .adm-synced{white-space:nowrap}
@@ -220,7 +222,16 @@
   .cs.adm .adm-editor{grid-template-columns:minmax(0,1fr)}
   .cs.adm .adm-sticky{position:static}
 }
+/* Up to 1279px the bar has no spare room: the group (shown in the sidebar) and the Admin badge (in the account menu)
+   step aside and the search box flexes, instead of the page name being cut to "D…". */
+@media (max-width:1279px) and (min-width:768px){
+  .cs.adm .crumbs .adm-crumb-g,.cs.adm .adm-role{display:none}
+  .cs.adm .adm-gsearch{flex:1 1 auto;min-width:0}
+}
 @media (max-width:1024px) and (min-width:768px){
+  /* Tablet: about 690px for the whole bar, so the group (shown in the sidebar) and the Admin badge (in the account menu)
+     step aside and the search box flexes, instead of the page name being cut to "D…". */
+  /* (the group, badge and search rules below now cover every width from 768 to 1279) */
   .cs.adm .side .nav-item[data-count]::after{content:'';position:absolute;top:6px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
 }
 
@@ -377,6 +388,12 @@
   .cs.adm .adm-settabs .tab{justify-content:center}
 }
 /* Phones: the reminder takes its own row under the top bar, so the page title keeps its full width */
-@media (max-width:560px){.cs.adm .adm-paused{order:99;width:100%;justify-content:center;height:28px;border-radius:8px}}
+/* @media (max-width:560px){.cs.adm .adm-paused{order:99;width:100%;justify-content:center;height:28px;border-radius:8px}} */
+/* On a phone the chip takes its own row under the icons. The bar wraps only while the chip is shown (it was nowrap,
+   so the full-width chip pushed the page 160px wider than the screen). */
+@media (max-width:560px){
+  .cs.adm .adm-paused{order:99;width:100%;justify-content:center;height:28px;border-radius:8px}
+  .cs.adm .topbar:has(.adm-paused){flex-wrap:wrap;row-gap:6px}
+}
 /* Settings: cards stacked in one grid cell (Appearance + Language), used by both workspaces. */
 .cs.adm .adm-set-col{display:flex;flex-direction:column;gap:16px;min-width:0}
