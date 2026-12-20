@@ -42,4 +42,6 @@ export const UR_COMMON: Dict = {
   "New password": "نیا پاس ورڈ",
   "Email": "ای میل",
   "Try again": "دوبارہ کوشش کریں",
+  // Rupee amounts: the number comes first in Urdu.
+  "Rs {n}": "{n} روپے",
 };

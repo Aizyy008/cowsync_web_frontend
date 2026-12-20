@@ -65,7 +65,9 @@
 .cs.adm .tbl td{vertical-align:middle}
 .cs.adm .tbl .r{text-align:end}
 .cs.adm .tbl .nowrap{white-space:nowrap}
-.cs.adm .tbl td .clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:360px}
+/* .cs.adm .tbl td .clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:360px} */
+/* Shown in full (no line clamp), wrapping inside its column. */
+.cs.adm .tbl td .clip{display:block;max-width:360px;overflow-wrap:anywhere}
 .cs.adm .adm-cellbtn{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer;border-radius:8px;display:block;max-width:100%}
 .cs.adm .adm-cellbtn:hover b{text-decoration:underline}
 .cs.adm .adm-cellbtn:focus-visible{outline:none;box-shadow:var(--focus)}
@@ -376,3 +378,5 @@
 }
 /* Phones: the reminder takes its own row under the top bar, so the page title keeps its full width */
 @media (max-width:560px){.cs.adm .adm-paused{order:99;width:100%;justify-content:center;height:28px;border-radius:8px}}
+/* Settings: cards stacked in one grid cell (Appearance + Language), used by both workspaces. */
+.cs.adm .adm-set-col{display:flex;flex-direction:column;gap:16px;min-width:0}

@@ -249,7 +249,7 @@
 .cs.frm .frm-arow-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
 .cs.frm .frm-arow-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:640px){.cs.frm .frm-arow{flex-wrap:wrap}.cs.frm .frm-arow-act{width:100%;justify-content:flex-start;padding-inline-start:48px}}
-.cs.frm .adm-set-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* .cs.frm .adm-set-col{display:flex;flex-direction:column;gap:16px;min-width:0}  now in admin.css, shared */
 .cs.frm .frm-settabs{overflow-x:auto;scrollbar-width:none}
 .cs.frm .frm-settabs .tab{white-space:nowrap}
 

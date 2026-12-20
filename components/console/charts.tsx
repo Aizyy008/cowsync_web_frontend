@@ -46,7 +46,11 @@ export type Series = { name: string; color: string; data: MonthValue[] };
 function Frame({ W, max, labels, children, onLeave, label }: { W: number; max: number; labels: string[]; children: React.ReactNode; onLeave: () => void; label: string }) {
   const iw = W - PL - PR;
   const step = labels.length > 1 ? iw / (labels.length - 1) : iw;
-  const every = Math.max(1, Math.ceil(40 / step)); // month labels never collide
+  // const every = Math.max(1, Math.ceil(40 / step)); // month labels never collide
+  // Room for the longest month name (Urdu names are longer than "Nov"), and counted back from the newest month so the
+  // latest one always shows and never lands on top of the label before it.
+  const room = Math.max(40, Math.max(0, ...labels.map((l) => l.length)) * 7 + 12);
+  const every = Math.max(1, Math.ceil(room / step));
   return (
     <svg className="viz adm-viz" viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={label} onMouseLeave={onLeave}>
       {[0, 0.25, 0.5, 0.75, 1].map((t) => {
@@ -61,7 +65,7 @@ function Frame({ W, max, labels, children, onLeave, label }: { W: number; max: n
         );
       })}
       {labels.map((l, i) =>
-        i % every === 0 || i === labels.length - 1 ? (
+        (labels.length - 1 - i) % every === 0 ? (
           <text key={i} x={PL + i * step} y={H - 8} style={{ textAnchor: "middle" }}>
             {l}
           </text>
@@ -156,6 +160,7 @@ export function LineChart({ series, unit, label, area = true }: { series: Series
 
 export function BarChart({ series, unit, label, money = false }: { series: Series; unit: string; label: string; money?: boolean }) {
   const lang = useLang();
+  const tr = useT();
   const [hi, setHi] = useState<number | null>(null);
   const [ref, W] = useWidth();
   const n = series.data.length;
@@ -166,7 +171,8 @@ export function BarChart({ series, unit, label, money = false }: { series: Serie
   const step = n > 1 ? iw / (n - 1) : iw;
   const bw = Math.min(28, step * 0.55);
   const X = (i: number) => PL + i * step;
-  const fmt = (v: number) => (money ? `Rs ${Math.round(v).toLocaleString("en-US")}` : `${Math.round(v).toLocaleString("en-US")} ${unit}`);
+  // const fmt = (v: number) => (money ? `Rs ${Math.round(v).toLocaleString("en-US")}` : `${Math.round(v).toLocaleString("en-US")} ${unit}`);
+  const fmt = (v: number) => (money ? tr("Rs {n}", { n: Math.round(v).toLocaleString("en-US") }) : `${Math.round(v).toLocaleString("en-US")} ${unit}`);
   return (
     <div className="adm-chart" ref={ref}>
       <Frame W={W} max={max} labels={series.data.map((d) => monthLabel(d.month, false, lang))} onLeave={() => setHi(null)} label={label}>
@@ -184,7 +190,8 @@ export function BarChart({ series, unit, label, money = false }: { series: Serie
           {monthLabel(series.data[hi].month, true, lang)} · <b>{fmt(series.data[hi].value)}</b>
         </div>
       )}
-      <SrTable series={[series]} unit={money ? "rupees" : unit} />
+      {/* <SrTable series={[series]} unit={money ? "rupees" : unit} /> */}
+      <SrTable series={[series]} unit={money ? tr("rupees") : unit} />
     </div>
   );
 }

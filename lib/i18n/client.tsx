@@ -71,7 +71,9 @@ export function useFmt() {
     };
     /** Milk in litres, one decimal: "12.5 L". */
     const litres = (n: number | null | undefined) => (n == null || Number.isNaN(n) ? "–" : `${fmtNumber(lang, Math.round(n * 10) / 10)} ${t("L")}`);
-    const rs = (n: number | null | undefined) => (n == null || Number.isNaN(n) ? "–" : `${t("Rs")} ${fmtNumber(lang, Math.round(n))}`);
+    // const rs = (n: number | null | undefined) => (n == null || Number.isNaN(n) ? "–" : `${t("Rs")} ${fmtNumber(lang, Math.round(n))}`);
+    /** Rupees: "Rs 1,500" (English) or "1,500 روپے" (Urdu), so each language keeps its own word order. */
+    const rs = (n: number | null | undefined) => (n == null || Number.isNaN(n) ? "–" : t("Rs {n}", { n: fmtNumber(lang, Math.round(n)) }));
     /** A length of time in minutes: "45 min", "2 h 5 min", "3 days". */
     const mins = (m: number | null | undefined) =>
       m == null || !Number.isFinite(m)
