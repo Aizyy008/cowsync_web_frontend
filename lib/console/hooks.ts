@@ -1,6 +1,6 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AdminError, api } from "./api";
 import { tk } from "@/lib/i18n";
 
@@ -117,3 +117,23 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join("") || "?";
+
+const still = () => () => {};
+/**
+ * False on the server and while the page hydrates, true afterwards. The website server runs on UTC and visitors are
+ * on Pakistan time, so anything drawn from the clock (today's date, morning or evening) waits for this, otherwise
+ * the server and browser disagree (React error 418) and the server's wrong day can stick.
+ */
+export function useMounted(): boolean {
+  return useSyncExternalStore(still, () => true, () => false);
+}
+
+/** Today as YYYY-MM-DD in the visitor's own calendar; "" on the server and while hydrating. */
+export function useToday(): string {
+  return useSyncExternalStore(still, localToday, () => "");
+}
+
+/** YYYY-MM-DD for a date in the browser's calendar (not UTC). */
+export function localToday(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
 import EmptyArt from "@/components/console/EmptyArt";
 import { Btn, DataTable, Drawer, EmptyState, Field, ImagePick, Modal, Pager, SearchBox, SkeletonRows, type Col } from "@/components/console/ui";
-import { qs, useApi, useUrlState } from "@/lib/console/hooks";
+import { qs, useApi, useToday, useUrlState } from "@/lib/console/hooks";
 import { tk } from "@/lib/i18n";
 import { useFmt, useT } from "@/lib/i18n/client";
 import { ALERT_ICON, ALERT_TONE, api, ConsoleError, type Cow, type CowDetail, type CowPage } from "@/lib/farm/api";
@@ -31,6 +31,7 @@ function CowForm({ open, cow, onClose, onSaved }: { open: boolean; cow: Cow | nu
   const { ctx, scope } = useFarm();
   const blank = (): Draft => ({ farm: String(scope || (ctx.farms.length === 1 ? ctx.farms[0].id : "")), name: "", breed: "", age: "", weight: "", entry_date: localDay(), health: "healthy", image: null });
   const [d, setD] = useState<Draft>(blank);
+  const today = useToday(); // the date picker's limit, in the farmer's own calendar (see useToday)
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -152,7 +153,7 @@ function CowForm({ open, cow, onClose, onSaved }: { open: boolean; cow: Cow | nu
           {(id, desc) => <input id={id} type="number" inputMode="decimal" min={20} max={1500} step="0.1" className={`input${errs.weight ? " is-invalid" : ""}`} aria-describedby={desc} value={d.weight} onChange={(e) => up("weight", e.target.value)} />}
         </Field>
         <Field label={tr("Joined the herd")} error={errs.entry_date}>
-          {(id, desc) => <input id={id} type="date" max={localDay()} className={`input${errs.entry_date ? " is-invalid" : ""}`} aria-describedby={desc} value={d.entry_date} onChange={(e) => up("entry_date", e.target.value)} />}
+          {(id, desc) => <input id={id} type="date" max={today || undefined} className={`input${errs.entry_date ? " is-invalid" : ""}`} aria-describedby={desc} value={d.entry_date} onChange={(e) => up("entry_date", e.target.value)} />}
         </Field>
         <ImagePick label={tr("Photo (optional)")} value={d.image} current={cow?.image_url} error={errs.image} onChange={(f, err) => (up("image", f), setErrs((x) => ({ ...x, image: err || "" })))} />
         <button type="submit" hidden />
