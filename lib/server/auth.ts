@@ -62,23 +62,59 @@ export function clearSession(res: NextResponse) {
   for (const name of [AT, RT, ROLE, KEEP, PWWEAK]) res.cookies.set(name, "", { path: "/", maxAge: 0 });
 }
 
-/** Swaps a refresh token for a new pair. Null when the session is over (expired, revoked or user blocked). */
-export async function refreshTokens(refresh: string | undefined): Promise<Tokens | null> {
-  if (!refresh || !DJANGO) return null;
+/*
+ * Before renewTokens (any failure, even a slow or waking server, signed the person out):
+ * export async function refreshTokens(refresh: string | undefined): Promise<Tokens | null> {
+ *   if (!refresh || !DJANGO) return null;
+ *   try {
+ *     const r = await fetch(`${DJANGO}/api/v1/auth/refresh/`, {
+ *       method: "POST",
+ *       headers: { "Content-Type": "application/json", Accept: "application/json" },
+ *       body: JSON.stringify({ refresh }),
+ *       cache: "no-store",
+ *       signal: AbortSignal.timeout(15000),
+ *     });
+ *     if (!r.ok) return null;
+ *     const d = (await r.json()) as Partial<Tokens>;
+ *     return d.access && d.refresh ? { access: d.access, refresh: d.refresh } : null;
+ *   } catch {
+ *     return null;
+ *   }
+ * }
+ */
+
+/**
+ * Swaps a refresh token for a new pair.
+ * "ended": the server said the session is over (expired, revoked, user blocked); sign in again.
+ * "unavailable": no answer, a server error or too many requests; the session may still be fine, so keep it.
+ * `fwd` is the visitor's X-Forwarded-For, so Django limits renewals per visitor and not per website server.
+ */
+export async function renewTokens(refresh: string | undefined, fwd?: string | null): Promise<Tokens | "ended" | "unavailable"> {
+  if (!refresh) return "ended";
+  if (!DJANGO) return "unavailable";
   try {
+    const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
+    if (fwd) headers["X-Forwarded-For"] = fwd;
     const r = await fetch(`${DJANGO}/api/v1/auth/refresh/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers,
       body: JSON.stringify({ refresh }),
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
     });
-    if (!r.ok) return null;
+    if (r.status === 400 || r.status === 401 || r.status === 403) return "ended";
+    if (!r.ok) return "unavailable";
     const d = (await r.json()) as Partial<Tokens>;
-    return d.access && d.refresh ? { access: d.access, refresh: d.refresh } : null;
+    return d.access && d.refresh ? { access: d.access, refresh: d.refresh } : "unavailable";
   } catch {
-    return null;
+    return "unavailable";
   }
+}
+
+/** Kept for any caller that only needs "new pair or not". */
+export async function refreshTokens(refresh: string | undefined, fwd?: string | null): Promise<Tokens | null> {
+  const t = await renewTokens(refresh, fwd);
+  return typeof t === "string" ? null : t;
 }
 
 /** Same-origin check for state-changing requests (CSRF defence on top of SameSite=Lax). */

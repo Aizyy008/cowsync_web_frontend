@@ -654,4 +654,6 @@ export const UR_PUBLIC_ONLY: Dict = {
   "Share": "شیئر کریں",
   "Privacy": "پرائیویسی",
   "Terms": "شرائط",
+  // Home page mockup (the checker used to skip this line because of the medicine name beside it).
+  "Mastitis · once your vet confirms it": "تھنوں کی سوزش (ماسٹائٹس) · جب آپ کا ڈاکٹر تصدیق کر دے",
 };

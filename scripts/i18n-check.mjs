@@ -82,15 +82,18 @@ for (const area of areas) {
       const ln = lineOf(sf, n);
       if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ["t", "tk", "tr"].includes(n.expression.text) && n.arguments[0]) {
         const a = n.arguments[0];
-        if ((ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a)) && !dict.has(a.text) && !ignored(ln)) missing.set(a.text, `${file}:${ln + 1}`);
+        // if (… && !dict.has(a.text) && !ignored(ln)) …
+        // A key is always checked, even on an i18n-ignore line: the comment is for English left as is on purpose
+        // (a medicine name), not for the translated text next to it.
+        if ((ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a)) && !dict.has(a.text)) missing.set(a.text, `${file}:${ln + 1}`);
         n.arguments.slice(1).forEach(visit); // tr("{x}", { x: tr("…") }): check the nested keys too
         return; // the key itself is not English left behind
       }
       // f.plural(n, "cow", "cows"): both nouns are catalogue keys.
       if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === "plural") {
         for (const a of n.arguments.slice(1))
-          if ((ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a)) && !dict.has(a.text) && !ignored(ln)) missing.set(a.text, `${file}:${ln + 1}`);
-        if (n.arguments.length === 2 && ts.isStringLiteral(n.arguments[1]) && !dict.has(n.arguments[1].text + "s") && !ignored(ln)) missing.set(n.arguments[1].text + "s", `${file}:${ln + 1}`);
+          if ((ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a)) && !dict.has(a.text)) missing.set(a.text, `${file}:${ln + 1}`);
+        if (n.arguments.length === 2 && ts.isStringLiteral(n.arguments[1]) && !dict.has(n.arguments[1].text + "s")) missing.set(n.arguments[1].text + "s", `${file}:${ln + 1}`);
         return;
       }
       if (ts.isJsxText(n)) {

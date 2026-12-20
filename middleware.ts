@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AT, clearSession, fresh, isHttps, KEEP, peek, refreshTokens, ROLE, RT, setSession } from "@/lib/server/auth";
+import { AT, clearSession, fresh, isHttps, KEEP, peek, renewTokens, ROLE, RT, setSession } from "@/lib/server/auth";
 import { LAUNCH_PATH, OPEN_WHILE_PAUSED } from "@/lib/site-status";
 import { isPublicPath, LANG_COOKIE, langFromPath, localHref, stripLang } from "@/lib/i18n";
 
@@ -72,8 +72,12 @@ async function guardRole(req: NextRequest, role: "Admin" | "Farmer") {
     return NextResponse.redirect(elsewhere(r), 307);
   }
   if (!refresh) return toLogin(req, !!access);
-  const tokens = await refreshTokens(refresh);
-  if (!tokens) return toLogin(req, true);
+  // const tokens = await refreshTokens(refresh);
+  // if (!tokens) return toLogin(req, true);
+  const tokens = await renewTokens(refresh, req.headers.get("x-forwarded-for"));
+  // No answer from the server: keep the session and let the page load; its layout shows "can't reach CowSync".
+  if (tokens === "unavailable") return NextResponse.next();
+  if (tokens === "ended") return toLogin(req, true);
   const secure = isHttps(req.url, req.headers.get("x-forwarded-proto"));
   const keep = req.cookies.get(KEEP)?.value !== "0";
   const r = peek(tokens.access)?.role;
