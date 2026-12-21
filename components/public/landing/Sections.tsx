@@ -37,7 +37,8 @@ export function StatsRow({ stats }: { stats: Stats }) {
   items.push([tr("5 s"), tr("between collar readings"), null]);
   return (
     <section className="wrap stats-sec" aria-label={tr("CowSync in numbers")}>
-      <p className="stats-lead">{tr("Built in Islamabad for dairy farms across Pakistan")}</p>
+      {/* <p className="stats-lead">{tr("Built in Islamabad for dairy farms across Pakistan")}</p> */}
+      <p className="stats-lead">{tr("Built in Lahore for dairy farms across Pakistan")}</p>
       <div className="stats3" style={{ gridTemplateColumns: `repeat(${items.length},minmax(0,1fr))` }}>
         {items.map(([v, k, n], i) => (
           <div key={k}>
