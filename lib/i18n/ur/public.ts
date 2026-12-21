@@ -83,6 +83,7 @@ export const UR_PUBLIC_ONLY: Dict = {
   "Made in Islamabad, Pakistan": "اسلام آباد، پاکستان میں بنا",
   "Made in Lahore, Pakistan": "لاہور، پاکستان میں بنا",
   "CowSync on social media": "سوشل میڈیا پر CowSync",
+  "Follow the launch": "لانچ کی خبر رکھیں",
   "CowSync on {site} (opens in a new tab)": "{site} پر CowSync (نئے ٹیب میں کھلے گا)",
   "CowSync home": "CowSync ہوم",
   "Main": "مرکزی",
