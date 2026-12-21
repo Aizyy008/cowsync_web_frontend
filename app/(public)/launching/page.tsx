@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import LaunchArt from "@/components/public/launching/LaunchArt";
 import { Icon } from "@/components/public/Icon";
-import { BRAND, BRAND_DESCRIPTION, BRAND_FULL, BRAND_TITLE } from "@/lib/brand";
+import { BRAND, BRAND_DESCRIPTION, BRAND_FULL, BRAND_TITLE, SOCIAL } from "@/lib/brand";
 import { ORG_JSON_LD_HTML } from "@/lib/jsonld";
 import { tk } from "@/lib/i18n";
 import { i18nMeta } from "@/lib/i18n/meta";
@@ -55,6 +55,16 @@ export default function LaunchingPage() {
               </li>
             ))}
           </ul>
+          <nav className="lx-follow" aria-label={t("Follow the launch")}>
+            <span>{t("Follow the launch")}</span>
+            {SOCIAL.map((s) => (
+              <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer me"
+                aria-label={t("CowSync on {site} (opens in a new tab)", { site: s.name })}>
+                <Icon name={s.id} size={16} />
+                <span lang="en" dir="ltr">{s.name}</span>
+              </a>
+            ))}
+          </nav>
         </section>
         <div className="lx-art">
           <LaunchArt />
