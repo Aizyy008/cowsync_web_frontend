@@ -29,7 +29,7 @@ const PRIVACY: LegalDoc = {
   ],
   sections: [
     { id: "p-who", title: "Who we are", blocks: [
-      { p: "CowSync is a smart dairy platform made in Islamabad, Pakistan. It includes collars worn by cows, a mobile app for farmers, shop owners and customers, and a web dashboard. In this policy “CowSync”, “we” and “us” mean the team that runs the platform. “You” means anyone who uses it." },
+      { p: "CowSync is a smart dairy platform made in Lahore, Pakistan. It includes collars worn by cows, a mobile app for farmers, shop owners and customers, and a web dashboard. In this policy “CowSync”, “we” and “us” mean the team that runs the platform. “You” means anyone who uses it." },
       { p: "This policy explains what we collect, why, who we share it with, how long we keep it and the choices you have." },
     ] },
     { id: "p-collect", title: "What we collect", blocks: [
@@ -112,7 +112,7 @@ const PRIVACY: LegalDoc = {
     { id: "p-changes", title: "Changes to this policy", blocks: [
       { p: "If we make a significant change, we will tell you in the app and by email before it takes effect. The date at the top shows the current version." },
     ] },
-    { id: "p-contact", title: "Contact us", blocks: [{ p: "CowSync, Islamabad, Pakistan. Write to us through the contact page, or call +92 336 7261108, Monday to Saturday, 9:00 to 18:00." }] },
+    { id: "p-contact", title: "Contact us", blocks: [{ p: "CowSync, Lahore, Pakistan. Write to us through the contact page, or call +92 336 7261108, Monday to Saturday, 9:00 to 18:00." }] },
   ],
 };
 
@@ -130,7 +130,7 @@ const TERMS: LegalDoc = {
     "Alerts help you act early, but they are not a vet’s diagnosis",
     "Shops are responsible for what they sell",
     "Your farm records belong to you",
-    "Pakistani law applies; courts of Islamabad",
+    "Pakistani law applies; courts of Lahore",
   ],
   sections: [
     { id: "t-agree", title: "Agreeing to these terms", blocks: [
@@ -188,7 +188,7 @@ const TERMS: LegalDoc = {
       { p: "As far as the law allows, CowSync is not responsible for loss of animals, milk, income or data that results from missed or wrong alerts, connectivity problems, collars that are not charged or fitted correctly, or decisions made without a vet. Our total responsibility to you in any 12 months is limited to the fees you paid us in that time. Nothing in these terms limits rights that the law does not allow us to limit." },
     ] },
     { id: "t-law", title: "Governing law", blocks: [
-      { p: "These terms are governed by the laws of Pakistan, including the Prevention of Electronic Crimes Act 2016. Disputes go to the courts of Islamabad, after we have both tried to resolve them through our support team." },
+      { p: "These terms are governed by the laws of Pakistan, including the Prevention of Electronic Crimes Act 2016. Disputes go to the courts of Lahore, after we have both tried to resolve them through our support team." },
     ] },
   ],
 };

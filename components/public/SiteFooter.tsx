@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BRAND_FULL } from "@/lib/brand";
+import { BRAND_FULL, SOCIAL } from "@/lib/brand";
+import { Icon } from "@/components/public/Icon";
 import { localHref, tk } from "@/lib/i18n";
 import { getLang, getT } from "@/lib/i18n/server";
 
@@ -27,6 +28,14 @@ export default function SiteFooter() {
             {/* The full name stays English in both languages: it is what the letters of CowSync stand for. */}
             <p><span lang="en" dir="ltr">{BRAND_FULL}</span>. {t("Collars, an app and a dashboard that work together.")}</p>
             <p className="foot-slogan">{t("Know before it shows.")}</p>
+            <nav aria-label={t("CowSync on social media")} className="foot-social">
+              {SOCIAL.map((s) => (
+                <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer me"
+                  aria-label={t("CowSync on {site} (opens in a new tab)", { site: s.name })} title={s.name}>
+                  <Icon name={s.id} size={20} />
+                </a>
+              ))}
+            </nav>
           </div>
           {COLS.map(([title, items]) => (
             <nav key={title} aria-label={t(title)} className="foot-col">
@@ -39,7 +48,8 @@ export default function SiteFooter() {
         </div>
         <div className="foot-bar">
           <span>{t("© {year} CowSync. All rights reserved.", { year: new Date().getFullYear() })}</span>
-          <span>{t("Made in Islamabad, Pakistan")}</span>
+          {/* <span>{t("Made in Islamabad, Pakistan")}</span> */}
+          <span>{t("Made in Lahore, Pakistan")}</span>
         </div>
       </div>
     </footer>

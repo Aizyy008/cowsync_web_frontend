@@ -46,7 +46,7 @@ export default async function ContactPage(props: { searchParams: Promise<{ topic
               <div className="card contact-card">
                 <div className="crow"><Icon name="phone" size={18} /><div><b>{t("Phone")}</b><p className="small muted"><a href="tel:+923367261108" className="ltr">+92 336 7261108</a> · {t("Mon to Sat, 9:00 to 18:00")}</p></div></div>
                 <div className="crow"><Icon name="mail" size={18} /><div><b>{t("Email")}</b><p className="small muted">{t("Use the form. We reply to the address you give us.")}</p></div></div>
-                <div className="crow"><Icon name="pin" size={18} /><div><b>{t("Address")}</b><p className="small muted">{t("Islamabad, Pakistan · farm visits across Punjab")}</p></div></div>
+                <div className="crow"><Icon name="pin" size={18} /><div><b>{t("Address")}</b><p className="small muted">{/* {t("Islamabad, Pakistan · farm visits across Punjab")} */}{t("Lahore, Pakistan · farm visits across Punjab")}</p></div></div>
               </div>
             </div>
             <div className="card paper contact-paper">

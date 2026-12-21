@@ -562,6 +562,10 @@
 .cs .foot-logo{display:flex;align-items:center;gap:10px}
 .cs .foot-logo img{width:38px;height:38px;background:#fff;border-radius:11px;padding:3px}
 .cs .foot-logo b{font:800 20px var(--f-display);color:#fff}
+.cs .foot-social{display:flex;gap:10px;margin-top:4px}
+.cs .foot3 .foot-social a{width:44px;height:44px;display:grid;place-items:center;border:1px solid #12392B;border-radius:12px;color:#CFE3D9}
+.cs .foot3 .foot-social a:hover{color:#fff;border-color:#3DD68C;text-decoration:none}
+.cs .foot3 .foot-social a:focus-visible{outline:2px solid #3DD68C;outline-offset:2px}
 .cs .foot-col{display:flex;flex-direction:column;gap:12px}
 .cs .foot-col b{color:#fff;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .cs .foot3 a:hover{color:#fff;text-decoration:underline}
