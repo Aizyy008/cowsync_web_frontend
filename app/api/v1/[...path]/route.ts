@@ -6,6 +6,8 @@ import { LANG_COOKIE, parseLang } from "@/lib/i18n";
 import { AT, DJANGO, fresh, isHttps, KEEP, PWWEAK, sameOrigin, setSession, type Tokens } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
+// Room for one retry of a read while the API host wakes from sleep (two tries of at most 28 s each).
+export const maxDuration = 60;
 
 /**
  * Backend-for-frontend proxy for the v1 API.
@@ -60,7 +62,7 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   // Django answers messages in the language the person chose on this site (cs_lang), never the browser's guess.
   const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const target = `${DJANGO}/api/v1/${path}/${search}`;
-  const send = (token?: string) => {
+  const send = (token?: string, waitMs = 30000) => {
     const h: Record<string, string> = { Accept: req.headers.get("accept") || "application/json", "Accept-Language": lang };
     const ct = req.headers.get("content-type");
     if (ct) h["Content-Type"] = ct;
@@ -72,14 +74,26 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
     // Polled endpoints (alerts, live vitals) answer 304 when nothing changed.
     const inm = req.headers.get("if-none-match");
     if (inm && req.method === "GET") h["If-None-Match"] = inm.slice(0, 200);
-    return fetch(target, { method: req.method, headers: h, body, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(30000) });
+    return fetch(target, { method: req.method, headers: h, body, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(waitMs) });
   };
 
   let upstream: Response;
+  // try {
+  //   upstream = await send(access);
+  // } catch {
+  //   return err(502, "unreachable", "We can't reach the CowSync server. Check your connection and try again.");
+  // }
   try {
-    upstream = await send(access);
+    upstream = await send(access, req.method === "GET" ? 28000 : 30000);
   } catch {
-    return err(502, "unreachable", "We can't reach the CowSync server. Check your connection and try again.");
+    // A read is tried once more: the free API host sleeps when idle and its first answer can be slow.
+    // Writes are never repeated, because they may have reached the server.
+    if (req.method !== "GET") return err(502, "unreachable", "We can't reach the CowSync server. Check your connection and try again.");
+    try {
+      upstream = await send(access, 28000);
+    } catch {
+      return err(502, "unreachable", "We can't reach the CowSync server. Check your connection and try again.");
+    }
   }
 
   const secure = isHttps(req.url, req.headers.get("x-forwarded-proto"));
