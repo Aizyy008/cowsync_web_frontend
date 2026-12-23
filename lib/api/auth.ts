@@ -18,7 +18,29 @@ export type SignupBody = {
   confirm_password: string;
 };
 
-export const signup = (b: SignupBody) => api<{ id: number }>("/signup/", { method: "POST", body: { ...b, role: "Farmer", place_name: "", place_location: "" } });
+// The old route had no password rule or throttle; it is retired on the server.
+// export const signup = (b: SignupBody) => api<{ id: number }>("/signup/", { method: "POST", body: { ...b, role: "Farmer", place_name: "", place_location: "" } });
+
+/** A Pakistani mobile as 03XXXXXXXXX, the form the server keeps. */
+export const normalisePhone = (raw: string) => {
+  const d = raw.replace(/[\s()-]/g, "");
+  if (d.startsWith("+92")) return "0" + d.slice(3);
+  if (d.startsWith("92") && d.length === 12) return "0" + d.slice(2);
+  if (d.length === 10 && d.startsWith("3")) return "0" + d;
+  return d;
+};
+
+/** Web sign-up is for farmers. Uses the app's sign-up (password rule, throttle, terms). The tokens it returns are
+ * dropped: the person signs in next, like before. */
+export const signup = async (b: SignupBody, lang: string) => {
+  const { confirm_password: _confirm, ...rest } = b;
+  void _confirm;
+  await api<unknown>("/api/v1/app/auth/signup/", {
+    method: "POST",
+    lang,
+    body: { ...rest, contact_no: normalisePhone(rest.contact_no), role: "Farmer", accept_terms: true },
+  });
+};
 
 export const emailForUsername = (username: string) => api<{ email: string }>(`/get-user-email-by-username/${encodeURIComponent(username)}/`);
 

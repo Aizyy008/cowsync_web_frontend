@@ -11,7 +11,7 @@ import { password, PASSWORD_HINT, strength, STRENGTH_LABEL, username } from "@/l
 import { Icon } from "../Icon";
 import Field from "./Field";
 import { tk } from "@/lib/i18n";
-import { useHref, useT } from "@/lib/i18n/client";
+import { useHref, useLang, useT } from "@/lib/i18n/client";
 
 // const name = (max: number) => z.string().trim().min(1, "Enter your name").max(max, `Use ${max} characters or fewer`).regex(/^[A-Za-z\s]+$/, "Use letters only");
 // Names are Latin letters only (the server's rule); the message says so in Urdu. Keys: "Use 20 …" and "Use 15 …".
@@ -22,7 +22,9 @@ const schema = z
     first_name: name(20),
     last_name: name(15),
     email: z.string().trim().email(tk("Enter a valid email, like name@example.com")),
-    contact_no: z.string().trim().regex(/^\d{10,11}$/, tk("Enter a 10 or 11 digit phone number, like 03001234567")),
+    // contact_no: z.string().trim().regex(/^\d{10,11}$/, tk("Enter a 10 or 11 digit phone number, like 03001234567")),
+    // A Pakistani mobile: 03XXXXXXXXX, 3XXXXXXXXX, +923XXXXXXXXX or 923XXXXXXXXX (spaces and dashes allowed).
+    contact_no: z.string().trim().refine((v) => /^(?:0?3\d{9}|\+?923\d{9})$/.test(v.replace(/[\s()-]/g, "")), tk("Enter a 10 or 11 digit phone number, like 03001234567")),
     username,
     password,
     confirm_password: z.string(),
@@ -40,6 +42,7 @@ type Form = z.input<typeof schema>;
 
 export default function SignupForm({ paid = false }: { paid?: boolean }) {
   const t = useT();
+  const lang = useLang();
   const href = useHref();
   const router = useRouter();
   // const [role, setRole] = useState<Role>("Farmer");
@@ -57,11 +60,16 @@ export default function SignupForm({ paid = false }: { paid?: boolean }) {
   const onSubmit = async (f: Form) => {
     setError(null);
     try {
-      await signup({ username: f.username.trim(), first_name: f.first_name.trim(), last_name: f.last_name.trim(), contact_no: f.contact_no.trim(), email: f.email.trim(), password: f.password, confirm_password: f.confirm_password });
+      await signup({ username: f.username.trim(), first_name: f.first_name.trim(), last_name: f.last_name.trim(), contact_no: f.contact_no.trim(), email: f.email.trim(), password: f.password, confirm_password: f.confirm_password }, lang);
       setDone(true); // nothing about the new account is kept in the browser
     } catch (e) {
       const st = e instanceof ApiError ? e.status : 0;
-      setError(st === 400 || st === 409 ? t("That username or email is already registered. Try another, or sign in.") : t((e as Error).message));
+      // setError(st === 400 || st === 409 ? t("That username or email is already registered. Try another, or sign in.") : t((e as Error).message));
+      const code = e instanceof ApiError ? e.code : undefined;
+      const said = e instanceof ApiError ? e.serverMessage ?? (e.fields ? Object.values(e.fields)[0] : undefined) : undefined;
+      if (code === "username_taken" || code === "email_taken" || st === 409) setError(t("That username or email is already registered. Try another, or sign in."));
+      else if (st === 400 && said) setError(said); // the server's own words, in the page's language
+      else setError(t((e as Error).message));
     }
   };
 
