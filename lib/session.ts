@@ -3,7 +3,7 @@
  *
  * Both workspaces (admin console at /admin, farmer workspace at /farm) now use the httpOnly cookie session
  * set by /api/auth/login. The old farmer pages read a `jwt` cookie and localStorage keys; they now redirect
- * to /farm as each one is rebuilt; saveSession below still feeds the few not yet moved, then goes.
+ * to /farm, so nothing writes those keys any more.
  */
 import Cookies from "js-cookie";
 
@@ -26,25 +26,26 @@ export const WEB_ROLES = { Farmer: "/farm", Admin: "/admin" } as const;
 export type WebRole = keyof typeof WEB_ROLES;
 export const isWebRole = (r: unknown): r is WebRole => r === "Farmer" || r === "Admin";
 
-/** Old farmer pages only (best effort at sign-in). Goes once every farmer page lives under /farm. */
-export function saveSession(d: LoginResponse, extra: Record<string, string>, remember: boolean) {
-  const secure = typeof window !== "undefined" && window.location.protocol === "https:";
-  Cookies.set("jwt", d.jwt, { ...(remember ? { expires: 7 } : {}), sameSite: "lax", secure });
-  const put = (k: string, v: unknown) => localStorage.setItem(k, v == null ? "" : String(v));
-  put("jwt", d.jwt);
-  put("user_fullname", d.user_fullname);
-  put("user_role", d.user_role);
-  put("user_username", d.user_username);
-  put("user_email", d.user_email);
-  put("user_contactNo", d.user_contact_no);
-  put("user_firstName", d.user_first_name);
-  put("user_lastName", d.user_last_name);
-  put("user_image", d.user_image);
-  put("user_image_url", d.user_image_url);
-  put("login_user_id", d.user_id);
-  Object.entries(extra).forEach(([k, v]) => put(k, v));
-  put("isAuthenticated", "true");
-}
+// Retired: no caller left, and it put the token in localStorage where page scripts can read it.
+// /** Old farmer pages only (best effort at sign-in). Goes once every farmer page lives under /farm. */
+// export function saveSession(d: LoginResponse, extra: Record<string, string>, remember: boolean) {
+//   const secure = typeof window !== "undefined" && window.location.protocol === "https:";
+//   Cookies.set("jwt", d.jwt, { ...(remember ? { expires: 7 } : {}), sameSite: "lax", secure });
+//   const put = (k: string, v: unknown) => localStorage.setItem(k, v == null ? "" : String(v));
+//   put("jwt", d.jwt);
+//   put("user_fullname", d.user_fullname);
+//   put("user_role", d.user_role);
+//   put("user_username", d.user_username);
+//   put("user_email", d.user_email);
+//   put("user_contactNo", d.user_contact_no);
+//   put("user_firstName", d.user_first_name);
+//   put("user_lastName", d.user_last_name);
+//   put("user_image", d.user_image);
+//   put("user_image_url", d.user_image_url);
+//   put("login_user_id", d.user_id);
+//   Object.entries(extra).forEach(([k, v]) => put(k, v));
+//   put("isAuthenticated", "true");
+// }
 
 /**
  * Where a signed-in user should go, or null when there is no web session.

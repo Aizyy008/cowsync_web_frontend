@@ -9,10 +9,37 @@ import { API_BASE } from "@/lib/env";
 
 export { API_BASE };
 
+/** `message` is always our own plain text for the status; v1 routes also give their code, field errors and their
+ * own message (already in Urdu when the request asked for it). */
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(
+    public status: number,
+    message: string,
+    public code?: string,
+    public fields?: Record<string, string>,
+    public serverMessage?: string,
+  ) {
     super(message);
   }
+}
+
+type V1Error = { error?: { code?: unknown; message?: unknown; fields?: unknown } };
+
+async function errorOf(res: Response): Promise<ApiError> {
+  let body: V1Error | null = null;
+  try {
+    body = (await res.json()) as V1Error;
+  } catch {
+    body = null;
+  }
+  const err = body && typeof body === "object" ? body.error : undefined;
+  const code = typeof err?.code === "string" ? err.code : undefined;
+  const msg = typeof err?.message === "string" ? err.message.slice(0, 300) : undefined;
+  const fields: Record<string, string> = {};
+  if (err?.fields && typeof err.fields === "object") {
+    for (const [k, v] of Object.entries(err.fields as Record<string, unknown>)) if (typeof v === "string") fields[k] = v.slice(0, 300);
+  }
+  return new ApiError(res.status, humanError(res.status), code, Object.keys(fields).length ? fields : undefined, msg);
 }
 
 const HUMAN: Record<number, string> = {
@@ -28,21 +55,26 @@ const HUMAN: Record<number, string> = {
 
 export const humanError = (status: number) => HUMAN[status] || HUMAN[status >= 500 ? 500 : 400];
 
-type Opts = { method?: string; body?: unknown; timeoutMs?: number; revalidate?: number | false };
+type Opts = { method?: string; body?: unknown; timeoutMs?: number; revalidate?: number | false; lang?: string };
 
-export async function api<T>(path: string, { method = "GET", body, timeoutMs = 12000, revalidate }: Opts = {}): Promise<T> {
+export async function api<T>(path: string, { method = "GET", body, timeoutMs = 12000, revalidate, lang }: Opts = {}): Promise<T> {
   if (!API_BASE) throw new ApiError(0, humanError(0));
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(`${API_BASE}${path}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      // headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: {
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(lang ? { "Accept-Language": lang } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: ctrl.signal,
       ...(revalidate === undefined ? { cache: "no-store" as const } : { next: { revalidate } }),
     });
-    if (!res.ok) throw new ApiError(res.status, humanError(res.status));
+    // if (!res.ok) throw new ApiError(res.status, humanError(res.status));
+    if (!res.ok) throw await errorOf(res);
     return (await res.json()) as T;
   } catch (e) {
     if (e instanceof ApiError) throw e;
