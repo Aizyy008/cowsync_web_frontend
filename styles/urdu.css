@@ -89,3 +89,5 @@
   .cs[dir="rtl"] .auth.sw.is-signup .auth-main,.cs[dir="rtl"] .auth.sw.is-forgot .auth-main{transform:translateX(100%)}
 }
 @media (max-width:1100px){.cs[dir="rtl"] .phone-pos{transform-origin:bottom left}}
+/* An email in an Urdu sentence keeps its own left-to-right order but sits on the reading side. */
+.cs[dir="rtl"] .sent-mail{text-align:right}

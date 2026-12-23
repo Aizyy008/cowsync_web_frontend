@@ -64,7 +64,7 @@ export function fmtDateTime(lang: Lang, d: DateIn, opts: Intl.DateTimeFormatOpti
 // ---------- public URLs ----------
 
 /** Public pages that have an Urdu twin under /ur. Workspaces (/farm, /admin) keep one URL and read the cookie. */
-const PUBLIC_PATH = /^\/(?:about|how-it-works|blog|contact|security|privacy|terms|login|signup|forgot-password|launching)(?:[/?#]|$)|^\/(?:[?#]|$)/;
+const PUBLIC_PATH = /^\/(?:about|how-it-works|blog|contact|security|privacy|terms|delete-account|login|signup|forgot-password|launching)(?:[/?#]|$)|^\/(?:[?#]|$)/;
 
 export const langFromPath = (path: string | null | undefined): Lang => (path === "/ur" || !!path?.startsWith("/ur/") || !!path?.startsWith("/ur?") || !!path?.startsWith("/ur#") ? "ur" : "en");
 

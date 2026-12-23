@@ -272,3 +272,79 @@ export function ContactArt() {
     </svg>
   );
 }
+
+// ---------- delete account: the request goes out, records clear within 30 days, what the law needs stays (500 x 360) ----------
+export function DeleteArt() {
+  const tr = getT();
+  const RING = { x: 360, y: 168, r: 70 };
+  const circ = 2 * Math.PI * RING.r;
+  const flight = "M160 92 C 206 50, 262 52, 306 104";
+  // Three records (profile, farm or shop, address) leave one by one while the 30-day ring fills.
+  const cards = [0, 1, 2].map((k) => ({ x: 168, y: 196 + k * 38, s: 0.26 + k * 0.15 }));
+  const ticks = Array.from({ length: 30 }, (_, i) => (i / 30) * Math.PI * 2 - Math.PI / 2);
+  const dots = Array.from({ length: 14 }, (_, i) => ({ x: 20 + hrand(i, 5) * 460, y: 316 + hrand(i, 11) * 30, r: 1.1 + hrand(i, 3) * 1.3 }));
+  return (
+    <svg {...svgProps("0 0 500 360", 6.6, "xMidYMid slice")}>
+      <rect width={500} height={360} fill="#032A1F" />
+      <Contours w={500} h={360} hills={[[390, 120, 1.05, 120], [60, 300, 0.85, 110]]} step={10} n={12} />
+      {dots.map((d, k) => <circle key={k} cx={f1(d.x)} cy={f1(d.y)} r={f1(d.r)} fill="rgba(243,227,195,.22)" />)}
+      <Person x={92} y={326} s={1.5} role="customer" pose="phone" />
+      {/* the request, said once at the start of each loop */}
+      <g transform="translate(24 54)">
+        <g opacity={0}>
+          <Tween values="0;1;1;0;0" keyTimes="0;.04;.2;.24;1" dur={8} />
+          <path d="M0 12 a12 12 0 0 1 12 -12 h112 a12 12 0 0 1 12 12 v22 a12 12 0 0 1 -12 12 h-80 l-14 12 v-12 h-18 a12 12 0 0 1 -12 -12 z" fill={C.cream} />
+          <text x={68} y={27} fill={C.deep} fontSize={11} fontWeight={700} textAnchor="middle">{tr("Delete my account")}</text>
+        </g>
+      </g>
+      <path d={flight} fill="none" stroke="rgba(232,180,90,.45)" strokeWidth={1.8} className="flow3" />
+      <g>
+        <animateMotion path={flight} dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.08;.22;1" calcMode="linear" />
+        <Tween values="0;0;1;1;0;0" keyTimes="0;.06;.09;.21;.24;1" dur={8} />
+        <rect x={-20} y={-14} width={40} height={28} rx={5} fill={C.cream} />
+        <path d="M-19 -12 l19 14 l19 -14" fill="none" stroke={C.deep} strokeWidth={2} strokeLinejoin="round" />
+      </g>
+      {/* 30 days as a dial: the ring fills, then a check */}
+      {ticks.map((a, i) => (
+        <line key={i} x1={f1(RING.x + Math.cos(a) * (RING.r + 14))} y1={f1(RING.y + Math.sin(a) * (RING.r + 14))} x2={f1(RING.x + Math.cos(a) * (RING.r + (i % 5 ? 18 : 22)))} y2={f1(RING.y + Math.sin(a) * (RING.r + (i % 5 ? 18 : 22)))} stroke="rgba(214,240,226,.28)" strokeWidth={i % 5 ? 1.2 : 2} strokeLinecap="round" />
+      ))}
+      <circle cx={RING.x} cy={RING.y} r={RING.r} fill="rgba(255,255,255,.03)" stroke="rgba(214,240,226,.14)" strokeWidth={10} />
+      <circle cx={RING.x} cy={RING.y} r={RING.r} fill="none" stroke={C.mint} strokeWidth={10} strokeLinecap="round" strokeDasharray={f1(circ)} strokeDashoffset={f1(circ)} transform={`rotate(-90 ${RING.x} ${RING.y})`}>
+        <Tween attr="stroke-dashoffset" values={`${f1(circ)};${f1(circ)};0;0;${f1(circ)}`} keyTimes="0;.24;.78;.97;1" dur={8} />
+      </circle>
+      <text x={RING.x} y={RING.y + 8} fill={C.cream} fontSize={36} fontWeight={800} textAnchor="middle">30</text>
+      <text x={RING.x} y={RING.y + 28} fill={C.lo} fontSize={11} textAnchor="middle">{tr("days")}</text>
+      <g opacity={0}>
+        <Tween values="0;0;1;1;0" keyTimes="0;.78;.82;.96;1" dur={8} />
+        <circle cx={RING.x + 52} cy={RING.y - 56} r={15} fill={C.mint} />
+        <path d={`M${RING.x + 45} ${RING.y - 56} l5 5 l9 -9`} fill="none" stroke={C.deep} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      {cards.map((c, k) => {
+        const dx = f1(RING.x - (c.x + 44));
+        const dy = f1(RING.y - (c.y + 14));
+        return (
+          <g key={k} transform={`translate(${c.x} ${c.y})`}>
+            <g>
+              <Anim values={`0 0;0 0;${dx} ${dy};${dx} ${dy};0 0`} keyTimes={`0;${f1(c.s)};${f1(c.s + 0.12)};.98;1`} dur={8} />
+              <Tween values="1;1;0;0;1" keyTimes={`0;${f1(c.s + 0.06)};${f1(c.s + 0.12)};.98;1`} dur={8} />
+              <rect x={0} y={0} width={88} height={28} rx={8} fill="rgba(243,227,195,.1)" stroke="rgba(243,227,195,.35)" />
+              <rect x={7} y={6} width={16} height={16} rx={4} fill={C.mintDim} />
+              {k === 0 && <path d="M15 10.5 a2.6 2.6 0 1 1 0.01 0 M10.5 19 a4.5 4.5 0 0 1 9 0" fill="none" stroke={C.mint} strokeWidth={1.5} strokeLinecap="round" />}
+              {k === 1 && <path d="M10 19 v-6 l5 -4 l5 4 v6 z" fill="none" stroke={C.mint} strokeWidth={1.5} strokeLinejoin="round" />}
+              {k === 2 && <path d="M15 20 s-4 -3.6 -4 -6.6 a4 4 0 0 1 8 0 c0 3 -4 6.6 -4 6.6 z" fill="none" stroke={C.mint} strokeWidth={1.5} strokeLinejoin="round" />}
+              <rect x={30} y={8} width={46} height={5} rx={2.5} fill="rgba(243,227,195,.45)" />
+              <rect x={30} y={17} width={30} height={4} rx={2} fill="rgba(243,227,195,.25)" />
+            </g>
+          </g>
+        );
+      })}
+      {/* what the law needs stays, without contact details */}
+      <g transform="translate(356 272)">
+        <rect x={0} y={0} width={128} height={32} rx={10} fill={C.hayDim} stroke="rgba(232,180,90,.55)" />
+        <rect x={10} y={13} width={14} height={11} rx={2.5} fill={C.hay} />
+        <path d="M13 13 v-3 a4 4 0 0 1 8 0 v3" fill="none" stroke={C.hay} strokeWidth={1.8} />
+        <text x={32} y={20.5} fill="#F6DDA6" fontSize={10.5} fontWeight={600}>{tr("Kept by law")}</text>
+      </g>
+    </svg>
+  );
+}

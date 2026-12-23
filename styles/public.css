@@ -528,6 +528,15 @@
 .cs img{max-width:100%}
 .cs .grow{flex:1;min-width:0}
 .cs .self-start{align-self:flex-start}
+/* Delete account: two dark cards beside the art, then the request form */
+.cs .del-card{padding:20px 22px 6px}
+.cs .del-h{font:700 17px/24px var(--f-display);color:#fff;letter-spacing:-.01em}
+.cs .del-steps{list-style:none;margin:6px 0 0;padding:0}
+.cs .del-num{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--f-display);background:rgba(61,214,140,.16);color:#BFF3D8}
+.cs .del-card b{color:#fff;font-weight:700}
+.cs .del-card .crow>svg{flex:none;margin-top:2px}
+.cs .del-lead{margin-top:-8px;max-width:560px}
+.cs .del-done{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--ok-bg);color:var(--ok);margin:4px 0 14px}
 .cs .gold{color:#E8B45A}
 .cs .svg-display{font-family:var(--f-display)}
 .cs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

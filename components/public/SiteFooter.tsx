@@ -8,7 +8,8 @@ const COLS: [string, [string, string][]][] = [
   [tk("Product"), [[tk("Collars and vitals"), "/#features"], [tk("Geofencing"), "/#features"], [tk("Plans"), "/#pricing"], [tk("How it works"), "/how-it-works"]]],
   [tk("Company"), [[tk("About"), "/about"], [tk("Blog"), "/blog"], [tk("Contact"), "/contact"]]],
   [tk("Account"), [[tk("Sign in"), "/login"], [tk("Create a farm"), "/signup"], [tk("Forgot password"), "/forgot-password"]]],
-  [tk("Legal"), [[tk("Terms of use"), "/terms"], [tk("Privacy policy"), "/privacy"], [tk("Data and security"), "/security"]]],
+  // [tk("Legal"), [[tk("Terms of use"), "/terms"], [tk("Privacy policy"), "/privacy"], [tk("Data and security"), "/security"]]],
+  [tk("Legal"), [[tk("Terms of use"), "/terms"], [tk("Privacy policy"), "/privacy"], [tk("Data and security"), "/security"], [tk("Delete your account"), "/delete-account"]]],
 ];
 
 export default function SiteFooter() {
