@@ -13,6 +13,7 @@ const PAGES: { path: string; priority: number; freq: MetadataRoute.Sitemap[numbe
   { path: "/contact", priority: 0.6, freq: "yearly" },
   { path: "/security", priority: 0.5, freq: "yearly" },
   { path: "/privacy", priority: 0.3, freq: "yearly" },
+  { path: "/delete-account", priority: 0.3, freq: "yearly" },
   { path: "/terms", priority: 0.3, freq: "yearly" },
 ];
 
