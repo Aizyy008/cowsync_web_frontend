@@ -1,0 +1,28 @@
+# Uptime check every 10 minutes: the API health address and the website home page.
+# A failed run means a part of CowSync is down; GitHub emails the repo owner about failed scheduled runs.
+# It also keeps the API on Render's free plan awake (it sleeps after 15 idle minutes), so people rarely meet
+# a slow first load. Read-only: two GET requests, no secrets.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: API answers
+        # A sleeping server can take about a minute to wake, so allow 90 s and two retries before calling it down.
+        run: curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 15 --retry-all-errors -o /dev/null -w "api %{http_code} in %{time_total}s\n" https://api.cowsync.pk/health/
+      - name: Website answers
+        run: curl --fail --silent --show-error --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors -o /dev/null -w "web %{http_code} in %{time_total}s\n" -A "CowSync-Uptime" https://www.cowsync.pk/

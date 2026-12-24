@@ -10,7 +10,8 @@ export type Section = { id: string; title: string; blocks: Block[] };
 export type DocKey = "privacy" | "terms" | "security";
 export type LegalDoc = { key: DocKey; href: string; title: string; icon: string; blurb: string; label: string; summary: string[]; sections: Section[]; tiles?: [string, string, string, string[]][] };
 
-export const EFFECTIVE = "17 December 2026";
+// export const EFFECTIVE = "17 December 2026";
+export const EFFECTIVE = "24 December 2026"; // payments: cash on delivery today
 
 const PRIVACY: LegalDoc = {
   key: "privacy",
@@ -23,7 +24,7 @@ const PRIVACY: LegalDoc = {
     "We collect what runs your farm: account, herd records, collar readings and orders",
     "We never sell your data or use it for ads",
     "People you add to a farm see only the farms you give them",
-    "Card numbers go to Stripe, never to us",
+    "Orders are paid in cash on delivery; if card payments open, card numbers go to Stripe, never to us",
     "Ask us at any time for a copy of your data, or to delete it",
     "Skin-check photos are used to give you a result, not for advertising",
   ],
@@ -40,7 +41,8 @@ const PRIVACY: LegalDoc = {
         ["Collar readings", "Body temperature, barn temperature and humidity, heart rate, blood oxygen, movement and GPS position, sent about every five seconds", "The collars fitted to your cows"],
         ["Skin-check photos", "Photos you take of a cow for the lumpy skin check, and the result", "You, in the app"],
         ["Marketplace", "Shop details and products; orders, delivery address, ratings and feedback", "Shop owners and customers"],
-        ["Payments", "Payment status and amount. Full card numbers go straight to Stripe and never reach us", "Stripe, our payment processor"],
+        // Was: ["Payments", "Payment status and amount (orders are cash on delivery today). If card payments open, full card numbers go straight to Stripe and never reach us", "Stripe, our payment processor"],
+        ["Payments", "Payment status and amount (orders are cash on delivery today). If card payments open, full card numbers go straight to Stripe and never reach us", "Stripe, only if card payments open"],
         ["Support", "Messages you send us and our replies", "You, by the contact form or the app"],
         ["Device and usage", "Push-notification token, device type, IP address and error logs", "Your device and our servers"],
       ] } },
@@ -75,7 +77,8 @@ const PRIVACY: LegalDoc = {
         ["Heroku (Salesforce)", "Runs our application servers", "United States or EU"],
         ["Vercel", "Hosts the website and web dashboard", "Global edge network"],
         ["Google Firebase", "Receives live collar readings, stores images, sends push notifications", "Realtime data in Singapore (asia-southeast1)"],
-        ["Stripe", "Processes card payments", "Stripe’s global network"],
+        // Was: ["Stripe", "Processes card payments", "Stripe’s global network"],
+        ["Stripe", "Processes card payments, if they open", "Stripe’s global network"],
         ["Google Maps Platform", "Maps, fence drawing and address search", "Google’s global network"],
         ["Email provider", "Sends reset codes and support replies", "Provider’s data centres"],
       ] } },
@@ -162,7 +165,7 @@ const TERMS: LegalDoc = {
         "If something is wrong with an order, contact the shop first. If you can’t sort it out, contact us and we will help.",
       ] },
     ] },
-    { id: "t-pay", title: "Payments", blocks: [{ p: "Card payments are processed by Stripe under Stripe’s own terms. CowSync never receives your full card number." }] },
+    { id: "t-pay", title: "Payments", blocks: [{ p: "Orders are paid in cash on delivery today. If card payments open later, Stripe processes them under Stripe’s own terms, and CowSync never receives your full card number." }] },
     { id: "t-use", title: "Acceptable use", blocks: [
       { p: "Please do not:" },
       { ul: [
@@ -222,8 +225,8 @@ const SECURITY: LegalDoc = {
       "Live readings are held in Google Firebase in Singapore",
     ]],
     ["cart", "land", "Payments", [
-      "Card details go straight to Stripe; we never see or store them",
-      "Payment confirmations from Stripe are checked with a signed webhook",
+      "Orders are paid in cash on delivery; if card payments open, card details go straight to Stripe and we never see or store them",
+      "Any Stripe payment confirmation is checked with a signed webhook",
     ]],
     ["globe", "neutral", "The website", [
       "Served only over HTTPS",

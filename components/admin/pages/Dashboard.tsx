@@ -171,7 +171,7 @@ export default function Dashboard() {
                   <Avatar name={q.name || tr("Visitor")} />
                   <Link className="adm-mi" href={`/admin/support?open=${q.id}`} style={{ textDecoration: "none", color: "inherit" }}>
                     <b>{q.name || tr("Visitor")}</b>
-                    <span className="small muted" dir="auto">{q.message}</span>
+                    <span className="small muted adm-preview" dir="auto">{q.message}</span>
                   </Link>
                   <span className={`chip ${q.status === "S" ? "chip-ok" : "chip-info"}`}>{q.status === "S" ? tr("Solved") : tr("Open")}</span>
                 </li>

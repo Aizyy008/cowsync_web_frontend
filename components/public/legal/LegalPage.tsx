@@ -24,7 +24,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           <div key={k} className="tile lg-table">
             <table>
               <thead><tr>{b.table.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-              <tbody>{b.table.rows.map((r) => <tr key={r[0]}>{r.map((c, j) => (j === 0 ? <th key={j} scope="row">{c}</th> : <td key={j}>{c}</td>))}</tr>)}</tbody>
+              <tbody>{b.table.rows.map((r) => <tr key={r[0]}>{r.map((c, j) => (j === 0 ? <th key={j} scope="row">{c}</th> : <td key={j} data-label={b.table.head[j]}>{c}</td>))}</tr>)}</tbody>
             </table>
           </div>
         );

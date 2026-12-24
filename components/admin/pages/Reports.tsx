@@ -251,7 +251,8 @@ export default function Reports() {
             <p>{tr("Excel, PDF or CSV of the whole platform. Pick a date range where it applies. Every download is logged.")}</p>
           </div>
         </div>
-        <div className="tblwrap">
+        {/* Was <div className="tblwrap">: on phones the Download button sat past the edge; adm-exports stacks each row there. */}
+        <div className="tblwrap adm-exports">
           <table className="tbl">
             <caption className="sr">{tr("Data exports")}</caption>
             <thead>

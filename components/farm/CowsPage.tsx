@@ -405,8 +405,11 @@ export default function CowsPage() {
       ),
     },
     ...(ctx.farms.length > 1 && !farm ? [{ key: "farm", head: tr("Farm"), cell: (c: Cow) => c.farm.name }] : []),
-    { key: "age", head: tr("Age"), cell: (c) => <span className="nowrap">{fm.plural(c.age, "yr", "yrs")}</span> },
-    { key: "weight", head: tr("Weight"), className: "r", cell: (c) => <span className="frm-num nowrap">{fm.num(c.weight, 1)} {tr("kg")}</span> },
+    // Age and weight leave the table up to 1100 px wide (tablets): the row did not fit and scrolled sideways. Both stay
+    // in the cow's drawer.
+    // { key: "age", head: tr("Age"), cell: (c) => <span className="nowrap">{fm.plural(c.age, "yr", "yrs")}</span> },
+    { key: "age", head: tr("Age"), className: "adm-hide-md", cell: (c) => <span className="nowrap">{fm.plural(c.age, "yr", "yrs")}</span> },
+    { key: "weight", head: tr("Weight"), className: "r adm-hide-md", cell: (c) => <span className="frm-num nowrap">{fm.num(c.weight, 1)} {tr("kg")}</span> },
     { key: "milk", head: tr("Milk per day"), className: "r", cell: (c) => <span className="frm-num nowrap">{c.milk_per_day == null ? "–" : fm.litres(c.milk_per_day)}</span> },
     { key: "health", head: tr("Health"), cell: (c) => <HealthChip health={c.health} /> },
     { key: "collar", head: tr("Collar"), cell: (c) => <CollarBadge collar={c.collar} /> },

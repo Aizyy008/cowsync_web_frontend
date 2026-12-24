@@ -1068,6 +1068,8 @@
 .cs .lg-sec{display:flex;flex-direction:column;gap:14px;padding-top:12px;scroll-margin-top:24px}
 .cs .lg-sec h2{font:700 26px/32px var(--f-display);letter-spacing:-.02em}
 .cs .lg-sec h2 .num{color:#E8B45A;margin-inline-end:10px}
+/* .ltr sets the number's own direction, so its inline end is the right side even in Urdu: put the gap on the heading side. */
+.cs[dir="rtl"] .lg-sec h2 .num,[dir="rtl"] .cs .lg-sec h2 .num{margin-inline:10px 0}
 .cs .dk .lg-p{font-size:16px;line-height:27px;color:#C6DDD2}
 .cs .lg-ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;color:#C6DDD2;font-size:16px;line-height:26px}
 .cs .lg-table{padding:0;overflow-x:auto}
@@ -1077,6 +1079,19 @@
 .cs .lg-table tbody th{color:#fff;font-weight:600}
 .cs .lg-table td{color:#C6DDD2}
 .cs .lg-table tbody tr:last-child>*{border-bottom:0}
+/* Phones: each row stacks as a card (row heading, then each cell under its column name) instead of scrolling sideways. */
+@media (max-width:600px){
+  .cs .lg-table{overflow:visible}
+  .cs .lg-table table{min-width:0}
+  .cs .lg-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .cs .lg-table tbody,.cs .lg-table tr{display:block}
+  .cs .lg-table tr{padding:14px 16px;border-bottom:1px solid rgba(214,240,226,.08)}
+  .cs .lg-table tbody tr:last-child{border-bottom:0}
+  .cs .lg-table tbody th,.cs .lg-table td{display:block;padding:0;border:0}
+  .cs .lg-table tbody th{margin-bottom:8px}
+  .cs .lg-table td+td{margin-top:8px}
+  .cs .lg-table td::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#9FD3BC;margin-bottom:2px}
+}
 @media (max-width:900px){
   .cs .lg-rail{position:static}
   .cs .lg-main{padding-inline-start:0}
