@@ -376,3 +376,9 @@
 /* a search box at the top of a column list: full width, its own height (not the column's flex basis) */
 .cs.frm .frm-collars > .search,.cs.frm .frm-vet-list > .search{flex:none;width:100%;margin:0;min-width:0;background:var(--surface)}
 .cs.frm .frm-collar-row .frm-fence-main b{white-space:normal;overflow:visible}
+/* Phones: four settings tabs did not fit one row and the last was cut at the edge. Show them as a 2 x 2 grid. */
+@media (max-width:560px){
+  .cs.frm .frm-settabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible;border-bottom:0;gap:0}
+  .cs.frm .frm-settabs .tab{justify-content:center;text-align:center;white-space:normal;height:auto;min-height:40px;padding:6px 8px;border-bottom:1px solid var(--line);margin-bottom:0}
+  .cs.frm .frm-settabs .tab.is-active{border-bottom:2px solid var(--brand-700)}
+}

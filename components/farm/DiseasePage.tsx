@@ -138,7 +138,7 @@ function FindingDrawer({ id, onClose, onChanged }: { id: number | null; onClose:
           {f.symptoms && (
             <section className="adm-sec">
               <h4>{tr("Signs to look for")}</h4>
-              <p>{f.symptoms}</p>
+              <p dir="auto">{f.symptoms}</p>
             </section>
           )}
           <div className="alert alert-warn">

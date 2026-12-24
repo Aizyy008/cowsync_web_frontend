@@ -567,9 +567,13 @@ function Account() {
 function Synced() {
   const tr = useT();
   const fm = useFmt();
-  const [at, setAt] = useState(synced.at);
+  // const [at, setAt] = useState(synced.at);
+  // Starts empty like the server's HTML: a request that lands before hydration had set synced.at, so the first
+  // browser render drew a time the server never drew (React error 418, now and then on the slower live site).
+  const [at, setAt] = useState(0);
   useEffect(() => {
     const l = (t: number) => setAt(t);
+    setAt(synced.at);
     synced.listeners.add(l);
     return () => void synced.listeners.delete(l);
   }, []);

@@ -661,7 +661,8 @@ export default function Users() {
                     </span>
                   ),
                 },
-                { key: "joined", head: tr("Joined"), className: "nowrap", cell: (u) => fm.date(u.date_joined) },
+                // Was className "nowrap": hidden up to 1100px so status and actions fit without sideways scrolling; the date stays in the user panel.
+                { key: "joined", head: tr("Joined"), className: "nowrap adm-hide-md", cell: (u) => fm.date(u.date_joined) },
                 { key: "status", head: tr("Status"), cell: (u) => <span className={`chip ${u.is_blocked ? "chip-bad" : "chip-ok"}`}>{u.is_blocked ? tr("Blocked") : tr("Active")}</span> },
                 { key: "act", head: "", className: "r", cell: actions },
               ]}

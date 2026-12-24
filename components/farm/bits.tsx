@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useToday } from "@/lib/console/hooks";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
@@ -131,6 +131,11 @@ export function MilkForm({
   }, [today, edit]);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [dup, setDup] = useState<{ id: number; message: string } | null>(null);
+  // On a phone the note can land under the sheet's sticky buttons: bring the whole reason into view when it appears.
+  const dupRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (dup) dupRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [dup]);
   const [busy, setBusyState] = useState(false);
   const setBusy = (b: boolean) => {
     setBusyState(b);
@@ -230,7 +235,7 @@ export function MilkForm({
     </Field>
   );
   const dupNote = dup && (
-    <div className="alert alert-warn" role="alert">
+    <div className="alert alert-warn" role="alert" ref={dupRef}>
       <Icon name="info" size={18} />
       <div>
         <b>{tr("Already recorded")}</b>
