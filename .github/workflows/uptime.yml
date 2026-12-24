@@ -19,10 +19,21 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 13
     steps:
       - name: API answers
         # A sleeping server can take about a minute to wake, so allow 90 s and two retries before calling it down.
-        run: curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 15 --retry-all-errors -o /dev/null -w "api %{http_code} in %{time_total}s\n" https://api.cowsync.pk/health/
+        # run: curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 15 --retry-all-errors -o /dev/null -w "api %{http_code} in %{time_total}s\n" https://api.cowsync.pk/health/
+        # While Render wakes the server its edge answers at once with 502 or 429, so a few quick retries are not
+        # enough. Keep asking every 20 s for up to 3 minutes; only then is the API really down.
+        run: |
+          for i in $(seq 1 9); do
+            code=$(curl --silent --max-time 60 -o /dev/null -w "%{http_code}" https://api.cowsync.pk/health/ || true)
+            echo "try $i: api $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "API did not answer 200 within about 3 minutes"
+          exit 1
       - name: Website answers
         run: curl --fail --silent --show-error --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors -o /dev/null -w "web %{http_code} in %{time_total}s\n" -A "CowSync-Uptime" https://www.cowsync.pk/
