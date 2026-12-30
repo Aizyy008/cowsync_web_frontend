@@ -667,4 +667,20 @@ export const UR_FARM_ONLY: Dict = {
   "bpm": "دھڑکن فی منٹ",
   // "System" lives in console.ts (shared by both workspaces)
   "all farms": "تمام فارم",
+  // Collars on cows
+  "Change {name}'s collar": "{name} کا کالر بدلیں",
+  "Fit a collar to {name}": "{name} کو کالر لگائیں",
+  "Match the ID printed on the collar.": "کالر پر چھپی آئی ڈی سے ملائیں۔",
+  "No other collar": "کوئی اور کالر نہیں",
+  "Collars CowSync gives you show here, ready to fit.": "CowSync کے دیے ہوئے کالر یہاں دکھیں گے، لگانے کے لیے تیار۔",
+  "On {cow}": "{cow} پر",
+  "Free": "خالی",
+  "Your collars": "آپ کے کالر",
+  "Find a collar or cow": "کالر یا گائے تلاش کریں",
+  "Collar taken off": "کالر اتار دیا گیا",
+  "Fit one to follow her vitals and where she is.": "اس کی صحت کی علامات اور جگہ جاننے کے لیے کالر لگائیں۔",
+  "Change": "بدلیں",
+  "Fit collar": "کالر لگائیں",
+  "Keep it on": "لگا رہنے دیں",
+  "Fit one of your collars from her profile. Its readings then appear here every few seconds.": "اس کی پروفائل سے اپنا کوئی کالر لگائیں۔ پھر اس کی ریڈنگز ہر چند سیکنڈ میں یہاں دکھیں گی۔",
 };

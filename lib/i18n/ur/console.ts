@@ -259,4 +259,16 @@ export const UR_CONSOLE_ONLY: Dict = {
   "Shop owner": "دکاندار",
   "rupees": "روپے",
   "Completed": "مکمل",
+  // Collars on cows
+  "Nothing matches. Try other words.": "کچھ نہیں ملا۔ دوسرے الفاظ آزمائیں۔",
+  "Fitted a collar: {x}": "کالر لگایا: {x}",
+  "Took off a collar: {x}": "کالر اتارا: {x}",
+  "Collar {a} on cow #{b}": "گائے نمبر {b} کا کالر {a}",
+  "{name} is fitted": "{name} لگ گیا",
+  "Confirm change": "تبدیلی کی تصدیق کریں",
+  "Put it on her": "اسے پہنائیں",
+  "Last reading {when}": "آخری ریڈنگ {when}",
+  "Take off": "اتاریں",
+  "Take {name} off {cow}?": "{cow} سے {name} اتاریں؟",
+  "Her saved readings stay. New readings stop until a collar is on her again.": "اس کی محفوظ ریڈنگز برقرار رہیں گی۔ دوبارہ کالر لگنے تک نئی ریڈنگز نہیں آئیں گی۔",
 };

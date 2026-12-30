@@ -9,7 +9,9 @@ export type ArtKind =
   | "audit" | "search" | "notifications" | "error" | "offline" | "reports" | "letter" | "blocked"
   // farmer workspace (own scenes, never shared with the admin pages)
   | "pasture" | "herd" | "pail" | "sheet" | "calm" | "dawn" | "curve" | "hoofprints" | "gate"
-  | "paddock" | "foldmap" | "pulse" | "trail" | "cells" | "shieldleaf" | "route" | "harvest";
+  | "paddock" | "foldmap" | "pulse" | "trail" | "cells" | "shieldleaf" | "route" | "harvest"
+  // collars: the admin's stock of them, and the farmer's own
+  | "pegs" | "neckband";
 
 const W = 168;
 const H = 112;
@@ -547,6 +549,50 @@ const scenes: Record<ArtKind, () => ReactElement> = {
           <rect key={k} x={28 + k * 15} y={f(92 - v(k))} width="9" height={f(v(k))} rx="2" fill={k === n - 1 ? C.hay : C.pale} opacity={k === n - 1 ? 0.9 : 0.7} />
         ))}
         <path d={"M" + Array.from({ length: n }, (_, k) => `${32.5 + k * 15} ${f(92 - v(k) - 6)}`).join(" L")} fill="none" stroke={C.mid} strokeWidth="1.6" strokeDasharray="4 3" />
+      </>
+    );
+  },
+  pegs: () => {
+    // Collars hanging on a rail: superellipses |x/a|^n + |y/b|^n = 1, each with its sensor box at the lowest point.
+    const loop = (cx: number, cy: number, a: number, b: number) => {
+      const pts = Array.from({ length: 65 }, (_, k) => {
+        const t = (k / 64) * Math.PI * 2;
+        const p = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), 2 / 2.5);
+        return `${f(cx + a * p(Math.cos(t)))} ${f(cy + b * p(Math.sin(t)))}`;
+      });
+      return "M" + pts.join(" L") + "Z";
+    };
+    return (
+      <>
+        <path d="M18 20 H150" stroke={C.ink} strokeWidth="2" strokeLinecap="round" />
+        {[42, 84, 126].map((x, k) => (
+          <g key={x}>
+            <path d={loop(x, 54, 14, 30)} fill="none" stroke={k === 1 ? C.mid : C.soft} strokeWidth="4" />
+            <circle cx={x} cy="20" r="3.4" fill={C.hay} />
+            <rect x={x - 9} y="78" width="18" height="13" rx="4" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.5" />
+            <circle cx={x} cy="84.5" r="2" fill={k === 1 ? C.hay : C.mid} />
+          </g>
+        ))}
+      </>
+    );
+  },
+  neckband: () => {
+    // One open strap, an arc of 290°, with holes at equal angles, a buckle and the sensor box underneath.
+    const cx = 84, cy = 50, R = 34;
+    const at = (deg: number, r = R): [number, number] => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180) * 0.94];
+    const strap = "M" + Array.from({ length: 59 }, (_, k) => at(-55 + k * 5).map(f).join(" ")).join(" L");
+    const [bx, by] = at(-55);
+    return (
+      <>
+        <path d={strap} fill="none" stroke={C.pale} strokeWidth="11" strokeLinecap="round" />
+        <path d={strap} fill="none" stroke={C.mid} strokeWidth="1.4" strokeDasharray="3 4" />
+        {[200, 212, 224].map((a) => {
+          const [x, y] = at(a);
+          return <circle key={a} cx={f(x)} cy={f(y)} r="1.8" fill={C.ink} />;
+        })}
+        <rect x={f(bx - 8)} y={f(by - 7)} width="16" height="14" rx="3" fill="none" stroke={C.hay} strokeWidth="2.4" />
+        <rect x="68" y="74" width="32" height="20" rx="6" fill="var(--art-paper)" stroke={C.ink} strokeWidth="1.7" />
+        <path d="M74 84 h5 l3 -5 l4 9 l3 -4 h5" fill="none" stroke={C.bad} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
       </>
     );
   },

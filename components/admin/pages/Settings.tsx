@@ -244,6 +244,8 @@ const ACTIONS: Record<string, string> = {
   reveal_phone: tk("Viewed the phone of {x}"),
   pause_site: tk("Paused {x}"),
   resume_site: tk("Resumed {x}"),
+  fit_collar: tk("Fitted {x}"),
+  remove_collar: tk("Took off {x}"),
 };
 const TYPES = [
   { value: "", label: tk("Everything") },
@@ -254,6 +256,7 @@ const TYPES = [
   { value: "vet", label: tk("Veterinarians") },
   { value: "plan", label: tk("Plans") },
   { value: "device", label: tk("Devices") },
+  { value: "collar", label: tk("Collars") },
   { value: "blog", label: tk("Blog") },
   { value: "query", label: tk("Support") },
   { value: "site", label: tk("Website") },

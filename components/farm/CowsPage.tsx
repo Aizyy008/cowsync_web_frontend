@@ -11,6 +11,7 @@ import { useFmt, useT } from "@/lib/i18n/client";
 import { ALERT_ICON, ALERT_TONE, api, ConsoleError, type Cow, type CowDetail, type CowPage } from "@/lib/farm/api";
 import { useFarm } from "./FarmShell";
 import { CollarBadge, CowThumb, FarmErrorState, HealthChip, localDay } from "./bits";
+import CowCollar from "./CowCollar";
 import LactationChart from "./LactationChart";
 
 // Stored in English (the value the server keeps); shown through tr() where a breed is displayed.
@@ -256,6 +257,8 @@ function CowDrawer({ id, onClose, onEdit, onChanged }: { id: number | null; onCl
                 <dd>{cow.milk_per_day == null ? tr("No records this week") : fm.litres(cow.milk_per_day)}</dd>
               </div>
             </dl>
+
+            <CowCollar cow={cow} onChanged={() => (reload(), onChanged())} />
 
             {cow.alerts.length > 0 && (
               <section className="adm-sec" aria-label={tr("Open alerts")}>
