@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import LangSwitch from "@/components/i18n/LangSwitch";
 import LaunchArt from "@/components/public/launching/LaunchArt";
 import { Icon } from "@/components/public/Icon";
 import { BRAND, BRAND_DESCRIPTION, BRAND_FULL, BRAND_TITLE, SOCIAL } from "@/lib/brand";
 import { ORG_JSON_LD_HTML } from "@/lib/jsonld";
-import { tk } from "@/lib/i18n";
+import { localHref, tk } from "@/lib/i18n";
 import { i18nMeta } from "@/lib/i18n/meta";
-import { getT } from "@/lib/i18n/server";
+import { getLang, getT } from "@/lib/i18n/server";
 
 /**
  * Shown at "/" while the website is paused (Admin → Settings → Website); middleware.ts rewrites "/" here.
@@ -26,8 +28,17 @@ const PARTS = [
   { icon: "dashboard", label: tk("Farm dashboard") },
 ];
 
+/** The pages that stay open while paused (OPEN_WHILE_PAUSED), linked so visitors and search engines can reach them. */
+const LEGAL: [string, string][] = [
+  [tk("Terms of use"), "/terms"],
+  [tk("Privacy policy"), "/privacy"],
+  [tk("Data and security"), "/security"],
+  [tk("Delete your account"), "/delete-account"],
+];
+
 export default function LaunchingPage() {
   const t = getT();
+  const lang = getLang();
   return (
     <main id="main" className="lx">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ORG_JSON_LD_HTML }} />
@@ -35,6 +46,7 @@ export default function LaunchingPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo.svg" alt="" width={40} height={40} />
         <b>{BRAND}</b>
+        <LangSwitch dark />
       </header>
       <div className="lx-body">
         <section className="lx-copy" aria-labelledby="lx-h">
@@ -70,6 +82,11 @@ export default function LaunchingPage() {
           <LaunchArt />
         </div>
       </div>
+      <nav className="lx-legal" aria-label={t("Legal")}>
+        {LEGAL.map(([label, path]) => (
+          <Link key={path} href={localHref(lang, path)} prefetch={false}>{t(label)}</Link>
+        ))}
+      </nav>
     </main>
   );
 }

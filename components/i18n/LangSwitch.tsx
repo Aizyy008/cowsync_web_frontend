@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { LANG_COOKIE, LANGS, localHref, type Lang } from "@/lib/i18n";
+import { LANG_COOKIE, LANGS, localHref, stripLang, type Lang } from "@/lib/i18n";
 import { useLang, useT } from "@/lib/i18n/client";
 import { Icon } from "@/components/public/Icon";
+import { LAUNCH_PATH } from "@/lib/site-status";
 
 /** Each language is written in itself, so anyone can find theirs. */
 const NAME: Record<Lang, string> = { en: "English", ur: "اردو" };
@@ -25,7 +26,10 @@ export function saveLang(lang: Lang) {
 export default function LangSwitch({ mode = "link", className = "", dark = false }: { mode?: "link" | "toggle" | "button"; className?: string; dark?: boolean }) {
   const lang = useLang();
   const t = useT();
-  const path = usePathname() || "/";
+  // const path = usePathname() || "/";
+  const shown = usePathname() || "/";
+  // The launching page is shown at "/" through a rewrite: the server may see /launching where the browser sees "/".
+  const path = stripLang(shown) === LAUNCH_PATH ? "/" : shown;
   const router = useRouter();
   const [busy, start] = useTransition();
   const cls = `langsw${dark ? " dark" : ""}${className ? ` ${className}` : ""}`;
