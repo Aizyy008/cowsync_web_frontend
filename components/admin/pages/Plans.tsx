@@ -2,12 +2,13 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Icon } from "@/components/public/Icon";
-import { AdminError, api, type Device, type Page, type Plan } from "@/lib/admin/api";
+import { AdminError, api, type CollarUnit, type Device, type Page, type Plan } from "@/lib/admin/api";
 // import { fmtNum, fmtRs, useAction, useApi, useUrlState } from "@/lib/admin/hooks";
 import { useAction, useApi, useUrlState } from "@/lib/admin/hooks";
 import { tk } from "@/lib/i18n";
 import { useFmt, useT } from "@/lib/i18n/client";
 import { Btn, DataTable, EmptyState, ErrorState, Field, Input, Modal, SkeletonRows } from "../ui";
+import CollarsTab from "./CollarsTab";
 
 const PLAN_NAMES = [
   { value: "BP", label: tk("Basic") },
@@ -215,9 +216,15 @@ export default function Plans() {
   const fm = useFmt();
   const fmtNum = fm.num;
   const fmtRs = fm.rs;
-  const tab = url.get("tab") === "devices" ? "devices" : "plans";
+  // const tab = url.get("tab") === "devices" ? "devices" : "plans";
+  const want = url.get("tab");
+  const tab = want === "devices" || want === "collars" ? want : "plans";
+  // Search, filter and the open record belong to the Collars tab only, so changing tab clears them.
+  const go = (t: string | null) => url.set({ tab: t, q: null, use: null, open: null });
   const plans = useApi<Page<Plan>>("admin/plans/?page_size=100");
   const devices = useApi<Page<Device>>("admin/devices/?page_size=100");
+  const collars = useApi<Page<CollarUnit>>("admin/collars/?page_size=1"); // only its count, for the tab
+  const [collarForm, setCollarForm] = useState(false);
   const [planForm, setPlanForm] = useState<{ open: boolean; editing: Plan | null }>({ open: false, editing: null });
   const [devForm, setDevForm] = useState<{ open: boolean; editing: Device | null }>({ open: false, editing: null });
   const [del, setDel] = useState<{ kind: "plan" | "device"; id: number; name: string } | null>(null);
@@ -238,6 +245,11 @@ export default function Plans() {
               <Icon name="plus" size={16} />
               {tr("New plan")}
             </button>
+          ) : tab === "collars" ? (
+            <button type="button" className="btn btn-primary" onClick={() => setCollarForm(true)}>
+              <Icon name="plus" size={16} />
+              {tr("Add collar")}
+            </button>
           ) : (
             <button type="button" className="btn btn-primary" onClick={() => setDevForm({ open: true, editing: null })}>
               <Icon name="plus" size={16} />
@@ -247,15 +259,20 @@ export default function Plans() {
         </div>
       </div>
       <div className="card" style={{ overflow: "hidden" }}>
-        <div className="tabs" role="tablist" aria-label={tr("Plans or devices")}>
-          <button type="button" role="tab" aria-selected={tab === "plans"} className={`tab${tab === "plans" ? " is-active" : ""}`} onClick={() => url.set({ tab: null })}>
+        <div className="tabs" role="tablist" aria-label={tr("Plans, devices or collars")}>
+          <button type="button" role="tab" aria-selected={tab === "plans"} className={`tab${tab === "plans" ? " is-active" : ""}`} onClick={() => go(null)}>
             {tr("Subscription plans")} {plans.data && <span className="n">{fmtNum(plans.data.count)}</span>}
           </button>
-          <button type="button" role="tab" aria-selected={tab === "devices"} className={`tab${tab === "devices" ? " is-active" : ""}`} onClick={() => url.set({ tab: "devices" })}>
+          <button type="button" role="tab" aria-selected={tab === "devices"} className={`tab${tab === "devices" ? " is-active" : ""}`} onClick={() => go("devices")}>
             {tr("IoT devices")} {devices.data && <span className="n">{fmtNum(devices.data.count)}</span>}
           </button>
+          <button type="button" role="tab" aria-selected={tab === "collars"} className={`tab${tab === "collars" ? " is-active" : ""}`} onClick={() => go("collars")}>
+            {tr("Collars")} {collars.data && <span className="n">{fmtNum(collars.data.count)}</span>}
+          </button>
         </div>
-        {tab === "plans" ? (
+        {tab === "collars" ? (
+          <CollarsTab adding={collarForm} onAdded={() => setCollarForm(false)} onChanged={collars.reload} />
+        ) : tab === "plans" ? (
           plans.error && !plans.data ? (
             <ErrorState error={plans.error} onRetry={plans.reload} />
           ) : !plans.data ? (

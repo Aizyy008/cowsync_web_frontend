@@ -24,6 +24,7 @@ const ADMIN: Record<string, string> = {
   Reply: tk("Replied: {x}"), Solve: tk("Solved: {x}"), Reopen: tk("Reopened: {x}"), Export: tk("Exported: {x}"),
   "Reveal email": tk("Viewed email: {x}"), "Reveal phone": tk("Viewed phone: {x}"), "Pause site": tk("Paused the website: {x}"),
   "Resume site": tk("Resumed the website: {x}"),
+  "Fit collar": tk("Fitted a collar: {x}"), "Remove collar": tk("Took off a collar: {x}"),
 };
 
 // One subject per record type, in the same words the server writes.
@@ -34,6 +35,7 @@ const SUBJECTS: [RegExp, (m: RegExpMatchArray, tr: Tr) => string][] = [
   [/^Product “(.*)”$/, (m, tr) => tr("Product “{name}”", { name: m[1] })],
   [/^Cow #(\d+) \((.*)\)$/, (m, tr) => tr("Cow #{n} ({breed})", { n: m[1], breed: tr(m[2]) })],
   [/^Collar #(\d+) on cow #(\d+)$/, (m, tr) => tr("Collar #{a} on cow #{b}", { a: m[1], b: m[2] })],
+  [/^Collar (CS-COLLAR-\d+) on cow #(\d+)$/, (m, tr) => tr("Collar {a} on cow #{b}", { a: m[1], b: m[2] })],
   [/^Milk record for cow #(\d+)$/, (m, tr) => tr("Milk record for cow #{n}", { n: m[1] })],
   [/^Health record \((.*)\)$/, (m, tr) => tr("Health record ({name})", { name: tr(m[1]) })],
   [/^Subscription #(\d+)$/, (m, tr) => tr("Plan #{n}", { n: m[1] })],

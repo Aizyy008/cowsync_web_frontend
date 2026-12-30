@@ -300,7 +300,7 @@ function CowVitals({ id }: { id: number }) {
       </div>
       {data.reason === "no_collar" ? (
         <div className="card">
-          <EmptyState art="pulse" title={tr("No collar on this cow")} text={tr("Collars are fitted by CowSync with your plan. Once one is assigned, its readings appear here every few seconds.")} />
+          <EmptyState art="pulse" title={tr("No collar on this cow")} /* Old: "Collars are fitted by CowSync with your plan. Once one is assigned, …" (farmers now fit their own) */ text={tr("Fit one of your collars from her profile. Its readings then appear here every few seconds.")} />
         </div>
       ) : (
         <>

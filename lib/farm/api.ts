@@ -38,7 +38,10 @@ export type Alert = {
 export type AlertPage = { results: Alert[]; count: number; page: number; pages: number; unread: number };
 
 export type CollarState = "online" | "offline" | "never" | "none";
-export type Collar = { state: CollarState; device_id?: number; name?: string; last_seen?: string | null };
+export type Collar = { state: CollarState; device_id?: number; name?: string; serial?: string; last_seen?: string | null };
+/** One of the farmer's own collars (GET farm/collars/mine/) and the cow it is on. */
+export type MyCollar = { id: number; serial: string; state: CollarState; last_seen: string | null; fitted_at: string | null; cow: { id: number; tag: string; label: string; farm: string } | null };
+export type MyCollars = { results: MyCollar[]; free: number; total: number };
 
 export type Cow = {
   id: number;

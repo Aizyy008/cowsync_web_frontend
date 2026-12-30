@@ -55,6 +55,18 @@ export type Disease = { id: number; code: string; name: string };
 export type Medicine = { id: number; name: string; composition: string; instructions: string; benefits: string; description: string; image_url: string | null; disease: Disease | null };
 export type Vet = { id: number; first_name: string; last_name: string; name: string; email: string; phone: string; clinic: string; speciality: string; address: string; fee: number; hours: string; image_url: string | null; about?: string; latitude?: number | null; longitude?: number | null };
 export type Device = { id: number; name: string; measures: string; price: number; plans: number };
+/** One physical collar (GET admin/collars/). A Device above is the product a plan sells. */
+export type CollarUnit = {
+  id: number;
+  serial: string;
+  state: "none" | "never" | "online" | "offline";
+  last_seen: string | null;
+  fitted_at: string | null;
+  cow: { id: number; tag: string; label: string; farm: string } | null;
+  owner: Owner | null;
+};
+/** A cow the collar's farmer has, and the collar she wears now. */
+export type CollarCow = { id: number; tag: string; label: string; farm: string; collar: string | null };
 export type Plan = {
   id: number;
   plan: "BP" | "SP" | "GP" | "PP";
