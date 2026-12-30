@@ -86,7 +86,7 @@ export default function Hero() {
         <SiteHeader />
         <div id="main" className="wrap hero-copy">
           <Link className="pill3" href={href("/#features")}>
-            <b>{tr("New")}</b>{tr("Geofence alerts and the photo skin check")}
+            <b>{tr("New")}</b>{tr("Geofence alerts on your phone")}
             <Icon name="right" size={14} />
           </Link>
           {/* The underlined words differ by language, so each language has its own heading. */}

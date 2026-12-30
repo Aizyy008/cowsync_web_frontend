@@ -19,7 +19,7 @@ export const metadata: Metadata = i18nMeta("en", "/about", {
 const GAPS: [string, string, string, string][] = [
   ["file", tk("Records live in notebooks"), tk("One digital herd book"), tk("Cows, milk and treatments in one place you own, with reports you can download.")],
   ["thermo", tk("Illness is noticed days late"), tk("Warnings within hours"), tk("Collars watch temperature, heart rate and oxygen around the clock.")],
-  ["fence", tk("Cattle stray on open land"), tk("Fences that call you"), tk("Draw a boundary on the map and get a push alert the moment a cow leaves it.")],
+  ["fence", tk("Cattle stray on open land"), tk("Fences that call you"), tk("Draw a boundary on the map and get a push alert when a cow leaves it.")],
 ];
 
 const VALUES: [string, string, string, string][] = [

@@ -387,8 +387,8 @@ export function ArtPay() {
       </g>
       <rect x={22} y={34} width={22} height={16} rx={3} fill={HAY} />
       <text x={22} y={86} fontSize={11} fontWeight={700} fill="#fff" letterSpacing={2}>•••• 4242</text>
-      <text x={74} y={122} textAnchor="middle" fontSize={10} fill={MUT}>{tr("Card, by Stripe")}</text>
-      <text x={160} y={60} textAnchor="middle" fontSize={12} fontWeight={700} fill={MUT}>{tr("or")}</text>
+      <text x={74} y={122} textAnchor="middle" fontSize={10} fill={MUT}>{tr("Card, later")}</text>
+      {/* <text x={160} y={60} textAnchor="middle" fontSize={12} fontWeight={700} fill={MUT}>{tr("or")}</text>  back when card payment opens */}
       {[0, 1, 2].map((k) => <ellipse key={k} cx={198} cy={84 - k * 9} rx={20} ry={6} fill={k === 2 ? HAY : "rgba(232,180,90,.55)"} stroke="#022C20" />)}
       <text x={198} y={122} textAnchor="middle" fontSize={10} fill={MUT}>{tr("Cash on delivery")}</text>
     </svg>

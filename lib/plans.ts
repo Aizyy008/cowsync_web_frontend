@@ -30,7 +30,7 @@ export const PLANS: Plan[] = [
     id: "Standard",
     monthlyRs: 20000,
     desc: tk("For a growing herd"),
-    features: [tk("Up to 50 cows with collars"), tk("GPS location and live fences"), tk("Photo skin check"), tk("3 months of guided setup"), tk("Priority support")],
+    features: [tk("Up to 50 cows with collars"), tk("GPS location and live fences"), tk("Photo skin check (returning soon)"), tk("3 months of guided setup"), tk("Priority support")],
     cta: tk("Choose Standard"),
     popular: true,
   },
