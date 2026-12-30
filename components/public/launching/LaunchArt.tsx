@@ -80,7 +80,8 @@ function LiveCard() {
       <circle cx={15} cy={142} r={3.6} fill={C.mint}>
         <Tween values="1;.3;1" dur={1.6} />
       </circle>
-      <text x={24} y={146} fill={C.mintT} fontSize={9.5} fontWeight={600}>{tr("Healthy · in fence")}</text>
+      {/* 8.5, not 9.5: at 9.5 the English words touched the end of the chip. */}
+      <text x={24} y={145.5} fill={C.mintT} fontSize={8.5} fontWeight={600}>{tr("Healthy · in fence")}</text>
       {/* mini map: the fence and three dots */}
       <rect x={2} y={162} width={sw - 4} height={34} rx={6} fill="rgba(255,255,255,.05)" />
       <path d={wideFence(54, 179, 36, 11)} fill="rgba(232,180,90,.1)" stroke={C.hay} strokeWidth={1} strokeDasharray="3 3" />
