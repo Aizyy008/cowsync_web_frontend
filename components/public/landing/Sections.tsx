@@ -68,6 +68,9 @@ function Tile({ span, kicker, title, text, cls = "", children }: { span: number;
   );
 }
 
+/** Chart labels in Urdu read right to left (else words and numbers swap places) and keep their left edge at x. */
+const labelDir = () => (getLang() === "ur" ? ({ direction: "rtl", textAnchor: "end" } as const) : { direction: undefined });
+
 function WoodChart() {
   const tr = getT();
   const w = 340, h = 190, L = 28, T = 10, B = 24, R = 16, ymax = 40;
@@ -97,7 +100,7 @@ function WoodChart() {
       <path d={`M${f1(X(peak[0]))} ${f1(Y(peak[1]))}V${f1(Y(0))}`} stroke="#DDEBE4" strokeDasharray="3 3" opacity={0.35} />
       <circle cx={f1(X(peak[0]))} cy={f1(Y(peak[1]))} r={5} fill="#032A1F" stroke="#7FD1AE" strokeWidth={2.5} />
       <rect x={f1(X(peak[0]) + 8)} y={f1(Y(peak[1]) - 26)} width={118} height={22} rx={6} fill="#E8B45A" />
-      <text x={f1(X(peak[0]) + 16)} y={f1(Y(peak[1]) - 11)} fontSize={11} fontWeight={700} fill="#1E1405">{tr("Peak {l} L · day {d}", { l: peak[1].toFixed(1), d: peak[0] })}</text>
+      <text x={f1(X(peak[0]) + 16)} y={f1(Y(peak[1]) - 11)} fontSize={11} fontWeight={700} fill="#1E1405" {...labelDir()}>{tr("Peak {l} L · day {d}", { l: peak[1].toFixed(1), d: peak[0] })}</text>
     </svg>
   );
 }
@@ -140,8 +143,8 @@ function MapArt() {
       <circle className="pulse3" cx={360} cy={74} r={8} fill="none" stroke="#F08A7E" strokeWidth={2} />
       <circle cx={360} cy={74} r={5} fill="#F08A7E" />
       <rect x={298} y={90} width={124} height={22} rx={11} fill="#3A1712" stroke="rgba(240,138,126,.5)" />
-      <text x={360} y={105} textAnchor="middle" fontSize={11} fontWeight={600} fill="#FBD3CD">{tr("CS-0117 · 42 m out")}</text>
-      <text x={14} y={226} fontSize={10} fill="#93B0A3">{tr("Area 6.9 ha · perimeter 1,077 m")}</text>
+      <text x={360} y={105} textAnchor="middle" fontSize={11} fontWeight={600} fill="#FBD3CD" direction={labelDir().direction}>{tr("CS-0117 · 42 m out")}</text>
+      <text x={14} y={226} fontSize={10} fill="#93B0A3" {...labelDir()}>{tr("Area 6.9 ha · perimeter 1,077 m")}</text>
     </svg>
   );
 }
@@ -159,7 +162,7 @@ export function Bento() {
         right={<p className="lead3 lead-sm sh-note">{tr("Records, health, land and sales were four notebooks. Now they are one place that warns you first.")}</p>}
       />
       <div className="bento">
-        <Tile span={7} cls="glow" kicker={tr("Live vitals")} title={tr("Every heartbeat, every five seconds")} text={tr("Fever, stress and low oxygen raise an alert on your phone, often before a cow looks unwell.")}>
+        <Tile span={7} cls="glow" kicker={tr("Live vitals")} title={tr("Every heartbeat, every five seconds")} text={tr("Fever, heat stress or an unusual heart rate raises an alert on your phone, often before a cow looks unwell.")}>
           <svg viewBox="0 0 640 150" width="100%" aria-hidden="true">
             {[10, 38, 66, 94, 122].map((y) => <path key={y} d={`M0 ${y}H640`} stroke="rgba(255,255,255,.06)" />)}
             <path className="mdraw" pathLength={1} d={big} fill="none" stroke="rgba(127,209,174,.22)" strokeWidth={2} />
@@ -171,10 +174,10 @@ export function Bento() {
             ))}
           </div>
         </Tile>
-        <Tile span={5} kicker={tr("Geofencing")} title={tr("Fences you draw with a finger")} text={tr("Tap the corners on the map. If a cow walks out, you know within seconds, with distance and direction.")}>
+        <Tile span={5} kicker={tr("Geofencing")} title={tr("Fences you draw with a finger")} text={tr("Tap the corners on the map. If a cow walks out, your phone gets an alert that says how far she has gone.")}>
           <MapArt />
         </Tile>
-        <Tile span={4} kicker={tr("AI skin check")} title={tr("Point, shoot, know")} text={tr("Photograph a cow. The app flags lumpy skin disease with a confidence score.")}>
+        <Tile span={4} kicker={tr("AI skin check")} title={tr("Point, shoot, know")} text={tr("Photograph a cow and the app looks for signs of lumpy skin disease. This check is returning soon.")}>
           <ScanArt />
         </Tile>
         <Tile span={4} kicker={tr("Milk records")} title={tr("Your herd’s lactation, modelled")} text={tr("Each milking is compared with the expected curve, so a drop stands out in days, not weeks.")}>
@@ -208,7 +211,7 @@ export function Bento() {
         </Tile>
         <Tile span={6} cls="glow" kicker={tr("Your data")} title={tr("Your farm, your records")} text={tr("Your herd, milk and health records belong to you. Download them as reports whenever you need them.")}>
           <div>
-            {([["lock", tk("Signed-in access to your farm records")], ["download", tk("Reports you can download any time")], ["shield", tk("Payments handled by Stripe")]] as const).map(([i, t]) => (
+            {([["lock", tk("Signed-in access to your farm records")], ["download", tk("Reports you can download any time")], ["shield", tk("Cash on delivery, no card needed")]] as const).map(([i, t]) => (
               <div key={t} className="privrow">
                 <span className="priv-ic"><Icon name={i} size={18} /></span>
                 <span className="grow">{tr(t)}</span>
@@ -305,11 +308,11 @@ export function OnTheFarm() {
           </svg>
           <span className="scen-time ltr">02:14</span>
           <p className="scen-quote">{tr("A fever at night reaches your phone before the morning milking, so the vet can come early.")}</p>
-          <figcaption><Icon name="thermo" size={16} />{tr("Live vitals · alerts in seconds")}</figcaption>
+          <figcaption><Icon name="thermo" size={16} />{tr("Live vitals · early alerts")}</figcaption>
         </figure>
         <div className="span5 scen-col">
-          {small("camera", "health", tr("Lumpy skin, caught early"), tr("A photo flags the disease before nodules spread, so the cow is separated the same day."))}
-          {small("fence", "land", tr("The fence counts the herd"), tr("No more evening head counts. A stray is reported with distance and direction."))}
+          {small("camera", "health", tr("Lumpy skin, caught early"), tr("The photo check will look for the first signs, so you can separate the cow and call a vet."))}
+          {small("fence", "land", tr("The fence counts the herd"), tr("No more evening head counts. A stray is reported with her distance and place on the map."))}
         </div>
       </div>
     </section>

@@ -41,7 +41,7 @@ const GIVES = [
   {
     id: "customer", short: "customers", more: tk("How it works for customers"), who: tk("Customer"), icon: "cart", where: tk("Mobile app"),
     line: tk("You buy dairy. CowSync shows the shops near you and brings the order home."),
-    gets: [tk("Dairy shops near you"), tk("Wishlist, cart and discount codes"), tk("Pay by card or cash on delivery"), tk("Track the order, then rate the shop")],
+    gets: [tk("Dairy shops near you"), tk("Wishlist, cart and discount codes"), tk("Pay when the order arrives"), tk("Track the order, then rate the shop")],
   },
 ];
 
@@ -144,7 +144,7 @@ export default function HowItWorks() {
               { title: t("Create your farm"), text: t("Sign up on this website or in the app, then pin your farm on the map."), art: <ArtPin /> },
               { title: t("Add cows and clip on collars"), text: t("Add each cow with breed, age and weight, then link a collar. No wiring to install."), art: <ArtCollars /> },
               { title: t("Watch live vitals"), text: t("Temperature, heart rate, oxygen and movement update every five seconds."), art: <ArtVitals /> },
-              { title: t("Get alerts early"), text: t("When a reading stays outside the normal range, CowSync tells you so you can call a vet. It does not name a disease. A photo skin check for lumpy skin disease runs in the app."), art: <ArtSeverity />, tag: t("Photo skin check returning soon") },
+              { title: t("Get alerts early"), text: t("When a reading stays outside the normal range, CowSync tells you so you can call a vet. It does not name a disease."), art: <ArtSeverity />, tag: t("Photo skin check returning soon") },
               { title: t("Fences, milk and care"), text: t("Draw a fence and get told when a cow leaves it. Compare milk with the expected curve, and find the right medicine and a vet nearby."), art: <ArtCare /> },
             ]}
           />
@@ -182,12 +182,12 @@ export default function HowItWorks() {
             title={<>{t("Fresh milk from a shop near you")}</>}
             where={[{ icon: "phone2", label: t("Mobile app") }]}
             intro={t("Families find dairy shops nearby, order in a few taps and follow the order to the door.")}
-            facts={[t("Shops near you, with ratings"), t("Wishlist, cart and discount codes"), t("Pay by card or cash on delivery"), t("Order tracking and receipts")]}
+            facts={[t("Shops near you, with ratings"), t("Wishlist, cart and discount codes"), t("Pay when the order arrives"), t("Order tracking and receipts")]}
             portrait={<PortraitCustomer />}
             steps={[
               { title: t("Find a shop nearby"), text: t("Browse dairy shops around you and search their products."), art: <ArtNearby /> },
               { title: t("Fill your cart"), text: t("Save favourites to a wishlist, add items to the cart and apply a discount code."), art: <ArtCart /> },
-              { title: t("Pay your way"), text: t("Pay by card through Stripe, or choose cash on delivery."), art: <ArtPay /> },
+              { title: t("Pay at your door"), text: t("Pay in cash when your order arrives. Card payment through Stripe opens later."), art: <ArtPay /> },
               { title: t("Track and rate"), text: t("Follow the order until it arrives, then rate the shop and leave feedback."), art: <ArtTrack at={3} stars /> },
             ]}
           />
